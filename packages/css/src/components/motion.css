@@ -109,11 +109,57 @@
   }
 }
 
-/* On a phone the words come first and the drawing under them, which together are taller than the screen: pinned,
-   people would scroll through words that do not move while the drawing waits below. Instead the scene scrolls like
-   any section, its drawing builds itself as it rises from the bottom of the screen to the middle, and it drifts a
-   little slower than the words, so the page has depth. Reading is never paused. */
-@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+/* On a phone a pinned scene is a picture book: the drawing comes first and stays at the top of the screen, under the
+   header, while the words scroll up beneath it, and the drawing builds itself step by step as people read. The story
+   follows the words (a timeline on them, inset by the drawing's room), so it plays at reading speed. The drawing
+   takes at most 38% of the screen, so most of the screen is always left for the words; on a short screen or at high
+   zoom, nothing is pinned (below). */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (min-height: 36rem) {
+  @supports (animation-timeline: view()) {
+    .ggds-scene--pinned .ggds-scene__stage {
+      timeline-scope: --ggds-scene-words;
+      animation: none;
+    }
+
+    .ggds-scene--pinned .ggds-scene__stage > :has(.ggds-scene__part) {
+      order: -1;
+      position: sticky;
+      top: calc(var(--ggds-space-16) + var(--ggds-space-2)); /* below the sticky header */
+      z-index: 1;
+      align-self: start;
+      max-height: 38svh;
+      padding-bottom: var(--ggds-space-2);
+      background: var(--ggds-scene-background, var(--ggds-color-surface));
+      /* Soft below, so the words pass under it gently; solid above, up to the header, so nothing shows between. */
+      box-shadow:
+        0 var(--ggds-space-4) var(--ggds-space-4) calc(-1 * var(--ggds-space-2)) var(--ggds-scene-background, var(--ggds-color-surface)),
+        0 calc(-1 * var(--ggds-space-4)) 0 0 var(--ggds-scene-background, var(--ggds-color-surface));
+    }
+
+    .ggds-scene--pinned .ggds-scene__stage > :not(:has(.ggds-scene__part)) {
+      min-height: 60svh; /* room for the story to play while the drawing is held */
+      view-timeline: --ggds-scene-words block;
+      view-timeline-inset: 40% 0;
+    }
+
+    .ggds-scene--pinned .ggds-scene__part {
+      animation: ggds-motion-rise linear both;
+      animation-timeline: --ggds-scene-words;
+      animation-range: cover 28% cover 44%;
+    }
+
+    .ggds-scene--pinned .ggds-scene__part--2 { animation-range: cover 38% cover 54%; }
+    .ggds-scene--pinned .ggds-scene__part--3 { animation-range: cover 48% cover 64%; }
+    .ggds-scene--pinned .ggds-scene__part--4 { animation-range: cover 58% cover 74%; }
+    .ggds-scene--pinned .ggds-scene__part--5 { animation-range: cover 68% cover 84%; }
+    .ggds-scene--pinned .ggds-scene__part--6 { animation-range: cover 78% cover 94%; }
+  }
+}
+
+/* On a short screen or at high zoom the words come first and the drawing under them, never pinned: the scene scrolls
+   like any section, its drawing builds itself as it rises from the bottom of the screen to the middle, and it drifts
+   a little slower than the words, so the page has depth. Reading is never paused. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (max-height: 35.99rem) {
   @supports (animation-timeline: view()) {
     .ggds-scene--pinned .ggds-scene__stage {
       animation: none;

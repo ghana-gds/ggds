@@ -757,12 +757,21 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
-  test('the homepage story never pins a scene, so reading never pauses, and its swipe rows never make the page scroll sideways', async ({ page }) => {
+  test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/index.html');
     for (const stage of await page.locator('.ggds-scene--pinned .ggds-scene__stage').all()) {
       expect(await stage.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
+      expect(await stage.locator('.woven-stage__text').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
+      expect(await stage.locator('.woven-art').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
     }
+    // The first scene's labels (its last step) arrive as people read, not before.
+    const label = page.locator('section:has(#woven-1) .ggds-scene__part--6').first();
+    const opacity = () => label.evaluate((el) => Number(getComputedStyle(el).opacity));
+    await page.evaluate(() => window.scrollTo(0, document.getElementById('woven-1')!.closest('section')!.getBoundingClientRect().top + window.scrollY - 72));
+    await expect.poll(opacity).toBeLessThan(0.5);
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.8));
+    await expect.poll(opacity).toBe(1);
     const row = page.locator('.docs-showcase.ggds-scroll-row').first();
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

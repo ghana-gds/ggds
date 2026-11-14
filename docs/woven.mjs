@@ -378,7 +378,7 @@ main { timeline-scope: --woven-loom; }
   }
 }
 @keyframes woven-selvedge { from { transform: scaleY(0); } }
-.woven-scene--alt { background: var(--ggds-color-surface-sunken); }
+.woven-scene--alt { --ggds-scene-background: var(--ggds-color-surface-sunken); background: var(--ggds-color-surface-sunken); }
 .woven-scene h2 { margin-top: 0; font-size: var(--ggds-font-size-2xl); }
 .woven-kicker { margin: 0 0 var(--ggds-space-2); color: var(--ggds-color-institution-deep); font-weight: var(--ggds-font-weight-bold); font-size: var(--ggds-font-size-sm); letter-spacing: 0.04em; text-transform: uppercase; }
 
@@ -486,8 +486,16 @@ main { timeline-scope: --woven-loom; }
     .ggds-scene--pinned .woven-faint { display: inline; animation: woven-fall linear both; animation-timeline: --ggds-scene; animation-range: contain 34% contain 52%; }
   }
 }
-/* On a phone (motion.css: the drawing builds as it rises up the screen) the same moments follow the drawing. */
-@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+/* On a phone (motion.css: a picture book, the drawing held at the top while the words scroll under it) the same
+   moments follow the words. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (min-height: 36rem) {
+  @supports (animation-timeline: view()) {
+    .ggds-scene--pinned .woven-strip-shuttle { animation: woven-strip-shuttle linear both; animation-timeline: --ggds-scene-words; animation-range: cover 30% cover 80%; }
+    .ggds-scene--pinned .woven-faint { display: inline; animation: woven-fall linear both; animation-timeline: --ggds-scene-words; animation-range: cover 48% cover 62%; }
+  }
+}
+/* On a short screen (the drawing builds as it rises up the screen) they follow the drawing. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (max-height: 35.99rem) {
   @supports (animation-timeline: view()) {
     .ggds-scene--pinned .woven-strip-shuttle { animation: woven-strip-shuttle linear both; animation-timeline: --ggds-scene-art; animation-range: cover 8% cover 50%; }
     .ggds-scene--pinned .woven-faint { display: inline; animation: woven-fall linear both; animation-timeline: --ggds-scene-art; animation-range: cover 22% cover 36%; }
