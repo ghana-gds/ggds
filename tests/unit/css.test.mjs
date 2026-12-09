@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { gzipSync } from 'node:zlib';
 import { COMPONENTS } from '../../packages/css/build.mjs';
 
 const srcDir = new URL('../../packages/css/src/', import.meta.url);
@@ -21,8 +22,8 @@ test('no raw colours in component CSS: tokens only', () => {
   }
 });
 
-test('media queries use only the breakpoint tokens (48rem, 64rem, 80rem; 36rem tall) or user preferences', () => {
-  const allowed = /^\((min-width: (48|64|80)rem|max-width: (47|63|79)\.99rem|min-height: 36rem|prefers-reduced-motion: (reduce|no-preference)|forced-colors: active)\)$|^print$/;
+test('media queries use only the breakpoint tokens (48rem, 64rem, 80rem; 36rem tall, and 35.99rem below it) or user preferences', () => {
+  const allowed = /^\((min-width: (48|64|80)rem|max-width: (47|63|79)\.99rem|min-height: 36rem|max-height: 35\.99rem|prefers-reduced-motion: (reduce|no-preference)|forced-colors: active)\)$|^print$/;
   for (const [name, css] of sources) {
     // Conditions may be joined with "and", each one allowed on its own.
     for (const [, q] of strip(css).matchAll(/@media\s+([^{]+?)\s*\{/g)) for (const part of q.split(/\s+and\s+/)) assert.match(part, allowed, `${name}: @media ${q}`);
@@ -47,9 +48,13 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // and cookie banner, then to 86 KB for the task list, password input, code input, dialog, timeout warning and input
   // prefix and suffix (about 1 KB gzipped), then to 88 KB for the feedback component (about 0.5 KB gzipped), then to
   // 94 KB for the scroll effects (motion.css, under 2 KB gzipped), then to 98 KB for tables that stack into cards on
-  // phones and scenes that build as they rise on phones instead of pinning (about 0.5 KB gzipped). Sites can load only
-  // the components they use.
-  assert.ok(css.length < 98_000, `ggds.css is ${css.length} bytes`);
+  // phones and scenes that build as they rise on phones instead of pinning (about 0.5 KB gzipped), then to 102 KB for
+  // the picture-book scene on phones (well under 0.5 KB gzipped). Sites can load only the components they use.
+  assert.ok(css.length < 102_000, `ggds.css is ${css.length} bytes`);
+  // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
+  const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
+  const gz = gzipSync(min, { level: 9 }).length;
+  assert.ok(gz < 12_500, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {

@@ -36,7 +36,7 @@ const SECTIONS = [
     { label: 'Application portals', href: '/services/portals/' }] },
   { label: 'Consumer help', href: '/consumer-help/', icon: 'help', description: 'Complaints, your rights and common problems', children: [
     { label: 'Make or escalate a complaint', href: '/consumer-help/complaints/' }, { label: 'Check a complaint', href: '/consumer-help/complaints/status/' },
-    { label: 'Frequently asked questions', href: '/consumer-help/faqs/' }, { label: 'Check if a phone is approved', href: '/services/type-approval/equipment/' },
+    { label: 'Frequently asked questions', href: '/consumer-help/faqs/' }, { label: 'Check if equipment is approved', href: '/services/type-approval/equipment/' },
     { label: 'Contact us', href: '/about/contact/' }] },
   { label: 'Laws & regulations', href: '/regulation/', icon: 'scale', description: 'Find laws, official documents and consultations', children: [
     { label: 'Laws & regulations', href: '/regulation/?type=act' }, { label: 'Guidelines & codes', href: '/regulation/?type=guideline' },

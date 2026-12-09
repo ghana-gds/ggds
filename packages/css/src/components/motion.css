@@ -125,7 +125,7 @@
       order: -1;
       position: sticky;
       top: calc(var(--ggds-space-16) + var(--ggds-space-2)); /* below the sticky header */
-      z-index: 1;
+      z-index: var(--ggds-layer-raised);
       align-self: start;
       max-height: 38svh;
       padding-bottom: var(--ggds-space-2);
