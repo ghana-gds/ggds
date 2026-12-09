@@ -8,6 +8,8 @@
 
 ### Documentation
 
+- GGDS is now tested in Firefox and in Safari's engine (WebKit, as on an iPhone) as well as Chrome, on every change: keyboard, forms, menus, dialogs, the website builder, scroll effects and the 320px layout. In browsers without scroll-driven animations (Firefox, in 2026) the tests check that scroll effects are still and finished, as GGDS promises.
+- Every component example now has reference screenshots, at desktop and phone widths and in Windows contrast themes (forced colours), so a change to how a component looks cannot pass unnoticed. CONTRIBUTING.md says how to update them after an intended change.
 - "Stable" now means used on government websites built with GGDS, and not expected to change, rather than on live websites: the 14 government websites built with GGDS (MoCDTI and its 11 agencies, and the CRIC and Constitution Hub websites) all use the six stable components, ahead of their launch. Nothing about the components changes.
 
 ## Version 0.5.0 (draft, 14 November 2026)

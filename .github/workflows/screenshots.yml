@@ -1,0 +1,32 @@
+# Makes the reference screenshots that tests/browser/visual.spec.ts compares with, on Linux, as CI sees the pages.
+# Run it from the Actions tab (or `gh workflow run screenshots.yml --ref <branch>`) after an intended change to how
+# a component looks, or when adding a component. Download the "screenshots" artifact, replace
+# tests/browser/__screenshots__ with it, look at what changed, and commit it with your change.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - run: pnpm exec playwright test visual --project=desktop --project=phone --update-snapshots=all
+      - uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: tests/browser/__screenshots__/
+          if-no-files-found: error

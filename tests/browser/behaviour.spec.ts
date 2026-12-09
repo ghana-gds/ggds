@@ -1,8 +1,12 @@
 // Progressive enhancement: the menu, the error summary, and everything still usable without JavaScript.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
+
+// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). Without
+// them GGDS's scroll effects are still and finished, and the tests check that instead.
+const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
 
 test.describe('header menu on a narrow screen', () => {
   test.use({ viewport: { width: 375, height: 800 } });
@@ -48,11 +52,15 @@ test.describe('without JavaScript', () => {
 const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
   '/foundations.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
 
-// Both checks visit every example, so they grow with the components: give them three times the usual time.
-test('no horizontal scrolling at 320px', async ({ page }) => {
-  test.slow();
+// Both checks visit every example, so they grow with the components: they run in groups of pages, side by side, so
+// each test stays short in every browser.
+const GROUP = 10;
+const NARROW_GROUPS = Array.from({ length: Math.ceil(NARROW_PATHS.length / GROUP) }, (_, i) => NARROW_PATHS.slice(i * GROUP, (i + 1) * GROUP));
+const groupName = (i: number) => `pages ${i * GROUP + 1} to ${i * GROUP + NARROW_GROUPS[i]!.length}`;
+
+for (const [i, paths] of NARROW_GROUPS.entries()) test(`no horizontal scrolling at 320px (${groupName(i)})`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const path of NARROW_PATHS) {
+  for (const path of paths) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
@@ -62,11 +70,10 @@ test('no horizontal scrolling at 320px', async ({ page }) => {
 // Phones and Linux have wider fallback fonts than macOS: the same check with a wide font, so a page that only
 // just fits on one computer fails here instead of on someone's phone (or in CI). The test font is added with the
 // page's Content Security Policy bypassed, for this check only.
-test('no horizontal scrolling at 320px with a wide font', async ({ browser }) => {
-  test.slow();
+for (const [i, paths] of NARROW_GROUPS.entries()) test(`no horizontal scrolling at 320px with a wide font (${groupName(i)})`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, bypassCSP: true });
   const page = await context.newPage();
-  for (const path of NARROW_PATHS) {
+  for (const path of paths) {
     await page.goto(path);
     await page.addStyleTag({ content: '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -175,14 +182,15 @@ test.describe('documentation features', () => {
     expect(Math.abs(loomWarp.top - loom.top)).toBeLessThanOrEqual(1);
     expect(Math.abs(heroWarp.left - loomWarp.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(heroWarp.width - loomWarp.width)).toBeLessThanOrEqual(1);
-    // The cloth moves with the scroll, and only with it.
+    // The cloth moves with the scroll, and only with it; where the browser cannot follow the scroll, it stays still.
     const weave = page.locator('.woven-cloth__weave');
     const y = () => weave.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
     const before = await y();
     await page.waitForTimeout(400);
     expect(await y()).toBe(before);
     await page.evaluate(() => window.scrollBy(0, 400));
-    await expect.poll(y).toBeGreaterThan(before);
+    if (await scrollTimelines(page)) await expect.poll(y).toBeGreaterThan(before);
+    else { await page.waitForTimeout(400); expect(await y()).toBe(before); }
   });
 
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
@@ -717,6 +725,13 @@ test('scroll effects: still and fully visible for people who ask for less motion
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto('/examples/motion/2-scene.html');
+  if (!await scrollTimelines(page)) {
+    // A browser without scroll-driven animations: the same still, finished scene as with less motion.
+    expect(await animation(last)).toBe('none');
+    expect(await opacity(last)).toBe(1);
+    expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
+    return;
+  }
   expect(await animation(last)).not.toBe('none');
   const pinned = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
   expect(pinned).toBeGreaterThan(800 * 2);
@@ -760,6 +775,13 @@ test.describe('on a phone', () => {
   test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/index.html');
+    if (!await scrollTimelines(page)) {
+      // A browser without scroll-driven animations: nothing is pinned, every drawing is finished, nothing scrolls sideways.
+      for (const art of await page.locator('.ggds-scene--pinned .woven-art').all()) expect(await art.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
+      for (const part of await page.locator('.ggds-scene__part').all()) expect(await part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+      return;
+    }
     for (const stage of await page.locator('.ggds-scene--pinned .ggds-scene__stage').all()) {
       expect(await stage.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
       expect(await stage.locator('.woven-stage__text').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');

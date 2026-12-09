@@ -10,9 +10,20 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readZip } from '../../docs/zip.mjs';
 
+// WebKit (Safari) reports a refused stylesheet for every <select>, from its own built-in styling of the control,
+// even on a page with nothing but a <select> (checked in December 2026, WebKit 27.2). Only that report is ignored:
+// one whose line in the page holds a <select>. Any other inline style is still a failure.
+const SAFARI_SELECT = /^Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear/;
 const watchCsp = (page: Page) => {
   const csp: string[] = [];
-  page.on('console', (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
+  const html = new Map<string, Promise<string[]>>();
+  page.on('response', (r) => { if (r.request().resourceType() === 'document') html.set(r.url(), r.text().then((t) => t.split('\n'), () => [])); });
+  page.on('console', async (m) => {
+    if (!/Content Security Policy|Refused to/i.test(m.text())) return;
+    const { url, lineNumber } = m.location(); // counted from 0
+    if (SAFARI_SELECT.test(m.text()) && (await html.get(url))?.[lineNumber]?.includes('<select')) return;
+    csp.push(m.text());
+  });
   page.on('pageerror', (e) => csp.push(`page error: ${e.message}`));
   return csp;
 };

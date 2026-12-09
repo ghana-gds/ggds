@@ -45,8 +45,19 @@ Node (the version in `.nvmrc`), pnpm, and for the Django package [uv](https://do
 pnpm install
 pnpm run build      # tokens → themes → css → js → django static files → documentation in site/
 pnpm run serve      # http://localhost:4173, under the strict Content Security Policy
-pnpm test           # build, Django tests, unit tests, then axe and behaviour tests at desktop and phone widths
+pnpm test           # build, Django tests, unit tests, then the browser tests (below)
 ```
+
+The browser tests run in four browsers: Chrome at desktop and phone widths, Firefox, and Safari's engine (WebKit) on
+an iPhone. Install them once with `pnpm exec playwright install chromium firefox webkit`. Every page's axe scan
+runs in Chrome; the behaviour tests run in all four. To try one browser: `pnpm exec playwright test --project=firefox`.
+
+Screenshots of every component example are compared with the reference screenshots in
+`tests/browser/__screenshots__/`, in CI only: GGDS uses each device's own fonts, so screenshots made on a Mac or
+Windows differ from CI's. If your change is meant to alter how a component looks, or adds an example, run the
+**Screenshots** workflow on your branch (Actions tab, or `gh workflow run screenshots.yml --ref <branch>`),
+download its `screenshots` artifact, replace `tests/browser/__screenshots__/` with it, look at each image that
+changed, and commit them with your change.
 
 ## Where things are
 
@@ -70,11 +81,13 @@ pnpm test           # build, Django tests, unit tests, then axe and behaviour te
 The tests check most of these; a pull request that fails them cannot be merged.
 
 - **Accessible:** WCAG 2.2 level AA in the automated checks (axe), at desktop and phone widths.
+- **Works in every browser:** Chrome, Firefox and Safari, on computers and phones.
+- **Looks as intended:** no change to a component's screenshots that you did not mean to make.
 - **No JavaScript needed:** every component works without the script; JavaScript only improves it.
 - **Strict Content Security Policy:** no inline scripts, inline styles or `style` attributes.
 - **320px:** nothing scrolls sideways on a 320px screen, also with a wide font.
 - **Tokens only:** no raw colours in component CSS, and media queries use only the breakpoints 48rem, 64rem and
-  80rem or user preferences such as `prefers-reduced-motion`.
+  80rem (and the height 36rem) or user preferences such as `prefers-reduced-motion`.
 - **Cascade layers:** base styles in `ggds.base`, components in `ggds.components`. `!important` only in
   utilities; no raw `z-index` values.
 - **Documented:** every class in the CSS is in its component's `component.json`, and every class there exists.
