@@ -346,7 +346,8 @@ const MANUAL = [
 const RESULTS = { pass: ['ggds-tag--success', 'Passed'], issues: ['ggds-tag--warning', 'Passed with issues'], fail: ['ggds-tag--danger', 'Failed'] };
 
 function accessibilityTests(c) {
-  for (const t of c.ref.tests) if (!behaviourSpec.includes(`test('${t}'`) && !behaviourSpec.includes(`test(\`${t}\``)) throw new Error(`${c.slug}: component.json names a test that does not exist: "${t}"`);
+  // A test run in groups is named `<name> (pages 1 to 10)`, and so on: the name alone still counts.
+  for (const t of c.ref.tests) if (![`test('${t}'`, `test(\`${t}\``, `test(\`${t} (`].some((s) => behaviourSpec.includes(s))) throw new Error(`${c.slug}: component.json names a test that does not exist: "${t}"`);
   const auto = [...AUTOMATED, ...c.ref.tests.map((t) => `Behaviour test: “${t}”`)];
   const manual = MANUAL.map(([key, label]) => {
     const r = c.ref.manual?.[key];
