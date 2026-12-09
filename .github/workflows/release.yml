@@ -7,8 +7,10 @@
 #   4. publishes ggds-django to PyPI (job "pypi").
 #
 # The tag must match the version in every package.json and in packages/django/pyproject.toml.
-# npm authentication: trusted publishing (set it up for each package on npmjs.com, workflow file release.yml,
-# environment npm), or an NPM_TOKEN secret until that is set up.
+# npm authentication: trusted publishing. On npmjs.com, for each of the nine @ggds packages, Settings > Trusted
+# publishing > GitHub Actions: organisation ghana-gds, repository ggds, workflow release.yml, environment npm. The npm
+# CLI then publishes through GitHub's OIDC token, with no stored secret. When all nine are set up, delete the
+# NPM_TOKEN secret in the repository's settings and the NODE_AUTH_TOKEN line below; until then it is the fallback.
 # PyPI authentication: trusted publishing only (on pypi.org: project ggds-django, owner ghana-gds, repository
 # ggds, workflow release.yml, environment pypi). No token is stored anywhere.
 name: Release
@@ -27,7 +29,7 @@ jobs:
     environment: npm
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
@@ -37,7 +39,7 @@ jobs:
       - name: Check the tag matches every package version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          for p in tokens icons themes css js astro react; do
+          for p in tokens icons themes css js astro react check create; do
             v=$(node -p "require('./packages/$p/package.json').version")
             [ "$v" = "$tag" ] || { echo "::error::packages/$p is $v, tag is $tag"; exit 1; }
           done

@@ -2,7 +2,7 @@
 
 For the team that takes over the Ghana Government Design System (GGDS). It says what GGDS is, where it stands,
 how to build, test and release it, what has been decided, and what is still open. Written in November 2026, at
-version 0.1.0 (draft).
+version 0.1.0 (draft); brought up to date in December 2026, at version 0.5.0 (draft).
 
 ## What GGDS is
 
@@ -21,13 +21,15 @@ that is not yet live. The themes and example sites are examples only: none of th
 | `packages/themes` | Ready-made institution themes (MoCDTI is the default), from the platform's agency profiles |
 | `packages/css` | All component styles, in cascade layers; also one file per component (`dist/components/`) |
 | `packages/icons` | `@ggds/icons`: the icons. The drawings are `src/*.svg` and `catalogue.json` holds categories and keywords; `build.mjs` checks every drawing against the icon rules and makes every format |
-| `packages/js` | The optional script: phone menu and error summary (TypeScript) |
-| `packages/html` | The canonical HTML and guidance for each of the 23 components and the patterns; the documentation is built from it (not published) |
+| `packages/js` | `@ggds/js`, the optional script (TypeScript): phone menu, error summary, character count, password input, dialog, timeout warning and tables that stack on phones |
+| `packages/html` | The canonical HTML and guidance for each of the 45 components and the 12 patterns; the documentation is built from it (not published) |
 | `docs/starter.mjs` | The agency website starter: every page, its script (`assets/site.js`: form checks; `assets/search.js`) and its README. `docs/build.mjs` writes it to `site/starter/` (the preview, with a bar back to the documentation) and zips it, without that bar, into `site/downloads/`; `scripts/release.mjs` adds the zip to each release. `tests/unit/starter.test.mjs` unzips it and checks every link inside it |
 | `packages/react` | `@ggds/react`: page parts and form fields as React components (TypeScript, `src/` → `dist/`), and a live example built with Vite (`demo/` → `site/examples/react/`). `tests/unit/react.test.mjs` checks they render the documentation's HTML, and that every React snippet in the docs type-checks |
 | `packages/astro` | `@ggds/astro`: the page parts as Astro components |
 | `packages/django` | `ggds-django`: template tags, a form renderer and the static files, for Django and Wagtail |
-| `packages/wordpress` | GGDS for WordPress: a classic theme (`ggds/`), its build, and a Docker set-up for its tests (`pnpm run test:wordpress`) |
+| `packages/wordpress` | GGDS for WordPress: a classic theme (`ggds/`), GGDS Switch (`ggds-switch/`, a plugin that moves an existing WordPress website to GGDS and tidies up its content), their build, and a Docker set-up for their tests (`pnpm run test:wordpress`) |
+| `packages/check` | `@ggds/check`: checks a live website against GGDS (address, banner, security headers, accessibility, sample content) |
+| `packages/create` | `@ggds/create` (`npm init @ggds`): the website builder on the command line, as plain HTML, Next.js, Astro, Django or a WordPress import |
 | `docs/` | The documentation site builder (plain Node, no framework); output in `site/`. `docs/guides/` holds the get-started guides, `docs/pages/` the about pages (contribute, versions, accessibility statement) |
 | `docs/scenes/` | The agencies' hero drawings, copied from the platform by `pnpm run sync:scenes` |
 | `tests/` | Unit tests (Node) and browser tests (Playwright with axe, desktop and phone) |
@@ -75,11 +77,12 @@ the 12 example sites (see "Example sites" below). A `.gov.gh` address can replac
 
 Publishing:
 
-- npm: done. `@ggds/tokens`, `@ggds/themes`, `@ggds/css`, `@ggds/js` and `@ggds/astro` are published from
-  0.1.1, using an `NPM_TOKEN` secret. Move to trusted publishing on npmjs.com (workflow `release.yml`, environment
-  `npm`) and delete the token: npm is restricting tokens that skip two-factor authentication.
-- `@ggds/icons` and `@ggds/react` are new in 0.3.0. Trusted publishing can only be set up for a package that exists, so
-  publish its first version with the token (or by hand), then add it to trusted publishing like the others.
+- npm: all nine packages are published at 0.5.0, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
+  `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
+  trusted publishing (npm is restricting tokens that skip two-factor authentication): on npmjs.com, for each package,
+  Settings > Trusted publishing > GitHub Actions, organisation `ghana-gds`, repository `ggds`, workflow
+  `release.yml`, environment `npm`. Then delete the `NPM_TOKEN` secret and the `NODE_AUTH_TOKEN` line in
+  `release.yml`. The publish script already uses the npm CLI, which takes GitHub's OIDC token when it can.
 - PyPI: `ggds-django` publishes from 0.2.0 by trusted publishing (project `ggds-django`, owner `ghana-gds`,
   repository `ggds`, workflow `release.yml`, environment `pypi`). No token is stored. 0.1.0 and 0.1.1 were never
   on PyPI.
@@ -113,6 +116,20 @@ Still open, and what each blocks:
 
 Each institution still has to confirm its theme colour, logo and contact details. The approval tracker used for
 the four decisions above also holds a sign-off item per institution theme.
+
+## Where GGDS is used
+
+Checked in December 2026, from each project's code and, for live sites, the pages they serve:
+
+| Website | State | GGDS it uses |
+|---|---|---|
+| MoCDTI and its 11 agencies (the platform, below) | Built, to roll out after launch | `@ggds/tokens`, `css`, `js` and `astro`: banner, header, hero, footer, tab bar, skip link, breadcrumbs, buttons, cards, notices, tags, disclosure, forms, error summary, tables, prose, pagination, tab links, dialog |
+| cric.gov.gh and constitution.gov.gh (CRIC and Ghana Constitution Hub) | Built, not live | `@ggds/css` and `js`: the same parts, plus key figures, summary list, timeline, steps, panel and page heading |
+| pharmaceuticalhub.gov.gh | Live | The banner and GGDS tokens; its other parts are its own |
+
+The six stable components (breadcrumbs, button, disclosure, notice, skip link and tag) are used by all 14 built
+websites. "Stable" means used on government websites built with GGDS, and not expected to change; it does not yet
+mean the external accessibility audit (D-09) has passed. Update this table as each website goes live.
 
 ## The MoCDTI platform
 

@@ -6,6 +6,10 @@
 
 - On a phone, a pinned scene (`ggds-scene--pinned`) is now a picture book: its drawing stays at the top of the screen, under the header, and builds itself step by step as the words scroll up beneath it. The drawing takes at most 38% of the screen, and the story follows the words, so it plays at reading speed. On a short screen or at high zoom nothing is pinned, as before. Set `--ggds-scene-background` on a scene with its own background, so the words pass cleanly under the drawing. <!-- components: motion -->
 
+### Documentation
+
+- "Stable" now means used on government websites built with GGDS, and not expected to change, rather than on live websites: the 14 government websites built with GGDS (MoCDTI and its 11 agencies, and the CRIC and Constitution Hub websites) all use the six stable components, ahead of their launch. Nothing about the components changes.
+
 ## Version 0.5.0 (draft, 14 November 2026)
 
 ### Motion

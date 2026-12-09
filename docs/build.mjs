@@ -301,9 +301,9 @@ for (const c of components) for (const r of c.related) if (!components.some((x) 
 
 // What the status tags mean (the components overview explains them; every component page links there).
 const STATUS = {
-  stable: ['ggds-tag--success', 'Used on live government websites and not expected to change. Any change is listed below and in What’s new.'],
+  stable: ['ggds-tag--success', 'Used on government websites built with GGDS and not expected to change. Any change is listed below and in What’s new.'],
   beta: ['ggds-tag--info', 'Works, is tested, and is ready to use on government websites. It may still change before version 1.0, after research or the accessibility audit.'],
-  alpha: ['ggds-tag--warning', 'New: tested automatically, but not yet used on a live government website. It may change after research with the people who use it. Tell us how it works for you.'],
+  alpha: ['ggds-tag--warning', 'New: tested automatically, but not yet used on a government website. It may change after research with the people who use it. Tell us how it works for you.'],
 };
 
 // The changelog, by version. A line ending in <!-- components: header, hero --> is listed on those components'

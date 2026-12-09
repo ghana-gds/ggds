@@ -21,11 +21,12 @@ every government website what it can rely on.
 
 In scope, at the version current when the audit starts:
 
-- **The 23 components**: every example on the documentation website, <https://ghana-gds.github.io/ggds/components/>.
+- **Every component** (45 at version 0.5.0): every example on the documentation website, <https://ghana-gds.github.io/ggds/components/>.
 - **The patterns**: whole tasks such as asking for information, making a complaint, and asking for a Ghana Card
   number, phone number or address, <https://ghana-gds.github.io/ggds/patterns/>.
 - **The documentation website** itself, which is built with GGDS.
-- **The optional script** (`@ggds/js`): the phone menu and the error summary.
+- **The optional script** (`@ggds/js`): the phone menu, error summary, character count, password input, dialog,
+  timeout warning and tables that stack on phones.
 - **The Django form renderer** (`ggds-django`): forms it renders, with their errors.
 
 Optional, if the budget allows: the example sites (12 institutions' homepages and inner pages), which are built
