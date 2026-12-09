@@ -32,7 +32,9 @@ services:
       - ./bloated:/var/www/html/wp-content/themes/bloated:ro
       - ./fake-builder:/var/www/html/wp-content/plugins/fake-builder:ro
   cli:
-    image: wordpress:cli-php8.3
+    # Pinned: WP-CLI 3.0 (December 2026) no longer sets up the stand-in website's logo the same way. Move to 3.x once
+    # the set-up and GGDS Switch's own commands are checked with it.
+    image: wordpress:cli-2.12.0-php8.3
     user: "33:33"
     depends_on:
       - wordpress
