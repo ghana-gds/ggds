@@ -46,6 +46,9 @@ if (root) {
   let logo = null; // { path, bytes, dataUrl }
   let logoProblem = '';
   let previewFile = 'index.html';
+  // The service being edited, by its place in the list: its page is found again at every redraw, so a service just
+  // added, or renamed (its file name changes), is previewed once the preview catches up with the typing.
+  let previewService = null;
 
   const get = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), state);
   function set(path, value) {
@@ -283,7 +286,7 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
   // Editing a service, a fee or a news item shows its page in the preview.
   form.addEventListener('focusin', (e) => {
     const svc = e.target.closest('[data-preview-service]');
-    if (svc) { setPreview(model?.content.services[Number(svc.dataset.previewService)]?.file); return; }
+    if (svc) { previewService = Number(svc.dataset.previewService); render(); return; }
     const where = e.target.closest('[data-preview]');
     if (where && where !== steps[step]) setPreview(where.dataset.preview);
   });
@@ -328,6 +331,7 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
   let model = null;
   function setPreview(file) {
     if (!file) return;
+    previewService = null;
     previewFile = file;
     render();
   }
@@ -364,6 +368,7 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
 
   function render() {
     try { model = starterModel({ version, site: forPreview() }); } catch { return; }
+    if (previewService !== null) previewFile = model.content.services[previewService]?.file ?? previewFile;
     const pages = model.pages.filter((p) => p.file !== '404.html');
     const options = pages.map((p) => `${p.file}\t${p.title}`).join('\n');
     if (previewPage.dataset.options !== options) {

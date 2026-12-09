@@ -792,7 +792,12 @@ test.describe('on a phone', () => {
     const opacity = () => label.evaluate((el) => Number(getComputedStyle(el).opacity));
     await page.evaluate(() => window.scrollTo(0, document.getElementById('woven-1')!.closest('section')!.getBoundingClientRect().top + window.scrollY - 72));
     await expect.poll(opacity).toBeLessThan(0.5);
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.8));
+    // Once the words have been read (their end above the middle of the screen), every step is drawn. How far that is
+    // depends on the fonts: Linux's are wider than macOS's, so the words are longer.
+    await page.evaluate(() => {
+      const words = document.getElementById('woven-1')!.closest('section')!.querySelector('.ggds-scene__stage > :not(:has(.ggds-scene__part))')!;
+      window.scrollTo(0, words.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.3);
+    });
     await expect.poll(opacity).toBe(1);
     const row = page.locator('.docs-showcase.ggds-scroll-row').first();
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
