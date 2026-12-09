@@ -25,6 +25,8 @@ body {
   line-height: var(--ggds-line-height-body);
   color: var(--ggds-color-text);
   background: var(--ggds-color-surface);
+  /* A long email address or web address breaks rather than making a phone screen scroll sideways (WCAG 1.4.10). */
+  overflow-wrap: break-word;
 }
 
 h1,

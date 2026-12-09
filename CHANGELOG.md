@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- A long email address or web address in running text now wraps instead of making a 320px screen scroll sideways (`overflow-wrap: break-word` on `body`). Found on an agency's customer service page.
+- The website builder previews a service's page as soon as you edit it, even one just added or renamed.
+
 ### Motion
 
 - On a phone, a pinned scene (`ggds-scene--pinned`) is now a picture book: its drawing stays at the top of the screen, under the header, and builds itself step by step as the words scroll up beneath it. The drawing takes at most 38% of the screen, and the story follows the words, so it plays at reading speed. On a short screen or at high zoom nothing is pinned, as before. Set `--ggds-scene-background` on a scene with its own background, so the words pass cleanly under the drawing. <!-- components: motion -->
