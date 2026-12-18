@@ -6,11 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as parts from '../../docs/parts.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, 'packages', 'react', 'dist', 'index.js');
+const distUrl = pathToFileURL(dist).href; // import() takes a URL: on Windows a path such as C:\… is not one
 const built = { skip: !existsSync(dist) && 'run pnpm run build' };
 const req = createRequire(join(root, 'packages', 'react', 'package.json'));
 
@@ -29,7 +30,7 @@ const example = (path) => readFileSync(join(root, 'packages', 'html', path), 'ut
 async function load() {
   const React = req('react');
   const { renderToStaticMarkup } = req('react-dom/server');
-  const g = await import(dist);
+  const g = await import(distUrl);
   return { h: React.createElement, html: (el) => renderToStaticMarkup(el), g };
 }
 
@@ -116,7 +117,7 @@ test('Header, ErrorSummary, CharacterCount, PasswordInput, Dialog and TimeoutWar
 
 test('every React example in the documentation parses, and imports only what @ggds/react exports', built, async () => {
   const { default: ts } = await import('typescript');
-  const g = await import(dist);
+  const g = await import(distUrl);
   const site = join(root, 'site');
   if (!existsSync(site)) return;
   const unesc = (t) => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -155,7 +156,8 @@ test('every React example in the documentation type-checks against @ggds/react\'
   }
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ extends: '../tsconfig.json', compilerOptions: { noEmit: true, rootDir: '..', declaration: false }, include: ['*.tsx', '../src'] }));
   try {
-    execFileSync(join(root, 'node_modules', '.bin', 'tsc'), ['-p', dir], { encoding: 'utf8' });
+    // TypeScript's own entry point, run with this Node: node_modules/.bin/tsc is a shell script Windows cannot spawn.
+    execFileSync(process.execPath, [req.resolve('typescript/bin/tsc'), '-p', dir], { encoding: 'utf8' });
   } catch (e) {
     assert.fail(`a React example does not type-check:\n${e.stdout}`);
   } finally {

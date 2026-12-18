@@ -9,6 +9,10 @@
 - The homepage story reads well at every point of the scroll: a pinned scene sits in the middle of the screen and is held a little less long, so no screen is half empty; on a phone each drawing has its first layer as it arrives. The payment form in "Parts become services" is on a solid screen before its words appear, and the numbers in "Proof, not promises" arrive at full strength, in rows of four. As the page opens, the hero's threads arrive and run down to the loom (once, within about a second and a half; never with less motion).
 - "Proof, not promises" counts the institutions whose websites are being built with GGDS (MoCDTI and its agencies), and the framework section counts the days until the first progress return (31 March 2027, Volume III H2.2 E).
 
+### Fixed
+
+- For contributors: `pnpm run build` works on Windows. It stopped at the React package, because Windows cannot start `node_modules/.bin/tsc`, and at the starter download, because Windows has no `zip` command. The React build now runs TypeScript with Node, and where there is no `zip` the documentation build makes the starter's zip with GGDS's own zip writer. `pnpm test` passes on Windows too (the Django tests need Python 3.12 or later, for Django 6), every checkout has Unix line endings (`.gitattributes`), and CI runs the build and unit tests on Windows as well as Linux.
+
 ## Version 0.6.0 (draft, 16 December 2026)
 
 ### The Government Digital Presence Governance Framework

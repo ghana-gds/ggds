@@ -1,0 +1,12 @@
+# Every text file has Unix line endings (LF), on every computer. Without this, Git on Windows checks files out with
+# Windows line endings (CRLF), which changes file sizes and the markup the tests compare.
+* text=auto eol=lf
+
+# The Apache licence text stays exactly as it was committed, byte for byte.
+LICENSE -text
+
+# Pictures are never text.
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary

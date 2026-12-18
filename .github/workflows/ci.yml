@@ -1,4 +1,4 @@
-# Every push and pull request: build, unit tests, then accessibility tests in Chrome, behaviour tests in Chrome, Firefox and Safari (WebKit), and screenshots.
+# Every push and pull request: build, unit tests, then accessibility tests in Chrome, behaviour tests in Chrome, Firefox and Safari (WebKit), and screenshots; and the build and unit tests on Windows.
 # After the tests pass on main, the documentation website is published to GitHub Pages
 # (https://ghana-gds.github.io/ggds/), with the showcase. The agency example sites are built only with
 # GGDS_AGENCY_SITES=1, until the real sites go live.
@@ -50,6 +50,21 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run build
       - run: pnpm run test:wordpress
+
+  # Windows: the build and the unit tests, so a change that works only on Linux is caught. The browser tests stay on
+  # Linux: the screenshots depend on each system's fonts, and WordPress runs in Linux containers.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run test:unit
 
   # The documentation website, from main only and only after every test has passed.
   docs:

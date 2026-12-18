@@ -3,6 +3,7 @@ rendered by Django with ggds/page.html and ggds-django's tags, matches the HTML 
 with the classes and the attributes that carry meaning, at Django's addresses. And the project it makes passes
 Django's own checks. Needs Node; skipped without it."""
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -55,7 +56,7 @@ def shape(html: str) -> list[str]:
 
 def make(site: dict) -> dict:
     out = subprocess.run(["node", "--input-type=module", "-e", NODE, json.dumps(site)], cwd=ROOT, capture_output=True,
-                         text=True, check=True)
+                         encoding="utf-8", check=True)
     return json.loads(out.stdout)
 
 
@@ -67,7 +68,7 @@ class StarterTests(SimpleTestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         for path, text in made["files"].items():
             (tmp / path).parent.mkdir(parents=True, exist_ok=True)
-            (tmp / path).write_text(text)
+            (tmp / path).write_text(text, "utf-8")
         return made, tmp
 
     def test_every_page_matches_the_html_starter(self):
@@ -78,7 +79,7 @@ class StarterTests(SimpleTestCase):
             for mod in [m for m in sys.modules if m == "config" or m.startswith("config.")]:
                 del sys.modules[mod]
             namespace: dict = {"__file__": str(tmp / "config" / "settings.py")}
-            exec(compile((tmp / "config" / "settings.py").read_text(), "settings.py", "exec"), namespace)
+            exec(compile((tmp / "config" / "settings.py").read_text("utf-8"), "settings.py", "exec"), namespace)
             templates = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [tmp / "website" / "templates"],
                           "APP_DIRS": True, "OPTIONS": {"context_processors": [
                               "django.template.context_processors.request", "ggds_django.context_processors.site"]}}]
@@ -94,6 +95,8 @@ class StarterTests(SimpleTestCase):
         for name in SITES:
             _, tmp = self.render_all(name)
             env = {"PYTHONPATH": str(SRC), "DJANGO_DEBUG": "0", "DJANGO_SECRET_KEY": "tests-only-9f2Kq7Lm3Xv8Rt1Wb6Yc4Hn0Pd5Jz-Ga2Se8Uo-Ti4Fr7Ey1Wq3", "PATH": "/usr/bin:/bin"}
+            if sys.platform == "win32":
+                env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]  # Python on Windows cannot start without it
             result = subprocess.run([sys.executable, "manage.py", "check", "--deploy", "--fail-level", "WARNING"],
-                                    cwd=tmp, env=env, capture_output=True, text=True)
+                                    cwd=tmp, env=env, capture_output=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, f"{name}: {result.stdout}{result.stderr}")
