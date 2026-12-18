@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { DEFAULT_THEME, allThemesCss, getTheme, themeCss, themes } from '../../packages/themes/index.mjs';
 import { drift } from '../../packages/themes/sync.mjs';
 import { institutionColourProblems } from '../../packages/tokens/institution.mjs';
 import { flatten, loadTokens, resolveAll } from '../../packages/tokens/lib.mjs';
 
-const tokens = resolveAll(flatten(loadTokens(new URL('../../packages/tokens/tokens.json', import.meta.url).pathname)));
+const tokens = resolveAll(flatten(loadTokens(fileURLToPath(new URL('../../packages/tokens/tokens.json', import.meta.url)))));
 const dist = new URL('../../packages/themes/dist/', import.meta.url);
 
 test('MoCDTI is the default theme, listed first, and equals the token defaults', () => {
@@ -63,7 +64,7 @@ import { contrast, normaliseHex } from '../../packages/tokens/color.mjs';
 import { checkInstitutionColour, institutionCss, institutionPalette, institutionTokens, suggestInstitutionColour } from '../../packages/tokens/institution.mjs';
 import { themeTokens } from '../../packages/themes/index.mjs';
 
-const cli = new URL('../../packages/themes/cli.mjs', import.meta.url).pathname;
+const cli = fileURLToPath(new URL('../../packages/themes/cli.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
 
 test('normaliseHex accepts the ways people write colours, and nothing else', () => {
