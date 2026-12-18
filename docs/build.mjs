@@ -18,6 +18,7 @@ import { heroLoom, woven, wovenCss, wovenLead, wovenSiteCss } from './woven.mjs'
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
 import { STARTER, starterFiles } from './starter.mjs';
 import { starterModules } from './starter-bundle.mjs';
+import { makeZip } from './zip.mjs';
 import { SITE_SCHEMA } from './starter-site.mjs';
 import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
@@ -1355,7 +1356,15 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
     write(join(stage, 'ggds-agency-starter'));
     mkdirSync(join(site, 'downloads'), { recursive: true });
     const walkFiles = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkFiles(join(d, f.name)) : [join(d, f.name)])).sort();
-    execFileSync('zip', ['-X', '-q', join(site, 'downloads', starterZip), ...walkFiles(join(stage, 'ggds-agency-starter')).map((f) => relative(stage, f))], { cwd: stage });
+    const zipFiles = walkFiles(join(stage, 'ggds-agency-starter')).map((f) => relative(stage, f));
+    try {
+      execFileSync('zip', ['-X', '-q', join(site, 'downloads', starterZip), ...zipFiles], { cwd: stage });
+    } catch (e) {
+      // No zip command (Windows has none): GGDS's own zip writer makes an uncompressed one with the same files.
+      if (e.code !== 'ENOENT') throw e;
+      const files = Object.fromEntries(zipFiles.map((f) => [f.split('\\').join('/'), readFileSync(join(stage, f))]));
+      writeFileSync(join(site, 'downloads', starterZip), makeZip(files));
+    }
     rmSync(stage, { recursive: true, force: true });
   }
   // The website builder (docs/builder.mjs, docs/builder.js): the starter as an institution's own website, made in the
