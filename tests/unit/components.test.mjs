@@ -53,6 +53,12 @@ test('changelog component tags name real components', () => {
   assert.deepEqual(tags.filter((t) => !slugs.includes(t)), []);
 });
 
+test('code in guidance is a docs code block, which scrolls in its own box on a phone, not a bare <pre>', () => {
+  const patternsDir = join(componentsDir, '..', 'patterns');
+  const files = [...slugs.map((s) => join(componentsDir, s, 'guidance.html')), ...readdirSync(patternsDir).map((p) => join(patternsDir, p, 'guidance.html'))].filter(existsSync);
+  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), /<pre(?![^>]*class="docs-code")[^>]*>/, f);
+});
+
 test('scroll effects never move a service\'s steps: no form component or pattern uses them', () => {
   const motion = /\bggds-(reveal|stagger|parallax|draw|scene)\b/;
   const forms = Object.keys(refs).filter((slug) => readFileSync(join(componentsDir, slug, 'guidance.html'), 'utf8').match(/group: Forms/));

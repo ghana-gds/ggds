@@ -79,6 +79,17 @@
     font-size: var(--ggds-font-size-base);
   }
 
+  /* A link in the row's heading is the card's main action on a phone: make it a full-size target (WCAG 2.5.8). */
+  .ggds-table--stack[data-ggds-stacked] tbody th a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ggds-size-target);
+  }
+
+  .ggds-table--stack[data-ggds-stacked] tbody th:has(> a) {
+    padding-block: 0 var(--ggds-space-1);
+  }
+
   .ggds-table--stack[data-ggds-stacked] td[data-label]:not(:empty)::before {
     content: attr(data-label);
     display: block;

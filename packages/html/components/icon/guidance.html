@@ -10,13 +10,13 @@
 <h2>Adding icons to your website</h2>
 <h3>With npm</h3>
 <p>Import only the icons you use: your bundler leaves out the rest.</p>
-<pre><code>import { download, svg } from '@ggds/icons';
+<pre class="docs-code" tabindex="0" aria-label="JavaScript for an icon from npm"><code>import { download, svg } from '@ggds/icons';
 
 element.innerHTML = svg(download) + '&lt;span&gt;Download the form&lt;/span&gt;';</code></pre>
 <p>Astro, the documentation and other templates that pick icons by name can use <code>icon(name)</code> from <code>@ggds/icons/all</code>. In Django use <code>{% ggds_icon "download" %}</code>; in the WordPress theme, <code>ggds_icon( 'download' )</code>.</p>
 <h3>Without npm</h3>
 <p>The GGDS download has every icon in <code>ggds/icons/</code>. Either copy the SVG of one icon from <code>icons/svg/</code> into your page, with <code>class="ggds-icon" aria-hidden="true" focusable="false"</code>, or point to the sprite, which the browser downloads once and keeps:</p>
-<pre><code>&lt;svg class="ggds-icon" aria-hidden="true" focusable="false"&gt;&lt;use href="/ggds/icons/sprite.svg#download"/&gt;&lt;/svg&gt;</code></pre>
+<pre class="docs-code" tabindex="0" aria-label="HTML for an icon from the sprite"><code>&lt;svg class="ggds-icon" aria-hidden="true" focusable="false"&gt;&lt;use href="/ggds/icons/sprite.svg#download"/&gt;&lt;/svg&gt;</code></pre>
 <div class="docs-dodont">
 <div class="docs-dodont__do"><h3>Do</h3><ul><li>Write "Download the form" next to the download icon.</li><li>Keep to a few icons on a page.</li></ul></div>
 <div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Make a button that is only an icon, except search and menu in the header.</li><li>Use an icon to mean two different things.</li></ul></div>

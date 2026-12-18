@@ -26,12 +26,12 @@ export interface PhaseBannerProps {
 export function PhaseBanner({ phase = 'beta', feedbackHref, strings }: PhaseBannerProps) {
   const word = t(strings, 'phaseBanner.feedback');
   return (
-    <div className="ggds-phase-banner">
+    <section className="ggds-phase-banner" aria-label={t(strings, 'phaseBanner.label')}>
       <p className="ggds-container ggds-phase-banner__content">
         <strong className="ggds-phase-banner__tag">{t(strings, `phaseBanner.${phase}`)}</strong>
         {' '}<span className="ggds-phase-banner__text">{fill(strings, 'phaseBanner.text', { feedback: feedbackHref ? <a href={feedbackHref}>{word}</a> : word })}</span>
       </p>
-    </div>
+    </section>
   );
 }
 

@@ -7,9 +7,9 @@ const s = { ...STRINGS, ...strings };
 const word = fillHtml('{x}', {}, { x: s['phaseBanner.feedback'] });
 const feedback = feedbackHref ? `<a href="${fillHtml('{x}', {}, { x: feedbackHref })}">${word}</a>` : word;
 ---
-<div class="ggds-phase-banner">
+<section class="ggds-phase-banner" aria-label={s['phaseBanner.label']}>
   <p class="ggds-container ggds-phase-banner__content">
     <strong class="ggds-phase-banner__tag">{s[`phaseBanner.${phase}`]}</strong>
     <span class="ggds-phase-banner__text" set:html={fillHtml(s['phaseBanner.text'], { feedback })} />
   </p>
-</div>
+</section>

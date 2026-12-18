@@ -68,6 +68,7 @@
 
   "phaseBanner.alpha": "Alpha",
   "phaseBanner.beta": "Beta",
+  "phaseBanner.label": "Service status",
   "phaseBanner.text": "This is a new service. Your {feedback} will help us improve it.",
   "phaseBanner.feedback": "feedback",
 
