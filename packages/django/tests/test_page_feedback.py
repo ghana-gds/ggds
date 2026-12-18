@@ -27,7 +27,7 @@ PAGE = '{% extends "ggds/page.html" %}{% block title %}Fees | Example Agency{% e
 
 
 def example(name: str) -> str:
-    return (EXAMPLES / name).read_text().split("-->", 1)[1]
+    return (EXAMPLES / name).read_text("utf-8").split("-->", 1)[1]
 
 
 def body(html: str) -> str:

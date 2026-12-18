@@ -14,8 +14,8 @@ ADMIN_CSS = Path(__file__).resolve().parents[1] / "src" / "ggds_django" / "admin
 
 class AdminCssTests(TestCase):
     def test_uses_only_tokens_that_exist(self):
-        tokens = set(json.loads((ROOT / "packages" / "tokens" / "dist" / "tokens.json").read_text()))
-        used = set(re.findall(r"--ggds-[a-z0-9-]+", ADMIN_CSS.read_text()))
+        tokens = set(json.loads((ROOT / "packages" / "tokens" / "dist" / "tokens.json").read_text("utf-8")))
+        used = set(re.findall(r"--ggds-[a-z0-9-]+", ADMIN_CSS.read_text("utf-8")))
         self.assertTrue(used)
         self.assertEqual(used - tokens, set())
 
@@ -24,7 +24,7 @@ class AdminCssTests(TestCase):
             self.assertTrue(finders.find(f), f)
 
     def test_tokens_css_has_no_element_styles(self):
-        css = Path(finders.find("ggds/tokens.css")).read_text()
+        css = Path(finders.find("ggds/tokens.css")).read_text("utf-8")
         selectors = {s.strip() for s in re.findall(r"([^{}]+)\{", re.sub(r"/\*.*?\*/", "", css, flags=re.S))}
         self.assertTrue(selectors <= {":root"} | {s for s in selectors if s.startswith("@media")}, selectors)
 
