@@ -11,7 +11,7 @@
 
 ### Fixed
 
-- For contributors: `pnpm run build` works on Windows. It stopped at the React package, because Windows cannot start `node_modules/.bin/tsc`, and at the starter download, because Windows has no `zip` command. The React build now runs TypeScript with Node, and where there is no `zip` the documentation build makes the starter's zip with GGDS's own zip writer. The unit tests pass on Windows too, every checkout has Unix line endings (`.gitattributes`), and CI runs the build and unit tests on Windows as well as Linux.
+- For contributors: `pnpm run build` works on Windows. It stopped at the React package, because Windows cannot start `node_modules/.bin/tsc`, and at the starter download, because Windows has no `zip` command. The React build now runs TypeScript with Node, and where there is no `zip` the documentation build makes the starter's zip with GGDS's own zip writer. `pnpm test` passes on Windows too (the Django tests need Python 3.12 or later, for Django 6), every checkout has Unix line endings (`.gitattributes`), and CI runs the build and unit tests on Windows as well as Linux.
 
 ## Version 0.6.0 (draft, 16 December 2026)
 
