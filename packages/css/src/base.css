@@ -91,6 +91,13 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* Preformatted text keeps its lines, so a long one scrolls inside its own box and never widens the page on a
+   phone (WCAG 1.4.10). Browsers let keyboard users scroll a box like this; add tabindex="0" for older ones. */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 img,
 svg {
   max-width: 100%;

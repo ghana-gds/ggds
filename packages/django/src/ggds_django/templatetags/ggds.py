@@ -461,7 +461,7 @@ def ggds_phase_banner(phase: str = "beta", feedback_href: str = ""):
     if phase not in ("alpha", "beta"):
         raise ValueError(f'ggds_phase_banner: phase must be "alpha" or "beta", not {phase!r}')
     feedback = format_html('<a href="{}">{}</a>', feedback_href, _text("phaseBanner.feedback")) if feedback_href else _text("phaseBanner.feedback")
-    return {"tag": _text(f"phaseBanner.{phase}"), "text": _html("phaseBanner.text", feedback=feedback)}
+    return {"label": _text("phaseBanner.label"), "tag": _text(f"phaseBanner.{phase}"), "text": _html("phaseBanner.text", feedback=feedback)}
 
 
 @register.inclusion_tag("ggds/components/side_nav.html", takes_context=True)

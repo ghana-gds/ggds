@@ -218,7 +218,7 @@ function shell({ title, depth, body, extraCss = [], bare = false, current = '', 
     { label: 'Standards', href: `${base}standards.html` },
   ];
   const content = bare ? body : `<a class="ggds-skip-link" href="#main">Skip to main content</a>
-<div class="docs-draft"><p class="ggds-container"><strong>This is a draft (version ${version}).</strong> <span class="docs-draft__more">The National Information Technology Agency (NITA) plans to make GGDS official guidance for government websites after independent accessibility testing.</span> <a href="${base}versions.html">What this means</a></p></div>
+<section class="docs-draft" aria-label="Draft status"><p class="ggds-container"><strong>This is a draft (version ${version}).</strong> <span class="docs-draft__more">The National Information Technology Agency (NITA) plans to make GGDS official guidance for government websites after independent accessibility testing.</span> <a href="${base}versions.html">What this means</a></p></section>
 ${header({ name: 'Ghana Government Design System', country: 'Design system for Government of Ghana websites', logo: '<span class="ggds-header__monogram" aria-hidden="true">GGDS</span>', nav: docsNav, current: docsNav.find((n) => n.label === current)?.href, navId: 'docs-nav', home: `${base}index.html`, search: `${base}search.html` })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}<div class="ggds-main ggds-container">
@@ -534,8 +534,9 @@ function examplePages(owner, dir, depthPrefix) {
   }).join('');
 }
 
-const cards = (list, href) => `<ul class="ggds-card-grid">${list.map((r) => `
-    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h3><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
+// level: the cards' heading level, one below the heading they sit under (2 straight under the page's h1).
+const cards = (list, href, level = 3) => `<ul class="ggds-card-grid">${list.map((r) => `
+    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h${level}><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
   </ul>`;
 
 for (const x of changelog) for (const slug of x.components) if (!components.some((c) => c.slug === slug)) throw new Error(`CHANGELOG.md tags an unknown component: "${slug}"`);
@@ -638,7 +639,7 @@ ${pager(near(patterns[i - 1]) ?? { label: 'All patterns', href: 'index.html' }, 
 writeFileSync(join(site, 'patterns', 'index.html'), shell({ title: 'Patterns', depth: 1, current: 'Patterns', body: `
 <h1>Patterns</h1>
 <p class="ggds-lead ggds-measure">Whole tasks people do on government websites, put together from GGDS components: what to do on each page, and why.</p>
-${cards(patterns, (p) => `${p.slug}.html`)}
+${cards(patterns, (p) => `${p.slug}.html`, 2)}
 ${ifExamples('<p class="ggds-measure">The <a href="../agencies/index.html">example sites</a> show these patterns in complete websites.</p>')}
 ${pager({ label: 'Components', href: '../components/index.html' }, EXAMPLES ? { label: 'Example sites', href: '../agencies/index.html' } : { label: 'Showcase', href: '../showcase/index.html' })}` }));
 

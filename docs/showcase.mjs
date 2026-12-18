@@ -948,7 +948,7 @@ export const SHOWCASES = [apply, pay, track, book, check, account, staff, jobs, 
 export function showcasePages(themes = []) {
   // Any template in any institution's theme: the picker loads the theme's stylesheet (showcase.js). Hidden without
   // JavaScript, when the page keeps its own colour.
-  const picker = themes.length ? `<div class="sc-themebar" data-sc-theme hidden>
+  const picker = themes.length ? `<section class="sc-themebar" aria-label="Example theme" data-sc-theme hidden>
   <div class="ggds-container sc-themebar__inner">
     <label class="sc-themebar__label" for="sc-theme">See it in a theme</label>
     <select class="ggds-select sc-themebar__select" id="sc-theme" name="theme">
@@ -956,7 +956,7 @@ export function showcasePages(themes = []) {
       ${themes.map((t) => `<option value="${esc(t.slug)}">${esc(t.shortName)}: ${esc(t.name)}</option>`).join('\n      ')}
     </select>
   </div>
-</div>` : '';
+</section>` : '';
   const out = [];
   for (const sc of SHOWCASES) {
     for (const p of sc.pages) {

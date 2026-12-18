@@ -80,8 +80,8 @@ const back = (href) => `<p><a class="ggds-with-icon" href="${href}">${ic('arrow-
 
 /** A date people read, marked up so machines can read it too: <time datetime="2026-11-10">10 November 2026</time>. */
 const when = (text) => { const iso = isoDate(text.replace(/&[a-z#0-9]+;/g, ' ')); return iso ? `<time datetime="${iso}">${text}</time>` : text; };
-/** A news item as a card. */
-const newsItem = (n) => `<li class="ggds-card"><p class="st-meta">${tag(n.type, TAG_KIND[n.type] ?? '')} ${when(n.date)}</p><h3 class="ggds-card__title"><a class="ggds-card__link" href="news-article.html">${n.title}</a></h3><p class="ggds-card__body">${n.summary}</p></li>`;
+/** A news item as a card. level: its heading's, one below the heading the list sits under. */
+const newsItem = (n, level = 3) => `<li class="ggds-card"><p class="st-meta">${tag(n.type, TAG_KIND[n.type] ?? '')} ${when(n.date)}</p><h${level} class="ggds-card__title"><a class="ggds-card__link" href="news-article.html">${n.title}</a></h${level}><p class="ggds-card__body">${n.summary}</p></li>`;
 const TAG_KIND = { Notice: 'info', Consultation: 'warning' };
 
 /** A list of cards, links or tasks with the ones whose page this website does not have left out. */
@@ -126,7 +126,7 @@ const PAGES = (s, has, c) => [
   </section>${has('news.html') && c.currentNews.length ? `
   <section class="st-section" aria-labelledby="news-h">
     <div class="st-section-head"><h2 id="news-h">News and notices</h2><a class="ggds-with-icon" href="news.html"><span>All news and notices</span>${ic('arrow-right')}</a></div>
-    <ul class="ggds-card-grid">${c.currentNews.slice(0, 3).map(newsItem).join('')}</ul>
+    <ul class="ggds-card-grid">${c.currentNews.slice(0, 3).map((n) => newsItem(n)).join('')}</ul>
   </section>` : ''}
 </div>`],
 
@@ -265,7 +265,7 @@ const PAGES = (s, has, c) => [
   ${crumbs([], 'News and notices')}
   <h1>News and notices</h1>
   <p class="ggds-lead ggds-measure">News, notices and consultations from ${s.name}.</p>${c.currentNews.length ? `
-  <ul class="ggds-card-grid">${c.currentNews.map(newsItem).join('')}</ul>` : `
+  <ul class="ggds-card-grid">${c.currentNews.map((n) => newsItem(n, 2)).join('')}</ul>` : `
   <p>There is no news now.</p>`}
   <p>Older news and notices are in the <a href="archive.html">archive</a>.</p>
 </div>`],
