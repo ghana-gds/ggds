@@ -55,6 +55,13 @@
   }
 }
 
+/* Focused elements scroll clear of the bar, as of the sticky header (WCAG 2.4.11). */
+@media (max-width: 47.99rem) {
+  html:has(.ggds-tab-bar) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (forced-colors: active) {
   .ggds-tab-bar__link[aria-current] {
     text-decoration: underline;

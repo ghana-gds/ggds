@@ -84,11 +84,12 @@
   border-bottom: 1px solid var(--ggds-color-border-strong);
 }
 
+/* Room for the focus ring, which the scrolling row would clip; the negative margin keeps its place. */
 .ggds-tab-links__list {
   display: flex;
   gap: var(--ggds-space-1);
-  margin: 0;
-  padding: 0;
+  margin: calc(-1 * var(--ggds-space-2));
+  padding: var(--ggds-space-2);
   overflow-x: auto;
   list-style: none;
 }
