@@ -554,7 +554,7 @@ ${sidenav(c.slug)}
   <h1>${esc(c.name)}</h1>
   <ul class="docs-badges">
     <li><a href="index.html#status"><strong class="ggds-tag ${tag}">${esc(c.status)}</strong></a></li>
-    <li><a href="#accessibility-tests"><strong class="ggds-tag ggds-tag--success">Automated accessibility tests: on every change</strong></a></li>
+    <li><a href="#accessibility-tests"><strong>Automated accessibility tests: on every change</strong></a></li>
     <li><a href="#accessibility-tests"><strong class="ggds-tag ${tests.done === MANUAL.length ? 'ggds-tag--success' : 'ggds-tag--warning'}">Checks by people: ${tests.done} of ${MANUAL.length} done</strong></a></li>
   </ul>
   ${withContents(`<div class="docs-guidance">${c.guidance}</div>

@@ -19,6 +19,19 @@
 - Every icon is redrawn on a 1.5 px line (was 2), so icons sit better beside 17 px text. Above 32 px the React `Icon` and Django `{% ggds_icon %}` thin the line (48 ÷ size) so it stays 2 px on screen: give them the size with `size={48}` or `size=48`. Icons inside text sit on the middle of the line. <!-- components: icon -->
 - New: 13 icons drawn for Ghanaian services: `ghana-card`, `mobile-money`, `digital-address`, `tro-tro`, `cocoa`, `ussd`, `health-insurance`, `district-assembly`, `pension`, `queue-ticket`, `official`, `sms-code` and `canoe`. And `moon`, for a dark mode switch. 157 icons in all.
 
+### Buttons, cards, notices, tags, tables, panels and summary lists
+
+- Buttons use the action colours, with an 8 px control radius and a 48 px default height. Quiet buttons lose their underline. `--warning` is deprecated: use `--danger`, which looks the same. <!-- components: button -->
+- New: six more button variants. `--danger-tonal` for removing one item from a list, `--neutral` grey for tools and secondary controls, `--small` (44 px) for toolbars and dense tables, `--large` (56 px) for a hero action, `--block` for full width, and `--icon`, a 44 px square for an icon-only button with an `aria-label`. Icons sit inside buttons at 20 px (16 px in a small button). <!-- components: button -->
+- New: busy and done buttons. Put `data-ggds-states` on the button with stacked `ggds-button__label` spans, and call `setButtonState(button, 'idle' | 'busy' | 'done')` from `@ggds/js`. Busy shows a spinner and keeps focus through `aria-disabled`, done shows a tick, and the shown label is announced in a polite live region. Disabled buttons use a muted fill and text, never opacity. <!-- components: button -->
+- Icon cards are redrawn without the tinted circle: a plain 24 px icon in the link colour above the title. New: an optional arrow after the title that appears on hover or focus, and an optional faint watermark of the icon in the card's corner. Both are decorative and hidden from screen readers, and the card works without them. On touch screens the arrow always shows and there is no watermark. <!-- components: card -->
+- Institution cards are flat: the 4 px rule in the institution's colour is gone, so a theme shows only in the institution header. The card keeps its logo, names, description and common tasks. <!-- components: card -->
+- Notices lose the thick edge bar: each type is a tint with an icon and a 16 px radius. New: `--neutral` for a note that is neither good nor bad news. <!-- components: notice -->
+- The confirmation panel is flat: a hairline and a surface instead of the green block, with a 32 px title, muted 20 px body text and a tabular reference number. The words carry the meaning, never the colour alone. <!-- components: panel -->
+- Tables are flat: hairlines between rows, more cell padding, and a muted 15 px bold header instead of the 2 px black rule. Numbers use tabular figures. Row actions are ordinary inline links. <!-- components: table -->
+- Tags are borderless pills: 28 px high, 13 px bold text on a tint (15 px inside running text). New: `--neutral`, the default for a state that is neither good nor bad, such as "Closed". <!-- components: tag -->
+- Summary list and table row actions are ordinary inline links at regular weight. Give each Change link hidden text naming what it changes. <!-- components: summary-list, table -->
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

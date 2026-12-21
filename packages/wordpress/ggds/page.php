@@ -25,7 +25,7 @@ while ( have_posts() ) :
 		?>
 		<ul class="ggds-card-grid">
 		<?php foreach ( $ggds_children as $ggds_child ) : ?>
-			<li class="ggds-card"><h2 class="ggds-card__title"><a class="ggds-card__link" href="<?php echo esc_url( get_permalink( $ggds_child ) ); ?>"><?php echo esc_html( get_the_title( $ggds_child ) ); ?></a></h2><?php if ( has_excerpt( $ggds_child ) ) : ?><p class="ggds-card__body"><?php echo esc_html( get_the_excerpt( $ggds_child ) ); ?></p><?php endif; ?></li>
+			<li class="ggds-card"><h3 class="ggds-card__title"><a class="ggds-card__link" href="<?php echo esc_url( get_permalink( $ggds_child ) ); ?>"><?php echo esc_html( get_the_title( $ggds_child ) ); ?></a></h3><?php if ( has_excerpt( $ggds_child ) ) : ?><p class="ggds-card__body"><?php echo esc_html( get_the_excerpt( $ggds_child ) ); ?></p><?php endif; ?></li>
 		<?php endforeach; ?>
 		</ul>
 		<?php
