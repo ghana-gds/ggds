@@ -155,6 +155,14 @@ def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str 
             "search_icon": icon("search", "ggds-hero__button-icon")}
 
 
+@register.inclusion_tag("ggds/components/search.html")
+def ggds_search(id: str = "q", action: str = "/search", name: str = "q", label: str = "", placeholder: str = "",
+                value: str = "", size: str = ""):
+    """A website search: a plain GET form that @ggds/js's initSearch() can give suggestions. size: "hero" or ""."""
+    return {"id": id, "action": action, "name": name, "label": label, "placeholder": placeholder, "value": value,
+            "size": size}
+
+
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
 def ggds_breadcrumbs(crumbs):
     """crumbs: the trail, home first. The last one is the current page and is not a link."""

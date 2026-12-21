@@ -21,4 +21,5 @@ export { Dialog, type DialogProps } from './Dialog.js';
 export { TimeoutWarning, type TimeoutWarningProps } from './TimeoutWarning.js';
 export { Page, type PageProps } from './Page.js';
 export { Feedback, type FeedbackProps } from './Feedback.js';
+export { Search, type SearchProps, type SearchSuggestion } from './Search.js';
 export { ToastProvider, useToast, type ToastProviderProps, type ToastFunction, type ToastAction, type ToastHandle, type ToastOptions, type ToastTone } from './Toast.js';

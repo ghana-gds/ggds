@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { COMPONENTS } from '../../packages/css/build.mjs';
 
 const src = new URL('../../packages/css/src/', import.meta.url);
 const base = readFileSync(new URL('base.css', src), 'utf8');
@@ -57,6 +58,14 @@ test('the mask paint rule paints with currentColor and survives forced colours',
 test('the deprecated button modifiers are still styled', () => {
   const selectors = components.flatMap(([, css]) => rules(css).map((r) => r.selector));
   assert.ok(selectors.some((s) => s.includes('.ggds-button--warning')), 'no rule for .ggds-button--warning');
+});
+
+test('the new component files exist and are in the build', () => {
+  const names = components.map(([file]) => file.replace(/\.css$/, ''));
+  for (const component of ['search', 'sheet', 'toast']) {
+    assert.ok(names.includes(component), `${component}.css is missing`);
+    assert.ok(COMPONENTS.includes(component), `${component} is not in COMPONENTS`);
+  }
 });
 
 test('the button sets its block size from the 44, 48 and 56 rule', () => {
