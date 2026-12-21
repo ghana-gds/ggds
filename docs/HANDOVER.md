@@ -63,7 +63,7 @@ What the tests guard:
 
 ## Release
 
-Set the same version in `packages/{tokens,icons,themes,css,js,astro,react,html}/package.json`,
+Set the same version in `packages/{tokens,icons,themes,css,js,astro,react,check,create,html}/package.json`,
 `packages/django/pyproject.toml` and `packages/django/src/ggds_django/__init__.py`, move the "Unreleased" changes
 in `CHANGELOG.md` under the new version, then push a tag such as `v0.1.2`. The release workflow tests the build,
 publishes the npm packages under `@ggds` with provenance and `ggds-django` to PyPI, and makes a GitHub release with

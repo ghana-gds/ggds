@@ -9,7 +9,7 @@ The styles for every part of GGDS, the Ghana Government Design System: page stru
 content. Plain CSS: it works with any website or framework, needs no JavaScript, and runs under a strict Content
 Security Policy.
 
-> **Draft, version 0.1.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
+> **Draft.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
 > change is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install

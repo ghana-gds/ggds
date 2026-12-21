@@ -9,7 +9,7 @@ The page parts of GGDS, the Ghana Government Design System, as [Astro](https://a
 `SkipLink`, `Banner`, `Header`, `Hero`, `Footer` and `TabBar`. They output the same HTML as the GGDS
 documentation.
 
-> **Draft, version 0.1.** Props may change before version 1.0; each change is listed in the
+> **Draft.** Props may change before version 1.0; each change is listed in the
 > [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
