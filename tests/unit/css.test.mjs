@@ -53,12 +53,13 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // phones and scenes that build as they rise on phones instead of pinning (about 0.5 KB gzipped), then to 102 KB for
   // the picture-book scene on phones (well under 0.5 KB gzipped), then to 106 KB for dark mode: every colour token
   // carries its dark value, and the base styles draw their mask icons from @ggds/icons (12.3 KB gzipped in all).
+  // then to 118 KB for the reworked buttons, cards, notices, tags and tables (13.4 KB gzipped in all).
   // Sites can load only the components they use.
-  assert.ok(css.length < 106_000, `ggds.css is ${css.length} bytes`);
+  assert.ok(css.length < 118_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 12_500, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 13_800, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {
@@ -69,11 +70,22 @@ test('the layout file is in the utilities layer and core.css declares every laye
 });
 
 // WCAG 2.2.2 (Pause, Stop, Hide): anything that moves on its own must stop within 5 seconds, or have a pause
-// button. GGDS has no pause buttons, so nothing may repeat for ever. (The browser tests also time it.)
+// button. GGDS has no pause buttons, so nothing may repeat for ever. (The browser tests also time it.) One exception:
+// the busy button's spinner, which turns only while people wait for something they started (a payment, an upload) and
+// cannot act meanwhile. WCAG counts that as essential: without it the page looks frozen. It stops under reduced motion.
+const SPINNER = /animation:\s*ggds-button-spin\s+\d+ms\s+linear\s+infinite;/;
+const loops = (name, css) => (name === 'components/button.css' ? css.replace(SPINNER, '') : css);
+test('the busy spinner is the only loop, and reduced motion stops it', () => {
+  const button = strip(sources.find(([name]) => name === 'components/button.css')[1]);
+  assert.match(button, SPINNER);
+  const reduced = button.slice(button.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\[data-state="busy"\]::before\s*\{\s*animation:\s*none;/);
+});
+
 test('no animation repeats for ever', async () => {
   const { homeCss } = await import('../../docs/home.mjs');
   const docs = [...readdirSync(new URL('../../docs/css/', import.meta.url)).map((f) => [`docs/css/${f}`, readFileSync(new URL(`../../docs/css/${f}`, import.meta.url), 'utf8')]),
     ...['examples.css', 'exit-bar.css', 'example-sites.css'].map((f) => [`docs/${f}`, readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8')]),
     ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
-  for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(strip(css), /\binfinite\b/, name);
+  for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(loops(name, strip(css)), /\binfinite\b/, name);
 });

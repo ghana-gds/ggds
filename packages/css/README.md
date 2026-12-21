@@ -24,7 +24,7 @@ release also lists a checksum and an `integrity` value for every file.
 
 ## Use
 
-Everything in one file (37 KB, 7 KB with gzip):
+Everything in one file (198 KB; minified, 21 KB with gzip):
 
 ```css
 @import "@ggds/css/ggds.css";

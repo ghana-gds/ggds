@@ -8,10 +8,12 @@ import { initDialog, initDialogOpener } from './dialog.js';
 import { initErrorSummary } from './error-summary.js';
 import { initMenu } from './menu.js';
 import { initPasswordInput } from './password-input.js';
+import { setButtonState, type ButtonState } from './button.js';
 import { initStackedTable } from './table.js';
 import { initTimeoutWarning } from './timeout-warning.js';
 
-export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initMenu, initPasswordInput, initStackedTable, initTimeoutWarning };
+export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initMenu, initPasswordInput, initStackedTable, initTimeoutWarning, setButtonState };
+export type { ButtonState };
 
 /** Enhance every GGDS component inside `root` (default: the whole document). Safe to call more than once. */
 export function initAll(root: ParentNode = document): void {

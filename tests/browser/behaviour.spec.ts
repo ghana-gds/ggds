@@ -23,6 +23,24 @@ test.describe('header menu on a narrow screen', () => {
   });
 });
 
+test('a button with an icon keeps its words and icon centred, on a single line and when they wrap', async ({ page }) => {
+  // .ggds-with-icon aligns an icon to the first line of text; on a button it must not pull the label to the top.
+  for (const path of ['/examples/icon/3-button.html', '/make-a-website.html']) {
+    await page.goto(path);
+    const buttons = page.locator('.ggds-button.ggds-with-icon');
+    expect(await buttons.count(), path).toBeGreaterThan(0);
+    for (const b of await buttons.all()) {
+      if (!(await b.isVisible())) continue;
+      const box = (await b.boundingBox())!;
+      for (const part of await b.locator(':scope > span, :scope > svg').all()) {
+        const p = (await part.boundingBox())!;
+        const offset = Math.abs(p.y + p.height / 2 - (box.y + box.height / 2));
+        expect(offset, `${path}: "${(await b.textContent())?.trim()}"`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
+
 test('error summary takes focus on load', async ({ page }) => {
   await page.goto('/examples/error-summary/1-form-with-errors.html');
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
