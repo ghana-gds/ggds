@@ -27,6 +27,8 @@
   "hero.searchLabel": "Search this website",
   "hero.search": "Search",
   "hero.tasks": "Common tasks:",
+  "steps.showAll": "Show all steps",
+  "steps.hideAll": "Hide all steps",
 
   "fileUpload.dropZone": "Drag files here or",
   "fileUpload.choose": "choose files",

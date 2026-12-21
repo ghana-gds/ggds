@@ -87,6 +87,7 @@ unbuilt sources are in `src/`.
 | `key-figures.css` | Key figures: the numbers that matter most on a page |
 | `timeline.css` | Timeline: what has happened and what happens next |
 | `steps.css` | Steps: a few numbered things to do |
+| `task-list.css` | Task list: a set of tasks with their status |
 | `disclosure.css` | Accordions and details |
 | `prose.css` | Rich text from a CMS |
 | `layout.css` | Layout: stacks, rows that wrap, grids, a side column, and spacing, text, surface and size classes, so a website needs no CSS framework |

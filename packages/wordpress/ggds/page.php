@@ -7,20 +7,16 @@
 
 defined( 'ABSPATH' ) || exit;
 get_header();
-?>
-<div class="ggds-main ggds-container">
-<?php
-echo ggds_breadcrumbs(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 while ( have_posts() ) :
 	the_post();
+	echo ggds_page_heading( get_the_title(), has_excerpt() ? (string) get_the_excerpt() : '', ggds_breadcrumbs() ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 	?>
-	<h1><?php the_title(); ?></h1>
-	<?php if ( has_excerpt() ) : ?>
-		<p class="ggds-lead ggds-measure"><?php echo esc_html( get_the_excerpt() ); ?></p>
-	<?php endif; ?>
-	<div class="ggds-prose"><?php the_content(); ?></div>
+<div class="ggds-main ggds-container">
 	<?php
 	$ggds_children = get_pages( array( 'parent' => get_the_ID(), 'sort_column' => 'menu_order,post_title' ) );
+	?>
+	<div class="ggds-prose"><?php the_content(); ?></div>
+	<?php
 	if ( $ggds_children ) :
 		?>
 		<ul class="ggds-card-grid">
@@ -31,8 +27,8 @@ while ( have_posts() ) :
 		<?php
 	endif;
 	get_template_part( 'parts/updated' );
-endwhile;
-?>
+	?>
 </div>
-<?php
+	<?php
+endwhile;
 get_footer();

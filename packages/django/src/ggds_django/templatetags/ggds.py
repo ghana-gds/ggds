@@ -436,14 +436,20 @@ def ggds_meter(value, max, min=0, text: str = ""):
 
 
 @register.inclusion_tag("ggds/components/steps.html")
-def ggds_steps(steps, urgent: bool = False, heading_level: int = 3):
-    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence)."""
-    return {"steps": [dict(s) for s in steps], "urgent": urgent, "h": heading_level}
+def ggds_steps(steps, urgent: bool = False, heading_level: int = 3, variant: str = "default"):
+    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence).
+    variant="guide": each step opens and closes; a step's "connector" ("and", "or") goes between it and the next, and
+    the next step's title starts with it for screen readers, which skip the drawn one."""
+    items = [dict(s) for s in steps]
+    for before, step in zip(items, items[1:]):
+        step["after"] = before.get("connector", "")
+    return {"steps": items, "urgent": urgent, "h": heading_level, "variant": variant}
 
 
 @register.inclusion_tag("ggds/components/page_heading.html")
 def ggds_page_heading(title: str, eyebrow: str = "", lede: str = "", danger: bool = False):
-    """The top of an inner page in the institution's colour; the title is the page's <h1>."""
+    """The top of an inner page, flat on the page with a hairline below; the title is the page's <h1>. eyebrow: the
+    service's name, only on a page inside a service. danger: a warning in force."""
     return {"title": title, "eyebrow": eyebrow, "lede": lede, "danger": danger}
 
 

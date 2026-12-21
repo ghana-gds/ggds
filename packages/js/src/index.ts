@@ -10,10 +10,12 @@ import { initFileUpload } from './file-upload.js';
 import { initMenu } from './menu.js';
 import { initPasswordInput } from './password-input.js';
 import { setButtonState, type ButtonState } from './button.js';
+import { initShowAll } from './show-all.js';
+import { initSteps } from './steps.js';
 import { initStackedTable } from './table.js';
 import { initTimeoutWarning } from './timeout-warning.js';
 
-export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initFileUpload, initMenu, initPasswordInput, initStackedTable, initTimeoutWarning, setButtonState };
+export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initFileUpload, initMenu, initPasswordInput, initShowAll, initStackedTable, initSteps, initTimeoutWarning, setButtonState };
 export type { ButtonState };
 
 /** Enhance every GGDS component inside `root` (default: the whole document). Safe to call more than once. */
@@ -28,4 +30,5 @@ export function initAll(root: ParentNode = document): void {
   root.querySelectorAll<HTMLDialogElement>('dialog.ggds-dialog').forEach(initDialog);
   root.querySelectorAll<HTMLElement>('[data-ggds-module="timeout-warning"]').forEach(initTimeoutWarning);
   root.querySelectorAll<HTMLTableElement>('table.ggds-table--stack').forEach(initStackedTable);
+  root.querySelectorAll<HTMLElement>('[data-ggds-steps], [data-ggds-show-all], .ggds-accordion').forEach(initShowAll);
 }

@@ -8,14 +8,23 @@
     ],
     [
       ".ggds-progress__label",
-      "The words: “Question 3 of 4”. A <label> for the bar."
+      "The words: “Step 2 of 4”. 15 px, muted. A <label> for the bar."
     ],
     [
       ".ggds-progress__bar",
-      "The bar: a native <progress> with value and max."
+      "The bar: a native <progress> with value and max. A 4 px track in the neutral tint with a fill in the action colour, pill ends. It can also be a <div role=\"progressbar\">."
+    ],
+    [
+      ".ggds-progress__fill",
+      "Optional: the fill of a drawn bar. Its width is --ggds-progress-value, set from your stylesheet; it moves to a new width in 200 ms, at an even speed."
     ]
   ],
-  "states": [],
+  "states": [
+    [
+      "prefers-reduced-motion",
+      "The fill changes at once."
+    ]
+  ],
   "astro": null,
   "django": "{% ggds_progress 3 4 %}",
   "tests": []
