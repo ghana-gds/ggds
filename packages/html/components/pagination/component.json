@@ -15,17 +15,29 @@
       "Previous, Next or a page number: at least 44px square."
     ],
     [
+      ".ggds-pagination__link--prev",
+      "Previous: a quiet small link with an arrow before it."
+    ],
+    [
+      ".ggds-pagination__link--next",
+      "Next: a quiet small link with an arrow after it."
+    ],
+    [
       ".ggds-pagination__ellipsis",
       "The \"…\" between page numbers that are left out."
+    ],
+    [
+      ".ggds-pagination__summary",
+      "\"Page 2 of 9\": shown instead of the numbers when the pagination is under 400 px wide."
     ]
   ],
   "states": [
     [
       "aria-current=\"page\" on .ggds-pagination__link",
-      "The current page: filled in the brand colour."
+      "The current page: secondary, not quiet."
     ]
   ],
-  "astro": null,
+  "astro": "<Pagination page={3} total={12} href={(n) => `?page=${n}`} />",
   "django": "{% ggds_pagination page_obj %}",
   "tests": [
     "pagination keeps the search"

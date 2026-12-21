@@ -14,7 +14,7 @@ export { Button, ButtonGroup, Breadcrumbs, Notice, Tag, Card, CardGrid, type But
 export { PageHeading, KeyFigures, Progress, Timeline, Meter, Steps, TaskList, type Task as TaskListItem, type TaskStatus, type PageHeadingProps, type KeyFigure, type ProgressProps, type Stage, type MeterProps, type Step } from './data.js';
 export { STRINGS, LANGUAGES, TRANSLATIONS, stringsFor, type GGDSStrings, type GGDSStringKey, type Language } from './strings.js';
 export { errorTitle, type StringsProp } from './util.js';
-export { BackLink, PhaseBanner, SideNav, Contents, LanguageSwitcher, CookieBanner, type BackLinkProps, type PhaseBannerProps, type SideNavProps, type SideNavItem, type ContentsProps, type LanguageSwitcherProps, type CookieBannerProps } from './navigation.js';
+export { BackLink, Pagination, TabLinks, PhaseBanner, SideNav, Contents, LanguageSwitcher, CookieBanner, type BackLinkProps, type PaginationProps, type TabLinksProps, type PhaseBannerProps, type SideNavProps, type SideNavItem, type ContentsProps, type LanguageSwitcherProps, type CookieBannerProps } from './navigation.js';
 export { CharacterCount, type CharacterCountProps } from './CharacterCount.js';
 export { PasswordInput, type PasswordInputProps } from './PasswordInput.js';
 export { Dialog, type DialogProps } from './Dialog.js';

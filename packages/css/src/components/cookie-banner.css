@@ -2,8 +2,17 @@
    of the page, before the skip link's target. Works without JavaScript: the buttons submit a form, and the server
    remembers the choice. A website that sets only essential cookies needs no banner. */
 .ggds-cookie-banner {
-  border-bottom: 4px solid var(--ggds-color-brand-700);
-  background: var(--ggds-color-surface-sunken);
+  border-top: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface-raised, var(--ggds-color-surface));
+}
+
+/* Pinned to the bottom of the screen instead of sitting at the top of the page. Only floating banners cast
+   a shadow. */
+.ggds-cookie-banner--floating {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--ggds-layer-sticky);
+  box-shadow: var(--ggds-elevation-2);
 }
 
 .ggds-cookie-banner__inner {
@@ -28,4 +37,8 @@
 
 .ggds-cookie-banner__actions .ggds-button {
   margin: 0;
+}
+
+.ggds-cookie-banner__actions a {
+  font-size: var(--ggds-font-size-sm);
 }

@@ -75,6 +75,19 @@
 - Panel text comes from `data-ggds-suggestions` (with `{count}`), `data-ggds-suggestions-label`, `data-ggds-recent-label` and `data-ggds-clear-recent`, which React, Astro and Django set from the strings system. A suggestion with an http or https `href` opens that page; other links are ignored, and one without an `href` fills the field and submits the search. <!-- components: search -->
 - `ggds-search--hero` caps the form at 640 px for a homepage. On phones the form keeps its Search button at full width, and the icon and the button stay at the inline start and end in right-to-left languages. <!-- components: search -->
 
+### Navigation
+
+- The back link's arrow is drawn in the CSS as a mask, so it flips in right-to-left text and nudges on hover; never draw the arrow yourself. New: `ggds-back-link--small`, 15 px with a 16 px arrow, for header chrome. <!-- components: back-link -->
+- Breadcrumbs use chevrons between steps instead of drawn arrows. On narrow phones only the parent step shows, as a back link; the full trail shows on wider screens. New: Astro `<Breadcrumbs>`. <!-- components: breadcrumbs -->
+- Pagination Previous and Next take `ggds-pagination__link--prev` and `--next`, with arrow masks before and after. The current page uses the secondary style, not a filled brand block. Where the pagination is under 400 px wide, the numbers hide and a "Page 2 of 9" summary shows instead (a container query, so it follows the component's width, not the screen's). New: Astro `<Pagination>`. <!-- components: pagination -->
+- Tab links are muted 15 px at rest and the current tab keeps a 2 px bar (was 4 px). On phones the row scrolls sideways with a fade at the end. New: Astro `<TabLinks>` and a Django `{% ggds_tab_links %}` tag. <!-- components: tab-links -->
+- Side navigation links are 15 px in the text colour, and the current page is marked by a 2 px bar at its inline start, with no tint. The contents list gains a hairline above it and marks the section on screen with `aria-current="location"`. <!-- components: side-navigation, contents-list -->
+- New: the language switcher opens from a button showing the current language with a globe and a chevron. Without JavaScript the button stays hidden and the list of links shows. <!-- components: language-switcher -->
+- New: `ggds-cookie-banner--floating`, which pins the banner to the bottom of the screen with a shadow; only a floating banner casts one. Accept and Reject are equal secondary buttons, and the link now reads "Cookie settings". <!-- components: cookie-banner -->
+- The phase banner loses its band: the phase word is a neutral pill, with no uppercase. <!-- components: phase-banner -->
+- The skip link looks like a primary button at the top inline start. Tab bar tabs are 56 px tall with a 24 px icon over a 13 px label, and the current tab is bold in the primary colour. <!-- components: skip-link, tab-bar -->
+- The header script is now `initHeader`: sticky scrolled state, header search panel, one-open mega menu on wide screens, a Menu tray with drill-down on phones, and language and account popovers. `initMenu` stays as a wrapper, so existing imports keep working.
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

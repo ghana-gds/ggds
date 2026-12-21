@@ -64,6 +64,8 @@ unbuilt sources are in `src/`.
 | Component file | Parts |
 |---|---|
 | `banner.css` | Government website banner |
+| `cookie-banner.css` | Cookie banner |
+| `phase-banner.css` | Phase banner: Beta or Draft beside the service name |
 | `skip-link.css` | Skip link |
 | `header.css` | Header, with the phone menu |
 | `hero.css` | Homepage hero |

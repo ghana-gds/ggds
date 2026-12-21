@@ -5,6 +5,10 @@
     [
       ".ggds-back-link",
       "A link to the previous page of a task, with an arrow drawn before it."
+    ],
+    [
+      ".ggds-back-link--small",
+      "Smaller, for header chrome: 15px with a 16px arrow."
     ]
   ],
   "states": [],

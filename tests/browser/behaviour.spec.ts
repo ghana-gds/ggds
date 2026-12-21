@@ -449,7 +449,11 @@ test.describe('ggds-django example site', () => {
 
   test('pagination keeps the search', async ({ page }) => {
     await page.goto('/django/search.html');
-    await expect(page.getByRole('navigation', { name: 'Pages of results' }).getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 1024, height: 800 });
+    const pages = page.getByRole('navigation', { name: 'Pages of results' });
+    await expect(pages.getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(pages.getByRole('link', { name: /Next/ })).toHaveAttribute('href', /q=licence/);
   });
 });
 
@@ -531,6 +535,8 @@ test('the language switcher names each language in its own language', async ({ p
     await expect(link).toHaveAttribute('hreflang', code);
   }
   await expect(page.locator('[aria-current="true"]')).toHaveText('English');
+  await page.locator('.ggds-language-switcher__button').click();
+  await expect(links.first()).toBeVisible();
   for (const box of await Promise.all((await links.all()).map((l) => l.boundingBox()))) expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
 

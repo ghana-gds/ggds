@@ -194,8 +194,19 @@ def ggds_pagination(context, page_obj, label: str = "", param: str = "page"):
             pages.append({"gap": True})
         pages.append({"number": n, "href": href(n), "current": n == number, "label": _text("pagination.page", number=n)})
     return {"show": count > 1, "label": label or _text("pagination.label"), "pages": pages,
+            "summary": _text("pagination.summary", page=number, total=count),
             "previous": href(number - 1) if page_obj.has_previous() else "",
             "next": href(number + 1) if page_obj.has_next() else ""}
+
+
+@register.inclusion_tag("ggds/components/tab_links.html")
+def ggds_tab_links(items, current: str = "", label: str = ""):
+    """Links that look like tabs, for moving between views of the same section. current: the current tab's href."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "label": label}
 
 
 @register.inclusion_tag("ggds/components/footer.html")
@@ -464,9 +475,9 @@ def ggds_page_heading(title: str, eyebrow: str = "", lede: str = "", danger: boo
 # --- Back link, phase banner, side navigation, contents list, language switcher and cookie banner ---------------
 
 @register.inclusion_tag("ggds/components/back_link.html")
-def ggds_back_link(href: str, label: str = ""):
-    """A link to the previous page of a task. label: only if "Back" would be unclear."""
-    return {"href": href, "label": label or _text("backLink.label")}
+def ggds_back_link(href: str, label: str = "", small: bool = False):
+    """A link to the previous page of a task. label: only if "Back" would be unclear. small: header chrome."""
+    return {"href": href, "label": label or _text("backLink.label"), "small": small}
 
 
 @register.inclusion_tag("ggds/components/phase_banner.html")
@@ -496,16 +507,21 @@ def ggds_side_nav(context, items, current: str | None = None, label: str = ""):
 
 
 @register.inclusion_tag("ggds/components/contents.html")
-def ggds_contents(items, title: str = "", id: str = "contents-title"):
-    """"On this page": links to the page's own headings (href "#heading-id"), in order."""
-    return {"items": _links(items), "title": title or _text("contents.title"), "id": id}
+def ggds_contents(items, title: str = "", id: str = "contents-title", current: str = ""):
+    """"On this page": links to the page's own headings (href "#heading-id"), in order. current: the "#id" on screen."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "title": title or _text("contents.title"), "id": id}
 
 
 @register.inclusion_tag("ggds/components/language_switcher.html", takes_context=True)
-def ggds_language_switcher(context, links=None, current: str = "", label: str = ""):
+def ggds_language_switcher(context, links=None, current: str = "", label: str = "", list_id: str = "ggds-language-list"):
     """The same page in each language. links: {"code", "href"} for each; by default every language in
     settings.LANGUAGES, linked with django.urls.translate_url (for sites that use i18n_patterns). Each is named in its
-    own language from GGDS's list, or by Django's name for a language GGDS does not list."""
+    own language from GGDS's list, or by Django's name for a language GGDS does not list. Without JavaScript the list
+    shows; @ggds/js turns it into a disclosure under a button with the current language."""
     from django.conf import settings
     from django.urls import translate_url
 
@@ -520,7 +536,10 @@ def ggds_language_switcher(context, links=None, current: str = "", label: str = 
         code = link["code"]
         languages.append({"code": code, "href": link["href"], "own": link.get("own") or own.get(code) or str(link.get("name", code)),
                           "current": code == active or code == active.split("-")[0]})
-    return {"languages": languages, "label": label or _text("languageSwitcher.label")}
+    shown = next((l for l in languages if l["current"]), languages[0] if languages else {"own": active})
+    return {"languages": languages, "label": label or _text("languageSwitcher.label"), "list_id": list_id,
+            "current_own": shown["own"], "globe_svg": icon("globe", "ggds-language-switcher__icon"),
+            "chevron_svg": icon("chevron-down", "ggds-language-switcher__icon")}
 
 
 @register.inclusion_tag("ggds/components/cookie_banner.html", takes_context=True)

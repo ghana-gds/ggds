@@ -58,6 +58,7 @@
   "pagination.next": "Suivante",
   "pagination.hiddenPage": " page",
   "pagination.page": "Page {number}",
+  "pagination.summary": "Page {page} sur {total}",
 
   "footer.enquiries": "Renseignements : {phone}",
   "footer.contactMore": "Toutes les coordonnées et tous les bureaux",
@@ -111,7 +112,7 @@
   "cookieBanner.analytics": "Nous aimerions aussi utiliser des cookies de mesure d’audience pour comprendre comment vous utilisez le site, afin de l’améliorer.",
   "cookieBanner.accept": "Accepter les cookies de mesure d’audience",
   "cookieBanner.reject": "Refuser les cookies de mesure d’audience",
-  "cookieBanner.view": "Voir les cookies",
+  "cookieBanner.view": "Paramètres des cookies",
   "cookieBanner.accepted": "Vous avez accepté les cookies de mesure d’audience.",
   "cookieBanner.rejected": "Vous avez refusé les cookies de mesure d’audience.",
   "cookieBanner.change": "Vous pouvez {change} à tout moment.",

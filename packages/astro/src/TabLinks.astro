@@ -1,0 +1,10 @@
+---
+/** GGDS tab links: links that look like tabs, for moving between views of the same section. Each tab links to its own page. */
+interface Props { items: { label: string; href: string }[]; current?: string | undefined; label?: string | undefined }
+const { items, current, label } = Astro.props;
+---
+<nav class="ggds-tab-links" aria-label={label}>
+  <ul class="ggds-tab-links__list">
+    {items.map((i) => <li><a class="ggds-tab-links__link" href={i.href} aria-current={i.href === current ? 'page' : undefined}>{i.label}</a></li>)}
+  </ul>
+</nav>

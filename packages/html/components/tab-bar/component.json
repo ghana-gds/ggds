@@ -12,7 +12,7 @@
     ],
     [
       ".ggds-tab-bar__link",
-      "A tab: icon above its label, at least 44px tall."
+      "A tab: a 24px icon above a 13px label, 56px tall plus the safe-area inset."
     ],
     [
       ".ggds-tab-bar__icon",
@@ -22,7 +22,7 @@
   "states": [
     [
       "aria-current=\"page\" on .ggds-tab-bar__link",
-      "The section the visitor is in."
+      "The section the visitor is in, in the primary colour."
     ]
   ],
   "astro": "<TabBar tabs={[\n  { label: 'Home', href: '/', icon: 'home' },\n  { label: 'Services', href: '/services/', icon: 'services' },\n  { label: 'Search', href: '/search/', icon: 'search' },\n]} />",

@@ -58,12 +58,13 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // then to 144 KB for the flat key figures, meter, progress, steps, task list and timeline, and the step-by-step guide (15.4 KB gzipped in all).
   // then to 156 KB for dialogs with a close button and closing motion, the sheet, toasts and the reworked disclosures (16.4 KB gzipped in all).
   // then to 160 KB for the search form with suggestions and recent searches (17.0 KB gzipped in all).
+  // then to 168 KB for quieter navigation, the floating cookie banner and the header script (17.7 KB gzipped in all).
   // Sites can load only the components they use.
-  assert.ok(css.length < 160_000, `ggds.css is ${css.length} bytes`);
+  assert.ok(css.length < 168_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 17_400, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 18_100, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {
