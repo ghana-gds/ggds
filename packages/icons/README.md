@@ -12,7 +12,7 @@ farming, fisheries, energy and transport.
 
 Each icon is about 90 bytes. Import only the ones you use and your bundler leaves out the rest.
 
-> **Draft, version 0.2.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
+> **Draft.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
 > is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install

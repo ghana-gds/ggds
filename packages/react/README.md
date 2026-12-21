@@ -11,7 +11,7 @@ form fields with their labels, hints and errors wired up for screen readers, and
 Each component renders exactly the HTML the GGDS documentation tests, so a React page meets the same accessibility
 checks. GGDS's tests compare the two, element by element, on every change.
 
-> **Draft, version 0.2.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
+> **Draft.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
 > is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
