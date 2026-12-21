@@ -32,6 +32,24 @@ test('error summary takes focus on load', async ({ page }) => {
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
 });
 
+test('an error summary link with a % in it still reaches its field', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/examples/error-summary/1-form-with-errors.html');
+  // An id with a % in it, linked as it is written: the link's hash is not valid percent-encoding.
+  await page.evaluate(() => {
+    const field = document.createElement('div');
+    field.innerHTML = '<label class="ggds-label" for="rate%">Rate</label><input class="ggds-input" id="rate%" name="rate">';
+    document.querySelector('form')!.append(field);
+    const item = document.createElement('li');
+    item.innerHTML = '<a href="#rate%">Enter the rate</a>';
+    document.querySelector('.ggds-error-summary ul')!.append(item);
+  });
+  await page.locator('.ggds-error-summary').getByRole('link', { name: 'Enter the rate' }).click();
+  await expect(page.locator('[id="rate%"]')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
 
@@ -770,6 +788,30 @@ test.describe('on a phone', () => {
     await expect(row.locator('td').first()).toHaveAttribute('data-label', 'Result');
     await expect(row.locator('th')).toHaveAttribute('role', 'rowheader');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('a stacked table with a cell that spans rows still names each cell after its own column', async ({ page }) => {
+    await page.goto('/examples/table/2-stacked-table.html');
+    await page.evaluate(async () => {
+      const table = document.createElement('table');
+      table.className = 'ggds-table ggds-table--stack';
+      table.id = 'offices';
+      table.innerHTML = `<thead><tr><th scope="col">Region</th><th scope="col">Office</th><th scope="col">Phone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" rowspan="2">Greater Accra</th><td>Accra</td><td rowspan="2">030 000 0000</td></tr>
+          <tr><td>Tema</td></tr>
+          <tr><th scope="row">Ashanti</th><td>Kumasi</td><td>030 000 0001</td></tr>
+        </tbody>`;
+      document.querySelector('main')!.append(table);
+      const ggds: { initAll: () => void } = await import(new URL('../../assets/js/index.js', location.href).href);
+      ggds.initAll();
+    });
+    const label = (text: string) => page.locator('#offices td', { hasText: text });
+    await expect(page.locator('#offices')).toHaveAttribute('data-ggds-stacked', '');
+    await expect(label('Accra').first()).toHaveAttribute('data-label', 'Office');
+    await expect(label('Tema')).toHaveAttribute('data-label', 'Office');
+    await expect(label('Kumasi')).toHaveAttribute('data-label', 'Office');
+    await expect(label('030 000 0001')).toHaveAttribute('data-label', 'Phone');
   });
 
   test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
