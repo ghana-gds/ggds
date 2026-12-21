@@ -1,4 +1,4 @@
-<!-- title: States: empty, answered, focus and error; layout: main; height: 560; states: true -->
+<!-- title: States: empty, answered, focus, error and disabled; layout: main; height: 640; states: true -->
 <div class="ggds-field">
   <label class="ggds-label" for="state-empty">Empty</label>
   <input class="ggds-input ggds-input--width-medium" id="state-empty" name="stateEmpty" type="text">
@@ -15,4 +15,8 @@
   <label class="ggds-label" for="state-error">Error</label>
   <p class="ggds-error-message" id="state-error-message"><span class="ggds-visually-hidden">Error:</span> Enter your full name</p>
   <input class="ggds-input ggds-input--width-medium" id="state-error" name="stateError" type="text" aria-invalid="true" aria-describedby="state-error-message">
+</div>
+<div class="ggds-field">
+  <label class="ggds-label" for="state-disabled">Disabled</label>
+  <input class="ggds-input ggds-input--width-medium" id="state-disabled" name="stateDisabled" type="text" value="BOP-2027-004512" disabled>
 </div>

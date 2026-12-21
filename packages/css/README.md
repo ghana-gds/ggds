@@ -73,6 +73,7 @@ unbuilt sources are in `src/`.
 | `navigation.css` | Breadcrumbs, pagination, tab links |
 | `button.css` | Buttons |
 | `field.css` | Labels, hints, error messages, text inputs, textareas, selects, file upload, radios and checkboxes |
+| `password-input.css` | Password input with its Show button |
 | `date-input.css` | Date input: day, month and year |
 | `progress.css` | Progress through a task: "Question 3 of 4" |
 | `summary-list.css` | Summary list, for check answers pages and records |

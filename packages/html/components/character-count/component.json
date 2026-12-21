@@ -12,7 +12,7 @@
     ],
     [
       ".ggds-character-count__status--over",
-      "Added by the script when there are too many characters."
+      "Added by the script when there are too many characters: the count turns to the danger colour."
     ],
     [
       ".ggds-character-count__textarea--over",

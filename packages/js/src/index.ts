@@ -6,13 +6,14 @@
 import { initCharacterCount } from './character-count.js';
 import { initDialog, initDialogOpener } from './dialog.js';
 import { initErrorSummary } from './error-summary.js';
+import { initFileUpload } from './file-upload.js';
 import { initMenu } from './menu.js';
 import { initPasswordInput } from './password-input.js';
 import { setButtonState, type ButtonState } from './button.js';
 import { initStackedTable } from './table.js';
 import { initTimeoutWarning } from './timeout-warning.js';
 
-export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initMenu, initPasswordInput, initStackedTable, initTimeoutWarning, setButtonState };
+export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initFileUpload, initMenu, initPasswordInput, initStackedTable, initTimeoutWarning, setButtonState };
 export type { ButtonState };
 
 /** Enhance every GGDS component inside `root` (default: the whole document). Safe to call more than once. */
@@ -22,6 +23,7 @@ export function initAll(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-ggds-module="error-summary"]').forEach(initErrorSummary);
   root.querySelectorAll<HTMLElement>('[data-ggds-module="character-count"]').forEach(initCharacterCount);
   root.querySelectorAll<HTMLElement>('[data-ggds-module="password-input"]').forEach(initPasswordInput);
+  root.querySelectorAll<HTMLElement>('[data-ggds-module="file-upload"]').forEach(initFileUpload);
   root.querySelectorAll<HTMLElement>('[data-ggds-dialog]').forEach(initDialogOpener);
   root.querySelectorAll<HTMLDialogElement>('dialog.ggds-dialog').forEach(initDialog);
   root.querySelectorAll<HTMLElement>('[data-ggds-module="timeout-warning"]').forEach(initTimeoutWarning);

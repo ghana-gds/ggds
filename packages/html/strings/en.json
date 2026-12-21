@@ -28,6 +28,16 @@
   "hero.search": "Search",
   "hero.tasks": "Common tasks:",
 
+  "fileUpload.dropZone": "Drag files here or",
+  "fileUpload.choose": "choose files",
+  "fileUpload.wrongType": "{name} is not a file we can use. Choose {accept}.",
+  "fileUpload.tooLarge": "{name} is too large. The largest is {max}.",
+  "fileUpload.progress": "Upload progress for {name}",
+  "fileUpload.remove": "Remove",
+  "fileUpload.removeFile": "Remove {name}",
+  "fileUpload.chosen": "Chosen: {names}",
+  "fileUpload.removed": "{name} removed",
+
   "breadcrumbs.label": "Breadcrumb",
 
   "pagination.label": "Pages",
