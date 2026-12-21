@@ -136,7 +136,7 @@ test.describe('documentation features', () => {
     expect(all).toBeGreaterThanOrEqual(140);
     await page.getByLabel('Find an icon').fill('ghana card');
     await expect(page.locator('.docs-icons__item:visible')).toHaveCount(1);
-    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('id-card');
+    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('ghana-card');
     await expect(page.getByRole('status')).toHaveText('1 icon found');
     await expect(page.getByRole('heading', { name: 'Navigation' })).toBeHidden();
     await page.getByLabel('Find an icon').fill('');
@@ -167,7 +167,8 @@ test.describe('documentation features', () => {
     });
     expect(box.w).toBeGreaterThan(10);
     expect(box.stroke).not.toBe('none');
-    expect(box.width).toBe('2px');
+    // Icons are drawn at stroke 1.5 on the 24 grid, which renders 2 px at the xl size (32 px).
+    expect(box.width).toBe('1.5px');
   });
 
   test('the homepage loom: decoration only, its threads meet the loom\'s without a seam, and the cloth flows only as people scroll', async ({ page }) => {

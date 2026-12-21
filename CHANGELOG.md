@@ -14,6 +14,11 @@
 - Quotes and tables in `ggds-prose` are flat: a hairline instead of a 4 px bar and a heavy border. <!-- components: prose -->
 - The layout classes use logical properties, so they follow the writing direction, and there is a new `ggds-gap-24`. <!-- components: layout -->
 
+### Icons
+
+- Every icon is redrawn on a 1.5 px line (was 2), so icons sit better beside 17 px text. Above 32 px the React `Icon` and Django `{% ggds_icon %}` thin the line (48 ÷ size) so it stays 2 px on screen: give them the size with `size={48}` or `size=48`. Icons inside text sit on the middle of the line. <!-- components: icon -->
+- New: 13 icons drawn for Ghanaian services: `ghana-card`, `mobile-money`, `digital-address`, `tro-tro`, `cocoa`, `ussd`, `health-insurance`, `district-assembly`, `pension`, `queue-ticket`, `official`, `sms-code` and `canoe`. And `moon`, for a dark mode switch. 157 icons in all.
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

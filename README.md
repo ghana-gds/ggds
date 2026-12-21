@@ -178,7 +178,7 @@ Every claim here is checked automatically on every change:
 | [`@ggds/js`](packages/js) | The small optional script: phone menu, error summary, character count, password Show button, dialogs and timeout warning |
 | [`@ggds/themes`](packages/themes) | The ready-made institution themes |
 | [`@ggds/tokens`](packages/tokens) | The design tokens as CSS custom properties and W3C JSON, and the colour rule |
-| [`@ggds/icons`](packages/icons) | 143 line icons for government services: SVG files, a sprite, JavaScript and JSON |
+| [`@ggds/icons`](packages/icons) | 157 line icons for government services: SVG files, a sprite, JavaScript and JSON |
 | [`@ggds/react`](packages/react) | Page parts and form fields as React components, for React and Next.js |
 | [`@ggds/astro`](packages/astro) | The page parts as Astro components |
 | [`@ggds/check`](packages/check) | `npx @ggds/check <address or folder>`: what a government website still needs (page parts, content, links, accessibility, security headers, email domain, speed), each rule with its source and its Volume III clause; `--evidence` writes the website review form |

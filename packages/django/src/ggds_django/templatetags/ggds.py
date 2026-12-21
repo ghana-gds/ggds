@@ -79,8 +79,8 @@ def ggds_text(key: str, **values):
 
 
 @register.simple_tag
-def ggds_icon(name: str, cls: str = "ggds-icon"):
-    return icon(name, cls)
+def ggds_icon(name: str, cls: str = "ggds-icon", size: int = 20):
+    return icon(name, cls, size)
 
 
 @register.simple_tag
