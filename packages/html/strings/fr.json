@@ -39,6 +39,8 @@
   "fileUpload.removeFile": "Retirer {name}",
   "fileUpload.chosen": "Fichiers choisis : {names}",
   "fileUpload.removed": "{name} retiré",
+  "dialog.close": "Fermer",
+  "toast.close": "Fermer",
 
   "breadcrumbs.label": "Fil d’Ariane",
 

@@ -17,8 +17,8 @@ const report = reportHref ? `${reportHref}${reportHref.includes('?') ? '&' : '?'
         <input type="hidden" name="page" value={page}>
         <h2 class="ggds-feedback__title" id="ggds-feedback-title">{s['feedback.question']}</h2>
         <div class="ggds-feedback__answers">
-          <button class="ggds-button ggds-button--secondary ggds-feedback__answer" type="submit" name="helpful" value="yes">{s['feedback.yes']} <span class="ggds-visually-hidden">{s['feedback.yesHidden']}</span></button>
-          <button class="ggds-button ggds-button--secondary ggds-feedback__answer" type="submit" name="helpful" value="no">{s['feedback.no']} <span class="ggds-visually-hidden">{s['feedback.noHidden']}</span></button>
+          <button class="ggds-button ggds-button--secondary ggds-button--small ggds-feedback__answer" type="submit" name="helpful" value="yes">{s['feedback.yes']} <span class="ggds-visually-hidden">{s['feedback.yesHidden']}</span></button>
+          <button class="ggds-button ggds-button--secondary ggds-button--small ggds-feedback__answer" type="submit" name="helpful" value="no">{s['feedback.no']} <span class="ggds-visually-hidden">{s['feedback.noHidden']}</span></button>
         </div>
       </form>}
   {report && <p class="ggds-feedback__report"><a href={report}>{s['feedback.report']}</a></p>}

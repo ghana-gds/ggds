@@ -82,14 +82,20 @@ unbuilt sources are in `src/`.
 | `card.css` | Cards and card grids |
 | `notice.css` | Notices |
 | `tag.css` | Tags |
+| `icon.css` | Inline icons |
 | `table.css` | Tables |
 | `meter.css` | Meter: an amount drawn as a bar, such as in a table |
 | `key-figures.css` | Key figures: the numbers that matter most on a page |
 | `timeline.css` | Timeline: what has happened and what happens next |
 | `steps.css` | Steps: a few numbered things to do |
 | `task-list.css` | Task list: a set of tasks with their status |
+| `dialog.css` | Dialogs and the timeout warning |
 | `disclosure.css` | Accordions and details |
+| `sheet.css` | Bottom sheet: a dialog that comes from the bottom edge on phones |
+| `toast.css` | Toast messages |
 | `prose.css` | Rich text from a CMS |
+| `feedback.css` | "Was this useful?" feedback |
+| `motion.css` | Scroll effects: reveal, stagger, parallax, draw and scenes |
 | `layout.css` | Layout: stacks, rows that wrap, grids, a side column, and spacing, text, surface and size classes, so a website needs no CSS framework |
 
 ## Only the components a site uses
