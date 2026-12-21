@@ -1,31 +1,54 @@
 {
   "css": "disclosure",
-  "javascript": null,
+  "javascript": "Optional, for the button pattern. Native <details> needs none; with a button, site JavaScript updates aria-expanded and aria-hidden; Show all sections also updates every section and its own expanded state.",
   "classes": [
     [
       ".ggds-disclosure",
-      "One section that opens and closes: a <details> element."
+      "One section that opens and closes."
+    ],
+    [
+      ".ggds-disclosure--small",
+      "Add to ggds-disclosure for 15-pixel toggle text and a 16-pixel chevron."
     ],
     [
       ".ggds-disclosure__summary",
-      "The heading people click, with an arrow."
+      "The native details summary, supported with the same disclosure styling."
     ],
     [
       ".ggds-disclosure__content",
-      "What shows when it is open."
+      "The content shown when the disclosure is open."
     ],
     [
       ".ggds-accordion",
-      "Several disclosures as one list, with lines between them."
+      "A group of <details class=\"ggds-disclosure\"> with an optional Show all button (.ggds-accordion__show-all, shipped hidden, shown by @ggds/js)."
+    ],
+    [
+      ".ggds-accordion__show-all",
+      "A quiet small button; its visible label switches between Show and Hide all sections."
+    ],
+    [
+      ".ggds-accordion__show-all-show",
+      "The Show all sections label, visible when not every section is open."
+    ],
+    [
+      ".ggds-accordion__show-all-hide",
+      "The Hide all sections label, visible when every section is open."
     ]
   ],
   "states": [
     [
+      "[aria-expanded=\"true\"]",
+      "Open: the content shows, the disclosure chevron turns 90 degrees and an accordion chevron turns 180 degrees."
+    ],
+    [
       "[open]",
-      "Open: the content shows and the arrow points up."
+      "Native details is open, with the same chevron and content styling."
     ]
   ],
   "astro": null,
   "django": null,
-  "tests": []
+  "tests": [
+    "the accordion's sections open on their own, and Show all sections opens every one and flips its label",
+    "native details keeps working without JavaScript"
+  ]
 }

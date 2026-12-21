@@ -557,11 +557,13 @@ def ggds_task_list(tasks, summary: bool = True, id_prefix: str = "task"):
 
 
 @register.inclusion_tag("ggds/components/dialog.html", takes_context=True)
-def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False):
+def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False,
+                sheet: bool = False):
     """A dialog that confirms an action: its form posts to action, which is also where the opener links without
-    JavaScript. Open it with a link that has data-ggds-dialog="<id>"."""
+    JavaScript. Open it with a link that has data-ggds-dialog="<id>". sheet: a bottom sheet on phones."""
     return {"id": id, "title": title, "body": body, "action": action, "confirm": confirm,
-            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "csrf_token": context.get("csrf_token")}
+            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "sheet": sheet,
+            "csrf_token": context.get("csrf_token")}
 
 
 @register.inclusion_tag("ggds/components/timeout_warning.html")

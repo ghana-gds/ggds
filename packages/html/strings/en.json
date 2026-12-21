@@ -39,6 +39,8 @@
   "fileUpload.removeFile": "Remove {name}",
   "fileUpload.chosen": "Chosen: {names}",
   "fileUpload.removed": "{name} removed",
+  "dialog.close": "Close",
+  "toast.close": "Close",
 
   "breadcrumbs.label": "Breadcrumb",
 

@@ -800,6 +800,258 @@ test.describe('the documentation\'s phone menu', () => {
   });
 });
 
+test.describe('dialog close behaviour', () => {
+  test('dialog: the link opens it, Escape, Close and Cancel close it, and focus goes back to the link', async ({ page }) => {
+    await page.goto('/examples/dialog/1-confirm.html');
+    const opener = page.getByRole('link', { name: 'Delete draft' });
+    const dialog = page.getByRole('dialog', { name: 'Delete this draft?' });
+    const close = page.getByRole('button', { name: 'Close' });
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('dialog: close waits for the tray transition and reduced motion closes immediately', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/dialog/1-confirm.html');
+    const opener = page.getByRole('link', { name: 'Delete draft' });
+    const dialog = page.getByRole('dialog', { name: 'Delete this draft?' });
+    // A closed <dialog> leaves the accessibility tree, so after closing starts it is located by its id.
+    const tray = page.locator('#delete-draft');
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(tray).toHaveClass(/ggds-dialog--closing/);
+    await expect(tray).toBeVisible();
+    await page.clock.runFor(400);
+    await expect(tray).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await opener.click();
+    await expect(tray).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(tray).toBeHidden();
+    await expect(tray).not.toHaveClass(/ggds-dialog--closing/);
+  });
+});
+
+test.describe('disclosure', () => {
+  test(`the accordion's sections open on their own, and Show all sections opens every one and flips its label`, async ({ page }) => {
+    await page.goto('/examples/disclosure/1-accordion.html');
+    const showAll = page.getByRole('button', { name: 'Show all sections' });
+    await expect(showAll).toBeVisible();
+    await expect(showAll).toHaveAttribute('aria-expanded', 'false');
+    const sections = page.locator('details.ggds-disclosure');
+    await expect(sections).toHaveCount(3);
+    await expect(sections.nth(0)).toHaveAttribute('open', '');
+    await expect(sections.nth(1)).not.toHaveAttribute('open', '');
+    await expect(sections.nth(2)).not.toHaveAttribute('open', '');
+
+    const secondContent = sections.nth(1).locator('.ggds-disclosure__content');
+    await expect(secondContent).toBeHidden();
+    await sections.nth(1).locator('.ggds-disclosure__summary').click();
+    await expect(secondContent).toBeVisible();
+
+    await showAll.click();
+    for (const section of [sections.nth(0), sections.nth(1), sections.nth(2)]) {
+      await expect(section).toHaveAttribute('open', '');
+    }
+    const hideAll = page.getByRole('button', { name: 'Hide all sections' });
+    await expect(hideAll).toHaveAttribute('aria-expanded', 'true');
+
+    await hideAll.click();
+    for (const section of [sections.nth(0), sections.nth(1), sections.nth(2)]) {
+      await expect(section).not.toHaveAttribute('open', '');
+    }
+
+    await page.goto('/examples/disclosure/2-states.html');
+    const singles = page.locator('details.ggds-disclosure');
+    await expect(singles).toHaveCount(2);
+    await expect(singles.nth(0)).not.toHaveAttribute('open', '');
+    await expect(singles.nth(0).locator('.ggds-disclosure__content')).toBeHidden();
+    await expect(singles.nth(1)).toHaveAttribute('open', '');
+    await expect(singles.nth(1).locator('.ggds-disclosure__content')).toBeVisible();
+  });
+});
+
+test.describe('accordion without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('native details keeps working without JavaScript', async ({ page }) => {
+    await page.goto('/examples/disclosure/1-accordion.html');
+    const bodies = page.locator('.ggds-disclosure__content');
+    await expect(bodies.nth(1)).toBeHidden();
+    await page.locator('.ggds-disclosure__summary').nth(1).click();
+    await expect(bodies.nth(1)).toBeVisible();
+    await expect(page.locator('.ggds-accordion__show-all')).toBeHidden();
+  });
+});
+
+test.describe('sheet', () => {
+  test('sheet uses the dialog keyboard behaviour and returns focus to its trigger', async ({ page }) => {
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    const trigger = page.getByRole('link', { name: 'Choose how to pay' });
+    const sheet = page.getByRole('dialog', { name: 'How do you want to pay?' });
+
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('the bottom-edge layout applies only below the tablet breakpoint', async ({ page }) => {
+    const bottom = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    await page.getByRole('link', { name: 'Choose how to pay' }).click();
+    await expect(page.locator('.ggds-dialog--sheet')).toBeVisible();
+    await expect.poll(() => bottom('.ggds-dialog--sheet')).toBeGreaterThanOrEqual(798);
+    await page.keyboard.press('Escape');
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.getByRole('link', { name: 'Choose how to pay' }).click();
+    await expect(page.locator('.ggds-dialog--sheet')).toBeVisible();
+    const height = await page.evaluate(() => window.innerHeight);
+    await expect.poll(() => bottom('.ggds-dialog--sheet')).toBeLessThan(height - 100);
+    const top = await page.locator('.ggds-dialog--sheet').evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThan(100);
+  });
+
+  test('reduced motion closes immediately', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    const trigger = page.getByRole('link', { name: 'Choose how to pay' });
+    const sheet = page.getByRole('dialog', { name: 'How do you want to pay?' });
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet).toBeHidden();
+  });
+});
+
+test.describe('toast', () => {
+  const create = (page: Page, options: string) => page.evaluate(async (args) => {
+    const { toast } = await import('/assets/js/index.js');
+    const withAction = args === 'action' ? { message: 'Draft saved', action: { label: 'Undo', onClick: () => {} } } :
+      args === 'danger' ? { message: 'Payment failed', tone: 'danger' as const } :
+      args === 'zero' ? { message: 'Kept note', timeout: 0 } : { message: args };
+    toast(withAction);
+  }, options);
+
+  test('one polite region is reused and danger alone uses role=alert', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'Draft saved');
+    await create(page, 'danger');
+    await expect(page.locator('.ggds-toast-region')).toHaveCount(1);
+    await expect(page.locator('.ggds-toast-region')).toHaveAttribute('role', 'status');
+    await expect(page.locator('.ggds-toast--danger')).toHaveAttribute('role', 'alert');
+    await expect(page.locator('.ggds-toast[role="alert"]')).toHaveCount(1);
+  });
+
+  test('default timeouts are 6 seconds and 8 seconds with an action, paused on hover and focus', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'Plain note');
+    const plain = page.locator('.ggds-toast', { hasText: 'Plain note' });
+    await expect(plain).toBeVisible();
+    await page.clock.runFor(5900);
+    await expect(plain).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(plain).toBeHidden();
+
+    await create(page, 'action');
+    const withAction = page.locator('.ggds-toast', { hasText: 'Draft saved' }).last();
+    await expect(withAction).toBeVisible();
+    await page.clock.runFor(7900);
+    await expect(withAction).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(withAction).toBeHidden();
+
+    await create(page, 'Hovered note');
+    const hovered = page.locator('.ggds-toast', { hasText: 'Hovered note' });
+    await hovered.hover();
+    await page.clock.runFor(10_000);
+    await expect(hovered).toBeVisible();
+    await page.mouse.move(5, 5);
+    await page.clock.runFor(6000);
+    await expect(hovered).toBeHidden();
+
+    await create(page, 'Focused note');
+    const focused = page.locator('.ggds-toast', { hasText: 'Focused note' });
+    await focused.getByRole('button', { name: 'Close' }).focus();
+    await page.clock.runFor(7000);
+    await expect(focused).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.clock.runFor(6100);
+    await expect(focused).toBeHidden();
+  });
+
+  test('danger and timeout 0 stay until dismissed and no more than 3 toasts are visible', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'First note');
+    await create(page, 'Second note');
+    await create(page, 'Third note');
+    await create(page, 'danger');
+    await create(page, 'zero');
+    await expect(page.locator('.ggds-toast')).toHaveCount(3);
+    await page.clock.runFor(60_000);
+    await expect(page.locator('.ggds-toast')).toHaveCount(2);
+    await expect(page.locator('.ggds-toast--danger')).toBeVisible();
+    await expect(page.locator('.ggds-toast', { hasText: 'Kept note' })).toBeVisible();
+    for (const name of ['Payment failed', 'Kept note']) {
+      await page.locator('.ggds-toast', { hasText: name }).getByRole('button', { name: 'Close' }).click();
+    }
+    await page.clock.runFor(200);
+    await expect(page.locator('.ggds-toast')).toHaveCount(0);
+  });
+
+  test('dismiss runs the exit motion and reduced motion removes immediately', async ({ page }) => {
+    // Paused, not just installed: an installed clock still runs in real time, so on a busy machine the exit timer
+    // could fire before the leaving class was checked (2 failures in 40 runs).
+    await page.clock.install({ time: new Date('2026-12-21T09:00:00') });
+    await page.goto('/examples/search/1-hero.html');
+    await page.clock.pauseAt(new Date('2026-12-21T09:01:00'));
+    await create(page, 'Exit me');
+    const toast = page.locator('.ggds-toast', { hasText: 'Exit me' });
+    await toast.getByRole('button', { name: 'Close' }).click();
+    await expect(toast).toHaveClass(/ggds-toast--leaving/);
+    await expect(toast).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(toast).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await create(page, 'Gone at once');
+    const instant = page.locator('.ggds-toast', { hasText: 'Gone at once' });
+    await instant.getByRole('button', { name: 'Close' }).click();
+    await expect(instant).toBeHidden();
+  });
+});
+
 test.describe('step by step guide', () => {
   test('Show all steps opens every step and flips its label', async ({ page }) => {
     await page.goto('/examples/steps/3-guide.html');

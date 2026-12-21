@@ -31,8 +31,8 @@ export function Feedback({ action, page, reportHref, answered = false, strings }
         <input type="hidden" name="page" value={page} />
         <h2 className="ggds-feedback__title" id="ggds-feedback-title">{t(strings, 'feedback.question')}</h2>
         <div className="ggds-feedback__answers">
-          <button className="ggds-button ggds-button--secondary ggds-feedback__answer" type="submit" name="helpful" value="yes">{t(strings, 'feedback.yes')} <span className="ggds-visually-hidden">{t(strings, 'feedback.yesHidden')}</span></button>
-          <button className="ggds-button ggds-button--secondary ggds-feedback__answer" type="submit" name="helpful" value="no">{t(strings, 'feedback.no')} <span className="ggds-visually-hidden">{t(strings, 'feedback.noHidden')}</span></button>
+          <button className="ggds-button ggds-button--secondary ggds-button--small ggds-feedback__answer" type="submit" name="helpful" value="yes">{t(strings, 'feedback.yes')} <span className="ggds-visually-hidden">{t(strings, 'feedback.yesHidden')}</span></button>
+          <button className="ggds-button ggds-button--secondary ggds-button--small ggds-feedback__answer" type="submit" name="helpful" value="no">{t(strings, 'feedback.no')} <span className="ggds-visually-hidden">{t(strings, 'feedback.noHidden')}</span></button>
         </div>
       </form>
       {report}

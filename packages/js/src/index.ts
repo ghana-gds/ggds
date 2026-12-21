@@ -4,7 +4,7 @@
  * strict Content Security Policy.
  */
 import { initCharacterCount } from './character-count.js';
-import { initDialog, initDialogOpener } from './dialog.js';
+import { closeDialog, initDialog, initDialogOpener, openDialog } from './dialog.js';
 import { initErrorSummary } from './error-summary.js';
 import { initFileUpload } from './file-upload.js';
 import { initMenu } from './menu.js';
@@ -14,9 +14,10 @@ import { initShowAll } from './show-all.js';
 import { initSteps } from './steps.js';
 import { initStackedTable } from './table.js';
 import { initTimeoutWarning } from './timeout-warning.js';
+import { ggds, toast, type ToastAction, type ToastHandle, type ToastOptions, type ToastTone } from './toast.js';
 
-export { initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initFileUpload, initMenu, initPasswordInput, initShowAll, initStackedTable, initSteps, initTimeoutWarning, setButtonState };
-export type { ButtonState };
+export { closeDialog, ggds, initCharacterCount, initDialog, initDialogOpener, initErrorSummary, initFileUpload, initMenu, initPasswordInput, initShowAll, initStackedTable, initSteps, initTimeoutWarning, openDialog, setButtonState, toast };
+export type { ButtonState, ToastAction, ToastHandle, ToastOptions, ToastTone };
 
 /** Enhance every GGDS component inside `root` (default: the whole document). Safe to call more than once. */
 export function initAll(root: ParentNode = document): void {

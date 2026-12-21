@@ -56,6 +56,17 @@
 - New: h3 group headings in the task list (`ggds-task-list__heading`), for long applications split in groups. Statuses are pills at the end of the row, green, blue and grey, while Cannot start yet stays plain muted text with no pill; the row-covering link draws the focus ring, and hover uses the highlight tint. <!-- components: task-list -->
 - The timeline uses 12 px dots on a 1 px hairline with logical properties, so it mirrors in right-to-left text. Done is a filled green dot, the current stage a ring in the action colour, and dates are 15 px muted and tabular. <!-- components: timeline -->
 
+### Dialogs and accordions
+
+- Dialogs lose the accent bar: a raised surface with surface radius and elevation 3, up to 35 rem wide, actions lined up at the end, and the scrim behind. Opening plays the slow enter; closing adds `ggds-dialog--closing`, plays the exit, then calls `close()`. <!-- components: dialog -->
+- Deprecated: `ggds-dialog--warning` no longer draws an orange line; it is accepted for compatibility. Use a danger button for the destructive action. <!-- components: dialog -->
+- New: an icon-only close button in every dialog (`ggds-dialog__close`), with an accessible name and a 44 px target; focus starts on the safe choice, and Escape, Close and Cancel all return focus to the link that opened the dialog. <!-- components: dialog -->
+- New: the sheet, `ggds-dialog--sheet`: a dialog that sits full width at the bottom edge with a grab handle on phones and stays a centred dialog on wider screens. Sites loading stylesheets one by one need `dialog.css` and `sheet.css`. <!-- components: sheet, dialog -->
+- New: toasts through `ggds.toast({ message, tone, action, timeout })`, announced from one polite status region per page. Danger toasts use `role="alert"` and never dismiss on their own; others dismiss after 6 seconds, 8 with an action, pausing on hover or focus. At most three show at once. React gets `ToastProvider` and `useToast`. <!-- components: toast -->
+- Disclosures are text toggles with a right chevron before the label (plus `ggds-disclosure--small` beside 15 px text); accordions use ink headings with a down chevron at the end, hairlines between sections, and an animated open height. Show all sections ships hidden and is shown by `@ggds/js`, which keeps its label true. <!-- components: disclosure -->
+- The timeout warning ticks every second in tabular numbers but only milestone sentences reach the live region, and Sign out is now a quiet button. <!-- components: timeout-warning, dialog -->
+- Feedback sits in a sunken panel with popover corners: a 15 px question with small secondary Yes and No buttons. The answers still post a form, so it works without JavaScript. <!-- components: feedback -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
