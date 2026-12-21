@@ -799,3 +799,43 @@ test.describe('the documentation\'s phone menu', () => {
     await expect(page.locator('#docs-preview')).toBeVisible();
   });
 });
+
+test.describe('file upload', () => {
+  test('file upload: the drop zone is a labelled button that opens the file chooser', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await expect(page.getByLabel('Upload a photo or document (optional)')).toHaveAttribute('type', 'file');
+    await expect(page.locator('.ggds-file-upload__zone')).toContainText('choose files');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('.ggds-file-upload__zone').click(),
+    ]);
+    await chooser.setFiles([]);
+  });
+
+  test('file upload: chosen files are listed with their name, size and a Remove button that names the file', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await page.locator('.ggds-file-upload__input').setInputFiles(
+      { name: 'passport-photo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a'.repeat(2048)) },
+    );
+    const rows = page.locator('.ggds-file-upload__row');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.nth(0).locator('.ggds-file-upload__name')).toHaveText('passport-photo.pdf');
+    await expect(rows.nth(0).locator('.ggds-file-upload__size')).not.toBeEmpty();
+    await expect(rows.nth(0).getByRole('button')).toHaveAccessibleName('Remove passport-photo.pdf');
+    await rows.nth(0).getByRole('button').click();
+    await expect(rows).toHaveCount(0);
+  });
+});
+
+test.describe('file upload without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('file upload: without JavaScript the native file input is labelled and usable', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    const input = page.getByLabel('Upload a photo or document (optional)');
+    await expect(input).toHaveAttribute('type', 'file');
+    await expect(input).toBeVisible();
+    await input.setInputFiles({ name: 'evidence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x'.repeat(100)) });
+    expect(await input.evaluate((el) => (el as HTMLInputElement).files?.length ?? 0)).toBe(1);
+  });
+});

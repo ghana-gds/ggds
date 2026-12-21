@@ -32,6 +32,19 @@
 - Tags are borderless pills: 28 px high, 13 px bold text on a tint (15 px inside running text). New: `--neutral`, the default for a state that is neither good nor bad, such as "Closed". <!-- components: tag -->
 - Summary list and table row actions are ordinary inline links at regular weight. Give each Change link hidden text naming what it changes. <!-- components: summary-list, table -->
 
+### Forms
+
+- Every control is one height, 48 px, with 17 px text, a 1 px control border and the control radius. Hovering darkens the border to the text colour, and an error is a 2 px danger border. Disabled controls get a sunken background and a subtle border. <!-- components: field -->
+- Labels are 17 px bold and hints 15 px muted. Error messages are 15 px bold in the danger colour with the danger icon before them. The red bar beside a question with an error is gone: `ggds-field--error` is kept and still marks the question, but draws nothing. <!-- components: field -->
+- New: GGDS-drawn radios and checkboxes. Wrap the input in a 24 px `ggds-choice__box` and the chosen control fills with the action colour, with a tick for a checkbox and a dot for a radio. A bare input without the box keeps the browser's own control, enlarged and in the action colour. <!-- components: choices -->
+- New: payment marks in a choice's hint. `ggds-pay-marks` shows each accepted card unaltered on a white tile in both schemes, with alt text naming the card. <!-- components: choices -->
+- The select draws its own chevron at the inline end. Wrap it in `ggds-select-wrap` and the chevron follows the colour scheme as a mask. A bare select still works. <!-- components: field -->
+- Prefixes and suffixes move the border onto the wrapper: put `data-g-field` on `ggds-input-wrapper` and the input inside drops its own border. The password Show button moves inside the field's end as a quiet small button. <!-- components: field, password-input -->
+- New: a file upload drop zone. `ggds-file-upload` with `data-ggds-module="file-upload"` shows a dashed zone that takes dropped files and lists each file with its name, size, a progress bar and a Remove button naming the file. Files of the wrong type or over `data-ggds-max-size` get an error row saying why. Without JavaScript the native file input is the whole control. The script sends nothing itself: the site listens for `ggds:file-upload` and reports progress with `ggds:file-upload-progress`. <!-- components: field -->
+- Date boxes are sized in `ch`, so they hold their digits as text grows: 7 ch for day and month, 10 ch for the year, in tabular figures. <!-- components: date-input -->
+- The error summary is a tinted box with no border, and its title is 20 px. Its links keep their underline at rest, unlike every other link, so each one reads as a jump target. Stacked links get an 8 px gap between them. <!-- components: error-summary -->
+- The character count message is 15 px muted. The textarea is at least 128 px tall. <!-- components: character-count, field -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

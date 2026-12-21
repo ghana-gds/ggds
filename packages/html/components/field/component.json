@@ -1,6 +1,6 @@
 {
   "css": "field",
-  "javascript": null,
+  "javascript": "Optional: @ggds/js enhances the file upload (a drop zone, the file list with sizes, a progress bar and Remove, and the accept and size checks). Every other field needs no script.",
   "classes": [
     [
       ".ggds-field",
@@ -8,11 +8,11 @@
     ],
     [
       ".ggds-field--error",
-      "The question has an error: a red line down its left side."
+      "The question has an error: the control's border turns red and the message shows the danger icon. There is no line beside the question."
     ],
     [
       ".ggds-label",
-      "The visible label."
+      "The visible label, 17px and bold."
     ],
     [
       ".ggds-label--page",
@@ -20,15 +20,15 @@
     ],
     [
       ".ggds-hint",
-      "Extra help under the label."
+      "Extra help under the label, 15px and muted."
     ],
     [
       ".ggds-error-message",
-      "What went wrong and how to fix it. Starts with a hidden \"Error:\"."
+      "What went wrong and how to fix it, 15px bold in the danger colour, with the danger icon before it. Starts with a hidden \"Error:\"."
     ],
     [
       ".ggds-input",
-      "A text input, at least 16px text and 44px tall."
+      "A text input: 48px tall, 17px text, a 1px control border and the control radius."
     ],
     [
       ".ggds-input--width-short",
@@ -44,19 +44,79 @@
     ],
     [
       ".ggds-textarea",
-      "A box for longer answers."
+      "A box for longer answers: at least 128px tall."
     ],
     [
       ".ggds-select",
-      "A drop-down list."
+      "A drop-down list, with a chevron at the inline end."
+    ],
+    [
+      ".ggds-select-wrap",
+      "Around a .ggds-select, to draw the chevron as a mask that follows the colour scheme."
     ],
     [
       ".ggds-file-upload",
-      "A file input."
+      "A file input: the drop zone, and the list of files."
+    ],
+    [
+      ".ggds-file-upload__zone",
+      "The dashed box: drag a file onto it, or use the label inside it to choose one."
+    ],
+    [
+      ".ggds-file-upload__zone--over",
+      "The zone while a file is dragged over it."
+    ],
+    [
+      ".ggds-file-upload__icon",
+      "The upload icon in the zone. Decorative."
+    ],
+    [
+      ".ggds-file-upload__prompt",
+      "\"Drag a file here or\", shown only when the script runs, since dragging needs it."
+    ],
+    [
+      ".ggds-file-upload__input",
+      "The native file input. Without the script it is the control people use."
+    ],
+    [
+      ".ggds-file-upload--enhanced",
+      "Added by the script: the native input stays in the page for keyboards and screen readers, out of sight, and the zone stands in for it."
+    ],
+    [
+      ".ggds-file-upload__choose",
+      "The real <label> for the native file input, inside the zone's text."
+    ],
+    [
+      ".ggds-file-upload__list",
+      "One row per file, added by the script."
+    ],
+    [
+      ".ggds-file-upload__row",
+      "A file's name, size, progress bar and Remove button."
+    ],
+    [
+      ".ggds-file-upload__name",
+      "The file's name."
+    ],
+    [
+      ".ggds-file-upload__size",
+      "The file's size."
+    ],
+    [
+      ".ggds-file-upload__remove",
+      "The Remove button for that file."
+    ],
+    [
+      ".ggds-file-upload__progress",
+      "A <progress> bar while the file uploads."
+    ],
+    [
+      ".ggds-file-upload__error",
+      "Why a file was rejected, on its row."
     ],
     [
       ".ggds-input-wrapper",
-      "Around an input with a prefix or suffix."
+      "Around an input with a prefix or suffix. It carries the border; the input inside has none. Put data-g-field on it too."
     ],
     [
       ".ggds-input__prefix",
@@ -65,21 +125,36 @@
     [
       ".ggds-input__suffix",
       "A unit after the answer, such as kg. Hidden from screen readers: say the unit in the label too."
+    ],
+    [
+      ".ggds-input--code",
+      "A code from an SMS or email: monospaced, spaced figures that line up."
     ]
   ],
   "states": [
     [
+      ":hover",
+      "The border darkens to the text colour."
+    ],
+    [
       ":focus-visible",
-      "The gold focus ring, and a dark border."
+      "The gold focus ring and dark halo."
     ],
     [
       "aria-invalid=\"true\"",
-      "The answer has an error: a red border."
+      "The answer has an error: a 2px red border."
+    ],
+    [
+      ":disabled",
+      "A sunken background and a subtle border."
     ]
   ],
   "astro": null,
   "django": "{# With FORM_RENDERER = \"ggds_django.forms.GGDSFormRenderer\" #}\n{{ form }}\n{# or one field #}\n{{ form.phone.as_field_group }}",
   "tests": [
-    "after a failed submit the error summary is read first, and its links reach each field"
+    "after a failed submit the error summary is read first, and its links reach each field",
+    "file upload: the drop zone is a labelled button that opens the file chooser",
+    "file upload: chosen files are listed with their name, size and a Remove button that names the file",
+    "file upload: without JavaScript the native file input is labelled and usable"
   ]
 }

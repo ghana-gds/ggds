@@ -1,0 +1,15 @@
+{% load ggds %}<div class="ggds-field{% if field.errors %} ggds-field--error{% endif %} ggds-file-upload" data-ggds-module="file-upload"
+  data-ggds-wrong-type="{% ggds_text "fileUpload.wrongType" %}" data-ggds-too-large="{% ggds_text "fileUpload.tooLarge" %}"
+  data-ggds-progress="{% ggds_text "fileUpload.progress" %}" data-ggds-remove="{% ggds_text "fileUpload.remove" %}"
+  data-ggds-remove-file="{% ggds_text "fileUpload.removeFile" %}"
+  data-ggds-chosen="{% ggds_text "fileUpload.chosen" %}" data-ggds-removed="{% ggds_text "fileUpload.removed" %}">
+  <label class="ggds-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}{% ggds_text "field.optional" %}{% endif %}</label>
+  {% if field.help_text %}<p class="ggds-hint" id="{{ field.auto_id }}-hint">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="ggds-error-message" id="{{ field.auto_id }}-error"><span class="ggds-visually-hidden">{% ggds_text "field.errorPrefix" %}</span>{{ field.errors|join:" " }}</p>{% endif %}
+  <div class="ggds-file-upload__zone">
+    {% ggds_icon "upload" "ggds-file-upload__icon" 24 %}
+    <span class="ggds-file-upload__prompt">{% ggds_text "fileUpload.dropZone" %} <label class="ggds-file-upload__choose" for="{{ field.id_for_label }}">{% ggds_text "fileUpload.choose" %}</label></span>
+    {{ field|ggds_widget }}
+  </div>
+  <ul class="ggds-file-upload__list"></ul>
+</div>

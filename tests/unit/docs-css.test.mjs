@@ -193,8 +193,9 @@ test('the font, the documentation\'s scripts and the search index stay within th
   // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography) and
   // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth.
   // 0.6.2 itself is at 124.8 KB. Raised as the components and their guidance grow: to 128 KB for dark mode, the new
-  // tokens and the type classes, then to 130 KB for the reworked buttons, cards, notices, tags and tables.
-  assert.ok(full <= 130_000, `search-index.json: ${full} bytes gzip`);
+  // tokens and the type classes, then to 130 KB for the reworked buttons, cards, notices, tags and tables, then to 132
+  // KB for the reworked form controls and the file upload.
+  assert.ok(full <= 132_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
