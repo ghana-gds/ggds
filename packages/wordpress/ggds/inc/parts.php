@@ -16,7 +16,7 @@ function ggds_icon( string $name, string $cls = 'ggds-icon' ): string {
 		$icons = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	}
 	$path = $icons[ $name ] ?? ( $icons['services'] ?? '' );
-	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
+	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 }
 
 /** A theme setting (Appearance > Customise > GGDS), with its default. */
