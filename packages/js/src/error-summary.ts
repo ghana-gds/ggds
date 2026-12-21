@@ -3,6 +3,16 @@
  * first (WCAG 3.3.1). Its links point at the first input of each field (`href="#field-id"`), which works without
  * JavaScript; with it, following a link also scrolls the field's label or legend into view, not just the input.
  */
+/** The id a link's `#hash` points at. An id with a % in it, linked as it is written, is not valid percent-encoding. */
+function idFromHash(hash: string): string {
+  const id = hash.slice(1);
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
+}
+
 export function initErrorSummary(summary: HTMLElement): void {
   if (summary.dataset['ggdsReady']) return;
   summary.dataset['ggdsReady'] = 'true';
@@ -14,7 +24,7 @@ export function initErrorSummary(summary: HTMLElement): void {
   summary.addEventListener('click', (event) => {
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link) return;
-    const input = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const input = document.getElementById(idFromHash(link.hash));
     if (!input) return;
     event.preventDefault();
     const legend = input.closest('fieldset')?.querySelector('legend');
