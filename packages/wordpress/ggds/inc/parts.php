@@ -190,6 +190,17 @@ function ggds_hero(): string {
 </section>';
 }
 
+/** Lane F's page heading: the top of an inner page, with the page's <h1>, an optional lead and optional content above it (such as breadcrumbs). */
+function ggds_page_heading( string $title, string $lede = '', string $before = '' ): string {
+	return '<div class="ggds-page-heading">
+  <div class="ggds-container">' . ( '' !== $before ? '
+    ' . $before : '' ) . '
+    <h1 class="ggds-page-heading__title">' . esc_html( $title ) . '</h1>' . ( '' !== $lede ? '
+    <p class="ggds-page-heading__lede">' . esc_html( $lede ) . '</p>' : '' ) . '
+  </div>
+</div>';
+}
+
 /** The footer: flag band, the institution and its contact details, its sections (menu "Footer") and the bottom bar (menu "Footer links"). */
 function ggds_footer(): string {
 	$name     = get_bloginfo( 'name' );

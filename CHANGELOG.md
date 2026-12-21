@@ -45,6 +45,17 @@
 - The error summary is a tinted box with no border, and its title is 20 px. Its links keep their underline at rest, unlike every other link, so each one reads as a jump target. Stacked links get an 8 px gap between them. <!-- components: error-summary -->
 - The character count message is 15 px muted. The textarea is at least 128 px tall. <!-- components: character-count, field -->
 
+### Data and progress
+
+- Key figures are flat now: no boxes or edges, 1 px hairlines between figures (stacked with hairlines on phones), a 32 px tabular value at 650 weight, and danger shown by a red number instead of a red edge, with the label saying why. <!-- components: key-figures -->
+- The meter is a 4 px bar (was 12 px) on the same tint track as progress, and its fill takes a status colour, green in the optimum range, amber in the sub-optimum range and red when poor, from min, max, low, high and optimum; keep the number beside it tabular. <!-- components: meter -->
+- The page heading is flat on the page surface with a hairline below, not the deep colour. The line above the title is the service name in quiet 17 px muted text, for pages inside a service only; danger turns the title red; links use the ordinary link colour. Figures inside a heading read as ordinary figures, so they need no inverse class. <!-- components: page-heading, key-figures -->
+- Progress is a 4 px tint track with an action-colour fill and pill ends, moving linearly as it changes, with a 15 px muted tabular label. New: a drawn bar option, a div with `role="progressbar"` and a fill child sized by `--ggds-progress-value`, for browsers that will not animate a native bar. <!-- components: progress -->
+- Steps are flat with hairlines between them: a small muted number at the end of the first line, 32 px outline icon circles, and urgent steps keeping the danger colours without a tinted box. They stack with hairlines on phones. <!-- components: steps -->
+- New: a step-by-step guide variant, `ggds-steps--guide`, where each step is a details element with a numbered 32 px circle on a shared hairline, and/or connectors between steps. The Show all steps button needs `@ggds/js`; without it each step still opens and closes on its own. <!-- components: steps -->
+- New: h3 group headings in the task list (`ggds-task-list__heading`), for long applications split in groups. Statuses are pills at the end of the row, green, blue and grey, while Cannot start yet stays plain muted text with no pill; the row-covering link draws the focus ring, and hover uses the highlight tint. <!-- components: task-list -->
+- The timeline uses 12 px dots on a 1 px hairline with logical properties, so it mirrors in right-to-left text. Done is a filled green dot, the current stage a ring in the action colour, and dates are 15 px muted and tabular. <!-- components: timeline -->
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

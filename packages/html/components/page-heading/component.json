@@ -4,23 +4,23 @@
   "classes": [
     [
       ".ggds-page-heading",
-      "The heading area: full width, in the institution’s deep colour."
+      "The heading area: full width, flat on the page, with a hairline at the bottom."
     ],
     [
       ".ggds-page-heading--danger",
-      "For a warning in force: the danger red."
+      "For a warning in force: the title in the danger colour."
     ],
     [
       ".ggds-page-heading__eyebrow",
-      "The line above the title: context, such as who or when."
+      "The quiet line above the title: the service’s name, 17 px muted, when the page is inside a service."
     ],
     [
       ".ggds-page-heading__title",
-      "The page’s <h1>."
+      "The page’s <h1>, from the type scale."
     ],
     [
       ".ggds-page-heading__lede",
-      "One or two sentences under the title."
+      "One or two sentences under the title: 20 px, muted."
     ]
   ],
   "states": [],

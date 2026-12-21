@@ -764,6 +764,38 @@ test.describe('on a phone', () => {
 
 });
 
+test.describe('step by step guide', () => {
+  test('Show all steps opens every step and flips its label', async ({ page }) => {
+    await page.goto('/examples/steps/3-guide.html');
+    await expect(page.locator('.ggds-steps__details')).toHaveCount(5);
+    const show = page.getByRole('button', { name: 'Show all steps' });
+    await show.click();
+    await expect(page.locator('.ggds-steps__details[open]')).toHaveCount(5);
+    const hide = page.getByRole('button', { name: 'Hide all steps' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    await hide.click();
+    await expect(page.locator('.ggds-steps__details[open]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Show all steps' })).toBeVisible();
+  });
+});
+
+test.describe('step by step without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('each step of the guide opens on its own without JavaScript', async ({ page }) => {
+    await page.goto('/examples/steps/3-guide.html');
+    await expect(page.locator('[data-ggds-steps-toggle]')).toBeHidden();
+    const bodies = page.locator('.ggds-steps__body');
+    await expect(bodies.first()).toBeVisible();
+    const summaries = page.locator('.ggds-steps__summary');
+    for (let index = 1; index < 5; index++) {
+      await expect(page.locator('.ggds-steps__details').nth(index)).not.toHaveAttribute('open', '');
+      await summaries.nth(index).click();
+      await expect(bodies.nth(index)).toBeVisible();
+    }
+  });
+});
+
 test.describe('file upload', () => {
   test('file upload: the drop zone is a labelled button that opens the file chooser', async ({ page }) => {
     await page.goto('/examples/field/5-file-upload.html');
