@@ -62,6 +62,13 @@ test.describe('jump links', () => {
   });
 });
 
+test('menus keep a regular weight, so the page you are on stands out', async ({ page }) => {
+  await page.goto('/versions.html');
+  const weights = (links: string) => page.locator(links).evaluateAll((all) => [...new Set(all.map((a) => getComputedStyle(a).fontWeight))]);
+  for (const menu of ['.docs-sidenav__link:not([aria-current])', '.docs-contents__list a', '.docs-footer__col li > a']) expect(await weights(menu), menu).toEqual(['400']);
+  expect(await weights('.docs-sidenav__link[aria-current]')).toEqual(['600']);
+});
+
 test.describe('Foundations', () => {
   test('keeps a section for colour and text, each linking to its own page', async ({ page }) => {
     await page.goto('/foundations.html#contrast');

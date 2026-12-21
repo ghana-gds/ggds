@@ -4,10 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
 
-// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). Without
-// them GGDS's scroll effects are still and finished, and the tests check that instead.
-const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
-
 test.describe('header menu on a narrow screen', () => {
   test.use({ viewport: { width: 375, height: 800 } });
 
@@ -684,38 +680,24 @@ test('feedback: an answer sends the page address, and the thank-you is announced
   await expect(page.getByRole('link', { name: 'Report a problem with this page' })).toBeVisible(); // its address: the unit tests
 });
 
-// Scroll effects (motion.css): played by the scroll position, and still for anyone who asks for less motion.
-test('scroll effects: still and fully visible for people who ask for less motion, and play as people scroll otherwise', async ({ page }) => {
-  const opacity = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
-  const animation = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName);
-  const last = '.ggds-scene__part--5';
-
-  // Less motion: nothing animates, nothing is pinned, everything is there.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/examples/motion/2-scene.html');
-  expect(await animation(last)).toBe('none');
-  expect(await opacity(last)).toBe(1);
-  const still = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(still).toBeLessThan(page.viewportSize()!.height * 1.5);
-
-  // Otherwise: on a screen tall enough, the scene is pinned and its parts arrive in order as people scroll.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+// DESIGN-FIDELITY.md 9: scroll-effect compatibility classes are still and fully visible for everyone.
+test('scroll effects: still and fully visible for everyone, with or without reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/examples/motion/2-scene.html');
-  if (!await scrollTimelines(page)) {
-    // A browser without scroll-driven animations: the same still, finished scene as with less motion.
-    expect(await animation(last)).toBe('none');
-    expect(await opacity(last)).toBe(1);
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/examples/motion/2-scene.html');
+    const problems = await page.locator('.ggds-scene__part').evaluateAll((parts) => parts.flatMap((part) => {
+      const style = getComputedStyle(part);
+      return style.animationName === 'none' && Number(style.opacity) === 1
+        ? []
+        : [`${part.getAttribute('class')}: animation ${style.animationName}, opacity ${style.opacity}`];
+    }));
+    expect(problems, reducedMotion).toEqual([]);
     expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
-    return;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   }
-  expect(await animation(last)).not.toBe('none');
-  const pinned = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(pinned).toBeGreaterThan(800 * 2);
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.ggds-scene')!.getBoundingClientRect().top + window.scrollY));
-  await expect.poll(() => opacity(last)).toBeLessThan(0.5);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => opacity(last)).toBe(1);
 });
 
 test.describe('on a phone', () => {

@@ -11,6 +11,7 @@
 .docs-sidenav__all a,
 .docs-sidenav__all a:visited {
   color: var(--docs-ink);
+  font-weight: inherit;
   text-decoration: none;
 }
 

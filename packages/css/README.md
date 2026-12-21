@@ -115,6 +115,23 @@ outside a layer always win, so you never need `!important` to override GGDS. To 
 :root { --ggds-color-institution: #006e35; }
 ```
 
+## Light and dark
+
+GGDS is light until a site asks for dark. Every colour token carries its light and its dark value, and the browser picks one from `color-scheme`, so the same classes and markup stay readable in both.
+
+To follow the visitor's phone or computer, put the attribute on the page and tell the browser both schemes are possible:
+
+```html
+<html data-ggds-scheme="auto">
+<meta name="color-scheme" content="light dark">
+```
+
+To force one scheme, use `data-ggds-scheme="light"` or `data-ggds-scheme="dark"` on `<html>` (or on any element).
+
+A dark island is any element with `data-ggds-scheme="dark"`: a dark hero band, a code block, the institution header. Everything inside it resolves its colours dark, so buttons, links and the focus ring need no "on dark" variants.
+
+Sites on GGDS 0.6 stay light: with no attribute, `:root` is `color-scheme: light`, exactly as before. Nothing changes until a site opts in.
+
 ## Accessibility
 
 - Every page part meets WCAG 2.2 AA in GGDS's automated tests (axe), at desktop and phone widths.
