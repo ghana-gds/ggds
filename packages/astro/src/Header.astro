@@ -1,49 +1,276 @@
 ---
 /**
- * GGDS header: the flag-colour line, then one row with the logo, name and country, the main navigation and Search.
- * Below 80rem the navigation is behind a menu button that opens in place (with @ggds/js initAll or initMenu);
- * without JavaScript it is a list under the row. Put the logo in the "logo" slot, or pass initials for the round
- * badge used until a logo is approved. Extra attributes (data-*) go on the <header>; nav items take their own.
+ * GGDS header: 1 px tricolour hairline, brand (logo slot or coat-of-arms mark + institution/service name),
+ * primary navigation / mega menu, search panel, optional language/account/sign-out chrome, and phone top-edge
+ * drill-down tray (enhanced by @ggds/js initAll / initMenu / initHeader).
  */
 import { icon } from '../icons.mjs';
 import { STRINGS } from './strings.mjs';
 
-interface NavItem { label: string; href: string; attrs?: Record<string, unknown> | undefined }
+interface MegaMenuLink { text: string; href: string; hint?: string | undefined }
+interface MegaMenuColumn { heading: string; links: MegaMenuLink[] }
+interface MegaMenuPanel { columns: MegaMenuColumn[]; allLink?: { text: string; href: string } | undefined }
+interface NavItem {
+  label?: string | undefined;
+  text?: string | undefined;
+  href?: string | undefined;
+  current?: boolean | undefined;
+  panel?: MegaMenuPanel | undefined;
+  attrs?: Record<string, unknown> | undefined;
+}
+interface SearchOptions {
+  href?: string | undefined;
+  action?: string | undefined;
+  param?: string | undefined;
+  placeholder?: string | undefined;
+  label?: string | undefined;
+}
+interface LanguageOption { code: string; name: string; href: string; current?: boolean | undefined }
+interface AccountOptions {
+  name: string;
+  initials?: string | undefined;
+  meta?: string | undefined;
+  links?: { text: string; href: string }[] | undefined;
+  signOut?: { text?: string | undefined; href: string } | undefined;
+}
+interface ProgressOptions { current: number; total: number; label?: string | undefined; id?: string | undefined }
+
 interface Props {
   name: string;
+  /** @deprecated Header no longer shows a subtitle. Accepted for compatibility and rendered nowhere visible. */
   country?: string | undefined;
+  /** @deprecated The coat-of-arms mark shows by default when no logo slot is provided. */
   initials?: string | undefined;
-  nav: NavItem[];
+  nav?: NavItem[] | undefined;
+  navigation?: NavItem[] | undefined;
   current?: string | undefined;
   home?: string | undefined;
-  search?: { href: string } | false;
+  search?: SearchOptions | false | undefined;
   navId?: string | undefined;
+  variant?: 'default' | 'institution' | 'service' | undefined;
+  institution?: boolean | undefined;
+  service?: boolean | undefined;
+  languages?: { current: string; items: LanguageOption[] } | undefined;
+  account?: AccountOptions | undefined;
+  signOut?: { href: string; label?: string | undefined } | undefined;
+  progress?: ProgressOptions | undefined;
+  back?: { href: string; label?: string | undefined } | undefined;
+  stepText?: string | undefined;
   /** GGDS's own text in another language (stringsFor('tw') from @ggds/astro/strings.mjs) or other words, by key. */
   strings?: Record<string, string> | undefined;
   class?: string | undefined;
   [attr: string]: unknown;
 }
-const { name, country: countryProp, initials, nav, current, home = '/', search = { href: '/search/' }, navId = 'ggds-header-nav', strings, class: extra = '', ...rest } = Astro.props;
-const s = { ...STRINGS, ...strings };
-const country = countryProp ?? s['header.country'];
+
+const {
+  name,
+  country: _countryProp,
+  initials: _initials,
+  nav,
+  navigation,
+  current,
+  home = '/',
+  search,
+  navId = 'ggds-header-nav',
+  variant,
+  institution = false,
+  service = false,
+  languages,
+  account,
+  signOut,
+  progress,
+  back,
+  stepText,
+  strings,
+  class: extra = '',
+  ...rest
+} = Astro.props;
+
+const s: Record<string, string> = { ...STRINGS, ...strings };
+const isInstitution = variant === 'institution' || institution;
+const isService = variant === 'service' || service;
+const items = navigation ?? nav ?? [];
+const hasNav = items.length > 0 && !isService;
+const resolvedSearch = search === undefined ? (isService ? false : { href: '/search/' }) : search;
 const hasLogo = Astro.slots.has('logo');
+const hasProgressSlot = Astro.slots.has('progress');
+const closeText = s['header.close'] ?? 'Close';
+const signOutText = s['header.signOut'] ?? s['timeoutWarning.signOut'];
+const searchPanelId = `${navId}-search`;
+const searchInputId = `${navId}-search-input`;
+const langPopoverId = `${navId}-lang`;
+const accountPopoverId = `${navId}-account`;
+const progressLabel = progress
+  ? (progress.label ?? s['progress.label'].replace('{current}', String(progress.current)).replace('{total}', String(progress.total)))
+  : '';
 ---
-<header class:list={['ggds-header', extra]} {...rest}>
+<header
+  class:list={['ggds-header', isInstitution && 'ggds-header--institution', isService && 'ggds-header--service', extra]}
+  data-ggds-scheme={isInstitution ? 'dark' : undefined}
+  {...rest}
+>
   <div class="ggds-container ggds-header__inner">
     <a class="ggds-header__identity" href={home}>
-      {hasLogo ? <slot name="logo" /> : initials && <span class="ggds-header__monogram" aria-hidden="true">{initials}</span>}
+      {hasLogo ? <slot name="logo" /> : <span class="ggds-header__mark" aria-hidden="true"></span>}
       <span class="ggds-header__text">
         <span class:list={['ggds-header__name', name.length > 45 && 'ggds-header__name--long']}>{name}</span>
-        {country && <span class="ggds-header__country">{country}</span>}
         <span class="ggds-visually-hidden">{s['header.home']}</span>
       </span>
     </a>
-    <nav class="ggds-header__nav" id={navId} aria-label={s['header.navLabel']}>
-      <ul class="ggds-header__list">
-        {nav.map((n) => <li><a class="ggds-header__link" href={n.href} aria-current={n.href === current ? 'page' : undefined} {...(n.attrs ?? {})}>{n.label}</a></li>)}
-      </ul>
-    </nav>
-    {search && <a class="ggds-header__search" href={search.href}><Fragment set:html={icon('search', 'ggds-header__icon')} /><span class="ggds-header__search-label">{s['header.search']}</span></a>}
-    <button type="button" class="ggds-header__menu-button" aria-controls={navId} aria-expanded="false" hidden><Fragment set:html={icon('menu', 'ggds-header__icon ggds-header__icon--menu') + icon('close', 'ggds-header__icon ggds-header__icon--close')} /><span class="ggds-visually-hidden">{s['header.menu']}</span></button>
+
+    {hasNav && (
+      <nav class="ggds-header__nav" id={navId} aria-label={s['header.navLabel']}>
+        <ul class="ggds-header__list">
+          {items.map((item, idx) => {
+            const label = item.label ?? item.text ?? '';
+            const isCurrent = item.current ?? (Boolean(item.href) && item.href === current);
+            if (!item.panel) {
+              return (
+                <li class="ggds-header__item">
+                  <a class="ggds-header__link" href={item.href ?? '#'} aria-current={isCurrent ? 'page' : undefined} {...(item.attrs ?? {})}>{label}</a>
+                </li>
+              );
+            }
+            const panelId = `${navId}-panel-${idx}`;
+            return (
+              <li class="ggds-header__item">
+                <button type="button" class="ggds-header__link ggds-header__trigger" aria-expanded="false" aria-controls={panelId} aria-current={isCurrent ? 'page' : undefined}>{label}</button>
+                <div class="ggds-header__panel" id={panelId} hidden>
+                  <div class="ggds-header__drill-header">
+                    <button type="button" class="ggds-button ggds-button--quiet ggds-header__back">{s['backLink.label']}</button>
+                    <p class="ggds-header__drill-title">{label}</p>
+                  </div>
+                  <div class="ggds-container ggds-header__panel-inner">
+                    <div class="ggds-header__columns">
+                      {item.panel.columns.map((col, colIdx) => {
+                        const headingId = `${navId}-col-${idx}-${colIdx}`;
+                        return (
+                          <div class="ggds-header__column">
+                            <p class="ggds-header__column-heading" id={headingId}>{col.heading}</p>
+                            <ul class="ggds-header__column-list" aria-labelledby={headingId}>
+                              {col.links.map((link) => (
+                                <li>
+                                  <a class="ggds-header__panel-link" href={link.href}>
+                                    <span class="ggds-header__panel-link-text">{link.text}</span>
+                                    {link.hint && <span class="ggds-header__panel-hint">{link.hint}</span>}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {item.panel.allLink && <a class="ggds-header__all-link" href={item.panel.allLink.href}>{item.panel.allLink.text}</a>}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    )}
+
+    {(resolvedSearch || languages || account || signOut || hasNav) && (
+      <div class="ggds-header__actions">
+        {resolvedSearch && (
+          <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label={s['header.search']} aria-expanded="false" aria-controls={searchPanelId}></button>
+        )}
+
+        {languages && (
+          <div class="ggds-header__dropdown">
+            <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls={langPopoverId}>{languages.current}</button>
+            <div class="ggds-header__popover" id={langPopoverId} hidden>
+              <ul class="ggds-header__popover-list" aria-label={s['languageSwitcher.label']}>
+                {languages.items.map((lang) => (
+                  <li>
+                    <a class="ggds-header__popover-link" href={lang.href} lang={lang.code} hreflang={lang.code} aria-current={lang.current ? 'true' : undefined}>{lang.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {account && (
+          <div class="ggds-header__dropdown">
+            <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls={accountPopoverId}>
+              {account.initials && <span class="ggds-header__avatar" aria-hidden="true">{account.initials}</span>}
+              <span class="ggds-header__account-name">{account.name}</span>
+            </button>
+            <div class="ggds-header__popover" id={accountPopoverId} hidden>
+              <div class="ggds-header__popover-header">
+                <p class="ggds-header__popover-name">{account.name}</p>
+                {account.meta && <p class="ggds-header__popover-meta">{account.meta}</p>}
+              </div>
+              {account.links && account.links.length > 0 && (
+                <>
+                  <div class="ggds-header__popover-divider"></div>
+                  <ul class="ggds-header__popover-list">
+                    {account.links.map((l) => <li><a class="ggds-header__popover-link" href={l.href}>{l.text}</a></li>)}
+                  </ul>
+                </>
+              )}
+              {account.signOut && (
+                <>
+                  <div class="ggds-header__popover-divider"></div>
+                  <ul class="ggds-header__popover-list">
+                    <li><a class="ggds-header__popover-link" href={account.signOut.href}>{account.signOut.text ?? signOutText}</a></li>
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {signOut && (
+          <a class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__sign-out" href={signOut.href}>{signOut.label ?? signOutText}</a>
+        )}
+
+        {hasNav && (
+          <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls={navId} aria-expanded="false" hidden>
+            <span class="ggds-header__menu-glyphs" aria-hidden="true">
+              <span class="ggds-header__icon ggds-header__icon--menu"></span>
+              <span class="ggds-header__icon ggds-header__icon--close"></span>
+            </span>
+            <span class="ggds-header__menu-labels">
+              <span class="ggds-header__menu-label ggds-header__menu-label--open">{s['header.menu']}</span>
+              <span class="ggds-header__menu-label ggds-header__menu-label--close">{closeText}</span>
+            </span>
+          </button>
+        )}
+      </div>
+    )}
   </div>
+
+  {resolvedSearch && (
+    <div class="ggds-header__search-panel" id={searchPanelId} hidden>
+      <div class="ggds-container ggds-header__search-inner">
+        <form class="ggds-search" action={resolvedSearch.action ?? resolvedSearch.href ?? '/search/'} method="get" role="search">
+          <label class="ggds-visually-hidden" for={searchInputId}>{resolvedSearch.label ?? s['hero.searchLabel']}</label>
+          <Fragment set:html={icon('search', 'ggds-search__icon')} />
+          <input class="ggds-search__input" id={searchInputId} name={resolvedSearch.param ?? 'q'} type="search" placeholder={resolvedSearch.placeholder} />
+          <button class="ggds-button ggds-search__button" type="submit">{s['header.search']}</button>
+        </form>
+      </div>
+    </div>
+  )}
+
+  {(progress || hasProgressSlot) && (
+    <div class="ggds-header__progress">
+      {hasProgressSlot ? <slot name="progress" /> : progress && (
+        <div class="ggds-progress ggds-progress--hairline">
+          <label class="ggds-progress__label ggds-visually-hidden" for={progress.id ?? `${navId}-progress`}>{progressLabel}</label>
+          <progress class="ggds-progress__bar" id={progress.id ?? `${navId}-progress`} value={progress.current} max={progress.total}>{progressLabel}</progress>
+        </div>
+      )}
+    </div>
+  )}
+
+  {(back || stepText) && (
+    <div class="ggds-container ggds-header__service-bar">
+      {back && <a class="ggds-back-link ggds-back-link--small ggds-header__back-link" href={back.href}>{back.label ?? s['backLink.label']}</a>}
+      {stepText && <span class="ggds-header__step">{stepText}</span>}
+    </div>
+  )}
 </header>

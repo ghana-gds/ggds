@@ -1,0 +1,67 @@
+<!-- title: Phone header and drill-down tray; layout: bare; height: 560 -->
+<header class="ggds-header ggds-header--phone">
+  <div class="ggds-container ggds-header__inner">
+    <a class="ggds-header__identity" href="/">
+      <span class="ggds-header__mark" aria-hidden="true"></span>
+      <span class="ggds-header__text">
+        <span class="ggds-header__name">Ministry of Transport</span>
+        <span class="ggds-visually-hidden"> – home</span>
+      </span>
+    </a>
+    <nav class="ggds-header__nav" id="phone-nav" aria-label="Main">
+      <ul class="ggds-header__list">
+        <li class="ggds-header__item">
+          <button type="button" class="ggds-header__link ggds-header__trigger" aria-expanded="false" aria-controls="phone-nav-panel-0">Services</button>
+          <div class="ggds-header__panel" id="phone-nav-panel-0" hidden>
+            <div class="ggds-header__drill-header">
+              <button type="button" class="ggds-button ggds-button--quiet ggds-header__back">Back</button>
+              <p class="ggds-header__drill-title">Services</p>
+            </div>
+            <div class="ggds-container ggds-header__panel-inner">
+              <div class="ggds-header__columns">
+                <div class="ggds-header__column">
+                  <p class="ggds-header__column-heading" id="phone-nav-col-0-0">Popular services</p>
+                  <ul class="ggds-header__column-list" aria-labelledby="phone-nav-col-0-0">
+                    <li><a class="ggds-header__panel-link" href="/passports/"><span class="ggds-header__panel-link-text">Passports</span></a></li>
+                    <li><a class="ggds-header__panel-link" href="/ghana-card/"><span class="ggds-header__panel-link-text">Ghana Card</span></a></li>
+                    <li><a class="ggds-header__panel-link" href="/driving-licence/"><span class="ggds-header__panel-link-text">Driving licence</span></a></li>
+                    <li><a class="ggds-header__panel-link" href="/business-registration/"><span class="ggds-header__panel-link-text">Business registration</span></a></li>
+                    <li><a class="ggds-header__panel-link" href="/birth-certificates/"><span class="ggds-header__panel-link-text">Birth and death certificates</span></a></li>
+                  </ul>
+                </div>
+              </div>
+              <a class="ggds-header__all-link" href="/services/">All services</a>
+            </div>
+          </div>
+        </li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/guidance/">Guidance</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/news/">News</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/about/">About</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/contact/">Contact us</a></li>
+      </ul>
+    </nav>
+    <div class="ggds-header__actions">
+      <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label="Search" aria-expanded="false" aria-controls="phone-nav-search"></button>
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="phone-nav" aria-expanded="false" hidden>
+        <span class="ggds-header__menu-glyphs" aria-hidden="true">
+          <span class="ggds-header__icon ggds-header__icon--menu"></span>
+          <span class="ggds-header__icon ggds-header__icon--close"></span>
+        </span>
+        <span class="ggds-header__menu-labels">
+          <span class="ggds-header__menu-label ggds-header__menu-label--open">Menu</span>
+          <span class="ggds-header__menu-label ggds-header__menu-label--close">Close</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="ggds-header__search-panel" id="phone-nav-search" hidden>
+    <div class="ggds-container ggds-header__search-inner">
+      <form class="ggds-search" action="/search/" method="get" role="search">
+        <label class="ggds-visually-hidden" for="phone-nav-search-input">Search this website</label>
+        <svg class="ggds-search__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="ggds-search__input" id="phone-nav-search-input" name="q" type="search" placeholder="Search">
+        <button class="ggds-button ggds-search__button" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</header>

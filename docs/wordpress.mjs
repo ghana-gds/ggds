@@ -38,13 +38,11 @@ export function wordpressBody({ version, repo, icon, cardIcon, withIcon, code })
 <p class="ggds-lead ggds-measure">Many government websites run on WordPress. GGDS gives them the same official banner, clear header and footer, readable pages and fast loading as every other GGDS website, without rebuilding anything.</p>
 
 <ul class="ggds-card-grid">
-  <li class="ggds-card ggds-card--icon">
-    ${cardIcon('plus')}
+  <li class="ggds-card">
     <h2 class="ggds-card__title"><a class="ggds-card__link" href="#new">Starting a new website</a></h2>
     <p class="ggds-card__body">Install the GGDS theme, add your details and menus, and write your pages.</p>
   </li>
-  <li class="ggds-card ggds-card--icon">
-    ${cardIcon('refresh')}
+  <li class="ggds-card">
     <h2 class="ggds-card__title"><a class="ggds-card__link" href="#switch">Already have a WordPress website</a></h2>
     <p class="ggds-card__body">GGDS Switch turns it into a GGDS website: your pages, menus and logo come with you. Preview first; undo at any time.</p>
   </li>
@@ -152,7 +150,7 @@ ${code('After: plain content that GGDS styles', `<h2>About the Authority</h2>
   <li><strong>Accessible:</strong> every page the theme makes, and every page the switch cleans, passes the automated WCAG 2.2 AA checks (axe) in a real WordPress, at desktop and phone widths.</li>
   <li><strong>Secure:</strong> the public pages have no inline scripts or styles, so they run under a strict Content Security Policy. Comments are off, and WordPress does not announce its version.</li>
   <li><strong>Official:</strong> the banner says the website is official only when it is served from the official address you set. On a test server it says "This copy is not the official website".</li>
-  <li><strong>Light:</strong> about 40 KB of styles and 4 KB of script, served from your own website. No fonts or other files to download.</li>
+  <li><strong>Light:</strong> about 22 KB of styles and 5 KB of script, compressed, served from your own website. No fonts or other files to download.</li>
 </ul>
 <p class="ggds-measure">Serve the public pages with a strict policy, for example in your web server. The admin area (<code>/wp-admin/</code>) needs a looser one, because WordPress's editor uses inline scripts.</p>
 ${code('Content Security Policy for the public pages', `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'`)}
@@ -193,13 +191,10 @@ export function wordpressHome({ version, repo, icon }) {
   return `
 <section class="docs-home-section docs-starter" aria-labelledby="wp-h">
 <div class="docs-starter__text">
-<p class="docs-starter__kicker">${icon('refresh', 'ggds-icon ggds-icon--sm')} Already on WordPress?</p>
 <h2 id="wp-h">Switch your website to GGDS in an afternoon</h2>
-<p class="ggds-measure">GGDS Switch is a WordPress plugin. It turns the website you have into a GGDS government website: the official banner, a clear header and footer, and pages that are easy to read on any phone. Your pages, menus and logo come with you. Page-builder layouts become plain, accessible pages. Preview it first, and undo it any time. Its security check tests the website against the Government Digital Presence Framework and fixes what can be fixed safely.</p>
-<div class="ggds-button-group">
-<a class="ggds-button ggds-with-icon" href="${repo}/releases/download/v${version}/${plugin}" download>${icon('download')}<span>Download GGDS Switch</span></a>
-<a class="ggds-button ggds-button--secondary ggds-with-icon" href="wordpress.html"><span>How it works</span>${icon('arrow-right')}</a>
-</div>
+<p class="ggds-lead ggds-measure">GGDS Switch is a WordPress plugin. It turns the website you have into a GGDS government website: the official banner, a clear header and footer, and pages that are easy to read on any phone. Your pages, menus and logo come with you. Page-builder layouts become plain, accessible pages. Preview it first, and undo it any time. Its security check tests the website against the Government Digital Presence Framework and fixes what can be fixed safely.</p>
+<p class="docs-actions"><a class="ggds-button ggds-with-icon" href="${repo}/releases/download/v${version}/${plugin}" download>${icon('download')}<span>Download GGDS Switch</span></a>
+<a class="docs-arrow" href="wordpress.html"><span>How it works</span>${icon('arrow-right')}</a></p>
 <p class="docs-starter__small">For WordPress 6.5 or later. Upload it in Plugins, then open <strong>GGDS &gt; Switch to GGDS</strong>. Nothing changes until you press Switch.</p>
 </div>
 </section>`;

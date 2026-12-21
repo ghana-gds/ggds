@@ -1,40 +1,64 @@
 /*
- * Page heading: the top of an inner page in the institution's colour, with the page's <h1>, a line above it and a
- * short summary. For an account's welcome or a service's start; --danger for a warning in force. Full width: put it
- * first in <main>, with a .ggds-container inside.
+ * Page heading: the top of an inner page: the page's <h1> from the type scale, an optional line above it and a
+ * short lead. Flat on the page surface, separated by a hairline. The line above is not an eyebrow: it is the
+ * service's name, kept quiet, and only when the page is inside a service. --danger marks a warning in force.
  */
 .ggds-page-heading {
   padding-block: var(--ggds-space-8);
-  background: var(--ggds-color-institution-deep);
-  color: var(--ggds-color-text-inverse);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface-default);
+  color: var(--ggds-color-text-default);
 }
 
 .ggds-page-heading--danger {
-  background: var(--ggds-color-status-danger-strong);
+  border-block-end-color: var(--ggds-color-status-danger-subtle);
 }
 
-.ggds-page-heading a {
-  color: inherit;
+.ggds-page-heading a:not(.ggds-button) {
+  color: var(--ggds-color-link-default);
 }
 
+/* The line above the title: the service's name, in the same quiet voice as the lead. A prop, not an eyebrow. */
 .ggds-page-heading__eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ggds-space-2);
   margin: 0 0 var(--ggds-space-2);
-  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-regular);
+  line-height: var(--ggds-line-height-small);
 }
 
 .ggds-page-heading__title {
   margin: 0 0 var(--ggds-space-3);
-  color: inherit;
+  color: var(--ggds-color-text-default);
+  font-size: var(--ggds-font-size-3xl);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-h1);
+  line-height: var(--ggds-line-height-h1);
+}
+
+.ggds-page-heading--danger .ggds-page-heading__title {
+  color: var(--ggds-color-status-danger-strong);
 }
 
 .ggds-page-heading__lede {
   max-width: 40rem;
   margin: 0;
+  color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-small);
+}
+
+/* Key figures inside a page heading are no longer on a dark background: read them as ordinary figures. */
+.ggds-page-heading .ggds-key-figures--inverse {
+  color: var(--ggds-color-text-default);
+}
+
+.ggds-page-heading .ggds-key-figures--inverse .ggds-key-figure {
+  border-inline-start-color: var(--ggds-color-border-subtle);
+}
+
+.ggds-page-heading .ggds-key-figures--inverse .ggds-key-figure__label {
+  color: var(--ggds-color-text-muted);
 }
 
 .ggds-page-heading > .ggds-container > :last-child {
@@ -43,13 +67,6 @@
 
 @media (forced-colors: active) {
   .ggds-page-heading {
-    border-block: 2px solid CanvasText;
-  }
-}
-
-@media print {
-  .ggds-page-heading {
-    background: none;
-    color: inherit;
+    border-block-end: 1px solid CanvasText;
   }
 }

@@ -2,7 +2,7 @@
  * Summary list: pairs of a question (or label) and its answer, with an optional link to change it. For "Check your
  * answers" pages and for showing a record, such as an application's details. A description list, so screen
  * readers announce each answer with its question. One column on phones; label, answer and action side by side
- * from 48rem.
+ * from 48rem. Flat, with hairlines between rows.
  */
 .ggds-summary-list {
   margin: 0 0 var(--ggds-space-8);
@@ -42,11 +42,12 @@
   margin-top: var(--ggds-space-2);
 }
 
-/* Change links are at least the height of a touch target, so they are easy to tap on a phone. */
+/* Row actions are ordinary inline links, and stay as tall as a touch target on a phone. */
 .ggds-summary-list__actions a {
   display: inline-flex;
   align-items: center;
   min-height: var(--ggds-size-target);
+  font-weight: var(--ggds-font-weight-regular);
 }
 
 /* No lines between rows: for a short list inside a card or panel. */

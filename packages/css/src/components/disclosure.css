@@ -1,22 +1,25 @@
-/* Disclosure (single expandable section) and accordion (a stack of them), built on <details>/<summary>:
-   keyboard and screen-reader support come from the browser, and it works without JavaScript. */
+/* Disclosure: a text toggle, underlined on hover, with a right chevron before its label. Both the button pattern and native
+   <details>/<summary> are supported. Accordion headers use ink, a down chevron at the inline end and hairlines. */
 .ggds-disclosure {
-  border-bottom: 1px solid var(--ggds-color-border-strong);
-}
-
-.ggds-accordion > .ggds-disclosure:first-child {
-  border-top: 1px solid var(--ggds-color-border-strong);
+  interpolate-size: allow-keywords;
 }
 
 .ggds-disclosure__summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ggds-space-4);
-  min-height: var(--ggds-size-target);
-  padding-block: var(--ggds-space-3);
+  gap: var(--ggds-space-2);
+  min-block-size: var(--ggds-size-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ggds-color-link);
-  font-weight: var(--ggds-font-weight-bold);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-regular);
+  line-height: var(--ggds-line-height-body);
+  text-align: start;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
   cursor: pointer;
   list-style: none;
 }
@@ -25,30 +28,187 @@
   display: none;
 }
 
-.ggds-disclosure__summary::after {
+.ggds-disclosure__summary::before {
   content: "";
   flex: none;
-  width: 0.6em;
-  height: 0.6em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-25%) rotate(45deg);
-  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard);
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+  background-color: currentColor;
+  mask: var(--ggds-icon-chevron-right) center / contain no-repeat;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
+  forced-color-adjust: none;
 }
 
-.ggds-disclosure[open] > .ggds-disclosure__summary::after {
-  transform: translateY(25%) rotate(-135deg);
+.ggds-disclosure[open] > .ggds-disclosure__summary::before {
+  transform: rotate(90deg);
+  transition: transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+}
+
+:dir(rtl) .ggds-disclosure__summary::before {
+  transform: scaleX(-1);
+}
+
+:dir(rtl) .ggds-disclosure[open] > .ggds-disclosure__summary::before {
+  transform: scaleX(-1) rotate(90deg);
 }
 
 .ggds-disclosure__summary:hover {
   color: var(--ggds-color-link-hover);
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+
+.ggds-disclosure--small .ggds-disclosure__summary {
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
+}
+
+.ggds-disclosure--small .ggds-disclosure__summary::before {
+  inline-size: var(--ggds-size-icon-sm);
+  block-size: var(--ggds-size-icon-sm);
 }
 
 .ggds-disclosure__content {
-  padding-bottom: var(--ggds-space-4);
+  padding-block: var(--ggds-space-3) var(--ggds-space-6);
 }
 
 .ggds-disclosure__content > :last-child {
-  margin-bottom: 0;
+  margin-block-end: 0;
+}
+
+/* Accordion */
+.ggds-accordion {
+  interpolate-size: allow-keywords;
+}
+
+.ggds-accordion__show-all {
+  display: flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block-end: var(--ggds-space-4);
+  margin-inline-start: auto;
+}
+
+.ggds-accordion__show-all::after {
+  content: "";
+  flex: none;
+  inline-size: var(--ggds-size-icon-sm);
+  block-size: var(--ggds-size-icon-sm);
+  background-color: currentColor;
+  mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
+  forced-color-adjust: none;
+}
+
+.ggds-accordion__show-all[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+  transition: transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+}
+
+.ggds-accordion__show-all-hide,
+.ggds-accordion__show-all[aria-expanded="true"] .ggds-accordion__show-all-show {
+  display: none;
+}
+
+.ggds-accordion__show-all[aria-expanded="true"] .ggds-accordion__show-all-hide {
+  display: inline;
+}
+
+.ggds-accordion > .ggds-disclosure {
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-accordion > .ggds-disclosure:first-of-type {
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-accordion .ggds-disclosure__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ggds-space-4);
+  inline-size: 100%;
+  min-block-size: var(--ggds-space-16);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-h4);
+  font-weight: var(--ggds-font-weight-bold);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ggds-accordion .ggds-disclosure__summary:hover {
+  background: transparent;
+  color: var(--ggds-color-link);
+  text-decoration: none;
+}
+
+.ggds-accordion .ggds-disclosure__summary::after {
+  content: "";
+  flex: none;
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+  background-color: currentColor;
+  mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
+  forced-color-adjust: none;
+}
+
+.ggds-accordion .ggds-disclosure__summary::before {
+  content: none;
+}
+
+.ggds-accordion .ggds-disclosure[open] > .ggds-disclosure__summary::after {
+  transform: rotate(180deg);
+  transition: transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+}
+
+.ggds-accordion .ggds-disclosure__content {
+  max-inline-size: var(--ggds-measure);
+  padding-block: 0 var(--ggds-space-6);
+}
+
+.ggds-accordion > .ggds-disclosure::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit),
+    content-visibility var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit) allow-discrete;
+}
+
+.ggds-accordion > .ggds-disclosure[open]::details-content {
+  block-size: auto;
+  transition: block-size var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter),
+    content-visibility var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter) allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-disclosure__summary::before,
+  .ggds-accordion__show-all::after,
+  .ggds-accordion .ggds-disclosure__summary::after {
+    transition: none;
+  }
+
+  .ggds-disclosure[open] > .ggds-disclosure__summary::before,
+  :dir(rtl) .ggds-disclosure__summary::before,
+  :dir(rtl) .ggds-disclosure[open] > .ggds-disclosure__summary::before,
+  .ggds-accordion__show-all[aria-expanded="true"]::after,
+  .ggds-accordion .ggds-disclosure[open] > .ggds-disclosure__summary::after {
+    transform: none;
+  }
+
+  .ggds-disclosure__content,
+  .ggds-accordion > .ggds-disclosure::details-content {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ggds-accordion > .ggds-disclosure,
+  .ggds-accordion > .ggds-disclosure:first-of-type {
+    border-color: CanvasText;
+  }
 }

@@ -31,8 +31,8 @@ Options
   --out <file>               write to a file instead of printing
   -h, --help                 this help
 
-A theme changes the institution colour only: the header line and name, the hero, the footer and its card in a
-list. Load the CSS after ggds.css, as a stylesheet (never an inline style).`;
+A theme changes the institution colour only, and only the institution header (ggds-header--institution) shows it,
+as a band in the deep shade. Load the CSS after ggds.css, as a stylesheet (never an inline style).`;
 
 const fail = (message, code = 1) => {
   process.stderr.write(`${message}\n`);
@@ -81,7 +81,7 @@ if (command === 'check') {
   if (!hex) fail(`"${input ?? ''}" is not a colour: use #rrggbb, such as '#006e35'`, 2);
   const c = checkInstitutionColour(hex);
   if (c.ok) {
-    process.stdout.write(`${hex} can be an institution colour. Deep shade for the hero and footer: ${c.deep}\n${report(c)}\n`);
+    process.stdout.write(`${hex} can be an institution colour. Deep shade for the institution header: ${c.deep}\n${report(c)}\n`);
     process.exit(0);
   }
   process.stdout.write(`${hex} is too light to be an institution colour.\n${report(c)}\n\nThe nearest shade that passes, with the same hue: ${c.suggestion}\n  npx @ggds/themes '${c.suggestion}'\n`);

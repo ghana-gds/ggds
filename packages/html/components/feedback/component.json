@@ -6,7 +6,7 @@
     [".ggds-feedback__form", "The question and the two answers, sent with the page's address."],
     [".ggds-feedback__title", "\"Did this page help you?\""],
     [".ggds-feedback__answers", "Yes and No, side by side."],
-    [".ggds-feedback__answer", "Each answer: a secondary button that sends the form."],
+    [".ggds-feedback__answer", "Each answer: a secondary small button that sends the form."],
     [".ggds-feedback__thanks", "After an answer: the thank-you message, announced by screen readers."],
     [".ggds-feedback__report", "The link to report a problem with the page."]
   ],

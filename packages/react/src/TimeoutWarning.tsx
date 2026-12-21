@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { closeDialog, initDialog, openDialog } from '@ggds/js';
 import { t, type StringsProp } from './util.js';
 
 export interface TimeoutWarningProps {
@@ -70,7 +71,7 @@ export function TimeoutWarning({ timeout, warn = 120, keepAlive, signOut, signOu
       const n = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       if (n === 0) { leave(); return; }
       if (n > latest.current.first) {
-        if (dialog.open) dialog.close();
+        if (dialog.open) closeDialog(dialog);
         previous = Infinity;
         return;
       }
@@ -80,8 +81,7 @@ export function TimeoutWarning({ timeout, warn = 120, keepAlive, signOut, signOu
         if (shown) shown.textContent = latest.current.say(n);
         setLeft(n);
         setSaid(null);
-        dialog.showModal();
-        dialog.querySelector<HTMLButtonElement>('button')?.focus();
+        openDialog(dialog, undefined, dialog.querySelector<HTMLButtonElement>('[data-ggds-timeout-continue]') ?? undefined);
       } else {
         setLeft(n);
         const mark = crossedMilestone(previous, n);
@@ -103,7 +103,7 @@ export function TimeoutWarning({ timeout, warn = 120, keepAlive, signOut, signOu
       } catch {
         return; // Offline: keep the warning open, so people can try again.
       }
-      if (ref.current?.open) ref.current.close();
+      if (ref.current?.open) closeDialog(ref.current);
       start();
     };
     controls.current = { extend: () => { void extend(); } };
@@ -111,6 +111,7 @@ export function TimeoutWarning({ timeout, warn = 120, keepAlive, signOut, signOu
     const onShow = (event: PageTransitionEvent) => { if (event.persisted) void extend(); };
     const onStorage = (event: StorageEvent) => { if (event.key === STORE) tick(); };
     const dialog = ref.current;
+    if (dialog) initDialog(dialog);
     dialog?.addEventListener('cancel', onCancel);
     window.addEventListener('pageshow', onShow);
     window.addEventListener('storage', onStorage);
@@ -132,8 +133,8 @@ export function TimeoutWarning({ timeout, warn = 120, keepAlive, signOut, signOu
         <p className="ggds-visually-hidden" aria-live="polite">{said === null ? '' : `${before}${say(said)}${after}`}</p>
       </div>
       <div className="ggds-dialog__actions">
-        <button className="ggds-button" type="button" onClick={() => controls.current?.extend()}>{t(strings, 'timeoutWarning.continue')}</button>
-        <a href={signOutHref ?? signOut}>{t(strings, 'timeoutWarning.signOut')}</a>
+        <button className="ggds-button" type="button" data-ggds-timeout-continue onClick={() => controls.current?.extend()}>{t(strings, 'timeoutWarning.continue')}</button>
+        <a className="ggds-button ggds-button--quiet" href={signOutHref ?? signOut}>{t(strings, 'timeoutWarning.signOut')}</a>
       </div>
     </dialog>
   );

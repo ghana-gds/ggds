@@ -382,7 +382,7 @@ ${tabBar([
       <p class="ggds-notice__title"><span class="ggds-visually-hidden">Warning:</span> Example only. This is not the ${esc(short)} website.</p>
       <p>A website built with GGDS from the ${esc(short)}'s name, colour, sections and common tasks${UNVERIFIED ? ', logo and contact details' : ''}. The ${esc(short)} has not yet confirmed these details${UNVERIFIED ? '' : ', so its logo, contact details and web address are left out, and so is the banner that marks official government websites'}. Every link opens an example page with placeholder words.</p>
     </div>
-    <p>Theme: <code>themes/${a.slug}.css</code>. Name on white: ${ratio(a.ggds.accent, '#ffffff')}:1. White on the hero and footer: ${ratio('#ffffff', a.ggds.deep)}:1.</p>
+    <p>Theme: <code>themes/${a.slug}.css</code>. Name on white: ${ratio(a.ggds.accent, '#ffffff')}:1. White on the header band: ${ratio('#ffffff', a.ggds.deep)}:1.</p>
   </section>
 </div>`;
     writeFileSync(join(out, `${a.slug}.html`), shell({ title: `${short} with GGDS (example)`, depth: 1, scripts: scene && existsSync(join(SCENES, `${a.slug}.js`)) ? [`assets/scenes/${a.slug}.js`] : [], body: frame({ inner: false, main: homeMain }), extraCss: [`../assets/themes/${a.slug}.css`, '../assets/themes/themes.css', ...(scene ? [`../assets/scenes/${a.slug}.css`] : [])], bare: true, noindex: true }));

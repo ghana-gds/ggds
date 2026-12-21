@@ -224,7 +224,7 @@ function ggds_switch_screen_before(): void {
 			$fields = array(
 				'short_name'    => array( 'Short name', 'Such as NCA. Shown in the official banner.', 'text' ),
 				'official_host' => array( 'Official address', 'Such as nca.gov.gh. The banner says the website is official only when it is served from this address.', 'text' ),
-				'theme'         => array( 'Institution colour', 'Used in the header line, the homepage and the footer.', 'select' ),
+				'theme'         => array( 'Institution colour', 'It shows in the header when its style is "Institution colour" (Customise, GGDS).', 'select' ),
 				'purpose'       => array( 'What you do', 'One sentence, for the footer.', 'text' ),
 				'address'       => array( 'Address', 'For the footer.', 'text' ),
 				'email'         => array( 'Email', 'For the footer.', 'email' ),

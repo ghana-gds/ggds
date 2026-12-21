@@ -1,0 +1,83 @@
+{
+  "css": "search",
+  "javascript": "search",
+  "classes": [
+    [
+      ".ggds-search",
+      "The GET form and combobox wrapper."
+    ],
+    [
+      ".ggds-search--hero",
+      "Limits a hero search to 640px wide."
+    ],
+    [
+      ".ggds-search__icon",
+      "The decorative search icon at the inline start."
+    ],
+    [
+      ".ggds-search__input",
+      "The search input; the script gives it combobox semantics."
+    ],
+    [
+      ".ggds-search__button",
+      "The attached submit button at the inline end."
+    ],
+    [
+      ".ggds-search__panel",
+      "The suggestions or recent-searches panel, added by the script."
+    ],
+    [
+      ".ggds-search__header",
+      "The panel’s top row, added by the script: its heading and, for recent searches, Clear."
+    ],
+    [
+      ".ggds-search__heading",
+      "The panel’s heading: \"Suggestions\" or \"Recent searches\"."
+    ],
+    [
+      ".ggds-search__suggestions",
+      "The listbox of suggestions or recent searches."
+    ],
+    [
+      ".ggds-search__option",
+      "One selectable suggestion or recent search."
+    ],
+    [
+      ".ggds-search__recent-icon",
+      "The clock icon before a recent search."
+    ],
+    [
+      ".ggds-search__clear",
+      "Clears saved recent searches."
+    ]
+  ],
+  "states": [
+    [
+      ":focus-visible",
+      "The gold focus ring surrounds the whole form."
+    ],
+    [
+      "aria-expanded=\"true\"",
+      "The combobox has visible suggestions or recent searches."
+    ],
+    [
+      "aria-selected=\"true\"",
+      "The active option, highlighted for keyboard and pointer users."
+    ],
+    [
+      "[hidden]",
+      "The panel is closed; the plain search form still works."
+    ]
+  ],
+  "astro": "<Search id=\"q\" action=\"/search\" name=\"q\" size=\"hero\" />",
+  "django": "{% ggds_search \"q\" size=\"hero\" %}",
+  "tests": [
+    "plain GET search works without JavaScript",
+    "Arrow keys move the active option and Enter chooses it",
+    "Escape closes and then clears; Tab closes",
+    "stale suggestion responses never replace a newer result set",
+    "recent searches are capped at five and blocked storage does not break search",
+    "no horizontal scrolling at 320px, with the button kept",
+    "the icon stays at the inline start and button at the inline end in RTL"
+  ]
+}

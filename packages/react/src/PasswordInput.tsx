@@ -50,11 +50,11 @@ export function PasswordInput({ id, label, hint, error, strings, className, auto
       <label className="ggds-label" htmlFor={id}>{label}</label>
       {hint && <p className="ggds-hint" id={`${id}-hint`}>{hint}</p>}
       {error && <p className="ggds-error-message" id={`${id}-error`}><span className="ggds-visually-hidden">{t(strings, 'field.errorPrefix').trimEnd()}</span> {error}</p>}
-      <div className="ggds-password-input__wrapper">
+      <div className="ggds-password-input__wrapper" data-g-field>
         <input ref={ref} className={cx('ggds-input ggds-password-input__input', className)} id={id} type={visible ? 'text' : 'password'}
           autoComplete={autoComplete} spellCheck={false} autoCapitalize="none"
           {...input} aria-describedby={describedBy(id, hint, error, input['aria-describedby'])} aria-invalid={error ? true : undefined} />
-        <button className="ggds-button ggds-button--secondary ggds-password-input__toggle" type="button" aria-controls={id}
+        <button className="ggds-button ggds-button--quiet ggds-button--small ggds-password-input__toggle" type="button" aria-controls={id}
           aria-label={t(strings, visible ? 'passwordInput.hideLabel' : 'passwordInput.showLabel')} hidden={!enhanced} onClick={toggle}>
           {t(strings, visible ? 'passwordInput.hide' : 'passwordInput.show')}
         </button>

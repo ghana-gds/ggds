@@ -4,7 +4,7 @@
   "classes": [
     [
       ".ggds-footer",
-      "The footer, in the institution's deep colour with the woven flag band. Leaves room for the tab bar when one follows it."
+      "The footer: sunken surface with a 1px subtle top hairline, no kente. Leaves room for the tab bar when one follows it."
     ],
     [
       ".ggds-footer__main",
@@ -52,11 +52,23 @@
     ],
     [
       ".ggds-footer__bottom",
-      "The bottom bar: copyright and the required links."
+      "The bottom bar: licence, copyright and the required links, 13 muted."
     ],
     [
       ".ggds-footer__bar",
-      "The required links: Accessibility, Privacy, Disclaimer and others."
+      "The licence, the copyright line and the required links: Accessibility, Privacy, Disclaimer and others."
+    ],
+    [
+      ".ggds-footer--service",
+      "The service footer: one row of links and the institution's name."
+    ],
+    [
+      ".ggds-footer__service",
+      "The service footer's row of links."
+    ],
+    [
+      ".ggds-footer__service-name",
+      "The institution's name at the end of the service footer's row."
     ]
   ],
   "states": [],

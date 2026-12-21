@@ -1,5 +1,5 @@
 <!-- title: An address page after a failed submit; layout: main; height: 1040 -->
-<p><a href="/apply/phone/">Back</a></p>
+<a class="ggds-back-link" href="/apply/phone/">Back</a>
 <div class="ggds-error-summary" data-ggds-module="error-summary" role="alert" aria-labelledby="address-error-title" tabindex="-1">
   <h2 class="ggds-error-summary__title" id="address-error-title">There is a problem</h2>
   <ul class="ggds-error-summary__list">
@@ -25,6 +25,7 @@
   </div>
   <div class="ggds-field">
     <label class="ggds-label" for="address-error-region">Region</label>
+    <span class="ggds-select-wrap">
     <select class="ggds-select" id="address-error-region" name="region" autocomplete="address-level1">
     <option value="">Choose a region</option>
     <option>Ahafo</option>
@@ -44,6 +45,7 @@
     <option>Western</option>
     <option>Western North</option>
     </select>
+    </span>
   </div>
   <button class="ggds-button" type="submit">Continue</button>
 </form>

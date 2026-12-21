@@ -54,7 +54,8 @@ test('search can be narrowed to pages, news or services, without JavaScript', as
   const page = await context.newPage();
   const refused = await strict(page);
   await page.goto('/?s=licence');
-  const form = page.locator('form[role="search"]').first();
+  // The page's own search form: the header's search panel holds a search form too, earlier on the page.
+  const form = page.locator('form[role="search"]').filter({ has: page.getByRole('group', { name: 'Look in' }) });
   const lookIn = form.getByRole('group', { name: 'Look in' });
   await expect(lookIn.getByRole('checkbox')).toHaveCount(3);
   await expect(lookIn.locator('label')).toHaveText(['Pages', 'News', 'Services']);

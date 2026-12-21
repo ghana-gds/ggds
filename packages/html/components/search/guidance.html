@@ -1,0 +1,26 @@
+<!-- name: Search; icon: search; status: alpha; order: 24; group: Forms; related: field, pagination; summary: A website search with optional suggestions and recent searches. -->
+<p class="ggds-lead">A website search with optional suggestions and recent searches.</p>
+<h2>When to use</h2>
+<ul><li>To let people search a website, a service or a collection of guidance.</li><li>Use the hero size on a homepage where search is the main task. Use the default size in a header panel, on a results page or on an error page.</li></ul>
+<h2>When not to use</h2>
+<ul><li>To filter content already on the page. Use labelled filter fields instead.</li><li>For a field that searches for a person or record inside a form.</li></ul>
+<h2>How to use</h2>
+<ul>
+<li>Use a <code>&lt;form class="ggds-search" role="search" method="get"&gt;</code> with an action that points to the results page. Give the input a name your results page reads, usually <code>q</code>. WordPress uses <code>s</code>.</li>
+<li>Keep the hidden label and visible Search button. A placeholder can give an example, but never replaces the label.</li>
+<li>The form works without JavaScript. To add suggestions, call <code>initSearch(form, { suggest, recent: false })</code> from <code>@ggds/js</code> (in React, pass <code>onSuggest</code>). Your <code>suggest</code> function takes the typed query and resolves to an array of <code>{ text, href? }</code>. A result with an http or https <code>href</code> opens that page (other links are ignored); one without it fills the field and submits the search.</li>
+<li>Requests are debounced by 150ms and stale responses are ignored. Keep suggestions short and return only useful matches.</li>
+<li>Recent searches are saved on this device, with the newest first and no more than five. Clear removes them. Search still works if storage is blocked. Recent searches are off unless you turn them on (<code>recent: true</code>). Leave them off where people search for health, money, legal or other personal matters: on a shared computer, in a café or an office, the next person would see them.</li>
+<li>Translate the panel text with <code>data-ggds-suggestions</code> (including <code>{count}</code>), <code>data-ggds-suggestions-label</code>, <code>data-ggds-recent-label</code> and <code>data-ggds-clear-recent</code>. React, Astro and Django set these from the strings system.</li>
+</ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul>
+<li>The enhanced input follows the ARIA 1.2 combobox pattern. Arrow Down and Arrow Up move through the options, and the active option is highlighted and connected with <code>aria-activedescendant</code>.</li>
+<li>Enter chooses the active option. Escape closes the panel; pressing it again clears the field. Tab closes the panel and moves on normally. When recent searches are open, Tab first moves to Clear so that action stays available from the keyboard.</li>
+<li>A polite live region announces the number of suggestions once for each result set. It does not announce each keystroke.</li>
+<li>The typed part of a suggestion is bold, not just a different colour. Every row is at least 44px tall. On phones the form stays full width and keeps its Search button.</li>
+<li>The icon and attached button use logical properties, so they stay at the start and end in right-to-left languages.</li>
+</ul>
+<h3>What you need to do</h3>
+<ul><li>Give the results page a useful heading, including the query and result count. When nothing matches, suggest a corrected spelling or another way to find help.</li><li>Return suggestion text that makes sense when read on its own. Use real destinations for <code>href</code> values.</li><li>Keep the results available as an ordinary GET request so bookmarks, browser history and search without JavaScript work.</li></ul>

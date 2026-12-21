@@ -2,7 +2,7 @@
    whole card, so there is one link per card for screen readers and the full card is the touch target. */
 .ggds-card-grid {
   display: grid;
-  gap: var(--ggds-space-3);
+  gap: var(--ggds-space-4);
   margin: 0 0 var(--ggds-space-8); /* so the next section's heading is not cramped */
   padding: 0;
   list-style: none;
@@ -11,6 +11,7 @@
 @media (min-width: 48rem) {
   .ggds-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ggds-space-6);
   }
 }
 
@@ -27,58 +28,38 @@
 .ggds-card {
   position: relative;
   min-width: 0;
-  padding: var(--ggds-space-4);
+  padding: var(--ggds-space-6);
   border: 1px solid var(--ggds-color-border-subtle);
-  border-radius: var(--ggds-radius-lg);
+  border-radius: var(--ggds-radius-surface);
   background: var(--ggds-color-surface-raised);
   overflow-wrap: break-word;
-}
-
-@media (min-width: 48rem) {
-  .ggds-card {
-    padding: var(--ggds-space-6);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ggds-card {
-    transition:
-      border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard),
-      box-shadow var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard),
-      transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard);
-  }
-
-  .ggds-card:has(.ggds-card__link:hover) {
-    transform: translateY(-2px);
-  }
-}
-
-.ggds-card:has(.ggds-card__link:hover) {
-  border-color: var(--ggds-color-brand-600);
-  box-shadow: var(--ggds-shadow-2);
 }
 
 .ggds-card:has(.ggds-card__link:focus-visible) {
   outline: 3px solid var(--ggds-color-focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--ggds-color-focus-halo);
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
 }
 
 .ggds-card__title {
   margin: 0;
   font-size: var(--ggds-font-size-lg);
-  line-height: 1.3;
+  line-height: var(--ggds-line-height-tight);
 }
 
 .ggds-card__link,
 .ggds-card__link:visited {
-  color: var(--ggds-color-brand-800);
+  color: var(--ggds-color-link);
+  font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
 }
 
-.ggds-card__link:hover {
-  color: var(--ggds-color-brand-900);
+.ggds-card__link:hover,
+.ggds-card__link:focus-visible {
+  color: var(--ggds-color-link-hover);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
 }
 
 .ggds-card__link::after {
@@ -96,99 +77,196 @@
 .ggds-card__body {
   margin: var(--ggds-space-1) 0 0;
   color: var(--ggds-color-text-muted);
-  font-size: 0.95rem;
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
 }
 
-/* Card with an icon: a GGDS icon (@ggds/icons) in a circle tinted with the institution colour, above the title,
-   for a page of services or topics. The circle fills with the colour when the card is pointed at. */
+/* Card with an icon (option A: watermark). A plain inline GGDS icon above the title, 24 px,
+   with no circle or tile. The arrow and watermark are decorative and optional. */
 .ggds-card--icon {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--ggds-space-1) var(--ggds-space-4);
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: 13rem; /* no token: decided card height */
+  padding-block-start: 1.75rem; /* 28 px: no token */
+  padding-inline: 1.75rem; /* 28 px: no token */
+  padding-block-end: var(--ggds-space-6);
+  transition: border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
 }
 
-/* On phones the icon sits beside the title, so more cards fit on the screen; from 48rem it sits above. */
+.ggds-card--icon:hover,
+.ggds-card--icon:focus-within {
+  border-color: var(--ggds-color-border-strong);
+  transition: border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
 .ggds-card__icon {
-  display: grid;
-  grid-row: span 2;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-brand-50);
-  background: color-mix(in srgb, var(--ggds-color-institution) 10%, var(--ggds-color-surface-raised));
-  color: var(--ggds-color-institution);
+  display: inline-flex;
+  color: var(--ggds-color-link);
 }
 
 .ggds-card__icon > svg {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-@media (min-width: 48rem) {
-  .ggds-card--icon {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ggds-space-3);
-  }
+.ggds-card--icon .ggds-card__title {
+  margin-block-start: var(--ggds-space-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ggds-space-2);
+  font-size: var(--ggds-font-size-lg);
+  line-height: 1.3;
+  font-weight: var(--ggds-font-weight-bold);
+}
 
-  .ggds-card__icon {
-    inline-size: 3.5rem;
-    block-size: 3.5rem;
-  }
+/* An icon card's link reads as the card's title: text colour until hovered or focused. */
+.ggds-card--icon .ggds-card__link,
+.ggds-card--icon .ggds-card__link:visited {
+  color: var(--ggds-color-text);
+  text-decoration: none;
+}
 
-  .ggds-card__icon > svg {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-  }
+.ggds-card--icon .ggds-card__link:is(:hover, :focus-visible) {
+  color: var(--ggds-color-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
 }
 
 .ggds-card--icon .ggds-card__body {
-  margin: 0;
+  margin-block-start: var(--ggds-space-2);
+  margin-block-end: 0;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  line-height: 1.5;
 }
 
-.ggds-card:has(.ggds-card__link:hover) .ggds-card__icon {
-  background: var(--ggds-color-institution);
-  color: var(--ggds-color-text-inverse);
+/* The arrow after the title: 20 px in the link colour, hidden until hover or focus. */
+.ggds-card__arrow {
+  flex: none;
+  margin-block-start: 0.1875rem; /* 3 px: no token */
+  color: var(--ggds-color-link);
+  opacity: 0;
+  transition:
+    opacity var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit),
+    transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ggds-card__icon {
-    transition:
-      background-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard),
-      color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard);
+.ggds-card--icon:hover .ggds-card__arrow,
+.ggds-card--icon:focus-within .ggds-card__arrow {
+  opacity: 1;
+  transform: translateX(0.25rem); /* 4 px nudge: no token */
+  transition:
+    opacity var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter),
+    transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+}
+
+.ggds-card__arrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.ggds-card--icon:hover .ggds-card__arrow:dir(rtl),
+.ggds-card--icon:focus-within .ggds-card__arrow:dir(rtl) {
+  transform: scaleX(-1) translateX(0.25rem); /* 4 px nudge: no token */
+}
+
+/* The watermark: the card's icon again, large and faint in the bottom corner. */
+.ggds-card__mark {
+  position: absolute;
+  z-index: var(--ggds-layer-behind);
+  inset-inline-end: -1.75rem; /* -28 px: no token */
+  inset-block-end: -2.25rem; /* -36 px: no token */
+  inline-size: 11rem; /* no token */
+  block-size: 11rem; /* no token */
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(1.125rem, 1.125rem) rotate(-10deg) scale(0.9); /* 18 px: no token */
+  transition:
+    opacity var(--ggds-motion-duration-base) var(--ggds-motion-easing-exit),
+    transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-exit);
+}
+
+.ggds-card__mark svg {
+  --ggds-icon-size: 11rem; /* no token: fills the mark */
+  stroke: var(--ggds-color-link);
+  stroke-opacity: 0.09; /* no token: faint watermark */
+  stroke-width: 0.9; /* no token */
+}
+
+.ggds-card--icon:hover .ggds-card__mark,
+.ggds-card--icon:focus-within .ggds-card__mark {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--ggds-motion-duration-slow) var(--ggds-motion-easing-enter),
+    transform var(--ggds-motion-duration-slow) var(--ggds-motion-easing-enter);
+}
+
+.ggds-card__mark:dir(rtl) {
+  transform: translate(-1.125rem, 1.125rem) rotate(10deg) scale(0.9); /* mirrored, 18 px: no token */
+}
+
+/* Touch: the arrow always shows, with no movement, and there is no watermark. */
+@media (hover: none) {
+  .ggds-card--icon .ggds-card__arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ggds-card--icon .ggds-card__mark {
+    display: none;
+  }
+
+  /* Right to left, the arrow still points the other way. */
+  .ggds-card--icon .ggds-card__arrow:dir(rtl),
+  .ggds-card--icon:is(:hover, :focus-within) .ggds-card__arrow:dir(rtl) {
+    transform: scaleX(-1);
   }
 }
 
+/* Phone: the title drops a step. */
+@media (max-width: 47.99rem) {
+  .ggds-card--icon .ggds-card__title {
+    font-size: var(--ggds-font-size-base);
+    line-height: 1.4;
+  }
+}
+
+/* Forced colours: no watermark, so the card keeps a clean boundary. */
 @media (forced-colors: active) {
-  .ggds-card__icon {
-    border: 2px solid CanvasText;
+  .ggds-card--icon .ggds-card__mark {
+    display: none;
   }
 }
 
-/* Institution card (a ministry's directory of its agencies): a rule in that institution's colour, its logo,
-   short name and full name, what it does and its most-used tasks. Load @ggds/themes themes.css and put
-   data-ggds-theme="<slug>" on the card; never a style attribute. */
+/* Reduced motion: the arrow and watermark appear in place, with no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .ggds-card--icon .ggds-card__arrow,
+  .ggds-card--icon:is(:hover, :focus-within) .ggds-card__arrow,
+  .ggds-card--icon .ggds-card__mark {
+    transform: none;
+  }
+  /* Right to left, the arrow still points the other way. */
+  .ggds-card--icon .ggds-card__arrow:dir(rtl),
+  .ggds-card--icon:is(:hover, :focus-within) .ggds-card__arrow:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+
+/* Institution card (a ministry's directory of its agencies): its logo, short name and full name,
+   what it does and its most-used tasks. Flat, like every other card, and in no institution's colour: a theme shows
+   only in the institution header. */
 .ggds-card--institution {
   display: flex;
   flex-direction: column;
   gap: var(--ggds-space-3);
-  padding: var(--ggds-space-4);
-  background:
-    linear-gradient(var(--ggds-color-institution) 0 0) top / 100% 4px no-repeat,
-    var(--ggds-color-surface-raised);
-}
-
-@media (min-width: 48rem) {
-  .ggds-card--institution {
-    padding: 1.25rem;
-  }
 }
 
 .ggds-card__head {
@@ -207,7 +285,7 @@
 }
 
 .ggds-card--institution .ggds-card__title {
-  font-size: 1.05rem;
+  font-size: var(--ggds-font-size-base);
 }
 
 .ggds-card__subtitle {
@@ -230,32 +308,36 @@
   margin: auto 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.95rem;
+  font-size: var(--ggds-font-size-sm);
 }
 
 .ggds-card__action,
 .ggds-card__action:visited {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--ggds-space-2);
   min-height: var(--ggds-size-target);
   color: var(--ggds-color-link);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
 }
 
-.ggds-card__action:hover {
+.ggds-card__action:hover,
+.ggds-card__action:focus-visible {
   color: var(--ggds-color-link-hover);
   text-decoration: underline;
 }
 
 .ggds-card__action::before {
-  content: "→" / "";
+  content: "";
   flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background-color: currentColor;
+  mask: var(--ggds-icon-arrow-right) center / contain no-repeat;
+  forced-color-adjust: none;
 }
 
-@media (forced-colors: active) {
-  .ggds-card--institution {
-    border-top: 4px solid CanvasText;
-  }
+.ggds-card__action:dir(rtl)::before {
+  transform: scaleX(-1);
 }

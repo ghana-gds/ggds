@@ -12,9 +12,9 @@ $ggds_query = get_search_query();
 // The types of content the search was narrowed to, in words: " in Pages and News".
 $ggds_in = array_values( array_intersect_key( ggds_search_types(), array_flip( ggds_search_chosen() ) ) );
 $ggds_in = $ggds_in ? ' ' . sprintf( /* translators: %s: types of content, such as "Pages and News". */ __( 'in %s', 'ggds' ), wp_sprintf( '%l', $ggds_in ) ) : '';
+echo ggds_page_heading( __( 'Search', 'ggds' ), '', ggds_breadcrumbs() ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 ?>
 <div class="ggds-main ggds-container">
-<h1>Search</h1>
 <?php get_search_form(); ?>
 <?php if ( '' !== $ggds_query ) : ?>
 	<?php if ( have_posts() ) : ?>

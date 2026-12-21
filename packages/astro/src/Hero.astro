@@ -1,54 +1,136 @@
 ---
 /**
- * GGDS hero: the top of a homepage, in the institution's dark shade. Leads with the visitor's task: purpose line,
- * question, search and common tasks. Slots: "art" (a drawing beside the text: decorative unless artDecorative is
- * false, for a drawing with links) and "after" (anything below the tasks, such as a hotline card).
+ * GGDS hero: the top of a homepage. White, one headline (display size on the
+ * home hero, H1 elsewhere), at most one lead line, the search and action
+ * links. Slots: "after" (anything below the links) and "art" (deprecated: a
+ * drawing beside the text, decorative unless artDecorative is false).
  */
-interface Task { label: string; href: string; tag?: string | undefined; attrs?: Record<string, unknown> | undefined }
+interface Link { label: string; href: string; tag?: string | undefined; attrs?: Record<string, unknown> | undefined }
+import { icon } from '../icons.mjs';
 import { STRINGS } from './strings.mjs';
 
 interface Props {
   /** GGDS's own text in another language (stringsFor('tw') from @ggds/astro/strings.mjs) or other words, by key. */
   strings?: Record<string, string> | undefined;
-  hub?: boolean | undefined;
-  purpose?: string | undefined;
+  /** The page's h1. Display size on the home hero, H1 size elsewhere. */
   title: string;
+  /** @deprecated Accepted but renders nothing. */
+  purpose?: string | undefined;
+  /** One short paragraph under the title. */
   lede?: string | undefined;
   ledeAttrs?: Record<string, unknown> | undefined;
-  search?: { action: string; label?: string | undefined; placeholder?: string | undefined; inputAttrs?: Record<string, unknown> | undefined; formAttrs?: Record<string, unknown> | undefined; buttonAttrs?: Record<string, unknown> | undefined };
+  search?: { action: string; label?: string | undefined; placeholder?: string | undefined; name?: string | undefined; inputAttrs?: Record<string, unknown> | undefined; formAttrs?: Record<string, unknown> | undefined; buttonAttrs?: Record<string, unknown> | undefined };
+  /** Action links under the search. */
+  links?: Link[] | undefined;
+  /** @deprecated Use `links`: tasks render as action links. */
+  tasks?: Link[] | undefined;
+  /** @deprecated Accepted but renders nothing. */
   tasksLabel?: string | undefined;
-  tasks?: Task[] | undefined;
+  /** @deprecated The same layout as the default hero. */
+  hub?: boolean | undefined;
+  /** The home hero: a display-size title. */
+  home?: boolean | undefined;
+  /** The Ghana seal's URL. Decorative; shown at 64rem and wider. */
+  seal?: string | undefined;
+  /** Service start: the main action, a large button with an arrow. */
+  start?: { label: string; href: string; attrs?: Record<string, unknown> | undefined } | undefined;
+  /** "Before you start": links to what the visitor needs first. */
+  beforeYouStart?: Link[] | undefined;
+  /** Default: "Before you start". */
+  beforeYouStartLabel?: string | undefined;
+  /** A photo background with a scrim; the text sits in a dark island. */
+  photo?: { src: string; alt?: string | undefined; credit?: string | undefined } | undefined;
+  /** A pill above the title, such as "Closes soon" or "Service paused". */
+  pill?: string | undefined;
+  /** The closing date beside the call to action. */
+  deadline?: { date: string; note?: string | undefined; dateLabel?: string | undefined } | undefined;
+  /** An urgent band: status-danger subtle, never red text on white. */
+  urgent?: boolean | undefined;
+  /** Renders lane F's page heading instead of the hero body. */
+  pageHeading?: { eyebrow?: string | undefined; title: string; lede?: string | undefined; danger?: boolean | undefined } | undefined;
   artDecorative?: boolean | undefined;
   class?: string | undefined;
   [attr: string]: unknown;
 }
-const { hub = false, purpose, title, lede, ledeAttrs = {}, search, tasksLabel: tasksLabelProp, tasks = [], strings, artDecorative = true, class: extra = '', ...rest } = Astro.props;
+const { home = false, hub = false, purpose, title, lede, ledeAttrs = {}, search, links = [], tasks = [], tasksLabel, seal, start, beforeYouStart = [], beforeYouStartLabel, photo, pill, deadline, urgent = false, pageHeading, strings, artDecorative = true, class: extra = '', ...rest } = Astro.props;
 const s = { ...STRINGS, ...strings };
-const tasksLabel = tasksLabelProp ?? s['hero.tasks'];
+const tasksLabelText = tasksLabel ?? s['hero.tasks'];
 const hasArt = Astro.slots.has('art');
-import { icon } from '../icons.mjs';
+// With a deadline, the body and the date sit side by side in a wrapper; without one there is no wrapper.
+const DeadlineWrap = deadline ? 'div' : Fragment;
+const deadlineAttrs = deadline ? { class: 'ggds-hero__deadline' } : {};
 ---
-<section class:list={['ggds-hero', hub && 'ggds-hero--hub', hasArt && 'ggds-hero--art', extra]} aria-labelledby="hero-title" {...rest}>
-  <div class="ggds-hero__inner">
-    <div class="ggds-hero__body">
-      {purpose && <p class="ggds-hero__purpose">{purpose}</p>}
-      <h1 class="ggds-hero__title" id="hero-title">{title}</h1>
-      {lede && <p class="ggds-hero__lede" {...ledeAttrs}>{lede}</p>}
-      {search && (
-        <form class="ggds-hero__search" action={search.action} method="get" role="search" {...(search.formAttrs ?? {})}>
-          <label class="ggds-visually-hidden" for="hero-q">{search.label ?? s['hero.searchLabel']}</label>
-          <input class="ggds-hero__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={search.placeholder} {...(search.inputAttrs ?? {})} />
-          <button class="ggds-hero__button" type="submit" {...(search.buttonAttrs ?? {})}><Fragment set:html={icon('search', 'ggds-hero__button-icon')} /><span class="ggds-hero__button-label">{s['hero.search']}</span></button>
-        </form>
-      )}
-      {tasks.length > 0 && <>
-        <p class="ggds-hero__tasks-label" id="hero-tasks">{tasksLabel}</p>
-        <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-          {tasks.map((t) => <li><a class="ggds-hero__task" href={t.href} {...(t.attrs ?? {})}>{t.label}{t.tag && <> <span class="ggds-hero__task-tag">{t.tag}</span></>}</a></li>)}
-        </ul>
-      </>}
-      <slot name="after" />
+{pageHeading ? (
+  <section class:list={['ggds-hero ggds-hero--heading', home && 'ggds-hero--home', hub && 'ggds-hero--hub', extra]} aria-labelledby="hero-title" {...rest}>
+    <div class:list={['ggds-page-heading', pageHeading.danger && 'ggds-page-heading--danger']}>
+      <div class="ggds-container">
+        {pageHeading.eyebrow && <p class="ggds-page-heading__eyebrow">{pageHeading.eyebrow}</p>}
+        <h1 class="ggds-page-heading__title" id="hero-title">{pageHeading.title}</h1>
+        {pageHeading.lede && <p class="ggds-page-heading__lede">{pageHeading.lede}</p>}
+      </div>
     </div>
+  </section>
+) : (
+<section class:list={['ggds-hero', home && 'ggds-hero--home', hub && 'ggds-hero--hub', photo && 'ggds-hero--photo', urgent && 'ggds-hero--urgent', hasArt && 'ggds-hero--art', extra]} aria-labelledby="hero-title" {...rest}>
+  {photo && (
+    <>
+      <img class="ggds-hero__photo" src={photo.src} alt={photo.alt ?? ''} />
+      <div class="ggds-hero__scrim" aria-hidden="true"></div>
+    </>
+  )}
+  {seal && !photo && <img class="ggds-hero__seal" src={seal} alt="" width="480" height="400" />}
+  <div class="ggds-hero__inner">
+    <DeadlineWrap {...deadlineAttrs}>
+      <div class="ggds-hero__body" data-ggds-scheme={photo ? 'dark' : undefined}>
+        {pill && <p class="ggds-hero__pill">{pill}</p>}
+        <h1 class="ggds-hero__title" id="hero-title">{title}</h1>
+        {lede && <p class={urgent ? 'ggds-hero__text' : 'ggds-hero__lede'} {...ledeAttrs}>{lede}</p>}
+        {search && (
+          <form class="ggds-search" action={search.action} method="get" role="search" {...(search.formAttrs ?? {})}>
+            <label class="ggds-visually-hidden" for="hero-q">{search.label ?? s['hero.searchLabel']}</label>
+            <Fragment set:html={icon('search', 'ggds-search__icon')} />
+            <input class="ggds-search__input" id="hero-q" name={search.name ?? 'q'} type="search" required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={search.placeholder} {...(search.inputAttrs ?? {})} />
+            <button class="ggds-button ggds-search__button" type="submit" {...(search.buttonAttrs ?? {})}>{s['hero.search']}</button>
+          </form>
+        )}
+        {start && (
+          <p class="ggds-hero__start">
+            <a class="ggds-button ggds-button--large" href={start.href} {...(start.attrs ?? {})}>{start.label} <Fragment set:html={icon('arrow-right')} /></a>
+          </p>
+        )}
+        {links.length > 0 && (
+          <ul class="ggds-hero__links">
+            {links.map((l) => <li><a class="ggds-hero__link" href={l.href} {...(l.attrs ?? {})}>{l.label}</a></li>)}
+          </ul>
+        )}
+        {tasks.length > 0 && (
+          <>
+            <p class="ggds-hero__tasks-label" id="hero-tasks">{tasksLabelText}</p>
+            <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
+              {tasks.map((l) => <li><a class="ggds-hero__task" href={l.href} {...(l.attrs ?? {})}>{l.label}{l.tag && <> <span class="ggds-hero__task-tag">{l.tag}</span></>}</a></li>)}
+            </ul>
+          </>
+        )}
+        {beforeYouStart.length > 0 && (
+          <div class="ggds-hero__before">
+            <h2 class="ggds-hero__before-title">{beforeYouStartLabel ?? s['hero.beforeYouStart']}</h2>
+            <ul class="ggds-hero__before-list">
+              {beforeYouStart.map((l) => <li><a href={l.href} {...(l.attrs ?? {})}>{l.label}</a></li>)}
+            </ul>
+          </div>
+        )}
+        <slot name="after" />
+      </div>
+      {deadline && (
+        <p class="ggds-hero__date">
+          <span class="ggds-hero__date-label">{deadline.dateLabel ?? s['hero.closingDate']}</span>
+          <span class="ggds-hero__date-value">{deadline.date}</span>
+          {deadline.note && <span class="ggds-hero__date-note">{deadline.note}</span>}
+        </p>
+      )}
+    </DeadlineWrap>
     {hasArt && <div class="ggds-hero__art" aria-hidden={artDecorative ? 'true' : undefined}><slot name="art" /></div>}
   </div>
+  {photo?.credit && <span class="ggds-hero__credit">{photo.credit}</span>}
 </section>
+)}

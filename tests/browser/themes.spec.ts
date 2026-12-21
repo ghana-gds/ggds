@@ -5,10 +5,12 @@ import { EXAMPLE_SITES, NO_EXAMPLE_SITES } from './pages';
 const colour = (page: Page, selector: string, prop: string) =>
   page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
 
-test('the default is MoCDTI: hero and footer in #005d8c, header name in #005f8f', async ({ page }) => {
+test('the default is MoCDTI: the institution header is a band in #005d8c; heroes and footers are not themed', async ({ page }) => {
+  await page.goto('/examples/header/4-institution.html');
+  expect(await colour(page, '.ggds-header--institution', 'background-color')).toBe('rgb(0, 93, 140)');
   await page.goto('/examples/page/1-default.html');
-  expect(await colour(page, '.ggds-footer', 'background-color')).toBe('rgb(0, 93, 140)');
-  expect(await colour(page, '.ggds-header__name', 'color')).toBe('rgb(0, 95, 143)');
+  expect(await colour(page, '.ggds-footer', 'background-color')).not.toBe('rgb(0, 93, 140)');
+  expect(await colour(page, '.ggds-header', 'background-color')).not.toBe('rgb(0, 93, 140)');
 });
 
 test('an agency theme changes identity surfaces, never buttons or links', async ({ page }) => {
@@ -16,8 +18,9 @@ test('an agency theme changes identity surfaces, never buttons or links', async 
   const moc = page.locator('[data-ggds-theme="mocdti"]').first();
   const pcsrc = page.locator('li[data-ggds-theme="pcsrc"]');
   const bg = (l: typeof moc, s: string) => l.locator(s).evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await bg(pcsrc, '.docs-theme__hero')).toBe('rgb(178, 9, 18)'); // #b20912
-  expect(await bg(moc, '.docs-theme__hero')).toBe('rgb(0, 93, 140)');
+  expect(await bg(pcsrc, '.docs-theme__header')).toBe('rgb(178, 9, 18)'); // #b20912
+  expect(await bg(moc, '.docs-theme__header')).toBe('rgb(0, 93, 140)');
+  expect(await bg(pcsrc, '.docs-theme__hero')).toBe(await bg(moc, '.docs-theme__hero'));
   expect(await bg(pcsrc, '.ggds-button')).toBe(await bg(moc, '.ggds-button'));
 });
 
@@ -48,8 +51,9 @@ test.describe('theme builder', () => {
     await page.getByLabel("Your institution's colour").fill('#006e35');
     await page.getByLabel('Institution name (optional)').fill('Ghana Digital Centres');
     await expect(page.locator('#tb-status')).toContainText('#006e35 can be your institution');
-    expect(await colour(page, '#tb-preview .docs-theme__hero', 'background-color')).toBe('rgb(0, 103, 50)'); // #006732
-    expect(await colour(page, '#tb-preview .docs-theme__name', 'color')).toBe('rgb(0, 110, 53)');
+    // The preview shows where a theme shows: the institution header's band, in the deep shade; the hero stays white.
+    expect(await colour(page, '#tb-preview .docs-theme__header', 'background-color')).toBe('rgb(0, 103, 50)'); // #006732
+    expect(await colour(page, '#tb-preview .docs-theme__hero', 'background-color')).not.toBe('rgb(0, 103, 50)');
     await expect(page.locator('#tb-preview-name')).toHaveText('Ghana Digital Centres');
     await expect(page.locator('#tb-css')).toContainText('--ggds-color-institution-deep: #006732;');
     await expect(page.locator('#tb-tokens')).toContainText('"$value": "#006e35"');

@@ -1,0 +1,10 @@
+<!-- name: Sheet; icon: menu; status: alpha; order: 33; group: Forms; related: dialog, button; summary: A modal dialog that sits at the bottom edge on phones and remains centred on wider screens. -->
+<p class="ggds-lead">A modal dialog that sits at the bottom edge on phones and remains centred on wider screens.</p>
+<h2>When to use</h2>
+<ul><li>For a short choice that belongs to the current task, such as choosing how to pay.</li></ul>
+<h2>When not to use</h2>
+<ul><li>For long reading or a form with several fields. Use a page.</li><li>For non-critical confirmation. Use the ordinary <a href="dialog.html">dialog</a>.</li></ul>
+<h2>How to use</h2>
+<ul><li>Use the dialog markup and add <code>ggds-dialog--sheet</code>. The same <code>showModal()</code> behaviour, trigger link and close controls apply. Sites loading individual stylesheets need both <code>dialog.css</code> and <code>sheet.css</code>.</li><li>On phones, the sheet is full width at the bottom, with rounded top corners and a decorative handle. It enters from the bottom edge. On wider screens it is centred.</li><li>Keep the title and choices short. Give people a clear way to close it.</li></ul>
+<h2>Accessibility</h2>
+<ul><li>The native dialog traps focus and makes the page behind it unavailable. GGDS focuses the first control, supports Escape and returns focus to the trigger.</li><li>The handle is decorative. Do not make dragging the only way to dismiss the sheet.</li><li>Reduced motion opens and closes the sheet instantly.</li></ul>

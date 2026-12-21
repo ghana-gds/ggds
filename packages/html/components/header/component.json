@@ -1,105 +1,314 @@
 {
   "css": "header",
-  "javascript": "Optional. With the GGDS script, below 80rem the sections go behind a menu button that opens the list in place and closes with Escape, returning focus to the button. Without it, the sections show as a list under the name.",
+  "javascript": "Optional for flat navigation; required for mega-menu panels, the search panel and the phone drill-down tray. Enhances sticky scroll elevation, disclosure panels, search focus, phone Menu/Close morph, focus containment and Escape handling.",
   "classes": [
     [
       ".ggds-header",
-      "The header. Sticky, white, with the flag colours as a thin line above and a line in the institution's colour below."
+      "Sticky header: 1 px tricolour hairline at the top, white surface and 1 px subtle bottom border."
+    ],
+    [
+      ".ggds-header--scrolled",
+      "Added when stuck and scrolled: applies elevation.1 shadow."
+    ],
+    [
+      ".ggds-header--institution",
+      "Dark island variant (use with data-ggds-scheme=\"dark\") on color.institution.deep."
+    ],
+    [
+      ".ggds-header--service",
+      "Transactional service header: service name, optional Sign out, progress hairline and small Back link."
+    ],
+    [
+      ".ggds-header--phone",
+      "Constrains a header specimen to phone width (390 px) while shrinking cleanly at 320 px."
     ],
     [
       ".ggds-header__inner",
-      "The row inside the page width."
+      "Main header row inside the page container."
     ],
     [
       ".ggds-header__identity",
-      "The link home: logo or initials, name and country."
+      "Home link holding the logo or coat-of-arms mark and the institution or service name."
+    ],
+    [
+      ".ggds-header__mark",
+      "Default coat-of-arms mark, painted in CSS when no custom logo image is supplied."
     ],
     [
       ".ggds-header__logo",
-      "An approved logo, 44px, drawn round."
+      "An institution's approved logo image."
     ],
     [
       ".ggds-header__monogram",
-      "The institution's initials in a round badge, until it has an approved logo."
+      "Deprecated: initials pill from 0.6, kept so older markup stays neat."
     ],
     [
       ".ggds-header__text",
-      "The name and country."
+      "Wrapper around the institution or service name."
     ],
     [
       ".ggds-header__name",
-      "The institution's name, in its colour."
+      "Institution or service name (17/650)."
     ],
     [
       ".ggds-header__name--long",
-      "A name longer than 45 characters: set smaller on phones."
+      "Modifier for names over 45 characters: set at 15 px on narrow screens."
     ],
     [
       ".ggds-header__country",
-      "\"Republic of Ghana\" under the name, on wide screens."
+      "Deprecated: subtitle from 0.6, hidden (display: none)."
     ],
     [
-      ".ggds-header__nav",
-      "The main navigation."
-    ],
-    [
-      ".ggds-header__nav--collapsible",
-      "Added by the GGDS script: the navigation can be hidden behind the menu button."
-    ],
-    [
-      ".ggds-header__list",
-      "The list of sections."
-    ],
-    [
-      ".ggds-header__link",
-      "A section link."
+      ".ggds-header__actions",
+      "Inline-end cluster of header chrome controls (search, language, account, sign out, menu button)."
     ],
     [
       ".ggds-header__search",
-      "The link to the search page, with its icon."
+      "Icon-only 44 × 44 search button with search mask; toggles the header search panel."
     ],
     [
       ".ggds-header__search-label",
-      "The word \"Search\": shown on wide screens, otherwise kept for screen readers only."
+      "Deprecated: visually hidden search text from 0.6 markup."
+    ],
+    [
+      ".ggds-header__search-panel",
+      "Dropdown panel under the header holding form.ggds-search."
+    ],
+    [
+      ".ggds-header__search-inner",
+      "Page-width container inside the header search panel."
+    ],
+    [
+      ".ggds-header__action",
+      "Quiet small header chrome button or link (language, account, sign out)."
+    ],
+    [
+      ".ggds-header__dropdown",
+      "Positioning wrapper for a header chrome disclosure button and its popover."
+    ],
+    [
+      ".ggds-header__menu-trigger",
+      "Header chrome disclosure button with a 16 px chevron-down mask (language, account)."
+    ],
+    [
+      ".ggds-header__avatar",
+      "Initials pill inside the signed-in account button."
+    ],
+    [
+      ".ggds-header__account-name",
+      "Signed-in user's name inside the account button."
+    ],
+    [
+      ".ggds-header__popover",
+      "Floating popover (surface.raised, elevation.2, radius.popover) for language or account links."
+    ],
+    [
+      ".ggds-header__popover-header",
+      "User identity summary at the top of an account popover."
+    ],
+    [
+      ".ggds-header__popover-name",
+      "User's full name in the account popover header."
+    ],
+    [
+      ".ggds-header__popover-meta",
+      "Secondary identifier (such as a masked Ghana Card number) in the account popover header."
+    ],
+    [
+      ".ggds-header__popover-divider",
+      "1 px hairline divider inside a header popover."
+    ],
+    [
+      ".ggds-header__popover-list",
+      "List of links inside a header popover."
+    ],
+    [
+      ".ggds-header__popover-link",
+      "44 px link row inside a header popover; current item shows a check mask."
+    ],
+    [
+      ".ggds-header__sign-out",
+      "Quiet small \"Sign out\" link or button in header chrome."
     ],
     [
       ".ggds-header__menu-button",
-      "The menu button. Has hidden until the GGDS script shows it."
+      "Narrow-screen Menu / Close button (hidden until JavaScript runs); morphs glyphs and labels over 280 ms."
+    ],
+    [
+      ".ggds-header__menu-glyphs",
+      "Stacked grid cell holding the menu and close glyphs so they cross-fade in place."
     ],
     [
       ".ggds-header__icon",
-      "An icon in the header."
+      "Header icon element."
     ],
     [
       ".ggds-header__icon--menu",
-      "The menu icon, shown while the menu is closed."
+      "Menu glyph, visible while the phone tray is closed."
     ],
     [
       ".ggds-header__icon--close",
-      "The close icon, shown while the menu is open."
+      "Close glyph, cross-faded in when the phone tray is open."
+    ],
+    [
+      ".ggds-header__menu-labels",
+      "Inline-grid cell stacking \"Menu\" and \"Close\" so the button width never jumps."
+    ],
+    [
+      ".ggds-header__menu-label",
+      "Label element inside .ggds-header__menu-labels."
+    ],
+    [
+      ".ggds-header__menu-label--open",
+      "\"Menu\" label, shown while closed."
+    ],
+    [
+      ".ggds-header__menu-label--close",
+      "\"Close\" label, shown while open."
+    ],
+    [
+      ".ggds-header__nav",
+      "Primary navigation landmark: inline row from 80rem, top-edge tray below 80rem."
+    ],
+    [
+      ".ggds-header__nav--collapsible",
+      "Added by the GGDS script: turns narrow-screen navigation into a collapsible top-edge tray."
+    ],
+    [
+      ".ggds-header__nav--drilled",
+      "Added when drilled into a second-level panel inside the phone tray."
+    ],
+    [
+      ".ggds-header__nav--returning",
+      "Added briefly when returning from a second-level panel to the top level in the phone tray."
+    ],
+    [
+      ".ggds-header__list",
+      "Top-level list of navigation links and mega-menu disclosure triggers."
+    ],
+    [
+      ".ggds-header__item",
+      "Top-level navigation list item."
+    ],
+    [
+      ".ggds-header__link",
+      "Top-level navigation link or disclosure button."
+    ],
+    [
+      ".ggds-header__trigger",
+      "Top-level mega-menu disclosure button (chevron-down 16 from 80rem, chevron-right 20 in phone rows)."
+    ],
+    [
+      ".ggds-header__panel",
+      "Mega-menu panel on wide screens (surface.raised, elevation.2, bottom radius.popover) and second-level drill-down view on phones."
+    ],
+    [
+      ".ggds-header__panel--switching",
+      "Added when switching from one open mega-menu trigger to another so the surface stays open while content cross-fades 280 ms."
+    ],
+    [
+      ".ggds-header__panel-inner",
+      "Content container inside a mega-menu panel."
+    ],
+    [
+      ".ggds-header__drill-header",
+      "Phone tray second-level header holding the Back button and level title."
+    ],
+    [
+      ".ggds-header__back",
+      "Back button (arrow-left mask before text) returning from second level to top level in the phone tray."
+    ],
+    [
+      ".ggds-header__drill-title",
+      "Second-level section title inside the phone tray."
+    ],
+    [
+      ".ggds-header__columns",
+      "Multi-column grid of link groups inside a mega-menu panel."
+    ],
+    [
+      ".ggds-header__column",
+      "One column of links and its heading inside a mega-menu panel."
+    ],
+    [
+      ".ggds-header__column-heading",
+      "Heading of a mega-menu column."
+    ],
+    [
+      ".ggds-header__column-list",
+      "List of links inside a mega-menu column."
+    ],
+    [
+      ".ggds-header__panel-link",
+      "Link inside a mega-menu column (or 56 px row on phones), optionally with a hint."
+    ],
+    [
+      ".ggds-header__panel-link-text",
+      "Title text of a mega-menu link (underlined on hover)."
+    ],
+    [
+      ".ggds-header__panel-hint",
+      "Optional muted hint line below a mega-menu link."
+    ],
+    [
+      ".ggds-header__all-link",
+      "Optional action link at the foot of a mega-menu panel (such as \"All services\", with arrow-right mask)."
+    ],
+    [
+      ".ggds-header__progress",
+      "Wrapper placing the progress hairline flush under a service header row."
+    ],
+    [
+      ".ggds-header__service-bar",
+      "Service header sub-bar holding the small Back link and optional step counter."
+    ],
+    [
+      ".ggds-header__back-link",
+      "Small Back link (15/600 with 16 px arrow-left mask) inside a service header."
+    ],
+    [
+      ".ggds-header__step",
+      "Step counter (13 px muted, tabular numerals, such as \"Step 1 of 4\") inside a service header."
     ]
   ],
   "states": [
     [
       "aria-current=\"page\" on .ggds-header__link",
-      "The section the visitor is in: marked with a line in the link colour, and underlined on wide screens."
+      "Marks the active section with weight 600 and a 2 px bar (bottom on wide screens, inline-start on narrow screens)."
+    ],
+    [
+      "aria-expanded=\"true\" on .ggds-header__trigger",
+      "Mega-menu panel or phone drill-down panel is open; desktop chevron rotates 180°."
+    ],
+    [
+      "aria-expanded=\"true\" on .ggds-header__search",
+      "Header search panel is open below the header."
     ],
     [
       "aria-expanded=\"true\" on .ggds-header__menu-button",
-      "The menu is open: the close icon shows."
+      "Phone tray is open: menu glyph and \"Menu\" label cross-fade to close glyph and \"Close\"."
     ],
     [
-      "hidden on .ggds-header__nav",
-      "The menu is closed (set by the GGDS script)."
+      ".is-open on .ggds-header__nav--collapsible",
+      "Phone navigation tray is revealed from the top edge (460 ms enter / 300 ms close, tray easing)."
+    ],
+    [
+      "data-ggds-scheme=\"dark\" on .ggds-header--institution",
+      "Dark colour-scheme island on color.institution.deep; buttons, links and popovers resolve dark tokens automatically."
     ]
   ],
-  "astro": "<Header name=\"National Communications Authority\" initials=\"NCA\"\n  nav={[{ label: 'Services', href: '/services/' }, { label: 'About', href: '/about/' }]}\n  current={Astro.url.pathname} />",
-  "django": "{% ggds_header name=\"National Communications Authority\" initials=\"NCA\" nav=nav %}",
+  "astro": "<Header name=\"Ministry of Transport\"\n  nav={[{ label: 'Services', href: '/services/' }, { label: 'About', href: '/about/' }]}\n  current={Astro.url.pathname} />",
+  "django": "{% ggds_header name=\"Ministry of Transport\" nav=nav %}",
   "tests": [
     "opens in place, closes with Escape and returns focus",
     "navigation is visible and the menu button is not",
     "one row from 80rem: name, navigation and Search side by side",
     "a menu button below 80rem",
-    "the header row fits inside the page at 1280px and 1440px, even with six sections"
+    "the header row fits inside the page at 1280px and 1440px, even with six sections",
+    "the mega menu opens one panel at a time and switches panels without closing",
+    "Escape closes the mega menu and returns focus to its trigger",
+    "the header search panel takes focus and Escape returns it to the Search button",
+    "on a phone a section drills down, Back returns, and Tab stays inside the open menu",
+    "the header gains its scrolled edge once the page scrolls"
   ]
 }

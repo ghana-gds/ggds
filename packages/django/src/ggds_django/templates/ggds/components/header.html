@@ -1,20 +1,132 @@
-{% load ggds %}<header class="ggds-header">
+{% load ggds %}{# string keys: "header.close" "header.signOut" #}<header class="ggds-header{% if variant == 'institution' or institution %} ggds-header--institution{% endif %}{% if variant == 'service' or service %} ggds-header--service{% endif %}"{% if variant == 'institution' or institution %} data-ggds-scheme="dark"{% endif %}>
   <div class="ggds-container ggds-header__inner">
-    <a class="ggds-header__identity" href="{{ home }}">
-      {% if logo_url %}<img class="ggds-header__logo" src="{{ logo_url }}" alt="{{ logo_alt }}" width="44" height="44">{% else %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}
+    <a class="ggds-header__identity" href="{{ home|default:'/' }}">
+      {% if logo_url %}<img class="ggds-header__logo" src="{{ logo_url }}" alt="{{ logo_alt }}" width="44" height="44">{% else %}<span class="ggds-header__mark" aria-hidden="true"></span>{% endif %}
       <span class="ggds-header__text">
         <span class="ggds-header__name{% if long %} ggds-header__name--long{% endif %}">{{ name }}</span>
-        {% if country %}<span class="ggds-header__country">{{ country }}</span>{% endif %}
         <span class="ggds-visually-hidden">{% ggds_text "header.home" %}</span>
       </span>
     </a>
-    <nav class="ggds-header__nav" id="{{ nav_id }}" aria-label="{% ggds_text "header.navLabel" %}">
+    {% with nav_items=navigation|default:items nid=nav_id|default:"ggds-header-nav" %}
+    {% if nav_items and variant != 'service' and not service %}
+    <nav class="ggds-header__nav" id="{{ nid }}" aria-label="{% ggds_text "header.navLabel" %}">
       <ul class="ggds-header__list">
-        {% for item in items %}<li><a class="ggds-header__link" href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% for item in nav_items %}
+        <li class="ggds-header__item">
+          {% if item.panel %}
+          <button type="button" class="ggds-header__link ggds-header__trigger" aria-expanded="false" aria-controls="{{ nid }}-panel-{{ forloop.counter0 }}"{% if item.current %} aria-current="page"{% endif %}>{% firstof item.label item.text %}</button>
+          <div class="ggds-header__panel" id="{{ nid }}-panel-{{ forloop.counter0 }}" hidden>
+            <div class="ggds-header__drill-header">
+              <button type="button" class="ggds-button ggds-button--quiet ggds-header__back">{% ggds_text "backLink.label" %}</button>
+              <p class="ggds-header__drill-title">{% firstof item.label item.text %}</p>
+            </div>
+            <div class="ggds-container ggds-header__panel-inner">
+              <div class="ggds-header__columns">
+                {% for col in item.panel.columns %}
+                <div class="ggds-header__column">
+                  <p class="ggds-header__column-heading" id="{{ nid }}-col-{{ forloop.parentloop.counter0 }}-{{ forloop.counter0 }}">{{ col.heading }}</p>
+                  <ul class="ggds-header__column-list" aria-labelledby="{{ nid }}-col-{{ forloop.parentloop.counter0 }}-{{ forloop.counter0 }}">
+                    {% for link in col.links %}
+                    <li><a class="ggds-header__panel-link" href="{{ link.href }}"><span class="ggds-header__panel-link-text">{% firstof link.text link.label %}</span>{% if link.hint %}<span class="ggds-header__panel-hint">{{ link.hint }}</span>{% endif %}</a></li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                {% endfor %}
+              </div>
+              {% if item.panel.allLink %}<a class="ggds-header__all-link" href="{{ item.panel.allLink.href }}">{{ item.panel.allLink.text }}</a>{% elif item.panel.all_link %}<a class="ggds-header__all-link" href="{{ item.panel.all_link.href }}">{{ item.panel.all_link.text }}</a>{% endif %}
+            </div>
+          </div>
+          {% else %}
+          <a class="ggds-header__link" href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{% firstof item.label item.text %}</a>
+          {% endif %}
+        </li>
         {% endfor %}
       </ul>
     </nav>
-    {% if search_url %}<a class="ggds-header__search" href="{{ search_url }}">{{ search_icon }}<span class="ggds-header__search-label">{% ggds_text "header.search" %}</span></a>{% endif %}
-    <button type="button" class="ggds-header__menu-button" aria-controls="{{ nav_id }}" aria-expanded="false" hidden>{{ menu_icons }}<span class="ggds-visually-hidden">{% ggds_text "header.menu" %}</span></button>
+    {% endif %}
+    {% if search_url or languages or account or sign_out or sign_out_url or nav_items and variant != 'service' and not service %}
+    <div class="ggds-header__actions">
+      {% if search_url and variant != 'service' and not service %}
+      <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label="{% ggds_text "header.search" %}" aria-expanded="false" aria-controls="{{ nid }}-search"></button>
+      {% endif %}
+      {% if languages %}
+      <div class="ggds-header__dropdown">
+        <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls="{{ nid }}-lang">{{ languages.current }}</button>
+        <div class="ggds-header__popover" id="{{ nid }}-lang" hidden>
+          <ul class="ggds-header__popover-list" aria-label="{% ggds_text "languageSwitcher.label" %}">
+            {% for lang in languages.items %}
+            <li><a class="ggds-header__popover-link" href="{{ lang.href }}" lang="{{ lang.code }}" hreflang="{{ lang.code }}"{% if lang.current %} aria-current="true"{% endif %}>{{ lang.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+      {% if account %}
+      <div class="ggds-header__dropdown">
+        <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls="{{ nid }}-account">{% if account.initials %}<span class="ggds-header__avatar" aria-hidden="true">{{ account.initials }}</span>{% endif %}<span class="ggds-header__account-name">{{ account.name }}</span></button>
+        <div class="ggds-header__popover" id="{{ nid }}-account" hidden>
+          <div class="ggds-header__popover-header">
+            <p class="ggds-header__popover-name">{{ account.name }}</p>
+            {% if account.meta %}<p class="ggds-header__popover-meta">{{ account.meta }}</p>{% endif %}
+          </div>
+          {% if account.links %}
+          <div class="ggds-header__popover-divider"></div>
+          <ul class="ggds-header__popover-list">
+            {% for link in account.links %}
+            <li><a class="ggds-header__popover-link" href="{{ link.href }}">{% firstof link.text link.label %}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if account.signOut %}
+          <div class="ggds-header__popover-divider"></div>
+          <ul class="ggds-header__popover-list">
+            <li><a class="ggds-header__popover-link" href="{{ account.signOut.href }}">{% firstof account.signOut.text sign_out_label "Sign out" %}</a></li>
+          </ul>
+          {% elif account.sign_out %}
+          <div class="ggds-header__popover-divider"></div>
+          <ul class="ggds-header__popover-list">
+            <li><a class="ggds-header__popover-link" href="{{ account.sign_out.href }}">{% firstof account.sign_out.text sign_out_label "Sign out" %}</a></li>
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% if sign_out %}
+      <a class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__sign-out" href="{{ sign_out.href }}">{% firstof sign_out.label sign_out_label "Sign out" %}</a>
+      {% elif sign_out_url %}
+      <a class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__sign-out" href="{{ sign_out_url }}">{{ sign_out_label|default:"Sign out" }}</a>
+      {% endif %}
+      {% if nav_items and variant != 'service' and not service %}
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="{{ nid }}" aria-expanded="false" hidden><span class="ggds-header__menu-glyphs" aria-hidden="true"><span class="ggds-header__icon ggds-header__icon--menu"></span><span class="ggds-header__icon ggds-header__icon--close"></span></span><span class="ggds-header__menu-labels"><span class="ggds-header__menu-label ggds-header__menu-label--open">{% ggds_text "header.menu" %}</span><span class="ggds-header__menu-label ggds-header__menu-label--close">{{ close_label|default:"Close" }}</span></span></button>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
+  {% if search_url and variant != 'service' and not service %}
+  <div class="ggds-header__search-panel" id="{{ nid }}-search" hidden>
+    <div class="ggds-container ggds-header__search-inner">
+      <form class="ggds-search" action="{{ search_url }}" method="get" role="search">
+        <label class="ggds-visually-hidden" for="{{ nid }}-search-input">{% if search_label %}{{ search_label }}{% else %}{% ggds_text "hero.searchLabel" %}{% endif %}</label>
+        {% ggds_icon "search" "ggds-search__icon" %}
+        <input class="ggds-search__input" id="{{ nid }}-search-input" name="{{ search_param|default:'q' }}" type="search"{% if search_placeholder %} placeholder="{{ search_placeholder }}"{% endif %}>
+        <button class="ggds-button ggds-search__button" type="submit">{% ggds_text "header.search" %}</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  {% if progress %}
+  <div class="ggds-header__progress">
+    <div class="ggds-progress ggds-progress--hairline">
+      <label class="ggds-progress__label ggds-visually-hidden" for="{{ progress.id|default:'ggds-header-progress' }}">{% if progress.label %}{{ progress.label }}{% else %}{% ggds_text "progress.label" current=progress.current total=progress.total %}{% endif %}</label>
+      <progress class="ggds-progress__bar" id="{{ progress.id|default:'ggds-header-progress' }}" value="{{ progress.current }}" max="{{ progress.total }}">{% if progress.label %}{{ progress.label }}{% else %}{% ggds_text "progress.label" current=progress.current total=progress.total %}{% endif %}</progress>
+    </div>
+  </div>
+  {% endif %}
+  {% if back or back_href or step_text %}
+  <div class="ggds-container ggds-header__service-bar">
+    {% if back %}<a class="ggds-back-link ggds-back-link--small ggds-header__back-link" href="{{ back.href }}">{% if back.label %}{{ back.label }}{% else %}{% ggds_text "backLink.label" %}{% endif %}</a>{% elif back_href %}<a class="ggds-back-link ggds-back-link--small ggds-header__back-link" href="{{ back_href }}">{% ggds_text "backLink.label" %}</a>{% endif %}
+    {% if step_text %}<span class="ggds-header__step">{{ step_text }}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% endwith %}
 </header>

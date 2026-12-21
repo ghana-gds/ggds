@@ -1,244 +1,393 @@
 /*
- * Hero: the top of an institution's homepage, in its deep colour. The purpose line (who we are) is in the flag
- * gold, which institutionPalette() guarantees at 4.5:1 or more on the deep shade; white text there is at 7:1 or
- * more. It leads with the visitor's task: a heading, an optional search and common tasks, because most visitors come
- * to do something, not to read about the institution.
+ * Hero: the top of a homepage. White, one headline (display size on the home
+ * hero, H1 elsewhere), at most one lead line, the search and action links.
+ * No eyebrow, no shadow, no gold button.
+ *
+ * Deprecated: .ggds-hero--hub (the same layout as the default hero),
+ * .ggds-hero__purpose (renders nothing), .ggds-hero__tasks and
+ * .ggds-hero__task (aliases of .ggds-hero__links and .ggds-hero__link).
  */
 .ggds-hero {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--ggds-color-text-inverse) 8%, transparent) 0, transparent 40%),
-    var(--ggds-color-institution-deep);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-text);
 }
 
 .ggds-hero__inner {
   position: relative;
   max-width: var(--ggds-size-content-max);
   margin-inline: auto;
-  padding: 1.75rem var(--ggds-size-gutter);
-}
-
-/* A ministry hub leads with one search across all its agencies: a narrower, centred column. */
-.ggds-hero--hub .ggds-hero__inner {
-  max-width: calc(56rem + 2 * var(--ggds-size-gutter));
-}
-
-.ggds-hero--hub .ggds-hero__body {
-  max-width: none;
+  padding-block: var(--ggds-space-12);
+  padding-inline: var(--ggds-size-gutter);
 }
 
 @media (min-width: 48rem) {
   .ggds-hero__inner {
-    padding-block: var(--ggds-space-12);
-  }
-}
-
-@media (min-width: 64rem) {
-  .ggds-hero__inner {
-    padding-block: 3.5rem;
+    padding-block: var(--ggds-space-24, 6rem);
   }
 }
 
 .ggds-hero__body {
-  max-width: 42rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 47.5rem;
 }
 
+/* Deprecated: accepted but renders nothing. */
 .ggds-hero__purpose {
-  margin: 0 0 var(--ggds-space-2);
-  color: var(--ggds-color-flag-gold);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
+  display: none;
 }
 
-@media (min-width: 48rem) {
-  .ggds-hero__purpose {
-    margin-bottom: var(--ggds-space-3);
-    font-size: var(--ggds-font-size-base);
-  }
+/* Deprecated modifiers that keep the default layout: a ministry hub, and the
+   page-heading variant (lane F's page heading carries its own band). */
+.ggds-hero--hub,
+.ggds-hero--heading {
+  /* same layout as the default hero */
 }
 
 .ggds-hero__title {
   margin: 0;
-  color: var(--ggds-color-text-inverse);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-3xl);
+  line-height: var(--ggds-line-height-h1, 1.08);
+  font-weight: var(--ggds-font-weight-heading, 650);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* The home hero leads with a display-size title. */
+.ggds-hero--home .ggds-hero__title {
+  font-size: var(--ggds-font-size-display, clamp(2.5rem, 1.6rem + 3.6vw, 4rem));
+  line-height: var(--ggds-line-height-display, 1.04);
+  letter-spacing: -0.03em;
 }
 
 .ggds-hero__lede {
-  margin: var(--ggds-space-3) 0 0;
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 88%, transparent);
+  max-width: 35rem;
+  margin: var(--ggds-space-6) 0 0;
+  color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-lg);
+  line-height: 1.5;
 }
 
-@media (min-width: 48rem) {
-  .ggds-hero__lede {
-    font-size: var(--ggds-font-size-xl);
-  }
+/* The search component (lane J styles it); the hero only gives it room. */
+.ggds-hero .ggds-search,
+.ggds-hero__search {
+  width: 100%;
+  max-inline-size: 40rem;
+  margin-top: var(--ggds-space-8);
 }
 
-.ggds-hero a:not(.ggds-hero__task),
-.ggds-hero a:not(.ggds-hero__task):visited {
-  color: var(--ggds-color-text-inverse);
-}
-
-/* Search: one input and a gold button, as a single control. */
+/* Deprecated alias: the old search hook keeps the same room. */
 .ggds-hero__search {
   display: flex;
-  margin-top: var(--ggds-space-6);
-  overflow: hidden;
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-surface);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent), var(--ggds-shadow-2);
 }
 
-.ggds-hero__search:focus-within {
-  outline: 3px solid var(--ggds-color-focus-ring);
-  outline-offset: 2px;
+.ggds-hero__input,
+.ggds-hero__button,
+.ggds-hero__button-icon,
+.ggds-hero__button-label {
+  /* the search component (lane J) styles these now */
 }
 
-.ggds-hero__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 56px;
-  padding-inline: 1.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--ggds-color-text);
-  font: inherit;
-  font-size: 1.0625rem;
-}
-
-.ggds-hero__input::placeholder {
-  color: var(--ggds-color-text-muted);
-  opacity: 1;
-}
-
-.ggds-hero__input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.ggds-hero__button {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ggds-space-2);
-  min-width: 56px;
-  padding-inline: var(--ggds-space-4);
-  border: 0;
-  background: var(--ggds-color-flag-gold);
-  color: var(--ggds-color-brand-900);
-  font: inherit;
-  font-weight: var(--ggds-font-weight-bold);
-  cursor: pointer;
-}
-
-.ggds-hero__button:hover {
-  background: color-mix(in srgb, var(--ggds-color-flag-gold) 70%, var(--ggds-color-surface));
-}
-
-.ggds-hero__button:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-/* The button's word "Search" shows from 48rem; on phones the icon shows and the word stays for screen readers. */
-.ggds-hero__button-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-}
-
-@media (max-width: 47.99rem) {
-  .ggds-hero__button-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@media (min-width: 48rem) {
-  .ggds-hero__button {
-    padding-inline: var(--ggds-space-6);
-  }
-}
-
-/* Common tasks: links below the search. One swipeable row on phones, so they do not push the page down. */
-.ggds-hero__tasks-label {
-  margin: var(--ggds-space-4) 0 var(--ggds-space-2);
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
-  font-size: var(--ggds-font-size-sm);
-}
-
+/* Action links under the search: 17/600 in the link colour, no underline at
+   rest, an arrow after the text. */
+.ggds-hero__links,
 .ggds-hero__tasks {
   display: flex;
-  gap: var(--ggds-space-2);
-  margin: 0 calc(-1 * var(--ggds-size-gutter));
-  padding: 0 var(--ggds-size-gutter) var(--ggds-space-1);
-  overflow-x: auto;
-  overscroll-behavior-x: contain; /* a swipe moves the row, never back a page */
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--ggds-size-gutter);
+  flex-wrap: wrap;
+  gap: var(--ggds-space-3) var(--ggds-space-8);
+  margin: var(--ggds-space-6) 0 0;
+  padding: 0;
   list-style: none;
-  font-size: var(--ggds-font-size-sm);
 }
 
-.ggds-hero__tasks > li {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-@media (min-width: 48rem) {
-  .ggds-hero__tasks {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
-  }
-}
-
+.ggds-hero__link,
+.ggds-hero__link:visited,
 .ggds-hero__task,
 .ggds-hero__task:visited {
   display: inline-flex;
   align-items: center;
   gap: var(--ggds-space-2);
   min-height: var(--ggds-size-target);
-  padding-inline: 0.875rem;
-  border-radius: var(--ggds-radius-pill);
-  background: color-mix(in srgb, var(--ggds-color-text-inverse) 10%, transparent);
-  color: var(--ggds-color-text-inverse);
+  color: var(--ggds-color-link);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: 1.4;
   text-decoration: none;
-  white-space: nowrap;
 }
 
-/* Which agency answers it, on a ministry hub. 90% white: 60% would be below 4.5:1 on the chip. */
+.ggds-hero__link:hover,
+.ggds-hero__link:focus-visible,
+.ggds-hero__task:hover,
+.ggds-hero__task:focus-visible {
+  color: var(--ggds-color-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* The arrow after the text: a CSS mask, so the markup stays the same in every
+   stack. --ggds-icon-arrow-right is the icon lane's token; the fallback draws
+   the same 24-grid arrow. */
+.ggds-hero__link::after,
+.ggds-hero__task::after {
+  --ggds-hero-arrow: var(--ggds-icon-arrow-right);
+  content: "";
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  background-color: currentColor;
+  mask: var(--ggds-icon-arrow-right, var(--ggds-hero-arrow)) center / contain no-repeat;
+  forced-color-adjust: none;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
+.ggds-hero__link:is(:hover, :focus-visible)::after,
+.ggds-hero__task:is(:hover, :focus-visible)::after {
+  transform: translateX(2px);
+}
+
+:dir(rtl) .ggds-hero__link::after,
+:dir(rtl) .ggds-hero__task::after {
+  transform: scaleX(-1);
+}
+
+:dir(rtl) .ggds-hero__link:is(:hover, :focus-visible)::after,
+:dir(rtl) .ggds-hero__task:is(:hover, :focus-visible)::after {
+  transform: scaleX(-1) translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-hero__link::after,
+  .ggds-hero__task::after {
+    transition: none;
+  }
+
+  .ggds-hero__link:is(:hover, :focus-visible)::after,
+  .ggds-hero__task:is(:hover, :focus-visible)::after {
+    transform: none;
+  }
+
+  :dir(rtl) .ggds-hero__link::after,
+  :dir(rtl) .ggds-hero__task::after,
+  :dir(rtl) .ggds-hero__link:is(:hover, :focus-visible)::after,
+  :dir(rtl) .ggds-hero__task:is(:hover, :focus-visible)::after {
+    transform: scaleX(-1);
+  }
+}
+
+/* Deprecated: the label above the old task chips ("Common tasks:"). */
+.ggds-hero__tasks-label {
+  margin: var(--ggds-space-4) 0 calc(-1 * var(--ggds-space-2));
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+/* Deprecated: the agency tag on a ministry hub task. */
 .ggds-hero__task-tag {
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 90%, transparent);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular, 400);
+}
+
+/*
+ * The home hero's seal: Ghana's coat-of-arms seal, tone on tone. Decorative
+ * (empty alt in the markup), at the inline end and vertically centred. Hidden
+ * under 64rem: beside the text there is no room for it.
+ */
+.ggds-hero__seal {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .ggds-hero__seal {
+    display: block;
+    position: absolute;
+    inset-inline-end: var(--ggds-size-gutter);
+    inset-block-start: 50%;
+    inline-size: 30rem;
+    block-size: 25rem;
+    max-inline-size: 40%;
+    object-fit: contain;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+/* One file, one download: in the dark scheme the light seal is inverted. light-dark() takes only colours, so a
+   filter follows the scheme with the selectors of DESIGN.md section 2: a dark island, or the device's dark mode on a
+   site that follows it (and not inside a light island). */
+[data-ggds-scheme="dark"] .ggds-hero__seal {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ggds-scheme="auto"] .ggds-hero__seal:not([data-ggds-scheme="light"] .ggds-hero__seal) {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9);
+  }
+}
+
+/* Service start: the main action and what to have ready before it. */
+.ggds-hero__start {
+  margin-top: var(--ggds-space-6);
+}
+
+.ggds-hero__before {
+  margin: var(--ggds-space-8) 0 0;
+}
+
+.ggds-hero__before-title {
+  margin: 0;
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.ggds-hero__before-list {
+  display: grid;
+  gap: var(--ggds-space-2);
+  margin: var(--ggds-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ggds-hero__before-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ggds-size-target);
+}
+
+/* A pill above the title: what kind of hero this is ("Closes soon"). */
+.ggds-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 var(--ggds-space-4);
+  padding-inline: var(--ggds-space-3);
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-status-warning-subtle);
+  color: var(--ggds-color-status-warning-strong);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+/* Deadline: the call to action beside the closing date. */
+.ggds-hero__deadline {
+  display: grid;
+  gap: var(--ggds-space-8);
+}
+
+@media (min-width: 48rem) {
+  .ggds-hero__deadline {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+}
+
+.ggds-hero__date {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ggds-space-1);
+}
+
+.ggds-hero__date-label {
+  color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-xs);
   font-weight: var(--ggds-font-weight-bold);
 }
 
-.ggds-hero__task:hover {
-  background: color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent);
-  color: var(--ggds-color-text-inverse);
+.ggds-hero__date-value {
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-2xl);
+  line-height: var(--ggds-line-height-h2, 1.15);
+  font-weight: var(--ggds-font-weight-heading, 650);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (forced-colors: active) {
-  .ggds-hero__search,
-  .ggds-hero__button,
-  .ggds-hero__task {
-    border: 1px solid CanvasText;
-  }
+.ggds-hero__date-note {
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+}
+
+/* Urgent: a status band, not red text on white. */
+.ggds-hero--urgent {
+  background: var(--ggds-color-status-danger-subtle);
+}
+
+.ggds-hero--urgent .ggds-hero__pill {
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-status-danger-strong);
+}
+
+.ggds-hero--urgent .ggds-hero__title {
+  font-size: var(--ggds-font-size-2xl);
+  line-height: var(--ggds-line-height-h2, 1.15);
+  letter-spacing: -0.015em;
+}
+
+.ggds-hero__text {
+  max-width: 40rem;
+  margin: var(--ggds-space-4) 0 0;
+  font-size: var(--ggds-font-size-base);
+  line-height: var(--ggds-line-height-body);
 }
 
 /*
- * Drawing beside the hero text (ggds-hero--art). Decorative: put aria-hidden="true" on .ggds-hero__art; the text
- * says the same. Hidden on phones so it never pushes the search down; below the text from 48rem; beside it from
- * 64rem.
+ * With a photo: the image and its scrim fill the hero, and the text sits in a
+ * dark island on top of them. The only token-free colours in the rework are
+ * this scrim gradient.
+ */
+.ggds-hero--photo {
+  background: var(--ggds-color-text);
+}
+
+.ggds-hero--photo .ggds-hero__photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.ggds-hero--photo .ggds-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--ggds-color-photo-scrim) 88%, transparent) 0%,
+    color-mix(in srgb, var(--ggds-color-photo-scrim) 62%, transparent) 50%, transparent 85%);
+  pointer-events: none;
+}
+
+.ggds-hero--photo .ggds-hero__inner {
+  padding-block: var(--ggds-space-12);
+}
+
+@media (min-width: 48rem) {
+  .ggds-hero--photo .ggds-hero__inner {
+    min-block-size: 30rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+}
+
+/* The photo's credit: 13 on the image, at its inline end. Muted in the dark
+   island, so it stays readable over the scrim. */
+.ggds-hero__credit {
+  position: absolute;
+  inset-inline-end: var(--ggds-size-gutter);
+  inset-block-end: 14px;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-xs);
+}
+
+/*
+ * Drawing beside the hero text (ggds-hero--art). Deprecated: the rework
+ * shows the seal on the home hero instead. Kept so existing pages still lay
+ * out: hidden on phones, below the text from 48rem, beside it from 64rem.
  */
 .ggds-hero__art {
   display: none;
@@ -265,44 +414,39 @@
   }
 }
 
+@media (forced-colors: active) {
+  .ggds-hero__link,
+  .ggds-hero__link:visited,
+  .ggds-hero__task,
+  .ggds-hero__task:visited {
+    text-decoration: underline;
+  }
+}
+
 /*
- * The shared animated drawing (ggds-hero-art): floating planes, a network of points and a pulse, in white and the
- * flag gold on the institution's dark shade. It moves only for
- * people who have not asked for less motion.
+ * The shared drawing (ggds-hero-art). Deprecated: the rework shows the seal
+ * on the home hero instead. Kept so existing pages still draw, in place.
  */
 .ggds-hero-art {
   display: block;
   width: 100%;
-  max-width: 560px;
+  max-width: 35rem;
   height: auto;
   margin-inline: auto;
   overflow: visible;
 }
 
-.ggds-hero-art__shadow { fill: var(--ggds-color-text); opacity: .28; }
-.ggds-hero-art__surface { fill: var(--ggds-color-text-inverse); fill-opacity: .16; stroke: var(--ggds-color-text-inverse); stroke-opacity: .32; }
-.ggds-hero-art__side { fill: var(--ggds-color-text); opacity: .2; }
-.ggds-hero-art__edge { fill: none; stroke: var(--ggds-color-flag-gold); stroke-width: 4; }
-.ggds-hero-art__orbit { fill: none; stroke: var(--ggds-color-text-inverse); stroke-opacity: .18; stroke-width: 2; stroke-dasharray: 5 12; transform-origin: 280px 250px; }
-.ggds-hero-art__links { fill: none; stroke: var(--ggds-color-flag-gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
-.ggds-hero-art__node { fill: var(--ggds-color-flag-gold); stroke: var(--ggds-color-text-inverse); stroke-width: 3; }
-.ggds-hero-art__pulse { fill: none; stroke: var(--ggds-color-flag-gold); stroke-width: 2; opacity: .45; transform-origin: 326px 215px; }
+.ggds-hero-art__shadow { fill: var(--ggds-color-text); opacity: 0.28; }
+.ggds-hero-art__surface { fill: var(--ggds-color-text-inverse); fill-opacity: 0.16; stroke: var(--ggds-color-text-inverse); stroke-opacity: 0.32; }
+.ggds-hero-art__side { fill: var(--ggds-color-text); opacity: 0.2; }
+.ggds-hero-art__edge { fill: none; stroke: var(--ggds-color-text-inverse); stroke-width: 4; }
+.ggds-hero-art__orbit { fill: none; stroke: var(--ggds-color-text-inverse); stroke-opacity: 0.18; stroke-width: 2; stroke-dasharray: 5 12; transform-origin: 280px 250px; }
+.ggds-hero-art__links { fill: none; stroke: var(--ggds-color-text-inverse); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+.ggds-hero-art__node { fill: var(--ggds-color-text-inverse); stroke: var(--ggds-color-text-inverse); stroke-width: 3; }
+.ggds-hero-art__pulse { fill: none; stroke: var(--ggds-color-text-inverse); stroke-width: 2; opacity: 0.45; transform-origin: 326px 215px; }
 
-/* Every movement ends within 5 seconds of the page loading, then the drawing stays still, so it needs no pause
-   button (WCAG 2.2.2 Pause, Stop, Hide). Fractions of an iteration stop each part part-way, where it is. */
-@media (prefers-reduced-motion: no-preference) {
-  .ggds-hero-art__orbit { animation: ggds-hero-art-turn 16s linear 0.3 forwards; }
-  .ggds-hero-art__orbit--reverse { animation-direction: reverse; animation-duration: 20s; animation-iteration-count: 0.24; }
-  .ggds-hero-art__plane { animation: ggds-hero-art-float 7s ease-in-out 0.65 forwards; }
-  .ggds-hero-art__plane--front { animation-delay: .35s; animation-direction: reverse; }
-  .ggds-hero-art__pulse { opacity: 0; animation: ggds-hero-art-pulse 2.4s ease-out 1; }
-  .ggds-hero-art__pulse:nth-child(2) { animation-delay: 1.2s; }
-  .ggds-hero-art__pulse:nth-child(3) { animation-delay: 2.4s; }
-}
-
-@keyframes ggds-hero-art-turn { to { transform: rotate(360deg); } }
-@keyframes ggds-hero-art-float { 50% { transform: translateY(-8px); } }
-@keyframes ggds-hero-art-pulse { 0% { opacity: .65; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.15); } }
+/* Every movement is gone: the drawing shows in place, the resting look reduced
+   motion already gets, so there is nothing to pause (WCAG 2.2.2 Pause, Stop, Hide). */
 
 @media (forced-colors: active) {
   .ggds-hero__art { display: none; }

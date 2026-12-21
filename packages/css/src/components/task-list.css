@@ -1,14 +1,30 @@
 /* Task list: the sections of a long application, each with its status, so people can do them in any order and come
-   back later. The whole row is the target; the status is text, and colour only supports it. */
+   back later. Rows are separated by hairlines; the whole row is the target; the status is a pill at the inline end,
+   and colour only supports its words. A section that cannot start yet has no link and no pill, just muted text.
+   Section headings are H3 (ggds-task-list__heading). */
 .ggds-task-list__summary {
   margin: 0 0 var(--ggds-space-4);
-  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
+  line-height: var(--ggds-line-height-small);
+}
+
+.ggds-task-list__heading {
+  margin: var(--ggds-space-6) 0 var(--ggds-space-2);
+  font-size: var(--ggds-font-size-xl);
+  font-weight: var(--ggds-font-weight-heading);
+  line-height: var(--ggds-line-height-h3);
+}
+
+.ggds-task-list__heading:first-child {
+  margin-block-start: 0;
 }
 
 .ggds-task-list {
   margin: 0 0 var(--ggds-space-8);
   padding: 0;
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
   list-style: none;
 }
 
@@ -18,23 +34,33 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ggds-space-2) var(--ggds-space-4);
+  gap: var(--ggds-space-2) var(--ggds-space-6);
   min-height: var(--ggds-size-target);
-  padding: var(--ggds-space-3) var(--ggds-space-2);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  padding-block: var(--ggds-space-4);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
 }
 
 .ggds-task-list__item--link:hover {
-  background: var(--ggds-color-surface-sunken);
+  background: var(--ggds-color-surface-highlight);
 }
 
 .ggds-task-list__name {
   flex: 1 1 14rem;
   min-width: 0;
+  font-size: var(--ggds-font-size-base);
 }
 
 .ggds-task-list__link {
-  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-link-default);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-regular);
+  text-underline-offset: 0.18em;
+}
+
+.ggds-task-list__link:hover,
+.ggds-task-list__link:focus-visible {
+  color: var(--ggds-color-link-hover);
+  text-decoration-line: underline;
 }
 
 /* The link covers the row, so the status is part of the target too. */
@@ -44,16 +70,30 @@
   content: "";
 }
 
+/* The row, not the words, shows focus: the ring is drawn on the covering link. */
+.ggds-task-list__link:focus-visible {
+  outline: none;
+}
+
+.ggds-task-list__link:focus-visible::after {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 2px var(--ggds-color-focus-halo);
+}
+
 .ggds-task-list__hint {
   margin: var(--ggds-space-1) 0 0;
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
 }
 
 .ggds-task-list__status {
   flex: none;
+  margin-inline-start: auto;
 }
 
 .ggds-task-list__status--cannot-start {
   color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
 }

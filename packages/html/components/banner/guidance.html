@@ -1,17 +1,24 @@
 <!-- name: Government website banner; icon: shield-check; status: beta; order: 1; group: Page structure; related: header, page; summary: Tells people the website belongs to the Government of Ghana, and how to check. -->
 <p class="ggds-lead">Tells people the website belongs to the Government of Ghana, and how to check.</p>
 <h2>When to use</h2>
-<ul><li>On every page of a government website, before the header.</li><li>On test, preview and copied versions of a site, use the "not official" version (<code>ggds-banner--unofficial</code>).</li></ul>
+<ul>
+  <li>Place the banner at the top of every page on a government website, straight before the header.</li>
+  <li>Use <code>ggds-banner--unofficial</code> on test, staging, preview or mirrored copies so visitors know the real address.</li>
+</ul>
 <h2>When not to use</h2>
-<ul><li>On websites that are not run by a government institution.</li></ul>
+<ul>
+  <li>Do not use the banner on websites that are not run by a Government of Ghana institution.</li>
+</ul>
 <h2>How to use</h2>
-<ul><li>Put your website's real address in "Check the address".</li><li>Link "register of official government websites" to the official list, when one is available.</li><li>The wording "An official website of the Government of Ghana" is still waiting for approval, including for state-owned companies.</li></ul>
-<div class="docs-dodont">
-<div class="docs-dodont__do"><h3>Do</h3><ul><li>Name your website's real address.</li></ul></div>
-<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Say that every government website ends in .gov.gh. Some official websites do not.</li></ul></div>
-</div>
+<ul>
+  <li>Give your website's confirmed address in "Check the address" so people can compare it with the browser's address bar.</li>
+  <li>Link to the official register of government websites when one is published.</li>
+  <li>Never make the banner sticky. It scrolls away with the page so small screens keep their reading height.</li>
+  <li>On a phone the banner shows the short label "Official government website", so it stays one thin row. Put the label just before the sentence in a <code>ggds-banner__short</code> span with <code>aria-hidden="true"</code>; screen readers still read the full sentence. An unofficial copy leaves the label out and keeps its full warning.</li>
+</ul>
 <h2>Accessibility</h2>
-<h3>What GGDS does</h3>
-<ul><li>It is built on <code>&lt;details&gt;</code>, so it opens and closes with the keyboard and a screen reader, without JavaScript.</li><li>The flag is decoration: it is drawn in CSS and has no text for screen readers.</li><li>It scrolls away with the page, so it takes no space on small screens.</li></ul>
-<h3>What you need to do</h3>
-<ul><li>Name your real address in "Check the address", so people can compare it with the address bar.</li><li>Keep the wording as published: people learn to recognise it.</li></ul>
+<p>The banner uses native <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code>, so keyboard and screen reader users can open and close "How to tell" without JavaScript. The 24 px coat-of-arms mark is painted in CSS and marked <code>aria-hidden="true"</code>, and the toggle keeps a 44 px hit height without making the closed row tall.</p>
+<ul>
+  <li>Give the outer <code>&lt;section&gt;</code> an <code>aria-label</code> such as "Official government website".</li>
+  <li>Keep the published wording consistent across pages so visitors recognise it quickly.</li>
+</ul>

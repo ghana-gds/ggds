@@ -37,12 +37,8 @@ export function setups(version) {
 const banner = `<section class="ggds-banner" aria-label="Official government website">
   <details class="ggds-banner__details ggds-container">
     <summary class="ggds-banner__summary">
-      <svg class="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
-        <rect class="ggds-banner__flag-red" width="30" height="6.67"/>
-        <rect class="ggds-banner__flag-gold" y="6.67" width="30" height="6.67"/>
-        <rect class="ggds-banner__flag-green" y="13.33" width="30" height="6.67"/>
-        <polygon class="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99"/>
-      </svg>
+      <span class="ggds-banner__mark" aria-hidden="true"></span>
+      <span class="ggds-banner__short" aria-hidden="true">Official government website</span>
       <span class="ggds-banner__text">An official website of the Government of Ghana</span>
       <span class="ggds-banner__toggle">How to tell</span>
     </summary>
@@ -50,6 +46,10 @@ const banner = `<section class="ggds-banner" aria-label="Official government web
       <div class="ggds-banner__item">
         <p class="ggds-banner__heading">Check the address</p>
         <p>The official address of this website is <strong>www.example.gov.gh</strong>. Most government websites end in <strong>.gov.gh</strong>, but some official websites do not.</p>
+      </div>
+      <div class="ggds-banner__item">
+        <p class="ggds-banner__heading">A padlock is not proof</p>
+        <p>A padlock or <strong>https://</strong> before the address means your connection to the website is private. It does not show who runs the website.</p>
       </div>
       <div class="ggds-banner__item">
         <p class="ggds-banner__heading">We will never ask for your PIN</p>
@@ -62,20 +62,30 @@ const banner = `<section class="ggds-banner" aria-label="Official government web
 const header = `<header class="ggds-header">
   <div class="ggds-container ggds-header__inner">
     <a class="ggds-header__identity" href="index.html">
-      <span class="ggds-header__monogram" aria-hidden="true">EA</span>
+      <span class="ggds-header__mark" aria-hidden="true"></span>
       <span class="ggds-header__text">
         <span class="ggds-header__name">Example Agency</span>
-        <span class="ggds-header__country">Republic of Ghana</span>
         <span class="ggds-visually-hidden"> – home</span>
       </span>
     </a>
     <nav class="ggds-header__nav" id="ggds-header-nav" aria-label="Main">
       <ul class="ggds-header__list">
-        <li><a class="ggds-header__link" href="index.html">Services</a></li>
-        <li><a class="ggds-header__link" href="sign-in.html">Sign in</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="index.html">Services</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="sign-in.html">Sign in</a></li>
       </ul>
     </nav>
-    <button type="button" class="ggds-header__menu-button" aria-controls="ggds-header-nav" aria-expanded="false" hidden>${icon('menu', 'ggds-header__icon ggds-header__icon--menu')}${icon('close', 'ggds-header__icon ggds-header__icon--close')}<span class="ggds-visually-hidden">Menu</span></button>
+    <div class="ggds-header__actions">
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="ggds-header-nav" aria-expanded="false" hidden>
+        <span class="ggds-header__menu-glyphs" aria-hidden="true">
+          <span class="ggds-header__icon ggds-header__icon--menu"></span>
+          <span class="ggds-header__icon ggds-header__icon--close"></span>
+        </span>
+        <span class="ggds-header__menu-labels">
+          <span class="ggds-header__menu-label ggds-header__menu-label--open">Menu</span>
+          <span class="ggds-header__menu-label ggds-header__menu-label--close">Close</span>
+        </span>
+      </button>
+    </div>
   </div>
 </header>`;
 
@@ -271,9 +281,9 @@ export function tutorialBody({ esc, version, repo, themes, defaultName }) {
   const code = (label, text) => `<pre class="docs-code" tabindex="0" aria-label="${esc(label)}"><code>${esc(text)}</code></pre>`;
   const demo = (file, text) => `<p><a class="ggds-with-icon" href="../examples/tutorial/${file}"><span>${text}</span>${icon('arrow-right')}</a></p>`;
   return `<h1>Tutorial: build a page and a sign-in form</h1>
-<p class="ggds-lead ggds-measure">Set GGDS up, make a government web page, then a sign-in page that tells people clearly what to fix. You need a text editor and a web browser. It takes about 20 minutes.</p>
+<p class="ggds-lead ggds-measure">Set GGDS up, make a government web page, then a sign-in page that tells people clearly what to fix.</p>
 <div class="ggds-prose">
-<p>You will make four files: a service page, a sign-in page, the script that checks the sign-in form, and the page people see once they are signed in. Then you will give them your institution's colour with a ready-made theme. Every page in this tutorial is tested by GGDS for accessibility, on computers and phones.</p>
+<p>Every page here is tested by GGDS for accessibility, on computers and phones. You need a text editor and a web browser, and about 20 minutes.</p>
 
 <h2 id="set-up">Step 1: Set GGDS up</h2>
 <p>Make a new folder for your website, such as <code>my-service</code>. Then choose one way to add GGDS. You can change later: only the lines that load GGDS are different.</p>
@@ -362,7 +372,7 @@ ${code('account.html', cdn['account.html'])}
 ${demo('account.html', 'See the finished account page')}
 
 <h2 id="theme">Step 6: Use a ready-made theme</h2>
-<p>Every government website looks the same except for one thing: the institution's colour. A theme sets it. It changes five places only: the line under the header, the institution's name, the homepage hero, the footer and the institution's card in a list. Links, buttons, form fields and error messages stay the same on every government website, so people recognise them wherever they are.</p>
+<p>Every government website looks the same except for one thing: the institution's colour. A theme sets it. It shows in one place only, the institution header: a band in a deep shade of the colour, behind your institution's name and menus. Links, buttons, form fields and error messages stay the same on every government website, so people recognise them wherever they are.</p>
 <h3 id="choose-a-theme">Choose your theme</h3>
 <p>GGDS has a ready-made theme for each of these institutions. Without one, your website uses the default, ${esc(defaultName)}.</p>
 <div class="ggds-table-wrap" role="region" aria-labelledby="themes-caption" tabindex="0"><table class="ggds-table ggds-table--stack">
@@ -382,11 +392,15 @@ ${code('Install the themes', 'npm install @ggds/themes')}
 ${code('src/main.js with a theme', `import '@ggds/css/ggds.css';
 import '@ggds/themes/nca.css';
 import '@ggds/js/auto';`)}
-<p>Reload the page: the line under the header, your institution's name and the footer are now in its colour.</p>
+<p>Then let your header carry it: in every page, add <code>ggds-header--institution</code> to the header's classes, and <code>data-ggds-scheme="dark"</code> so everything inside it reads light on dark:</p>
+${code('The institution header', `<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">
+  <!-- The rest of your header, as it was -->
+</header>`)}
+<p>Reload the page: the header is now a band in your institution's colour.</p>
 <iframe class="docs-frame docs-frame--h640" src="../examples/tutorial/index-nca.html" title="The tutorial page with the NCA theme" loading="lazy"></iframe>
 <p>Try it with other themes: ${demoThemes.map((slug) => `<a href="../examples/tutorial/index-${slug}.html">${esc(themes.find((t) => t.slug === slug).shortName)}</a>`).join(', ')}. See every theme on a whole page on <a href="../themes.html">Themes</a>.</p>
 <h3 id="make-a-theme">If your institution has no theme yet</h3>
-<p>Make one from your institution's colour. The colour must have at least 4.5:1 contrast on white, because the header writes your institution's name in it; GGDS checks this for you and makes the darker shade the footer needs. With <a href="https://nodejs.org/">Node.js</a>, run <code>npm install @ggds/tokens</code>, then save this as <code>make-theme.mjs</code> and run <code>node make-theme.mjs</code>:</p>
+<p>Make one from your institution's colour. The colour must have at least 4.5:1 contrast on white, so it can also be used for text; GGDS checks this for you and makes the darker shade the institution header needs. With <a href="https://nodejs.org/">Node.js</a>, run <code>npm install @ggds/tokens</code>, then save this as <code>make-theme.mjs</code> and run <code>node make-theme.mjs</code>:</p>
 ${code('make-theme.mjs', `import { writeFileSync } from 'node:fs';
 import { institutionColourProblems, institutionCss } from '@ggds/tokens/institution.mjs';
 

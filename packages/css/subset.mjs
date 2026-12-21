@@ -75,7 +75,10 @@ export function subset(components, { tokens = true, minify = true } = {}) {
   const note = `/* GGDS subset: ${chosen.join(', ') || 'base only'}. Made by ggds-css-subset; make it again when the site uses another component. */\n`;
   const first = read(tokens ? 'core' : 'base');
   const banner = first.match(/^\/\*![^\n]*\*\/\n/)?.[0] ?? '';
-  return banner + note + body(first).trimEnd() + '\n' + chosen.map((c) => body(read(`components/${c}`)).trimEnd()).join('\n') + '\n';
+  const out = banner + note + body(first).trimEnd() + '\n' + chosen.map((c) => body(read(`components/${c}`)).trimEnd()).join('\n') + '\n';
+  // A subset replaces ggds.css and sits beside marks/, not one folder down like dist/components/.
+  // The minifier drops the quotes, so match with or without them.
+  return out.replace(/url\((["']?)\.\.\/marks\//g, 'url($1marks/');
 }
 
 function cli(argv) {

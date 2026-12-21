@@ -1,10 +1,10 @@
-<!-- name: Search and show results; icon: list; order: 3; components: field, button, tag, pagination, notice; summary: A search box that keeps the search, a count, results people can scan, and help when nothing is found. -->
+<!-- name: Search and show results; icon: list; order: 3; components: search, field, button, tag, pagination, notice; summary: A search box that keeps the search, a count, results people can scan, and help when nothing is found. -->
 <p class="ggds-lead">A search box that keeps the search, a count, results people can scan, and help when nothing is found.</p>
 <h2>When to use</h2>
 <ul><li>For your website's search page, and for any long list people search: licensed providers, laws, tenders, news.</li></ul>
 <h2>How it works</h2>
 <ol>
-<li><strong>The search box</strong> at the top, still holding what people searched for, so they can change it.</li>
+<li><strong>The search box</strong> at the top, still holding what people searched for, so they can change it. It is the <a href="../components/search.html">search</a> component, so it looks and works the same here as in the header and on the homepage.</li>
 <li><strong>A count</strong>: "24 results for <em>courier licence</em>".</li>
 <li><strong>Results</strong>: each a heading that links to the page, one line from it, and a tag for its type or status.</li>
 <li><strong>Pagination</strong> at the end, keeping the search in every link.</li>
@@ -15,6 +15,7 @@
 <li>Use a <code>GET</code> form, so every search has an address people can share and bookmark. With Django, <code>{% ggds_pagination page_obj %}</code> keeps the search.</li>
 <li>Put the search in the page title: "courier licence – Search – PCSRC".</li>
 <li>Show 10 to 20 results a page. Order them by what people most likely want, not by date alone.</li>
+<li>Put filters beside the results on a computer, and in a disclosure above them on a phone, so they do not push the results down.</li>
 </ul>
 <h2>Accessibility</h2>
 <ul>

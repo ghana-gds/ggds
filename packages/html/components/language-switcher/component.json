@@ -1,21 +1,34 @@
 {
   "css": "navigation",
-  "javascript": null,
+  "javascript": "Optional: @ggds/js turns the list into a disclosure under a button with the current language, closing it with Escape. Without it, the button stays hidden and the list of links shows.",
   "classes": [
     [
       ".ggds-language-switcher",
       "The languages this page is in."
     ],
     [
+      ".ggds-language-switcher__button",
+      "The current language, with a globe and a chevron. Hidden until the script runs."
+    ],
+    [
+      ".ggds-language-switcher__icon",
+      "The globe and the chevron on the button, 16px."
+    ],
+    [
       ".ggds-language-switcher__list",
-      "One link per language."
+      "One link per language: a row without JavaScript, a menu under the button with it."
     ],
     [
       ".ggds-language-switcher__link",
       "A language, named in that language, with lang and hreflang. The current one has aria-current=\"true\"."
     ]
   ],
-  "states": [],
+  "states": [
+    [
+      "aria-expanded=\"true\" on .ggds-language-switcher__button",
+      "The list is open."
+    ]
+  ],
   "astro": "<LanguageSwitcher languages={[{ code: 'en', href: '/' }, { code: 'tw', href: '/tw/' }]} current=\"en\" />",
   "django": "{% ggds_language_switcher %}",
   "tests": [

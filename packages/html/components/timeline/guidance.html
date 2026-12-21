@@ -16,7 +16,8 @@
 <ul>
 <li>Write each stage as what happens, in a few words: “A fisheries officer checks your answers”.</li>
 <li>Under it, say when: a date for what has happened, and a promise for what is to come (“Within 5 working days”).</li>
-<li>Mark what is done with <code>ggds-timeline__item--done</code> and the stage it is at now with <code>ggds-timeline__item--current</code>. Leave the stages to come plain.</li>
+<li>Mark what is done with <code>ggds-timeline__item--done</code> and the stage it is at now with <code>ggds-timeline__item--current</code>. Leave the stages to come plain. Done is a filled green dot; now is a ring in the action colour; to come is a grey ring, so the three differ in shape as well as colour.</li>
+<li>Keep each date in <code>ggds-timeline__when</code>: it is 15 px, muted and tabular, so dates line up down the list.</li>
 <li>Start every stage with hidden words, “Done:”, “Now:” or “Next:”, so the state is said, not only drawn.</li>
 </ul>
 <div class="docs-dodont">
@@ -27,7 +28,7 @@
 <h3>What GGDS does</h3>
 <ul>
 <li>It is an ordered list, so screen readers say the number of stages and each one’s place (WCAG 1.3.1).</li>
-<li>Done and current stages differ in shape as well as colour (WCAG 1.4.1). In Windows contrast themes they stay different.</li>
+<li>The 12 px dots sit on a 1 px hairline, and the layout uses logical properties, so it mirrors in right-to-left text. Done and current stages differ in shape as well as colour (WCAG 1.4.1). In Windows contrast themes they stay different.</li>
 </ul>
 <h3>What you need to do</h3>
 <ul>

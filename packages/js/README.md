@@ -10,8 +10,9 @@ moves focus to the error summary, counts characters, adds the Show button to pas
 the timeout warning. Every GGDS part works without it except a dialog and the timeout warning, which need it: a
 dialog's opener is a link to a confirmation page, so the task still works.
 
-ES modules, about 17 KB unminified (5 KB with gzip), no dependencies, TypeScript types included. No inline scripts, so it runs under
-a strict Content Security Policy (`script-src 'self'`).
+ES modules, no dependencies, TypeScript types included. `auto.js` loads only the modules a page uses: about 5 KB with
+gzip for a page with a header and a form, about 17 KB if a page used every component it starts. No inline scripts, so
+it runs under a strict Content Security Policy (`script-src 'self'`).
 
 > **Draft, version 0.1.** Changes are listed in the
 > [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
@@ -44,6 +45,7 @@ Without a bundler, copy the files from the release zip and load `auto.js`. It ru
 |---|---|
 | `initAll(root?)` | Enhances every GGDS part inside `root` (default: the whole document). Safe to call more than once, for example after adding content to the page |
 | `initMenu(button)` | Enhances one header menu button |
+| `initLanguageSwitcher(button)` | Turns one language list into a disclosure under its button |
 | `initErrorSummary(element)` | Enhances one error summary |
 | `initCharacterCount(field)` | Enhances one character count |
 | `initPasswordInput(field)` | Adds the Show / Hide button to one password field |
@@ -62,6 +64,12 @@ so without the script it stays hidden and the navigation shows as a list. With t
 - the menu opens in place and pushes the page down, so it never covers content that keyboard users could tab onto;
 - Escape closes it and returns focus to the button;
 - the menu closes when the screen grows past 80rem.
+
+### Language switcher
+
+Finds `.ggds-language-switcher__button[aria-controls]`. The button is in the markup with the `hidden` attribute,
+so without the script it stays hidden and the list of links shows. With it, the button appears and opens the list;
+Escape closes the list and returns focus to the button.
 
 ### Error summary
 

@@ -111,16 +111,16 @@ test('the Astro page parts match the documentation\'s canonical markup', ready, 
   assert.deepEqual(shape(part('banner')), shape(parts.banner({ unofficial: true, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' })), 'Banner');
   assert.deepEqual(shape(part('header')), shape(parts.header({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' })), 'Header');
   assert.deepEqual(shape(part('hero')), shape(parts.hero({ purpose: 'We help.', title: 'What do you need?', lede: 'Find a service.', search: { action: '/search/', label: 'Search', placeholder: 'e.g. fees' }, tasks: TASKS })), 'Hero');
-  assert.deepEqual(shape(part('footer')), shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
+  assert.deepEqual(shape(part('footer')), shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
   assert.deepEqual(shape(part('tabbar')), shape(parts.tabBar(TABS)), 'TabBar');
 });
 
 test('the Astro strings prop translates GGDS\'s own text and keeps its HTML safe', ready, () => {
   const marked = part('marked');
-  assert.match(marked, /<span class="ggds-visually-hidden">\[x\] Menu<\/span>/);
+  assert.match(marked, /<span class="ggds-header__menu-label ggds-header__menu-label--open">\[x\] Menu<\/span>/);
   assert.match(marked, /\[x\] <strong>&lt;b&gt;x&lt;\/b&gt;<\/strong> is ours\./, 'the address is escaped, the <strong> kept');
   assert.match(marked, /aria-label="\[x\] Quick links"/);
-  assert.match(marked, /<span class="ggds-header__search-label">Search<\/span>/, 'English where the strings do not say');
+  assert.match(marked, /<span class="ggds-header__menu-label ggds-header__menu-label--close">Close<\/span>/, 'English where the strings do not say');
   assert.match(part('banner'), /Most government websites end in <strong>\.gov\.gh<\/strong>/);
 });
 
@@ -155,7 +155,7 @@ test('the Astro Page puts the page parts around <main> in GGDS order, and Feedba
     + parts.banner({ unofficial: false, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' })
     + parts.header({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' })
     + '<main id="main" tabindex="-1" class="ggds-container ggds-main"><h1>Services</h1></main>'
-    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
+    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
     + parts.tabBar(TABS);
   assert.deepEqual(shape(part('page')), shape(want), 'Page');
   const logo = part('page-logo');

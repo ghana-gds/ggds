@@ -16,10 +16,15 @@
     ],
     [
       ".ggds-side-nav__link",
-      "A page. The current page has aria-current=\"page\" and a line beside it."
+      "A page, 15px in the text colour."
     ]
   ],
-  "states": [],
+  "states": [
+    [
+      "aria-current=\"page\" on .ggds-side-nav__link",
+      "The current page: bold, with a 2px bar at its inline start."
+    ]
+  ],
   "astro": "<SideNav items={items} current={Astro.url.pathname} />",
   "django": "{% ggds_side_nav items %}",
   "tests": [

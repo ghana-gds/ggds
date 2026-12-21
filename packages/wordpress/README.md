@@ -11,7 +11,7 @@ banner, header, homepage hero, footer and tab bar, readable pages and news, sear
   real WordPress.
 - **Secure by default**: the front end has no inline scripts or styles, so it runs under a strict Content Security
   Policy. Comments are off, and WordPress does not announce its version.
-- **Fast**: about 40 KB of CSS and 4 KB of JavaScript, all served from your website. No fonts or other files to
+- **Fast**: about 22 KB of CSS and 5 KB of JavaScript, compressed, all served from your website. No fonts or other files to
   download.
 
 Needs WordPress 6.5 or later and PHP 8.1 or later. A classic theme, so it works with the block editor for

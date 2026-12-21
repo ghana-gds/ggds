@@ -1,11 +1,11 @@
-<!-- name: Help people find what they came for; icon: search; order: 2; components: page, header, hero, card, tab-bar; summary: A homepage that leads with search and the most common tasks, then the main sections as cards. -->
-<p class="ggds-lead">A homepage that leads with search and the most common tasks, then the main sections as cards.</p>
+<!-- name: Help people find what they came for; icon: search; order: 2; components: page, header, hero, search, card, tab-bar; summary: A homepage that leads with search and the most common tasks, then the main sections as lists under a heading. -->
+<p class="ggds-lead">A homepage that leads with search and the most common tasks, then the main sections as lists under a heading.</p>
 <h2>When to use</h2>
 <ul><li>On the homepage of every institution's website, and on the front page of a large section.</li></ul>
 <h2>How it works</h2>
 <ol>
 <li><strong>The hero</strong> says in one line what the institution does, asks what people need, and offers search and up to six common tasks.</li>
-<li><strong>Cards</strong> for the main sections, each with one sentence saying what is in it.</li>
+<li><strong>Lists</strong> for the main sections, grouped under a heading, each link with one sentence saying what is in it.</li>
 <li><strong>News and notices</strong> come after the tasks, not before: most visitors come to do something.</li>
 <li>On phones, <strong>the tab bar</strong> keeps Home, three main sections and Search one tap away.</li>
 </ol>
@@ -19,9 +19,10 @@
 <ul>
 <li>Make the search work well before you put it first: it should find services by the words people use, including common misspellings.</li>
 <li>It is a normal form (<code>GET</code> to your search page), so it works without JavaScript and results can be shared.</li>
+<li>Use the <a href="../components/search.html">search</a> component, so the box and its button look and work the same on the homepage, in the header and on the results page.</li>
 </ul>
 <h2>Accessibility</h2>
 <ul>
-<li>The hero's heading is the page's <code>&lt;h1&gt;</code>; card titles are <code>&lt;h2&gt;</code>.</li>
+<li>The hero's heading is the page's <code>&lt;h1&gt;</code>; each group of links has an <code>&lt;h2&gt;</code>.</li>
 <li>Do not use a carousel or slideshow: people miss what moves past, and it is hard to use with a keyboard or screen reader.</li>
 </ul>

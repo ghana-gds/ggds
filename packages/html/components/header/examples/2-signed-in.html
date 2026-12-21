@@ -1,0 +1,65 @@
+<!-- title: Signed in; layout: bare; height: 380 -->
+<header class="ggds-header">
+  <div class="ggds-container ggds-header__inner">
+    <a class="ggds-header__identity" href="/">
+      <span class="ggds-header__mark" aria-hidden="true"></span>
+      <span class="ggds-header__text">
+        <span class="ggds-header__name">Ministry of Transport</span>
+        <span class="ggds-visually-hidden"> – home</span>
+      </span>
+    </a>
+    <nav class="ggds-header__nav" id="signed-in-nav" aria-label="Main">
+      <ul class="ggds-header__list">
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/services/" aria-current="page">Services</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/guidance/">Guidance</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/news/">News</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <div class="ggds-header__actions">
+      <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label="Search" aria-expanded="false" aria-controls="signed-in-nav-search"></button>
+      <div class="ggds-header__dropdown">
+        <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls="signed-in-nav-account">
+          <span class="ggds-header__avatar" aria-hidden="true">KA</span>
+          <span class="ggds-header__account-name">Kwame Asante</span>
+        </button>
+        <div class="ggds-header__popover" id="signed-in-nav-account" hidden>
+          <div class="ggds-header__popover-header">
+            <p class="ggds-header__popover-name">Kwame Asante</p>
+            <p class="ggds-header__popover-meta">Ghana Card GHA-7•••••••-3</p>
+          </div>
+          <div class="ggds-header__popover-divider"></div>
+          <ul class="ggds-header__popover-list">
+            <li><a class="ggds-header__popover-link" href="/account/applications/">Your applications</a></li>
+            <li><a class="ggds-header__popover-link" href="/account/payments/">Payments</a></li>
+            <li><a class="ggds-header__popover-link" href="/account/settings/">Settings</a></li>
+          </ul>
+          <div class="ggds-header__popover-divider"></div>
+          <ul class="ggds-header__popover-list">
+            <li><a class="ggds-header__popover-link" href="/sign-out/">Sign out</a></li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="signed-in-nav" aria-expanded="false" hidden>
+        <span class="ggds-header__menu-glyphs" aria-hidden="true">
+          <span class="ggds-header__icon ggds-header__icon--menu"></span>
+          <span class="ggds-header__icon ggds-header__icon--close"></span>
+        </span>
+        <span class="ggds-header__menu-labels">
+          <span class="ggds-header__menu-label ggds-header__menu-label--open">Menu</span>
+          <span class="ggds-header__menu-label ggds-header__menu-label--close">Close</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="ggds-header__search-panel" id="signed-in-nav-search" hidden>
+    <div class="ggds-container ggds-header__search-inner">
+      <form class="ggds-search" action="/search/" method="get" role="search">
+        <label class="ggds-visually-hidden" for="signed-in-nav-search-input">Search this website</label>
+        <svg class="ggds-search__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="ggds-search__input" id="signed-in-nav-search-input" name="q" type="search" placeholder="Search services and applications">
+        <button class="ggds-button ggds-search__button" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</header>

@@ -19,12 +19,24 @@ export interface FooterProps extends HTMLAttributes<HTMLElement> {
   year?: number;
   /** The institution's logo or initials badge, before its name. */
   logo?: ReactNode;
+  /** A lighter touch for service pages: one row of links and the institution's name. */
+  service?: boolean;
   /** GGDS's own text in another language: stringsFor('tw'). */
   strings?: StringsProp;
 }
 
 /** The footer: who runs the website, how to contact them, the main sections and the links every website must have. */
-export function Footer({ name, purpose, contact, sections = [], social = [], bar = [], year = new Date().getFullYear(), logo, strings, className, ...rest }: FooterProps) {
+export function Footer({ name, purpose, contact, sections = [], social = [], bar = [], year = new Date().getFullYear(), logo, service = false, className, strings, ...rest }: FooterProps) {
+  if (service) {
+    return (
+      <footer className={cx('ggds-footer ggds-footer--service', className)} {...rest}>
+        <ul className="ggds-container ggds-footer__service">
+          {bar.map((l) => <li key={l.href}><a href={l.href} {...l.attrs}>{l.label}</a></li>)}
+          <li className="ggds-footer__service-name">{name}</li>
+        </ul>
+      </footer>
+    );
+  }
   return (
     <footer className={cx('ggds-footer', className)} {...rest}>
       <div className="ggds-container ggds-footer__main">

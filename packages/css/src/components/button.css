@@ -1,76 +1,211 @@
-/* Buttons. Use <button> for actions and <a class="ggds-button"> only for navigation that looks like an action. */
+/* Buttons. Use <button> for actions and <a class="ggds-button"> only for navigation that looks like an action.
+   Sizes: default 48 high, --small 44, --large 56. Press changes colour only, at the fast duration. */
 .ggds-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--ggds-space-2);
-  min-height: var(--ggds-size-target);
-  padding: var(--ggds-space-2) var(--ggds-space-6);
-  border: 2px solid transparent;
-  border-radius: var(--ggds-radius-sm);
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  max-inline-size: 100%;
+  min-block-size: 3rem;
+  padding-block: 0;
+  padding-inline: 1.25rem;
+  border: 0;
+  border-radius: var(--ggds-radius-control);
+  background: var(--ggds-color-action-primary-bg);
+  color: var(--ggds-color-action-primary-text);
+  font-size: var(--ggds-font-size-base);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-tight);
   text-align: center;
   text-decoration: none;
+  /* No nowrap: a long label in a wide font wraps inside the button instead of pushing a 320 px page sideways. */
   cursor: pointer;
-  transition: background-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard);
+  transition:
+    background-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter),
+    color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
 }
 
 .ggds-button:visited {
-  color: var(--ggds-color-text-inverse);
+  color: var(--ggds-color-action-primary-text);
 }
 
 .ggds-button:hover {
-  background: var(--ggds-color-brand-900);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-action-primary-hover);
+  color: var(--ggds-color-action-primary-text);
 }
 
+.ggds-button:active {
+  background: var(--ggds-color-action-primary-active);
+  transition-duration: var(--ggds-motion-duration-fast);
+}
+
+.ggds-button > svg,
+.ggds-button__label > svg {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* Tonal: for the other actions on a page, such as saving a draft. */
 .ggds-button--secondary {
-  border-color: var(--ggds-color-brand-700);
-  background: var(--ggds-color-surface);
-  color: var(--ggds-color-brand-700);
+  background: var(--ggds-color-action-secondary-bg);
+  color: var(--ggds-color-action-secondary-text);
 }
 
 .ggds-button--secondary:visited {
-  color: var(--ggds-color-brand-700);
+  color: var(--ggds-color-action-secondary-text);
 }
 
 .ggds-button--secondary:hover {
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-brand-900);
+  background: var(--ggds-color-action-secondary-hover);
+  color: var(--ggds-color-action-secondary-text);
 }
 
+.ggds-button--secondary:active {
+  background: var(--ggds-color-action-secondary-active);
+}
+
+/* Quiet: looks like a link, without an underline, for minor actions such as Cancel. */
 .ggds-button--quiet {
   padding-inline: var(--ggds-space-3);
   background: transparent;
-  color: var(--ggds-color-link);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  color: var(--ggds-color-action-quiet-text);
 }
 
 .ggds-button--quiet:visited {
-  color: var(--ggds-color-link);
+  color: var(--ggds-color-action-quiet-text);
 }
 
 .ggds-button--quiet:hover {
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-link-hover);
+  background: var(--ggds-color-action-quiet-hover-bg);
+  color: var(--ggds-color-action-quiet-hover-text);
 }
 
-.ggds-button--warning {
-  background: var(--ggds-color-status-danger-strong);
+.ggds-button--quiet:active {
+  background: var(--ggds-color-action-quiet-active-bg);
 }
 
+/* Danger: only for actions that delete or withdraw something. --warning is kept as a deprecated alias. */
+.ggds-button--danger,
+.ggds-button--warning /* deprecated: use --danger */ {
+  background: var(--ggds-color-action-danger-bg);
+  color: var(--ggds-color-action-danger-text);
+}
+
+.ggds-button--danger:visited,
+.ggds-button--warning:visited {
+  color: var(--ggds-color-action-danger-text);
+}
+
+.ggds-button--danger:hover,
 .ggds-button--warning:hover {
-  background: var(--ggds-color-text);
+  background: var(--ggds-color-action-danger-hover);
+  color: var(--ggds-color-action-danger-text);
 }
 
+.ggds-button--danger:active,
+.ggds-button--warning:active {
+  background: var(--ggds-color-action-danger-active);
+}
+
+.ggds-button--danger-tonal {
+  background: var(--ggds-color-action-danger-tonal-bg);
+  color: var(--ggds-color-action-danger-tonal-text);
+}
+
+.ggds-button--danger-tonal:visited {
+  color: var(--ggds-color-action-danger-tonal-text);
+}
+
+.ggds-button--danger-tonal:hover {
+  background: var(--ggds-color-action-danger-tonal-hover);
+  color: var(--ggds-color-action-danger-tonal-text);
+}
+
+.ggds-button--danger-tonal:active {
+  background: var(--ggds-color-action-danger-tonal-active);
+}
+
+.ggds-button--neutral {
+  background: var(--ggds-color-action-neutral-bg);
+  color: var(--ggds-color-action-neutral-text);
+}
+
+.ggds-button--neutral:visited {
+  color: var(--ggds-color-action-neutral-text);
+}
+
+.ggds-button--neutral:hover {
+  background: var(--ggds-color-action-neutral-hover);
+  color: var(--ggds-color-action-neutral-text);
+}
+
+.ggds-button--neutral:active {
+  background: var(--ggds-color-action-neutral-active);
+}
+
+.ggds-button--small {
+  min-block-size: 2.75rem;
+  padding-inline: var(--ggds-space-4);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.ggds-button--small > svg,
+.ggds-button--small .ggds-button__label > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.ggds-button--large {
+  min-block-size: 3.5rem;
+  padding-inline: 1.75rem;
+}
+
+.ggds-button--block {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* Icon only: a square target, a navy icon and a tint on hover. It needs an aria-label. */
+.ggds-button--icon {
+  inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  background: transparent;
+  color: var(--ggds-color-text);
+}
+
+.ggds-button--icon:hover {
+  background: var(--ggds-color-surface-tint);
+  color: var(--ggds-color-text);
+}
+
+.ggds-button--icon:active {
+  background: var(--ggds-color-action-neutral-bg);
+}
+
+/* An icon button can carry a fill: neutral is the grey toolbar button. */
+.ggds-button--icon.ggds-button--neutral {
+  background: var(--ggds-color-action-neutral-bg);
+  color: var(--ggds-color-action-neutral-text);
+}
+
+.ggds-button--icon.ggds-button--neutral:hover {
+  background: var(--ggds-color-action-neutral-hover);
+  color: var(--ggds-color-action-neutral-text);
+}
+
+.ggds-button--icon.ggds-button--neutral:active {
+  background: var(--ggds-color-action-neutral-active);
+}
+
+/* Disabled: muted fill and text, never opacity. */
 .ggds-button:disabled,
 .ggds-button[aria-disabled="true"] {
-  opacity: 0.6;
+  background: var(--ggds-color-action-disabled-bg);
+  color: var(--ggds-color-action-disabled-text);
   cursor: not-allowed;
+  transform: none;
 }
 
 .ggds-button-group {
@@ -78,11 +213,96 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ggds-space-3) var(--ggds-space-4);
-  margin-bottom: var(--ggds-space-6); /* like a field, so a heading or text after the buttons is not cramped */
+  margin-block-end: var(--ggds-space-6); /* like a field, so a heading or text after the buttons is not cramped */
+}
+
+/* Busy and done (DESIGN.md section 8): every label sits in one grid cell, so the widest one in the page's
+   language sets the width. Only the current label is visible; the others are hidden but still measured. */
+.ggds-button[data-ggds-states] {
+  display: inline-grid;
+  place-items: center;
+}
+
+.ggds-button__labels {
+  display: grid;
+  grid-area: 1 / 1;
+}
+
+.ggds-button[data-ggds-states] .ggds-button__label,
+.ggds-button__labels > .ggds-button__label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ggds-space-2);
+  transition:
+    opacity var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter),
+    visibility 0s linear var(--ggds-motion-duration-fast);
+}
+
+.ggds-button[data-ggds-states] .ggds-button__label[data-state] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ggds-button[data-ggds-states][data-state] .ggds-button__label:not([data-state]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ggds-button[data-ggds-states][data-state="busy"] .ggds-button__label[data-state="busy"],
+.ggds-button[data-ggds-states][data-state="done"] .ggds-button__label[data-state="done"] {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Busy keeps the button's emphasis (it is still the same action) and shows the only looping motion in GGDS. */
+.ggds-button[data-ggds-states][data-state="busy"] {
+  background: var(--ggds-color-action-primary-hover);
+  color: var(--ggds-color-action-primary-text);
+  cursor: progress;
+}
+
+.ggds-button[data-ggds-states][data-state="done"] {
+  background: var(--ggds-color-status-success-strong);
+  color: var(--ggds-color-text-inverse);
+}
+
+.ggds-button[data-ggds-states][data-state="busy"] .ggds-button__label[data-state="busy"]::before {
+  content: "";
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--ggds-radius-round);
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: ggds-button-spin 900ms linear infinite;
+}
+
+@keyframes ggds-button-spin {
+  to { transform: rotate(1turn); }
+}
+
+/* Done: the tick, a mask because it cannot be stroke-drawn. It appears with the label's opacity cross-fade. */
+.ggds-button[data-ggds-states][data-state="done"] .ggds-button__label[data-state="done"]::before {
+  content: "";
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background-color: currentColor;
+  mask: var(--ggds-icon-check) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-button[data-ggds-states][data-state="busy"] .ggds-button__label[data-state="busy"]::before {
+    animation: none;
+  }
 }
 
 @media (forced-colors: active) {
   .ggds-button {
-    border-color: ButtonText;
+    border: 1px solid ButtonText;
   }
 }

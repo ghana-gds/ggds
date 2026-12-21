@@ -79,8 +79,8 @@ def ggds_text(key: str, **values):
 
 
 @register.simple_tag
-def ggds_icon(name: str, cls: str = "ggds-icon"):
-    return icon(name, cls)
+def ggds_icon(name: str, cls: str = "ggds-icon", size: int = 20):
+    return icon(name, cls, size)
 
 
 @register.simple_tag
@@ -126,33 +126,67 @@ def ggds_banner(short_name: str = "", host: str = "", official: bool = False, ad
 @register.inclusion_tag("ggds/components/header.html", takes_context=True)
 def ggds_header(context, name: str, nav=None, current: str | None = None, country: str | None = None,
                 logo_url: str = "", logo_alt: str = "", initials: str = "", home: str = "/",
-                search_url: str = "/search/", nav_id: str = "ggds-header-nav"):
-    """The header. The current section is the nav link the page's address starts with (or current=)."""
-    items = _links(nav)
+                search_url: str = "/search/", nav_id: str = "ggds-header-nav",
+                variant: str = "", institution: bool = False, service: bool = False, navigation=None,
+                languages=None, account=None, sign_out=None, progress=None, back=None, step_text: str = "",
+                search_param: str = "q", search_placeholder: str = "", search_label: str = ""):
+    """The header. The current section is the nav link the page's address starts with (or current=).
+
+    country and initials are accepted for old calls and render nothing: the header shows the coat-of-arms
+    mark, not initials, and no subtitle. navigation is an alias of nav (nav wins when both are given).
+    sign_out and back are URLs. progress: {"id", "label", "current", "total"}."""
+    items = _links(nav if nav is not None else navigation)
     if current is None:
         path = _path(context)
         matches = [i["href"] for i in items if i["href"] != "/" and path.startswith(i["href"])]
         current = max(matches, key=len) if matches else None
     for i in items:
         i["current"] = i["href"] == current
-    return {"name": name, "long": len(name) > 45, "country": _text("header.country") if country is None else country,
-            "items": items, "logo_url": logo_url,
-            "logo_alt": logo_alt, "initials": initials or (_initials(name) if not logo_url else ""), "home": home,
-            "search_url": search_url, "nav_id": nav_id,
-            "search_icon": icon("search", "ggds-header__icon"),
-            "menu_icons": icon("menu", "ggds-header__icon ggds-header__icon--menu") + icon("close", "ggds-header__icon ggds-header__icon--close")}
+    sign_out_item = dict(sign_out) if isinstance(sign_out, Mapping) else ({"href": sign_out} if sign_out else None)
+    back_item = dict(back) if isinstance(back, Mapping) else ({"href": back} if back else None)
+    return {"name": name, "long": len(name) > 45, "items": items,
+            "navigation": items, "nav_items": items, "nav_id": nav_id, "nid": nav_id,
+            "logo_url": logo_url, "logo_alt": logo_alt, "home": home,
+            "search_url": search_url, "search_param": search_param,
+            "search_placeholder": search_placeholder, "search_label": search_label,
+            "variant": variant, "institution": institution, "service": service,
+            "languages": languages, "account": account,
+            "sign_out": sign_out_item, "sign_out_url": "",
+            "sign_out_label": _text("header.signOut"), "close_label": _text("header.close"),
+            "progress": progress, "back": back_item, "back_href": "", "step_text": step_text}
 
 
 @register.inclusion_tag("ggds/components/hero.html")
 def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str = "",
-              search_label: str = "", search_placeholder: str = "", tasks=None,
-              tasks_label: str = "", hub: bool = False, art: str = "", art_decorative: bool = True):
-    """The top of a homepage. tasks: links, each with an optional "tag" (on a ministry hub, the agency's name).
-    art: an SVG or image to show beside the text (marked safe by you)."""
+              search_label: str = "", search_placeholder: str = "", search_name: str = "", tasks=None,
+              tasks_label: str = "", hub: bool = False, art: str = "", art_decorative: bool = True,
+              links=None, home: bool = False, seal: str = "", start=None, before_you_start=None,
+              before_you_start_label: str = "", photo=None, pill: str = "", deadline=None,
+              urgent: bool = False, page_heading=None):
+    """The top of a homepage. links: action links under the search. tasks: deprecated, renders as action links.
+    purpose and tasks_label: accepted but render nothing. home: a display-size title. seal: the Ghana seal's URL
+    (decorative, shown at 64rem and wider). start: {"label", "href"} for a service start button.
+    before_you_start: links to what the visitor needs first. photo: {"src", "alt", "credit"} for a photo
+    background (the text sits in a dark island). pill: a pill above the title. deadline: {"date", "note",
+    "date_label"}. urgent: an urgent band. page_heading: {"eyebrow", "title", "lede", "danger"} (lane F's
+    page heading) instead of the hero body. art: deprecated, an SVG or image beside the text (marked safe by you)."""
     return {"title": title, "purpose": purpose, "lede": lede, "search_action": search_action,
             "search_label": search_label or _text("hero.searchLabel"), "search_placeholder": search_placeholder,
-            "tasks": _links(tasks), "tasks_label": tasks_label or _text("hero.tasks"), "hub": hub, "art": art, "art_decorative": art_decorative,
+            "search_name": search_name, "tasks": _links(tasks), "tasks_label": tasks_label or _text("hero.tasks"),
+            "links": _links(links), "hub": hub, "home": home, "seal": seal,
+            "start": _link(start) if start else None, "before_you_start": _links(before_you_start),
+            "before_you_start_label": before_you_start_label or _text("hero.beforeYouStart"),
+            "photo": photo, "pill": pill, "deadline": deadline, "urgent": urgent,
+            "page_heading": page_heading, "art": art, "art_decorative": art_decorative,
             "search_icon": icon("search", "ggds-hero__button-icon")}
+
+
+@register.inclusion_tag("ggds/components/search.html")
+def ggds_search(id: str = "q", action: str = "/search", name: str = "q", label: str = "", placeholder: str = "",
+                value: str = "", size: str = ""):
+    """A website search: a plain GET form that @ggds/js's initSearch() can give suggestions. size: "hero" or ""."""
+    return {"id": id, "action": action, "name": name, "label": label, "placeholder": placeholder, "value": value,
+            "size": size}
 
 
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
@@ -186,17 +220,29 @@ def ggds_pagination(context, page_obj, label: str = "", param: str = "page"):
             pages.append({"gap": True})
         pages.append({"number": n, "href": href(n), "current": n == number, "label": _text("pagination.page", number=n)})
     return {"show": count > 1, "label": label or _text("pagination.label"), "pages": pages,
+            "summary": _text("pagination.summary", page=number, total=count),
             "previous": href(number - 1) if page_obj.has_previous() else "",
             "next": href(number + 1) if page_obj.has_next() else ""}
+
+
+@register.inclusion_tag("ggds/components/tab_links.html")
+def ggds_tab_links(items, current: str = "", label: str = ""):
+    """Links that look like tabs, for moving between views of the same section. current: the current tab's href."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "label": label}
 
 
 @register.inclusion_tag("ggds/components/footer.html")
 def ggds_footer(name: str, purpose: str = "", address: str = "", email: str = "", phone: str = "",
                 contact_url: str = "", sections=None, links=None, logo_url: str = "", logo_alt: str = "",
-                initials: str = "", year: int | None = None, social=None):
+                initials: str = "", year: int | None = None, social=None, service: bool = False):
     """The footer. sections: each {"label", "href", "links": [...]} (up to five links shown). links: the
     bottom bar after the copyright line; include at least Accessibility, Privacy and Disclaimer. social: the
-    institution's verified official social media accounts, each {"label", "href"} (Volume III D1.4)."""
+    institution's verified official social media accounts, each {"label", "href"} (Volume III D1.4). service: a
+    lighter touch for service pages, one row of links and the institution's name."""
     secs = []
     for s in _links(sections):
         s["links"] = _links(s.get("links"))[:5]
@@ -204,7 +250,8 @@ def ggds_footer(name: str, purpose: str = "", address: str = "", email: str = ""
     return {"name": name, "purpose": purpose, "address": address, "email": email, "phone": phone,
             "contact_url": contact_url, "has_contact": bool(address or email or phone), "sections": secs,
             "links": _links(links), "social": _links(social), "logo_url": logo_url, "logo_alt": logo_alt,
-            "initials": initials or (_initials(name) if not logo_url else ""), "year": year or date.today().year}
+            "initials": initials or (_initials(name) if not logo_url else ""), "year": year or date.today().year,
+            "service": service}
 
 
 @register.inclusion_tag("ggds/components/tab_bar.html", takes_context=True)
@@ -436,23 +483,29 @@ def ggds_meter(value, max, min=0, text: str = ""):
 
 
 @register.inclusion_tag("ggds/components/steps.html")
-def ggds_steps(steps, urgent: bool = False, heading_level: int = 3):
-    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence)."""
-    return {"steps": [dict(s) for s in steps], "urgent": urgent, "h": heading_level}
+def ggds_steps(steps, urgent: bool = False, heading_level: int = 3, variant: str = "default"):
+    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence).
+    variant="guide": each step opens and closes; a step's "connector" ("and", "or") goes between it and the next, and
+    the next step's title starts with it for screen readers, which skip the drawn one."""
+    items = [dict(s) for s in steps]
+    for before, step in zip(items, items[1:]):
+        step["after"] = before.get("connector", "")
+    return {"steps": items, "urgent": urgent, "h": heading_level, "variant": variant}
 
 
 @register.inclusion_tag("ggds/components/page_heading.html")
 def ggds_page_heading(title: str, eyebrow: str = "", lede: str = "", danger: bool = False):
-    """The top of an inner page in the institution's colour; the title is the page's <h1>."""
+    """The top of an inner page, flat on the page with a hairline below; the title is the page's <h1>. eyebrow: the
+    service's name, only on a page inside a service. danger: a warning in force."""
     return {"title": title, "eyebrow": eyebrow, "lede": lede, "danger": danger}
 
 
 # --- Back link, phase banner, side navigation, contents list, language switcher and cookie banner ---------------
 
 @register.inclusion_tag("ggds/components/back_link.html")
-def ggds_back_link(href: str, label: str = ""):
-    """A link to the previous page of a task. label: only if "Back" would be unclear."""
-    return {"href": href, "label": label or _text("backLink.label")}
+def ggds_back_link(href: str, label: str = "", small: bool = False):
+    """A link to the previous page of a task. label: only if "Back" would be unclear. small: header chrome."""
+    return {"href": href, "label": label or _text("backLink.label"), "small": small}
 
 
 @register.inclusion_tag("ggds/components/phase_banner.html")
@@ -482,16 +535,21 @@ def ggds_side_nav(context, items, current: str | None = None, label: str = ""):
 
 
 @register.inclusion_tag("ggds/components/contents.html")
-def ggds_contents(items, title: str = "", id: str = "contents-title"):
-    """"On this page": links to the page's own headings (href "#heading-id"), in order."""
-    return {"items": _links(items), "title": title or _text("contents.title"), "id": id}
+def ggds_contents(items, title: str = "", id: str = "contents-title", current: str = ""):
+    """"On this page": links to the page's own headings (href "#heading-id"), in order. current: the "#id" on screen."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "title": title or _text("contents.title"), "id": id}
 
 
 @register.inclusion_tag("ggds/components/language_switcher.html", takes_context=True)
-def ggds_language_switcher(context, links=None, current: str = "", label: str = ""):
+def ggds_language_switcher(context, links=None, current: str = "", label: str = "", list_id: str = "ggds-language-list"):
     """The same page in each language. links: {"code", "href"} for each; by default every language in
     settings.LANGUAGES, linked with django.urls.translate_url (for sites that use i18n_patterns). Each is named in its
-    own language from GGDS's list, or by Django's name for a language GGDS does not list."""
+    own language from GGDS's list, or by Django's name for a language GGDS does not list. Without JavaScript the list
+    shows; @ggds/js turns it into a disclosure under a button with the current language."""
     from django.conf import settings
     from django.urls import translate_url
 
@@ -506,7 +564,10 @@ def ggds_language_switcher(context, links=None, current: str = "", label: str = 
         code = link["code"]
         languages.append({"code": code, "href": link["href"], "own": link.get("own") or own.get(code) or str(link.get("name", code)),
                           "current": code == active or code == active.split("-")[0]})
-    return {"languages": languages, "label": label or _text("languageSwitcher.label")}
+    shown = next((l for l in languages if l["current"]), languages[0] if languages else {"own": active})
+    return {"languages": languages, "label": label or _text("languageSwitcher.label"), "list_id": list_id,
+            "current_own": shown["own"], "globe_svg": icon("globe", "ggds-language-switcher__icon"),
+            "chevron_svg": icon("chevron-down", "ggds-language-switcher__icon")}
 
 
 @register.inclusion_tag("ggds/components/cookie_banner.html", takes_context=True)
@@ -551,11 +612,13 @@ def ggds_task_list(tasks, summary: bool = True, id_prefix: str = "task"):
 
 
 @register.inclusion_tag("ggds/components/dialog.html", takes_context=True)
-def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False):
+def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False,
+                sheet: bool = False):
     """A dialog that confirms an action: its form posts to action, which is also where the opener links without
-    JavaScript. Open it with a link that has data-ggds-dialog="<id>"."""
+    JavaScript. Open it with a link that has data-ggds-dialog="<id>". sheet: a bottom sheet on phones."""
     return {"id": id, "title": title, "body": body, "action": action, "confirm": confirm,
-            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "csrf_token": context.get("csrf_token")}
+            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "sheet": sheet,
+            "csrf_token": context.get("csrf_token")}
 
 
 @register.inclusion_tag("ggds/components/timeout_warning.html")

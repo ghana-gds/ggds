@@ -1,5 +1,5 @@
 <!-- title: Asking for a mobile money number and network; layout: main; height: 620 -->
-<p><a href="/refund/amount/">Back</a></p>
+<a class="ggds-back-link" href="/refund/amount/">Back</a>
 <h1>Where should we send your refund?</h1>
 <p>We will send your refund by mobile money. Check the number carefully: we cannot get the money back if it goes to the wrong account.</p>
 <form action="/refund/check/" method="post" novalidate>
@@ -13,9 +13,18 @@
       <legend class="ggds-fieldset__legend">Which network is your mobile money account on?</legend>
       <p class="ggds-hint" id="momo-network-hint">If you moved your number from another network, choose the one you use now.</p>
       <div class="ggds-choices">
-        <div class="ggds-choice"><input class="ggds-choice__input" id="momo-network-mtn" name="momoNetwork" type="radio" value="mtn"><label class="ggds-choice__label" for="momo-network-mtn">MTN</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="momo-network-telecel" name="momoNetwork" type="radio" value="telecel"><label class="ggds-choice__label" for="momo-network-telecel">Telecel</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="momo-network-at" name="momoNetwork" type="radio" value="at"><label class="ggds-choice__label" for="momo-network-at">AT</label></div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="momo-network-mtn" name="momoNetwork" type="radio" value="mtn"></span>
+          <label class="ggds-choice__label" for="momo-network-mtn">MTN</label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="momo-network-telecel" name="momoNetwork" type="radio" value="telecel"></span>
+          <label class="ggds-choice__label" for="momo-network-telecel">Telecel</label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="momo-network-at" name="momoNetwork" type="radio" value="at"></span>
+          <label class="ggds-choice__label" for="momo-network-at">AT</label>
+        </div>
       </div>
     </fieldset>
   </div>

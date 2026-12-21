@@ -1,24 +1,40 @@
 // The documentation homepage's interactive sections (docs/home.mjs, docs/home.js).
 import { expect, test } from '@playwright/test';
 
-test('choosing an institution re-themes the page, never the buttons', async ({ page }) => {
+test('choosing an institution themes only the preview header, never the site header, hero or footer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/index.html');
   const bg = (s: string) => page.locator(s).first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  const button = await bg('.ggds-hero .ggds-button, .home-theme__preview .ggds-button');
-  await page.locator('label[for="home-theme-pcsrc"]').click();
-  await expect(page.locator('#home-theme-pcsrc')).toBeChecked();
-  expect(await bg('.ggds-hero')).toBe('rgb(178, 9, 18)'); // PCSRC's deep shade, #b20912
-  expect(await bg('.ggds-footer')).toBe('rgb(178, 9, 18)');
-  expect(await bg('.ggds-hero .ggds-button, .home-theme__preview .ggds-button')).toBe(button);
-  await expect(page.locator('.home-theme__name[data-theme="pcsrc"]')).toBeVisible();
+  const before = { header: await bg('body > .ggds-header'), hero: await bg('.ggds-hero'), footer: await bg('.ggds-footer') };
+  const select = page.getByLabel('Institution', { exact: true });
+  const chosen = await select.locator('option').nth(1).getAttribute('value');
+  await select.selectOption({ index: 1 });
+  await expect(page.locator('main [data-ggds-theme]').first()).toHaveAttribute('data-ggds-theme', chosen!);
+  await expect(page.locator('main .ggds-header--institution').first()).toBeVisible();
+  expect(await bg('body > .ggds-header')).toBe(before.header);
+  expect(await bg('.ggds-hero')).toBe(before.hero);
+  expect(await bg('.ggds-footer')).toBe(before.footer);
+  // The choice is not remembered for the whole site.
+  await page.goto('/get-started.html');
+  expect(await bg('body > .ggds-header')).toBe(before.header);
 });
 
-test('the theme picker works from the keyboard', async ({ page }) => {
+test('the institution chooser is a native select that themes the preview', async ({ page }) => {
   await page.goto('/index.html');
-  await page.locator('#home-theme-mocdti').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#home-theme-csa')).toBeChecked();
+  const select = page.getByLabel('Institution', { exact: true });
+  // A native <select>: the browser gives it its keyboard (arrow keys change it on Windows and Linux, open it on macOS),
+  // so the test checks it takes focus and that a change, however it is made, themes the preview.
+  expect(await select.evaluate((el) => el.tagName)).toBe('SELECT');
+  const first = await select.locator('option').first().getAttribute('value');
+  const second = await select.locator('option').nth(1).getAttribute('value');
+  const secondName = (await select.locator('option').nth(1).textContent())!.trim();
+  await select.focus();
+  await expect(select).toBeFocused();
+  await expect(select).toHaveValue(first!);
+  await select.selectOption(second!);
+  const preview = page.locator('[data-home-theme-preview]');
+  await expect(preview).toHaveAttribute('data-ggds-theme', second!);
+  await expect(preview.locator('[data-home-theme-name]')).toHaveText(secondName);
 });
 
 test('the form to try shows the error summary, then the confirmation', async ({ page }) => {

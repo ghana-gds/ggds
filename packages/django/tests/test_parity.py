@@ -24,7 +24,7 @@ console.log(JSON.stringify({
   header: p.header({ name: 'Example Agency', logo: p.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' }),
   banner: p.banner({ unofficial: true, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' }),
   hero: p.hero({ purpose: 'We help.', title: 'What do you need?', lede: 'Find a service.', search: { action: '/search/', label: 'Search', placeholder: 'e.g. fees' }, tasks: TASKS }),
-  footer: p.footer({ name: 'Example Agency', logo: p.mark({ initials: 'EA' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] }),
+  footer: p.footer({ name: 'Example Agency', logo: p.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] }),
   tabBar: p.tabBar(TABS.map((t, i) => ({ ...t, current: i === 0 }))),
 }));
 """

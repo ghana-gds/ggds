@@ -93,8 +93,8 @@ test('every icon on GGDS\'s own website is from @ggds/icons, drawn exactly as th
     // The example sites' hero drawings are the MoCDTI platform's own artwork (docs/scenes/), copied as the live
     // sites show it: small screens and envelopes there are part of a picture, not icons.
     const html = readFileSync(file, 'utf8').replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/g, '')
-      // Framework logos in the developers' guide (docs/stack-logos.mjs) are their owners' marks, not icons.
-      .replace(/<span class="ggds-card__icon docs-stack-logo[^"]*">[\s\S]*?<\/span>/g, '').replace(/<code>[\s\S]*?<\/code>/g, (c) => c.replace(/<\/?span[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+      // Framework logos in the developers' guide (docs/stack-logos.mjs, class docs-brand-mark) are their owners' marks, not icons.
+      .replace(/<svg class="ggds-icon docs-brand-mark"[\s\S]*?<\/svg>/g, '').replace(/<code>[\s\S]*?<\/code>/g, (c) => c.replace(/<\/?span[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
     for (const [, body] of html.matchAll(/<svg\b[^>]*viewBox="0 0 24 24"[^>]*>([\s\S]*?)<\/svg>/g)) {
       const inner = body.replace(/>\s+</g, '><').replace(/\s+\/>/g, '/>').trim().replace(/(^|[\s,a-zA-Z"-])0\.(\d)/g, '$1.$2');
       if (inner.startsWith('<use ')) continue; // a sprite reference: the sprite is the pack
@@ -106,4 +106,21 @@ test('every icon on GGDS\'s own website is from @ggds/icons, drawn exactly as th
   const least = existsSync(join(site, 'agencies')) ? 1000 : 500;
   assert.ok(used > least, `${used} icons found; is the site built?`);
   assert.deepEqual([...new Set(strays)], []);
+});
+
+test('every CSS mask icon is the pack\'s drawing: the sources name it, and the build draws it from @ggds/icons', () => {
+  const src = join(root, 'packages', 'css', 'src');
+  const sources = ['base.css', ...readdirSync(join(src, 'components')).map((f) => `components/${f}`)];
+  // A 24 px drawing is an icon and comes from the pack; a mark drawn on another grid (the banner's arms) may be inline.
+  for (const f of sources) {
+    const drawn = [...readFileSync(join(src, f), 'utf8').matchAll(/data:image\/svg\+xml,([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    assert.deepEqual(drawn.filter((svg) => /viewBox=['"]0 0 24 24['"]/.test(svg)), [], `${f}: name the icon as url("ggds-icon:<name>") instead of drawing it`);
+  }
+  const built = join(root, 'packages', 'css', 'dist', 'ggds.css');
+  if (!existsSync(built)) return;
+  const pack = json(join(dist, 'icons.json'));
+  const drawn = [...readFileSync(built, 'utf8').matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map((m) => decodeURIComponent(m[1])).filter((svg) => /viewBox=['"]0 0 24 24['"]/.test(svg)).map((svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/'/g, '"'));
+  assert.ok(drawn.length >= 13, `ggds.css draws ${drawn.length} mask icons`);
+  const bodies = new Set(Object.values(pack));
+  assert.deepEqual(drawn.filter((d) => !bodies.has(d)), []);
 });
