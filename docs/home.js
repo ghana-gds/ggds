@@ -85,6 +85,7 @@ if (tryCard) {
     if (r.message) return showError(r.message);
     clearError();
     reference.textContent = r.value;
+    tryCard.dataset.switched = '';
     formScreen.hidden = true;
     done.hidden = false;
     panel.focus();

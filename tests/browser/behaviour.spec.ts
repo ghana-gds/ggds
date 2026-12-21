@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
 
-// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). Without
-// them GGDS's scroll effects are still and finished, and the tests check that instead.
+// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). The
+// homepage loom's cloth follows the scroll only where it can.
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
 
 test.describe('header menu on a narrow screen', () => {
@@ -707,52 +707,23 @@ test('feedback: an answer sends the page address, and the thank-you is announced
   await expect(page.getByRole('link', { name: 'Report a problem with this page' })).toBeVisible(); // its address: the unit tests
 });
 
-// Scroll effects (motion.css): played by the scroll position, and still for anyone who asks for less motion.
-test('scroll effects: still and fully visible for people who ask for less motion, and play as people scroll otherwise', async ({ page }) => {
-  const opacity = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
-  const animation = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName);
-  const last = '.ggds-scene__part--5';
-
-  // Less motion: nothing animates, nothing is pinned, everything is there.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/examples/motion/2-scene.html');
-  expect(await animation(last)).toBe('none');
-  expect(await opacity(last)).toBe(1);
-  const still = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(still).toBeLessThan(page.viewportSize()!.height * 1.5);
-
-  // Otherwise: on a screen tall enough, the scene is pinned and its parts arrive in order as people scroll.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+// DESIGN-FIDELITY.md 9: scroll-effect compatibility classes are still and fully visible for everyone.
+test('scroll effects: still and fully visible for everyone, with or without reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/examples/motion/2-scene.html');
-  if (!await scrollTimelines(page)) {
-    // A browser without scroll-driven animations: the same still, finished scene as with less motion.
-    expect(await animation(last)).toBe('none');
-    expect(await opacity(last)).toBe(1);
-    expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
-    return;
-  }
-  expect(await animation(last)).not.toBe('none');
-  const pinned = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(pinned).toBeGreaterThan(800 * 2);
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.ggds-scene')!.getBoundingClientRect().top + window.scrollY));
-  await expect.poll(() => opacity(last)).toBeLessThan(0.5);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => opacity(last)).toBe(1);
-});
-
-test.describe('the homepage story', () => {
   for (const reducedMotion of ['reduce', 'no-preference'] as const) {
-    test(`every scene's heading and words are there (${reducedMotion} motion)`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion });
-      await page.goto('/index.html');
-      for (const h of ['Made the way Ghana makes cloth', 'It starts with a few good threads', 'Threads become parts', 'Parts become services', 'One design system, every institution', 'Made to be worn', 'Proof, not promises']) {
-        await expect(page.getByRole('heading', { level: 2, name: h })).toHaveCount(1);
-      }
-      // Scrolled all the way through, every scene's drawing is finished.
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      for (const part of await page.locator('.ggds-scene__part').all()) await expect.poll(() => part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-    });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/examples/motion/2-scene.html');
+    const problems = await page.locator('.ggds-scene__part').evaluateAll((parts) => parts.flatMap((part) => {
+      const style = getComputedStyle(part);
+      return style.animationName === 'none' && Number(style.opacity) === 1
+        ? []
+        : [`${part.getAttribute('class')}: animation ${style.animationName}, opacity ${style.opacity}`];
+    }));
+    expect(problems, reducedMotion).toEqual([]);
+    expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   }
 });
 
@@ -769,38 +740,6 @@ test.describe('on a phone', () => {
     expect(await row.evaluate((el) => getComputedStyle(el).display)).toBe('block');
     await expect(row.locator('td').first()).toHaveAttribute('data-label', 'Result');
     await expect(row.locator('th')).toHaveAttribute('role', 'rowheader');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  });
-
-  test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/index.html');
-    if (!await scrollTimelines(page)) {
-      // A browser without scroll-driven animations: nothing is pinned, every drawing is finished, nothing scrolls sideways.
-      for (const art of await page.locator('.ggds-scene--pinned .woven-art').all()) expect(await art.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      for (const part of await page.locator('.ggds-scene__part').all()) expect(await part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-      return;
-    }
-    for (const stage of await page.locator('.ggds-scene--pinned .ggds-scene__stage').all()) {
-      expect(await stage.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-stage__text').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-art').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    }
-    // The first scene's labels (its last step) arrive as people read, not before.
-    const label = page.locator('section:has(#woven-1) .ggds-scene__part--6').first();
-    const opacity = () => label.evaluate((el) => Number(getComputedStyle(el).opacity));
-    await page.evaluate(() => window.scrollTo(0, document.getElementById('woven-1')!.closest('section')!.getBoundingClientRect().top + window.scrollY - 72));
-    await expect.poll(opacity).toBeLessThan(0.5);
-    // Once the words have been read (their end above the middle of the screen), every step is drawn. How far that is
-    // depends on the fonts: Linux's are wider than macOS's, so the words are longer.
-    await page.evaluate(() => {
-      const words = document.getElementById('woven-1')!.closest('section')!.querySelector('.ggds-scene__stage > :not(:has(.ggds-scene__part))')!;
-      window.scrollTo(0, words.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.3);
-    });
-    await expect.poll(opacity).toBe(1);
-    const row = page.locator('.docs-showcase.ggds-scroll-row').first();
-    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });

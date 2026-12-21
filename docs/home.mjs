@@ -309,7 +309,8 @@ export function homeCss(themes) {
 .home-try__screen > :last-child { margin-bottom: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-try__screen:not([hidden]) { animation: home-in .3s ease-out; }
+  /* Only a switch of screens fades: the form is there and finished when the page opens. */
+  .home-try__card[data-switched] .home-try__screen:not([hidden]) { animation: home-in var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter); }
   @keyframes home-in { from { opacity: 0; transform: translateY(6px); } }
 }
 
