@@ -8,7 +8,7 @@
     ],
     [
       ".ggds-tab-links__list",
-      "The tabs. Scrolls sideways when they do not fit."
+      "The tabs. Scrolls sideways with a fade at the end on phones."
     ],
     [
       ".ggds-tab-links__link",
@@ -18,10 +18,10 @@
   "states": [
     [
       "aria-current=\"page\" on .ggds-tab-links__link",
-      "The current tab: bold, with a thick line under it."
+      "The current tab: bold, with a 2px line under it."
     ]
   ],
-  "astro": null,
-  "django": null,
+  "astro": "<TabLinks items={[{ label: 'All', href: '?kind=all' }]} current=\"?kind=all\" />",
+  "django": "{% ggds_tab_links items %}",
   "tests": []
 }

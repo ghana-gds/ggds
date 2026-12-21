@@ -58,6 +58,7 @@
   "pagination.next": "Next",
   "pagination.hiddenPage": " page",
   "pagination.page": "Page {number}",
+  "pagination.summary": "Page {page} of {total}",
 
   "footer.enquiries": "General enquiries: {phone}",
   "footer.contactMore": "All contact details and offices",
@@ -111,7 +112,7 @@
   "cookieBanner.analytics": "We would also like to use analytics cookies to understand how you use the website, so we can improve it.",
   "cookieBanner.accept": "Accept analytics cookies",
   "cookieBanner.reject": "Reject analytics cookies",
-  "cookieBanner.view": "View cookies",
+  "cookieBanner.view": "Cookie settings",
   "cookieBanner.accepted": "You have accepted analytics cookies.",
   "cookieBanner.rejected": "You have rejected analytics cookies.",
   "cookieBanner.change": "You can {change} at any time.",

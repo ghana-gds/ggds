@@ -1,6 +1,11 @@
 <!-- title: Language switcher; layout: main; height: 160 -->
 <nav class="ggds-language-switcher" aria-label="Choose a language">
-  <ul class="ggds-language-switcher__list">
+  <button class="ggds-language-switcher__button" type="button" aria-expanded="false" aria-controls="ggds-language-list" hidden>
+    <svg class="ggds-language-switcher__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg>
+    <span>English</span>
+    <svg class="ggds-language-switcher__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <ul class="ggds-language-switcher__list" id="ggds-language-list">
     <li><a class="ggds-language-switcher__link" href="/" lang="en" hreflang="en" aria-current="true">English</a></li>
     <li><a class="ggds-language-switcher__link" href="/tw/" lang="tw" hreflang="tw">Twi</a></li>
     <li><a class="ggds-language-switcher__link" href="/ee/" lang="ee" hreflang="ee">Eʋegbe</a></li>

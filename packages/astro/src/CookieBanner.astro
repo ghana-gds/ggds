@@ -23,8 +23,8 @@ const change = fillHtml(s['cookieBanner.change'], { change: `<a href="${fillHtml
           </div>
           <form class="ggds-cookie-banner__actions" method="post" action={action}>
             <slot />
-            <button class="ggds-button" type="submit" name="cookies" value="accept">{s['cookieBanner.accept']}</button>
-            <button class="ggds-button" type="submit" name="cookies" value="reject">{s['cookieBanner.reject']}</button>
+            <button class="ggds-button ggds-button--secondary" type="submit" name="cookies" value="accept">{s['cookieBanner.accept']}</button>
+            <button class="ggds-button ggds-button--secondary" type="submit" name="cookies" value="reject">{s['cookieBanner.reject']}</button>
             <a href={viewHref}>{s['cookieBanner.view']}</a>
           </form>
         </>

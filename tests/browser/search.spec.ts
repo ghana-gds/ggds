@@ -10,9 +10,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 test.describe('the masthead search', () => {
   test('nothing of search loads until the field gets focus; then the titles, not the whole text', async ({ page }) => {
     const asked: string[] = [];
-    // The documentation's own search files. auto.js loads every component's script, so the Search component's
-    // (assets/js/search.js) comes with it until auto.js loads only what a page needs.
-    page.on('request', (r) => { if (/\/assets\/search[^/]*\.(js|json)/.test(r.url())) asked.push(r.url().replace(/^.*\/assets\//, '')); });
+    page.on('request', (r) => { if (/search[^/]*\.(js|json)/.test(r.url())) asked.push(r.url().replace(/^.*\/assets\//, '')); });
     await page.goto('/components/button.html');
     await page.waitForLoadState('networkidle');
     expect(asked).toEqual([]);

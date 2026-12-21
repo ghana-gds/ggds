@@ -422,7 +422,11 @@ test.describe('ggds-django example site', () => {
 
   test('pagination keeps the search', async ({ page }) => {
     await page.goto('/django/search.html');
-    await expect(page.getByRole('navigation', { name: 'Pages of results' }).getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 1024, height: 800 });
+    const pages = page.getByRole('navigation', { name: 'Pages of results' });
+    await expect(pages.getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(pages.getByRole('link', { name: /Next/ })).toHaveAttribute('href', /q=licence/);
   });
 });
 
@@ -494,6 +498,17 @@ test.describe('character count without JavaScript', () => {
   });
 });
 
+test('breadcrumb arrows are level with their words, and a trail of two keeps its back arrow on a phone', async ({ page }) => {
+  await page.goto('/foundations.html');
+  for (const [width, nth] of [[1280, 1], [390, 0]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const item = page.locator('.ggds-breadcrumbs__item').nth(nth);
+    await expect(item).toBeVisible();
+    const look = await item.evaluate((li) => ({ level: getComputedStyle(li).alignItems, arrow: getComputedStyle(li, '::before').content, size: getComputedStyle(li, '::before').width }));
+    expect(look, `at ${width} px`).toEqual({ level: 'center', arrow: '""', size: '16px' });
+  }
+});
+
 test('the language switcher names each language in its own language', async ({ page }) => {
   await page.goto('/examples/language-switcher/1-default.html');
   const links = page.locator('.ggds-language-switcher__link');
@@ -504,6 +519,8 @@ test('the language switcher names each language in its own language', async ({ p
     await expect(link).toHaveAttribute('hreflang', code);
   }
   await expect(page.locator('[aria-current="true"]')).toHaveText('English');
+  await page.locator('.ggds-language-switcher__button').click();
+  await expect(links.first()).toBeVisible();
   for (const box of await Promise.all((await links.all()).map((l) => l.boundingBox()))) expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
 

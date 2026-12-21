@@ -1,0 +1,13 @@
+---
+/** GGDS breadcrumbs: where the page sits in the website. The last item is the current page, not a link. */
+import { STRINGS } from './strings.mjs';
+interface Props { items: { label: string; href: string }[]; current: string; strings?: Record<string, string> | undefined }
+const { items, current, strings } = Astro.props;
+const s = { ...STRINGS, ...strings };
+---
+<nav class="ggds-breadcrumbs" aria-label={s['breadcrumbs.label']}>
+  <ol class="ggds-breadcrumbs__list">
+    {items.map((i) => <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href={i.href}>{i.label}</a></li>)}
+    <li class="ggds-breadcrumbs__item" aria-current="page">{current}</li>
+  </ol>
+</nav>

@@ -1,8 +1,8 @@
 ---
-/** GGDS back link: to the previous page of a task, above the content. label: only if "Back" would be unclear. */
+/** GGDS back link: to the previous page of a task, above the content. label: only if "Back" would be unclear. small: for header chrome. The arrow comes from the CSS. */
 import { STRINGS } from './strings.mjs';
-interface Props { href: string; label?: string | undefined; strings?: Record<string, string> | undefined }
-const { href, label, strings } = Astro.props;
+interface Props { href: string; label?: string | undefined; small?: boolean | undefined; strings?: Record<string, string> | undefined }
+const { href, label, small, strings } = Astro.props;
 const s = { ...STRINGS, ...strings };
 ---
-<a class="ggds-back-link" href={href}>{label ?? s['backLink.label']}</a>
+<a class:list={['ggds-back-link', small && 'ggds-back-link--small']} href={href}>{label ?? s['backLink.label']}</a>

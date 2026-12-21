@@ -50,6 +50,8 @@ test.describe('jump links', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/versions.html#browsers');
     expect(await behaviour(page)).toBe('auto');
+    // The browser deals with the # in its next frame, which can come after the page has loaded, and drops the focus then.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await page.locator('.docs-top a').focus();
     expect(await behaviour(page)).toBe('smooth');
   });
