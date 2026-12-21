@@ -1,0 +1,33 @@
+<!-- title: Send us a document to publish; layout: main; height: 640 -->
+<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="ggds-breadcrumbs__list">
+    <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="/">Home</a></li>
+    <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="/publications/">Publications</a></li>
+    <li class="ggds-breadcrumbs__item" aria-current="page">Send us a document</li>
+  </ol>
+</nav>
+<h1>Send us a document to publish</h1>
+<p>Use this form to send a notice, a report or a form for publication on this website. We check every document before it goes up.</p>
+<form action="/publications/send/" method="post" enctype="multipart/form-data" novalidate>
+  <div class="ggds-field">
+    <label class="ggds-label" for="document-title">Title</label>
+    <p class="ggds-hint" id="document-title-hint">The title people will see on the page.</p>
+    <input class="ggds-input ggds-input--width-long" id="document-title" name="title" type="text" aria-describedby="document-title-hint">
+  </div>
+  <div class="ggds-field ggds-file-upload" data-ggds-module="file-upload">
+    <label class="ggds-label" for="publication-file">Your document</label>
+    <p class="ggds-hint" id="publication-file-hint">PDF, JPG or PNG, up to 5 MB</p>
+    <div class="ggds-file-upload__zone">
+      <svg class="ggds-file-upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+      <span class="ggds-file-upload__prompt">Drag files here or <label class="ggds-file-upload__choose" for="publication-file">choose files</label></span>
+      <input class="ggds-file-upload__input" id="publication-file" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="publication-file-hint">
+    </div>
+    <ul class="ggds-file-upload__list"></ul>
+  </div>
+  <div class="ggds-field">
+    <label class="ggds-label" for="document-email">Your email address</label>
+    <p class="ggds-hint" id="document-email-hint">We use it only if we have a question about the document.</p>
+    <input class="ggds-input ggds-input--width-long" id="document-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="document-email-hint">
+  </div>
+  <button class="ggds-button" type="submit">Send document</button>
+</form>

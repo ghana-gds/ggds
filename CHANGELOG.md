@@ -100,6 +100,17 @@
 - The footer is navy in both schemes (`color.footer.*`), with the arms as a faded watermark behind the content instead of the kente band, and no monogram circle. Section links sit with no underline at rest and a 1 px underline on hover and focus, the bottom bar opens with the arms and puts the licence and copyright first with the required links at the right end, and small print is 13 px. New: `.ggds-footer--service`, one light row of links with the institution's name for service pages. A footer no longer takes the institution's deep shade; remove any theme rule that painted it. <!-- components: footer -->
 - New: dark-mode islands for whole pages. The page components take a `scheme` of `"light"` (default, renders nothing), `"auto"` or `"dark"`, which puts `data-ggds-scheme` around the page with a `color-scheme` meta; put the attribute and the meta on `<html>` for page-level dark mode. <!-- components: page -->
 
+### Patterns
+
+- The find-a-service homepage uses the search component in its hero, with a primary Search button, and lists its sections as links under headings instead of cards.
+- Search results and page-not-found pages use the search component, so the box looks and works the same as in the header and on the homepage. Results pages put filters beside the results on a computer and in a disclosure above them on a phone.
+- The no-results page suggests checking the spelling and links to "Browse all our services".
+- The going-to-a-national-platform journey is laid out as a step-by-step guide, so people open one step at a time, with a Show all / Hide all toggle.
+- The complaint pattern uses the file upload field for evidence, and the publish-a-document pattern gains a "Send us a document" example: each file shows its name, size and progress, with a Remove button that names the file.
+- Payment choices carry a hint per option through `aria-describedby`, and the card option says which cards it takes in words. The card marks themselves come later, once the card companies have cleared them. The waiting page uses the busy button ("Waiting for approval", then "Paid"), and "Pay another way" is a quiet button.
+- Sign-in pages use a quiet small Show password toggle, and the timed-out sign-out is a notice. Back links, radios, checkboxes and region selects across the examples use the reworked markup (`ggds-back-link`, `ggds-choice__box`, `ggds-select-wrap`).
+- Words are cut to a budget, kept by a new test: an intro is one sentence of at most 30 words with at most one extra status or warning paragraph, card bodies at most 20 words, showcase titles at most 8.
+
 ### Documentation
 
 - New: a dark mode switch in the docs header. It shows the moon while the page is light and the sun while it is dark, follows the visitor's device until they choose, and remembers the choice for later visits. Without JavaScript it stays hidden and the page follows the device.

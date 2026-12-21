@@ -21,10 +21,24 @@
       <legend class="ggds-fieldset__legend">How do you want to pay?</legend>
       <p class="ggds-hint" id="pay-method-hint">There is no extra charge for any of these.</p>
       <div class="ggds-choices">
-        <div class="ggds-choice"><input class="ggds-choice__input" id="pay-method-mtn" name="method" type="radio" value="mtn"><label class="ggds-choice__label" for="pay-method-mtn">MTN MoMo</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="pay-method-telecel" name="method" type="radio" value="telecel"><label class="ggds-choice__label" for="pay-method-telecel">Telecel Cash</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="pay-method-at" name="method" type="radio" value="at"><label class="ggds-choice__label" for="pay-method-at">AT Money</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="pay-method-card" name="method" type="radio" value="card"><label class="ggds-choice__label" for="pay-method-card">Bank card (Visa or Mastercard)</label></div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="pay-method-mtn" name="method" type="radio" value="mtn" aria-describedby="pay-method-mtn-hint"></span>
+          <label class="ggds-choice__label" for="pay-method-mtn">MTN MoMo <span class="ggds-choice__hint" id="pay-method-mtn-hint">Pay from your MTN MoMo wallet</span></label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="pay-method-telecel" name="method" type="radio" value="telecel" aria-describedby="pay-method-telecel-hint"></span>
+          <label class="ggds-choice__label" for="pay-method-telecel">Telecel Cash <span class="ggds-choice__hint" id="pay-method-telecel-hint">Pay from your Telecel Cash wallet</span></label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="pay-method-at" name="method" type="radio" value="at" aria-describedby="pay-method-at-hint"></span>
+          <label class="ggds-choice__label" for="pay-method-at">AT Money <span class="ggds-choice__hint" id="pay-method-at-hint">Pay from your AT Money wallet</span></label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="pay-method-card" name="method" type="radio" value="card" aria-describedby="pay-method-card-hint"></span>
+          <label class="ggds-choice__label" for="pay-method-card">Bank card
+            <span class="ggds-choice__hint" id="pay-method-card-hint">Visa or Mastercard</span>
+          </label>
+        </div>
       </div>
     </fieldset>
   </div>

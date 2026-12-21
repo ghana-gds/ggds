@@ -1,5 +1,5 @@
-<!-- title: A question page; layout: main; height: 720 -->
-<p><a href="/complaints/about/">Back</a></p>
+<!-- title: A question page; layout: main; height: 900 -->
+<a class="ggds-back-link" href="/complaints/about/">Back</a>
 <h1>Tell us about your complaint</h1>
 <form action="/complaints/contact/" method="post" novalidate>
   <div class="ggds-field">
@@ -7,13 +7,32 @@
     <p class="ggds-hint" id="complaint-problem-hint">Include dates and what the company told you. Do not include your PIN or passwords.</p>
     <textarea class="ggds-textarea" id="complaint-problem" name="problem" rows="6" aria-describedby="complaint-problem-hint"></textarea>
   </div>
+  <div class="ggds-field ggds-file-upload" data-ggds-module="file-upload">
+    <label class="ggds-label" for="complaint-evidence">Upload your evidence (optional)</label>
+    <p class="ggds-hint" id="complaint-evidence-hint">A receipt, a screenshot or a photo helps us. PDF, JPG or PNG, up to 5 MB.</p>
+    <div class="ggds-file-upload__zone">
+      <svg class="ggds-file-upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+      <span class="ggds-file-upload__prompt">Drag files here or <label class="ggds-file-upload__choose" for="complaint-evidence">choose files</label></span>
+      <input class="ggds-file-upload__input" id="complaint-evidence" name="evidence" type="file" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="complaint-evidence-hint">
+    </div>
+    <ul class="ggds-file-upload__list"></ul>
+  </div>
   <div class="ggds-field">
     <fieldset class="ggds-fieldset">
       <legend class="ggds-fieldset__legend">What would you like to happen?</legend>
       <div class="ggds-choices">
-        <div class="ggds-choice"><input class="ggds-choice__input" id="outcome-fix" name="outcome" type="radio" value="fix"><label class="ggds-choice__label" for="outcome-fix">The problem is fixed</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="outcome-refund" name="outcome" type="radio" value="refund"><label class="ggds-choice__label" for="outcome-refund">I get my money back</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="outcome-other" name="outcome" type="radio" value="other"><label class="ggds-choice__label" for="outcome-other">Something else</label></div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="outcome-fix" name="outcome" type="radio" value="fix"></span>
+          <label class="ggds-choice__label" for="outcome-fix">The problem is fixed</label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="outcome-refund" name="outcome" type="radio" value="refund"></span>
+          <label class="ggds-choice__label" for="outcome-refund">I get my money back</label>
+        </div>
+        <div class="ggds-choice">
+          <span class="ggds-choice__box"><input class="ggds-choice__input" id="outcome-other" name="outcome" type="radio" value="other"></span>
+          <label class="ggds-choice__label" for="outcome-other">Something else</label>
+        </div>
       </div>
     </fieldset>
   </div>

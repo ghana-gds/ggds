@@ -3,12 +3,11 @@
 <h1>Page not found</h1>
 <p>If you typed the web address, check it is correct.</p>
 <p>If you followed a link or pasted the address, the page may have moved or been removed.</p>
-<form action="/search/" method="get" role="search">
-  <div class="ggds-field">
-    <label class="ggds-label" for="notfound-q">Search this website</label>
-    <input class="ggds-input ggds-input--width-long" id="notfound-q" name="q" type="search" enterkeyhint="search">
-  </div>
-  <button class="ggds-button" type="submit">Search</button>
+<form class="ggds-search" action="/search/" method="get" role="search">
+  <label class="ggds-visually-hidden" for="notfound-q">Search this website</label>
+  <span class="ggds-search__icon" aria-hidden="true"></span>
+  <input class="ggds-search__input" id="notfound-q" name="q" type="search" enterkeyhint="search">
+  <button class="ggds-button ggds-search__button" type="submit">Search</button>
 </form>
 <p>Or go to:</p>
 <ul>

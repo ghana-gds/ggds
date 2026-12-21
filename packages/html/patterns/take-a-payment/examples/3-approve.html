@@ -22,7 +22,13 @@
 <p role="status">Waiting for your payment. You have 5 minutes to approve it.</p>
 <form action="/pay/check/" method="post">
   <div class="ggds-button-group">
-    <button class="ggds-button" type="submit">I have approved it</button>
+    <button class="ggds-button" type="submit" data-ggds-states data-state="busy" aria-disabled="true">
+      <span class="ggds-button__labels">
+        <span class="ggds-button__label">I have approved it</span>
+        <span class="ggds-button__label" data-state="busy">Waiting for approval</span>
+        <span class="ggds-button__label" data-state="done">Paid</span>
+      </span>
+    </button>
     <a href="/pay/resend/">I did not get a request</a>
   </div>
 </form>
