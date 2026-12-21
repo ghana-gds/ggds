@@ -29,7 +29,7 @@ everyone, including disabled people.
 Use it with plain HTML or any framework. Give it your institution's colour. Spend your time on your service, not
 on rebuilding a header for the hundredth time.
 
-<p align="center"><img src=".github/assets/stats.svg" alt="45 components, 13 patterns, 143 icons, 12 institution themes, WCAG 2.2 AA on every change, 11.3 KB of CSS and 6.5 KB of optional JavaScript, gzipped" width="100%"></p>
+<p align="center"><img src=".github/assets/stats.svg" alt="48 components, 13 patterns, 157 icons, 12 institution themes, WCAG 2.2 AA on every change, 20.2 KB of CSS and 5.4 KB of JavaScript on a form page, gzipped" width="100%"></p>
 
 ## See what you can build
 
@@ -149,9 +149,9 @@ colour.
 
 <p align="center"><img src=".github/assets/themes.svg" alt="12 institution themes" width="100%"></p>
 
-A theme changes one thing, the institution's colour, in five places: the line under the header, the name, the
-homepage hero, the footer and its card in a list. Links, buttons, forms and messages stay the same on every
-government website, so people recognise them wherever they are. Every colour is checked for contrast before it can
+A theme changes one thing, the institution's colour, and shows it in one place: the institution header, a band in
+a deep shade of that colour. Heroes, footers, links, buttons, forms and messages stay the same on every government
+website, so people recognise them wherever they are. Every colour is checked for contrast before it can
 be a theme. [Choose your theme](https://ghana-gds.github.io/ggds/themes.html), or make one from your colour.
 
 ## Built to a high bar
@@ -161,10 +161,11 @@ Every claim here is checked automatically on every change:
 - **Everyone can use it.** Every component, pattern and example is tested against WCAG 2.2 AA with
   [axe](https://github.com/dequelabs/axe-core), on desktop and phone. Every colour pair is measured. An audit with
   disabled people in Ghana comes before version 1.0 ([brief](docs/ACCESSIBILITY-AUDIT.md)).
-- **Any phone, any connection.** No page scrolls sideways on a 320px screen, even with a wide font. The whole
-  system is about 8 KB of CSS and under 2 KB of optional JavaScript, gzipped.
-- **Works without JavaScript.** Every part works with the script switched off; the script only adds the phone menu
-  and moves focus to errors.
+- **Any phone, any connection.** No page scrolls sideways on a 320px screen, even with a wide font. A page loads
+  only what it uses: a form page is about 11 KB of CSS and 5 KB of optional JavaScript, gzipped. The whole
+  stylesheet, for a site that does not pick its components, is about 20 KB.
+- **Works without JavaScript.** Every part works with the script switched off; the script adds conveniences on top,
+  such as the phone menu, search suggestions and moving focus to errors.
 - **Secure by default.** No inline scripts or styles anywhere, so websites can run a strict Content Security
   Policy (`style-src 'self'; script-src 'self'`).
 - **One source of truth.** The React and Django parts are compared, element by element, with the HTML the
@@ -178,7 +179,7 @@ Every claim here is checked automatically on every change:
 | [`@ggds/js`](packages/js) | The small optional script: phone menu, error summary, character count, password Show button, dialogs and timeout warning |
 | [`@ggds/themes`](packages/themes) | The ready-made institution themes |
 | [`@ggds/tokens`](packages/tokens) | The design tokens as CSS custom properties and W3C JSON, and the colour rule |
-| [`@ggds/icons`](packages/icons) | 143 line icons for government services: SVG files, a sprite, JavaScript and JSON |
+| [`@ggds/icons`](packages/icons) | 157 line icons for government services: SVG files, a sprite, JavaScript and JSON |
 | [`@ggds/react`](packages/react) | Page parts and form fields as React components, for React and Next.js |
 | [`@ggds/astro`](packages/astro) | The page parts as Astro components |
 | [`@ggds/check`](packages/check) | `npx @ggds/check <address or folder>`: what a government website still needs (page parts, content, links, accessibility, security headers, email domain, speed), each rule with its source and its Volume III clause; `--evidence` writes the website review form |

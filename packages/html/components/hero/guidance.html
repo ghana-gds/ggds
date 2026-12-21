@@ -1,17 +1,17 @@
-<!-- name: Hero; icon: home; status: beta; order: 7; group: Page structure; related: header, card; summary: The top of a homepage, in your institution's colour. It asks visitors what they need. -->
-<p class="ggds-lead">The top of a homepage, in your institution's colour. It asks visitors what they need.</p>
+<!-- name: Hero; icon: home; status: beta; order: 7; group: Page structure; related: header, card; summary: The top of a homepage. White, one headline, one lead line, the search and action links. -->
+<p class="ggds-lead">The top of a homepage. White, one headline, one lead line, the search and action links.</p>
 <h2>When to use</h2>
-<ul><li>Once, on the homepage.</li></ul>
+<ul><li>Once, on the homepage and on service start pages.</li></ul>
 <h2>When not to use</h2>
-<ul><li>On inner pages. They start with breadcrumbs and a heading.</li><li>For announcements. Use a <a href="notice.html">notice</a>.</li></ul>
+<ul><li>On inner pages. They start with the page heading.</li><li>For announcements. Use a <a href="notice.html">notice</a>.</li></ul>
 <h2>How to use</h2>
-<ul><li><strong>Purpose line</strong> (gold): one sentence on what your institution does.</li><li><strong>Heading</strong>: a question about the visitor's need.</li><li><strong>Search</strong>: a normal search form. It works without JavaScript.</li><li><strong>Common tasks</strong>: up to six links. On phones they form one row that scrolls sideways.</li><li>A ministry that searches all its agencies can use <code>ggds-hero--hub</code>, and tag each task with the agency that handles it.</li><li><strong>Drawing</strong> (optional): add <code>ggds-hero--art</code> and put an SVG in <code>ggds-hero__art</code> with <code>aria-hidden="true"</code>. Use the shared animated drawing (<code>ggds-hero-art</code>, below) or your institution's own. It shows beside the text on wide screens and is hidden on phones. It only moves for people who have not asked their device for less motion.</li></ul>
+<ul><li><strong>Heading</strong>: one <code>&lt;h1&gt;</code>. On the home hero (<code>ggds-hero--home</code>) it is display size; elsewhere it is H1 size.</li><li><strong>Lead</strong>: at most one short sentence under the heading.</li><li><strong>Search</strong>: a normal search form (the search component). It works without JavaScript. The hero only gives it room: at most 640px wide.</li><li><strong>Action links</strong>: up to six links under the search, each with an arrow. They go somewhere: "Renew a passport", never "Click here".</li><li><strong>Seal</strong> (home hero only): Ghana's coat-of-arms seal beside the text, decorative (empty <code>alt</code>). It shows at 64rem and wider and follows the colour scheme. Leave it out when you have no seal file.</li><li><strong>Service start</strong>: the heading, a lead, a large "Start now" button and a "Before you start" list of what the visitor needs first.</li><li><strong>With a photo</strong>: the image fills the hero behind a scrim, and the text sits in a dark island on top. Name the photo's source in a 13px credit on the image.</li><li><strong>Deadline</strong>: a pill ("Closes soon") above the title and the closing date beside the call to action.</li><li><strong>Urgent</strong>: a danger-subtle band with a pill, never red text on white.</li><li><strong>Page heading</strong>: lane F's page heading, placed in the hero.</li><li>A ministry hub uses the default layout; tag links with the agency that handles them.</li></ul>
 <div class="docs-dodont">
-<div class="docs-dodont__do"><h3>Do</h3><ul><li>Write tasks as things people do: "Make a complaint".</li></ul></div>
-<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Use department names as tasks.</li><li>Add a photo slideshow.</li></ul></div>
+<div class="docs-dodont__do"><h3>Do</h3><ul><li>Write links as things people do: "Renew a passport".</li></ul></div>
+<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Use department names as links.</li><li>Add an eyebrow, a photo slideshow or a gold button.</li></ul></div>
 </div>
 <h2>Accessibility</h2>
 <h3>What GGDS does</h3>
-<ul><li>Every theme is checked so white text and the gold purpose line stay readable.</li><li>The search works without JavaScript, and its button keeps the word "Search" for screen readers when only the icon shows.</li><li>The drawing is hidden from screen readers, is left out on phones, and moves only for people who have not asked for less motion.</li></ul>
+<ul><li>The search works without JavaScript, and its button keeps the word "Search" for screen readers.</li><li>The seal is hidden from screen readers and left out on narrow screens.</li><li>Every link is at least 44px tall, and the hero fits a 320px screen.</li></ul>
 <h3>What you need to do</h3>
-<ul><li>Write the heading as a real <code>&lt;h1&gt;</code>.</li><li>Give the search box a label (it can be visually hidden).</li><li>Add <code>aria-hidden="true"</code> to your own drawing.</li></ul>
+<ul><li>Write the heading as a real <code>&lt;h1&gt;</code>.</li><li>Give the search box a label (it can be visually hidden).</li><li>Describe a photo that carries meaning in its <code>alt</code>; leave decorative photos empty.</li></ul>

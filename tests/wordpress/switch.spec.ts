@@ -119,7 +119,7 @@ test('every page keeps its words, with headings in order and the builders\' wrap
 
 test('the homepage is GGDS\'s, with the menus, logo and details carried over @after', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.ggds-hero__purpose')).toHaveText('We license and regulate example services.');
+  await expect(page.locator('.ggds-hero__lede')).toHaveText('We license and regulate example services.'); // the tagline is the hero's one lead line
   await expect(page.locator('main')).not.toContainText('Slide one');
   await expect(page.locator('.ggds-card-grid .ggds-card__title')).toHaveText(['Services', 'About us', 'News', 'Contact us']);
   await expect(page.locator('.ggds-header__logo')).toHaveAttribute('src', /wordpress-logo/);

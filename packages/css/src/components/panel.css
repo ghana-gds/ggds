@@ -1,33 +1,38 @@
 /*
  * Confirmation panel: the top of the page people see when they have finished a task. It says that it worked and
- * gives the reference number they need later. White text on the success green (6.6 to 1, checked in tokens.json).
- * The title is the page's <h1>.
+ * gives the reference number they need later. Flat: a hairline and a surface, no colour block. The title is the
+ * page's <h1>, and the words carry the meaning, never the colour alone.
  */
 .ggds-panel {
   margin-bottom: var(--ggds-space-8);
-  padding: var(--ggds-space-6) var(--ggds-space-4);
-  border-radius: var(--ggds-radius-md);
-  background: var(--ggds-color-status-success-strong);
-  color: var(--ggds-color-text-inverse);
-  text-align: center;
+  padding: var(--ggds-space-6);
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-surface);
+  background: var(--ggds-color-surface-raised);
+  color: var(--ggds-color-text);
 }
 
 .ggds-panel__title {
   margin: 0 0 var(--ggds-space-3);
   color: inherit;
-  font-size: var(--ggds-font-size-3xl);
-  line-height: var(--ggds-line-height-tight);
+  font-size: var(--ggds-font-size-2xl);
+  line-height: var(--ggds-line-height-h2);
 }
 
 .ggds-panel__body {
   margin: 0;
-  font-size: var(--ggds-font-size-xl);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-body);
 }
 
 /* The reference: large and bold, and broken anywhere rather than overflowing a 320px screen. */
 .ggds-panel__reference {
   display: block;
   margin-top: var(--ggds-space-1);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-xl);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--ggds-font-weight-bold);
   letter-spacing: 0.05em;
   overflow-wrap: anywhere;
@@ -41,13 +46,13 @@
 
 @media (forced-colors: active) {
   .ggds-panel {
-    border: 2px solid CanvasText;
+    border: 1px solid CanvasText;
   }
 }
 
 @media print {
   .ggds-panel {
-    border: 2px solid currentColor;
+    border: 1px solid currentColor;
     background: none;
     color: inherit;
   }

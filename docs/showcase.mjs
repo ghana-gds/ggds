@@ -43,7 +43,7 @@ const radios = (name, legend, items, checked, hint = '') => `<div class="ggds-fi
     <p class="ggds-hint" id="${name}-hint">${hint}</p>` : ''}
     <div class="ggds-choices">
       ${items.map(([v, l, h]) => `<div class="ggds-choice">
-        <input class="ggds-choice__input" id="${name}-${v}" name="${name}" type="radio" value="${v}"${v === checked ? ' checked' : ''}${h ? ` aria-describedby="${name}-${v}-hint"` : ''}>
+        <span class="ggds-choice__box"><input class="ggds-choice__input" id="${name}-${v}" name="${name}" type="radio" value="${v}"${v === checked ? ' checked' : ''}${h ? ` aria-describedby="${name}-${v}-hint"` : ''}></span>
         <label class="ggds-choice__label" for="${name}-${v}">${l}${h ? ` <span class="ggds-choice__hint" id="${name}-${v}-hint">${h}</span>` : ''}</label>
       </div>`).join('\n      ')}
     </div>
@@ -62,11 +62,12 @@ const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Br
 const apply = {
   slug: 'apply',
   name: 'An online service',
+  label: 'Online service',
   title: 'Apply for a fishing licence',
   org: 'Example Fisheries Service',
   colour: '#0b5f5f',
   icon: 'fish',
-  summary: 'The thing every institution builds: a start page, the questions, check your answers, pay, and what happens next.',
+  summary: 'A start page, the questions, check your answers, payment, and what happens next.',
   common: true,
   uses: [['field', 'Text input'], ['choices', 'Radios and checkboxes'], ['summary-list', 'Summary list'], ['button', 'Button'], ['panel', 'Confirmation panel'], ['notice', 'Notice']],
   patterns: [['ask-for-information', 'Ask for information'], ['ghana-card-number', 'Ghana Card number'], ['phone-numbers', 'Phone numbers']],
@@ -134,7 +135,7 @@ const apply = {
         <div class="ggds-field">
           <div class="ggds-choices">
             <div class="ggds-choice">
-              <input class="ggds-choice__input" id="declare" name="declare" type="checkbox" value="yes">
+              <span class="ggds-choice__box"><input class="ggds-choice__input" id="declare" name="declare" type="checkbox" value="yes"></span>
               <label class="ggds-choice__label" for="declare">I confirm my answers are true, and that I will follow the closed season and the rules for nets.</label>
             </div>
           </div>
@@ -193,11 +194,12 @@ const apply = {
 const account = {
   slug: 'account',
   name: 'A personal account',
+  label: 'Account',
   title: 'Your business account',
   org: 'Example Business Registry',
   colour: '#4b2a7a',
   icon: 'user',
-  summary: 'Everything someone has with an institution in one place: what needs doing, applications, payments and messages.',
+  summary: 'Everything someone has with an institution in one place: applications, payments and messages.',
   common: true,
   uses: [['notice', 'Notice'], ['tab-links', 'Tab links'], ['card', 'Card'], ['tag', 'Tag'], ['table', 'Table']],
   files: { 'name-reservation-EX-BN-2024-0081.txt': 'Example Business Registry: name reservation (example: not a real letter)\nName: Owusu Trading\nReserved until: 1 May 2027\nReference: EX-BN-2024-0081\n' },
@@ -207,8 +209,8 @@ const account = {
     { file: 'account.html', title: 'Your business account', band: `
 <div class="ggds-page-heading">
   <div class="ggds-container">
-    <p class="ggds-page-heading__eyebrow">Owusu Trading Enterprise · EX-BN-2024-0081</p>
     <h1 class="ggds-page-heading__title">Welcome back, Ama</h1>
+    <p class="ggds-page-heading__lede">Owusu Trading Enterprise · EX-BN-2024-0081</p>
     <ul class="ggds-key-figures ggds-key-figures--inverse">
       <li class="ggds-key-figure"><p class="ggds-key-figure__value">3</p><p class="ggds-key-figure__label">applications in progress</p></li>
       <li class="ggds-key-figure"><p class="ggds-key-figure__value">GH₵ 1,250</p><p class="ggds-key-figure__label">paid this year</p></li>
@@ -330,11 +332,12 @@ const rainCsv = `region,rainfall_mm,normal_mm\n${REGIONS.map((r) => r.join(','))
 const data = {
   slug: 'data',
   name: 'Open data',
+  label: 'Open data',
   title: 'Rainfall this season',
   org: 'Example Weather Service',
   colour: '#0a4f86',
   icon: 'chart',
-  summary: 'Live figures people can read and reuse: key numbers, a chart that is also a table, a forecast, and the data to download.',
+  summary: 'Live figures to reuse: key numbers, a chart that is also a table, a forecast and the data to download.',
   common: false,
   uses: [['table', 'Table'], ['tag', 'Tag'], ['icon', 'Icons'], ['notice', 'Notice']],
   patterns: [['publish-a-document', 'Publish documents']],
@@ -344,7 +347,6 @@ const data = {
   pages: [
     { file: 'data.html', title: 'Rainfall this season', body: `
 <div class="ggds-container ggds-main">
-  <p class="sc-eyebrow">${ic('cloud', 'ggds-icon ggds-icon--sm')} Main rainy season, April to July 2026</p>
   <h1>Rainfall this season</h1>
   <p class="ggds-lead">Most of the south had more rain than normal. Updated 10 November 2026 at 6am.</p>
   <ul class="ggds-key-figures">
@@ -378,11 +380,12 @@ const data = {
 const alert = {
   slug: 'alert',
   name: 'An emergency warning',
+  label: 'Warning',
   title: 'Flood warning',
   org: 'Example Emergency Service',
   colour: '#8a1c1c',
   icon: 'warning',
-  summary: 'Information people need in a hurry: the warning, what to do now, the areas affected and who to call.',
+  summary: 'A warning: what to do now, the areas affected and who to call.',
   common: false,
   uses: [['notice', 'Urgent notice'], ['tag', 'Tag'], ['table', 'Table'], ['disclosure', 'Disclosure'], ['field', 'Text input']],
   patterns: [['phone-numbers', 'Phone numbers']],
@@ -392,9 +395,8 @@ const alert = {
     { file: 'alert.html', title: 'Flood warning', urgent: '<div class="ggds-notice ggds-notice--urgent" role="region" aria-label="Urgent notice"><div class="ggds-container"><p class="ggds-notice__title">Flood warning in force until 6pm today. <a href="#do">What to do now</a></p></div></div>', band: `
 <div class="ggds-page-heading ggds-page-heading--danger">
   <div class="ggds-container">
-    <p class="ggds-page-heading__eyebrow">${ic('warning', 'ggds-icon ggds-icon--sm')} Warning in force · Updated 10 November 2026, 11:40am</p>
     <h1 class="ggds-page-heading__title">Flood warning: low-lying areas near rivers</h1>
-    <p class="ggds-page-heading__lede">Heavy rain is expected until 6pm. Rivers may rise quickly. If you live near a river or a drain, act now.</p>
+    <p class="ggds-page-heading__lede">Heavy rain is expected until 6pm. Rivers may rise quickly. If you live near a river or a drain, act now. Updated 10 November 2026, 11:40am.</p>
   </div>
 </div>`, body: `
 <div class="ggds-container ggds-main">
@@ -451,12 +453,13 @@ const QUEUE = [
 const staff = {
   slug: 'staff',
   name: 'A staff tool',
+  label: 'Staff tool',
   title: 'Applications to review',
   org: 'Example Lands Office',
   tagline: 'Staff tool · Example built with GGDS',
   colour: '#1f3a5f',
   icon: 'clipboard',
-  summary: 'The other side of every service: the queue staff work through, and the page where an officer decides on one application.',
+  summary: 'The queue staff work through, and the page where an officer decides.',
   common: true,
   uses: [['tab-links', 'Tab links'], ['choices', 'Checkboxes and radios'], ['table', 'Table'], ['tag', 'Tag'], ['pagination', 'Pagination'], ['breadcrumbs', 'Breadcrumbs'], ['summary-list', 'Summary list'], ['field', 'Textarea']],
   behind: ['Staff sign-in, with roles for who can decide', 'The case system behind the queue', 'A record of every decision and who made it'],
@@ -490,7 +493,7 @@ const staff = {
         <fieldset class="ggds-fieldset">
           <legend class="ggds-fieldset__legend">Application</legend>
           <div class="ggds-choices">
-            ${['Land title', 'Transfer of title', 'Search report', 'Site plan approval'].map((l, i) => `<div class="ggds-choice"><input class="ggds-choice__input" id="f-l${i}" name="licence" type="checkbox" value="${i}"${i === 0 ? ' checked' : ''}><label class="ggds-choice__label" for="f-l${i}">${l}</label></div>`).join('\n            ')}
+            ${['Land title', 'Transfer of title', 'Search report', 'Site plan approval'].map((l, i) => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="f-l${i}" name="licence" type="checkbox" value="${i}"${i === 0 ? ' checked' : ''}></span><label class="ggds-choice__label" for="f-l${i}">${l}</label></div>`).join('\n            ')}
           </div>
         </fieldset>
       </div>
@@ -498,7 +501,7 @@ const staff = {
         <fieldset class="ggds-fieldset">
           <legend class="ggds-fieldset__legend">Assigned to</legend>
           <div class="ggds-choices">
-            ${['Me', 'Anyone', 'No one yet'].map((l, i) => `<div class="ggds-choice"><input class="ggds-choice__input" id="f-a${i}" name="assigned" type="radio" value="${i}"${i === 1 ? ' checked' : ''}><label class="ggds-choice__label" for="f-a${i}">${l}</label></div>`).join('\n            ')}
+            ${['Me', 'Anyone', 'No one yet'].map((l, i) => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="f-a${i}" name="assigned" type="radio" value="${i}"${i === 1 ? ' checked' : ''}></span><label class="ggds-choice__label" for="f-a${i}">${l}</label></div>`).join('\n            ')}
           </div>
         </fieldset>
       </div>
@@ -530,7 +533,7 @@ const staff = {
     { file: 'staff-case.html', title: 'Review an application', body: `
 <div class="ggds-container ggds-main">
   ${crumbs([['Staff home', 'staff.html'], ['Applications to review', 'staff.html']], 'EX-LT-2026-07731')}
-  <p class="sc-card-tag">${tag('New', 'info')} ${tag('Fee paid', 'success')}</p>
+  <p class="sc-card-tag">${tag('New', 'info')}</p>
   <h1>Kwame Asante: land title</h1>
   <div class="sc-layout">
     <div>
@@ -567,19 +570,20 @@ const staff = {
 
 // ---------------------------------------------------------------------------------------------------------------
 // 6. Book an appointment, made for the phone: a centre, a time, then the booking.
-const slot = (id, time, left) => `<div class="ggds-choice"><input class="ggds-choice__input" id="${id}" name="time" type="radio" value="${id}"${left ? '' : ' disabled'}><label class="ggds-choice__label" for="${id}">${time} <span class="sc-slot${left ? '' : ' sc-slot--full'}">${left ? `${left} places left` : 'Full'}</span></label></div>`;
+const slot = (id, time, left) => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="${id}" name="time" type="radio" value="${id}"${left ? '' : ' disabled'}></span><label class="ggds-choice__label" for="${id}">${time} <span class="sc-slot${left ? '' : ' sc-slot--full'}">${left ? `${left} places left` : 'Full'}</span></label></div>`;
 const bookFooter = `<p id="records" class="ggds-hint">No data bundle? Dial *000*00# to book by USSD.</p>
   <p id="help" class="ggds-hint">Help: call 030 000 0000.</p>`;
 const book = {
   slug: 'book',
   name: 'Book an appointment',
+  label: 'Booking',
   title: 'Book a vaccination',
   org: 'Example Health Service',
   colour: '#0b5d34',
   icon: 'calendar',
   phone: true,
   common: true,
-  summary: 'Choose a place and a time, then a booking people can show at the door. Made for a low-cost phone: one question a page, big targets.',
+  summary: 'For a low-cost phone: a place, a time, then a booking to show at the door.',
   uses: [['choices', 'Radios'], ['button', 'Button'], ['panel', 'Confirmation panel'], ['summary-list', 'Summary list'], ['tab-bar', 'Tab bar'], ['notice', 'Notice']],
   patterns: [['ask-for-information', 'Ask for information'], ['addresses', 'Addresses']],
   behind: ['Each centre’s opening times and how many people it can see', 'SMS reminders the day before', 'A list for staff of who is coming, and USSD for people without data'],
@@ -595,7 +599,7 @@ const book = {
         <legend class="ggds-fieldset__legend ggds-fieldset__legend--page"><h1>Where do you want to go?</h1></legend>
         <p class="ggds-hint" id="centre-hint">Health centres near Example Town</p>
         <div class="ggds-choices">
-          ${[['east', 'Example Health Centre', 'Market Road · Open Monday to Saturday'], ['west', 'Example Polyclinic', 'Station Road · Open every day'], ['north', 'Example Community Clinic', 'School Lane · Tuesdays and Thursdays']].map(([v, l, h]) => `<div class="ggds-choice"><input class="ggds-choice__input" id="centre-${v}" name="centre" type="radio" value="${v}" aria-describedby="centre-${v}-hint"><label class="ggds-choice__label" for="centre-${v}">${l} <span class="ggds-choice__hint" id="centre-${v}-hint">${h}</span></label></div>`).join('\n          ')}
+          ${[['east', 'Example Health Centre', 'Market Road · Open Monday to Saturday'], ['west', 'Example Polyclinic', 'Station Road · Open every day'], ['north', 'Example Community Clinic', 'School Lane · Tuesdays and Thursdays']].map(([v, l, h]) => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="centre-${v}" name="centre" type="radio" value="${v}" aria-describedby="centre-${v}-hint"></span><label class="ggds-choice__label" for="centre-${v}">${l} <span class="ggds-choice__hint" id="centre-${v}-hint">${h}</span></label></div>`).join('\n          ')}
         </div>
       </fieldset>
     </div>
@@ -667,12 +671,13 @@ Date: 10 November 2026, 9:05am
 const pay = {
   slug: 'pay',
   name: 'Pay a fee',
+  label: 'Payment',
   title: 'Pay your business operating permit',
   org: 'Example Revenue Office',
   colour: '#9a3412',
   icon: 'cedi',
   common: true,
-  summary: 'Almost every service ends in a payment: what you owe, how to pay, mobile money that never asks for the PIN here, and a receipt to keep.',
+  summary: 'What you owe, mobile money that never asks for the PIN here, and a receipt.',
   uses: [['choices', 'Radios'], ['field', 'Text input'], ['notice', 'Notice'], ['panel', 'Confirmation panel'], ['summary-list', 'Summary list'], ['button', 'Button']],
   patterns: [['phone-numbers', 'Phone numbers']],
   behind: ['A licensed payment service for mobile money and cards', 'Each payment saved against what it was for, and refunds', 'Receipts by SMS and email'],
@@ -731,12 +736,13 @@ const pay = {
 const track = {
   slug: 'track',
   name: 'Track an application',
+  label: 'Tracking',
   title: 'Track your passport application',
   org: 'Example Passport Office',
   colour: '#6b1d5c',
   icon: 'search',
   common: true,
-  summary: 'Where is my application? Enter the reference, see each step and what happens next: fewer calls and visits to your office.',
+  summary: 'Enter a reference to see each step and what happens next.',
   uses: [['field', 'Text input'], ['tag', 'Tag'], ['summary-list', 'Summary list'], ['notice', 'Notice'], ['breadcrumbs', 'Breadcrumbs'], ['button', 'Button']],
   behind: ['A look-up by reference in your case system', 'Limits on how many references one person can try, so they cannot be guessed', 'An SMS each time the status changes'],
   nav: [['Track', '#main'], ['Help', '#help']],
@@ -799,12 +805,13 @@ const REGISTER = [
 const check = {
   slug: 'check',
   name: 'Check a licence',
+  label: 'Register',
   title: 'Check a contractor’s licence',
   org: 'Example Licensing Authority',
   colour: '#7a4b00',
   icon: 'shield-check',
   common: true,
-  summary: 'A public register anyone can search before they pay: is this company licensed, for what, and until when? With a way to report a fake.',
+  summary: 'A public register: is this company licensed, for what, until when? And how to report a fake.',
   uses: [['field', 'Text input'], ['table', 'Table'], ['tag', 'Tag'], ['summary-list', 'Summary list'], ['notice', 'Notice'], ['breadcrumbs', 'Breadcrumbs']],
   patterns: [['search-results', 'Search results']],
   behind: ['The register, kept up to date by your staff', 'A download or API so banks and other agencies can check it too', 'A way for people to report a fake licence'],
@@ -862,12 +869,13 @@ const tenderNotice = (ref, what) => `${ref}: ${what} (example: not a real tender
 const jobs = {
   slug: 'jobs',
   name: 'Jobs and tenders',
+  label: 'Notices',
   title: 'Jobs and tenders',
   org: 'Example Ports Authority',
   colour: '#3f5f00',
   icon: 'briefcase',
   common: true,
-  summary: 'What nearly every institution publishes: vacancies and tender notices with closing dates, documents to download, and a warning about fake adverts.',
+  summary: 'Vacancies and tender notices with closing dates, documents, and a warning about fake adverts.',
   uses: [['notice', 'Notice'], ['tab-links', 'Tab links'], ['card', 'Card'], ['tag', 'Tag'], ['table', 'Table'], ['summary-list', 'Summary list']],
   patterns: [['publish-a-document', 'Publish documents']],
   behind: ['A way to publish and close adverts on time', 'An application form, or an email address that is read', 'For tenders, the steps the public procurement law sets'],
@@ -962,7 +970,7 @@ export function showcasePages(themes = []) {
     for (const p of sc.pages) {
       const exit = (where) => `<nav class="docs-exit docs-exit--${where}" aria-label="${where === 'top' ? 'Showcase' : 'Leave the showcase'}">
   <div class="ggds-container docs-exit__inner">
-    <p class="docs-exit__text"><strong>Showcase</strong> built with GGDS. ${esc(sc.org)} is made up: this is not a real service.</p>
+    <p class="docs-exit__text"><strong>Showcase</strong> built with GGDS. This is a made-up service, not a real one.</p>
     <ul class="docs-exit__links">
       <li><a href="../index.html">Back to GGDS documentation</a></li>
       <li><a href="index.html">All showcases</a></li>
@@ -973,7 +981,7 @@ export function showcasePages(themes = []) {
 ${exit('top')}
 ${picker}
 ${p.urgent ?? ''}
-${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', logo: `<span class="ggds-header__monogram" aria-hidden="true">${esc(sc.org.replace(/^Example /, '').split(/[\s:]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join(''))}</span>`, nav: sc.nav.map(([label, href]) => ({ label, href })), current: sc.nav[0][1], navId: 'sc-nav', home: sc.pages[0].file })}
+${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', nav: sc.nav.map(([label, href]) => ({ label, href })), current: sc.nav[0][1], navId: 'sc-nav', home: sc.pages[0].file })}
 <main id="main" tabindex="-1">
 ${p.band ?? ''}${p.body}
 </main>
@@ -1005,14 +1013,14 @@ export function showcaseCss() {
   .sc-layout--filters { grid-template-columns: 16rem minmax(0, 1fr); }
 }
 .sc-narrow { max-width: 34rem; }
-.sc-aside { background: var(--ggds-color-surface-sunken); border-radius: var(--ggds-radius-lg); padding: var(--ggds-space-6); border-top: 4px solid var(--ggds-color-institution); }
+.sc-aside { background: var(--ggds-color-surface-sunken); border-radius: var(--ggds-radius-lg); padding: var(--ggds-space-6); }
 .sc-aside > :last-child { margin-bottom: 0; }
 .sc-layout .ggds-disclosure { margin-bottom: var(--ggds-space-8); }
-.sc-aside--alert { border-top-color: var(--ggds-color-status-danger-strong); }
+.sc-aside--alert { background: var(--ggds-color-status-danger-subtle); }
 .sc-aside__title { display: flex; align-items: center; gap: var(--ggds-space-2); margin-top: 0; font-size: var(--ggds-font-size-xl); }
 .sc-ticks, .sc-downloads, .sc-messages { list-style: none; padding: 0; margin: 0 0 var(--ggds-space-6); }
 .sc-ticks li { display: flex; align-items: center; gap: var(--ggds-space-2); margin-bottom: var(--ggds-space-2); }
-.sc-eyebrow, .sc-place { display: flex; align-items: center; gap: var(--ggds-space-2); color: var(--ggds-color-text-muted); font-weight: 700; margin-bottom: var(--ggds-space-2); }
+.sc-place { display: flex; align-items: center; gap: var(--ggds-space-2); color: var(--ggds-color-text-muted); font-weight: 700; margin-bottom: var(--ggds-space-2); }
 
 /* A chart that is a table: GGDS meters, with the normal in its own column. */
 .sc-chart td:nth-child(3) { min-width: 14rem; }
@@ -1023,7 +1031,7 @@ export function showcaseCss() {
 
 /* The forecast. */
 .sc-forecast { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--ggds-space-3); list-style: none; padding: 0; margin: 0 0 var(--ggds-space-8); }
-.sc-forecast__day { text-align: center; padding: var(--ggds-space-4); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); color: var(--ggds-color-institution); }
+.sc-forecast__day { text-align: center; padding: var(--ggds-space-4); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); color: var(--ggds-color-text); }
 .sc-forecast__day p { margin: 0; color: var(--ggds-color-text); }
 .sc-forecast__day .sc-forecast__name { font-weight: 700; margin-bottom: var(--ggds-space-2); }
 .sc-forecast__mm { font-weight: 700; font-size: var(--ggds-font-size-lg); }
@@ -1032,21 +1040,20 @@ export function showcaseCss() {
 .sc-call__number { font-size: var(--ggds-font-size-2xl); font-weight: 700; }
 
 /* Messages. */
-.sc-messages__item { padding: var(--ggds-space-3) 0 var(--ggds-space-3) var(--ggds-space-4); border-bottom: 1px solid var(--ggds-color-border-subtle); border-left: 4px solid transparent; }
-.sc-messages__item--new { border-left-color: var(--ggds-color-institution); }
+.sc-messages__item { padding: var(--ggds-space-3) 0; border-bottom: 1px solid var(--ggds-color-border-subtle); }
 .sc-messages__item--new .sc-messages__title { font-weight: 700; }
 .sc-messages__title, .sc-messages__meta { margin: 0; }
 .sc-messages__meta { color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }
 
 /* Book an appointment. */
-.sc-slot { display: inline-block; margin-left: var(--ggds-space-2); font-size: var(--ggds-font-size-sm); color: var(--ggds-color-status-success-strong); font-weight: 700; }
+.sc-slot { display: inline-block; margin-inline-start: var(--ggds-space-2); font-size: var(--ggds-font-size-sm); color: var(--ggds-color-status-success-strong); font-weight: 700; }
 .sc-slot--full { color: var(--ggds-color-text-muted); }
 .sc-wide { width: 100%; }
 .sc-muted { color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); font-weight: 400; }
 .sc-search { max-width: 40rem; }
 
 /* A register's answer: one line people can trust at a glance. */
-.sc-verdict { margin: 0 0 var(--ggds-space-8); padding: var(--ggds-space-6); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-status-success-subtle); border-left: 6px solid var(--ggds-color-status-success-strong); }
+.sc-verdict { margin: 0 0 var(--ggds-space-8); padding: var(--ggds-space-6); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-status-success-subtle); }
 .sc-verdict__title { display: flex; align-items: center; gap: var(--ggds-space-2); margin: 0 0 var(--ggds-space-1); color: var(--ggds-color-status-success-strong); font-size: var(--ggds-font-size-xl); font-weight: 700; }
 .sc-verdict__text { margin: 0; }
 @media (min-width: 48rem) { .sc-wide { width: auto; } }

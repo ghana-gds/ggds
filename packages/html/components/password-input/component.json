@@ -3,9 +3,9 @@
   "javascript": "Optional: @ggds/js shows the Show button, switches the field between hidden and visible, tells screen readers which it is, and hides the password again when the form is sent. Without it, a normal password field.",
   "classes": [
     [".ggds-password-input", "On the field: a password with a Show button."],
-    [".ggds-password-input__wrapper", "The input and the button, side by side, wrapping on a narrow screen."],
+    [".ggds-password-input__wrapper", "The box around the input and the button. It carries the field border; the input inside has none."],
     [".ggds-password-input__input", "The password input, as well as .ggds-input."],
-    [".ggds-password-input__toggle", "The Show / Hide button, as well as .ggds-button--secondary. Hidden until the script runs."]
+    [".ggds-password-input__toggle", "The Show / Hide button inside the field's end, as well as .ggds-button--quiet and .ggds-button--small. Hidden until the script runs."]
   ],
   "states": [
     ["aria-label=\"Hide password\"", "The password is visible."]

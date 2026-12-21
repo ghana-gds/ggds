@@ -34,7 +34,7 @@ test('every page has a language, a title and one h1', () => {
   for (const p of pages) {
     const html = readFileSync(p, 'utf8');
     const name = p.slice(site.length);
-    assert.match(html, /<html lang="en-GB">/, name);
+    assert.match(html, /<html lang="en-GB"( data-ggds-scheme="auto")?>/, name);
     assert.match(html, /<title>[^<]+<\/title>/, name);
     // Example pages of a single component (a footer, a notice) have no h1 of their own.
     if (!name.startsWith('examples/')) assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${name}: h1 count`);
@@ -141,8 +141,8 @@ test('every component page has its reference sections and a way to report a prob
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'index.html')) {
     const html = readFileSync(join(dir, f), 'utf8');
     for (const id of ['use-it', 'classes', 'accessibility-tests', 'changes']) assert.match(html, new RegExp(`id="${id}"`), `${f}: no #${id}`);
-    assert.match(html, /Report a problem with this page/, `${f}: no feedback link`);
-    assert.match(html, /suggest a change to it on GitHub/, `${f}: no edit link`);
+    assert.match(html, /Report it on GitHub/, `${f}: no feedback link`);
+    assert.match(html, /edit this page/, `${f}: no edit link`);
   }
 });
 
@@ -154,17 +154,47 @@ test('there are pattern pages, each with a live example', () => {
 });
 
 test('every code colour has at least 4.5:1 contrast on the code background, and every code block names its language', async () => {
-  const { CODE_COLOURS } = await import('../../docs/highlight.mjs');
+  const { CODE_COLOURS, CODE_COLOURS_DARK } = await import('../../docs/highlight.mjs');
   const { contrast } = await import('../../packages/tokens/lib.mjs');
-  const { background, ...colours } = CODE_COLOURS;
-  for (const [name, colour] of Object.entries(colours)) assert.ok(contrast(colour, background) >= 4.5, `${name}: ${contrast(colour, background).toFixed(2)}:1`);
+  for (const [scheme, set] of [['light', CODE_COLOURS], ['dark', CODE_COLOURS_DARK]]) {
+    const { background, ...colours } = set;
+    for (const [name, colour] of Object.entries(colours)) assert.ok(contrast(colour, background) >= 4.5, `${scheme} ${name}: ${contrast(colour, background).toFixed(2)}:1`);
+  }
+  // The code panel takes its colours from GGDS tokens, so the two lists above must be what those tokens resolve to.
   const css = readFileSync(join(site, 'assets', 'docs.css'), 'utf8');
-  for (const [name, colour] of Object.entries(colours)) if (!['text', 'lang', 'doctype'].includes(name)) assert.match(css, new RegExp(`\\.tk-${name}[^{]*\\{ color: ${colour};`), `docs.css .tk-${name}`);
+  const ggds = readFileSync(join(site, 'assets', 'ggds.css'), 'utf8');
+  const decl = (prop) => ggds.match(new RegExp(`--${prop}: ([^;]+);`))?.[1];
+  const resolve = (value, dark) => {
+    const v = value.trim();
+    const ld = v.match(/^light-dark\((.*)\)$/);
+    if (ld) {
+      let depth = 0;
+      const at = [...ld[1]].findIndex((ch) => {
+        depth += ch === '(' ? 1 : ch === ')' ? -1 : 0;
+        return ch === ',' && depth === 0;
+      });
+      return resolve(dark ? ld[1].slice(at + 1) : ld[1].slice(0, at), dark);
+    }
+    const ref = v.match(/^var\(--([\w-]+)\)$/);
+    return ref ? resolve(decl(ref[1]) ?? '', dark) : v.toLowerCase();
+  };
+  const panel = (prop) => css.match(new RegExp(`--${prop}: (var\\(--ggds-[\\w-]+\\));`))?.[1];
+  assert.ok(panel('docs-code-bg'), 'docs.css --docs-code-bg is a GGDS token');
+  assert.equal(resolve(panel('docs-code-bg'), false), CODE_COLOURS.background, 'light code background');
+  assert.equal(resolve(panel('docs-code-bg'), true), CODE_COLOURS_DARK.background, 'dark code background');
+  for (const name of Object.keys(CODE_COLOURS)) if (!['background', 'text', 'lang', 'doctype'].includes(name)) {
+    const value = panel(`docs-tk-${name}`);
+    assert.ok(value, `docs.css --docs-tk-${name} is a GGDS token`);
+    assert.equal(resolve(value, false), CODE_COLOURS[name], `light ${name}`);
+    assert.equal(resolve(value, true), CODE_COLOURS_DARK[name], `dark ${name}`);
+    assert.match(css, new RegExp(`\\.tk-${name}[^{]*\\{ color: var\\(--docs-tk-${name}\\);`), `docs.css .tk-${name}`);
+  }
   for (const p of pages) {
     const html = readFileSync(p, 'utf8');
-    const blocks = (html.match(/<pre class="docs-code"/g) ?? []).length;
-    const named = (html.match(/<div class="docs-codeblock__bar" data-lang="[a-z]+"><span class="docs-codeblock__lang">[^<]+<\/span>/g) ?? []).length;
-    assert.equal(named, blocks, `${p.slice(site.length)}: every code block has its language bar`);
+    const blocks = (html.match(/<pre class="docs-code[ "]/g) ?? []).length;
+    const named = (html.match(/<div class="docs-codeblock__bar" data-lang="[a-z]+"><span class="docs-codeblock__lang">[^<]+<\/span>/g) ?? []).length
+      + (html.match(/<span class="docs-example__lang">[^<]+<\/span>/g) ?? []).length;
+    assert.equal(named, blocks, `${p.slice(site.length)}: every code block has its language`);
   }
 });
 
@@ -174,7 +204,10 @@ test('every JSX version of the HTML parses, so it pastes into a React component'
   let count = 0;
   for (const p of pages) {
     const html = readFileSync(p, 'utf8');
-    for (const [, inner] of html.matchAll(/data-lang="jsx"[\s\S]*?<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)) {
+    // A code block's JSX pane (a bar, then its <pre>) and an example card's JSX <pre>.
+    const panes = [...html.matchAll(/<div class="docs-codeblock__bar" data-lang="jsx">[\s\S]*?<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g),
+      ...html.matchAll(/<pre [^>]*data-lang="jsx"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)];
+    for (const [, inner] of panes) {
       count++;
       const jsx = unesc(inner);
       const file = ts.createSourceFile('x.tsx', `const x = (${jsx});`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

@@ -15,13 +15,12 @@ export const STACKS = [
   ['download-the-files', 'Plain HTML', 'html', 'The download: no tools needed.'],
 ];
 
-/** A framework's logo in its own colours, for its card. Decorative: the card's title names the framework. */
+/** A framework's logo, inline before its name: a plain 20 px icon in the link's colour. The card's title names
+ *  the framework, so it is decorative. */
 export function stackLogo(key, logos) {
   const l = logos[key];
-  // Angular's logo is a red-to-purple gradient (angular.dev/press-kit); the others are one brand colour.
-  const fill = key === 'angular' ? 'url(#docs-angular-gradient)' : l.colour;
-  const defs = key === 'angular' ? '<defs><linearGradient id="docs-angular-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e40035"/><stop offset=".55" stop-color="#dc087d"/><stop offset="1" stop-color="#7b1ef0"/></linearGradient></defs>' : '';
-  return `<span class="ggds-card__icon docs-stack-logo docs-stack-logo--${key}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${defs}<path fill="${fill}" d="${l.path}"/></svg></span>`;
+  // docs-brand-mark: the owner's mark, not a GGDS icon, so the icon rules (strokes on the 24 grid) do not apply.
+  return `<svg class="ggds-icon docs-brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="${l.path}"/></svg>`;
 }
 
 /** The framework sections. code(label, text) makes a code block; version: the GGDS version. */

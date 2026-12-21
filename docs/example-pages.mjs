@@ -105,9 +105,9 @@ ${note}
     <fieldset class="ggds-fieldset">
       <legend class="ggds-fieldset__legend">How should we contact you?</legend>
       <div class="ggds-choices">
-        <div class="ggds-choice"><input class="ggds-choice__input" id="contact-call" name="contact" type="radio" value="call"><label class="ggds-choice__label" for="contact-call">Phone call</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="contact-sms" name="contact" type="radio" value="sms"><label class="ggds-choice__label" for="contact-sms">SMS</label></div>
-        <div class="ggds-choice"><input class="ggds-choice__input" id="contact-email" name="contact" type="radio" value="email"><label class="ggds-choice__label" for="contact-email">Email</label></div>
+        <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="contact-call" name="contact" type="radio" value="call"></span><label class="ggds-choice__label" for="contact-call">Phone call</label></div>
+        <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="contact-sms" name="contact" type="radio" value="sms"></span><label class="ggds-choice__label" for="contact-sms">SMS</label></div>
+        <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="contact-email" name="contact" type="radio" value="email"></span><label class="ggds-choice__label" for="contact-email">Email</label></div>
       </div>
     </fieldset>
   </div>

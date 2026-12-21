@@ -2,10 +2,10 @@
   "css": "panel",
   "javascript": null,
   "classes": [
-    [".ggds-panel", "The panel: white text on the success green."],
+    [".ggds-panel", "The panel: a flat surface with a hairline."],
     [".ggds-panel__title", "What happened: the page's <h1>."],
     [".ggds-panel__body", "The reference number and its label."],
-    [".ggds-panel__reference", "The reference: large and bold, on its own line."]
+    [".ggds-panel__reference", "The reference: large, bold and tabular, on its own line."]
   ],
   "states": [],
   "astro": null,

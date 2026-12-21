@@ -3,15 +3,17 @@
  * GGDS dialog: a box over the page to confirm something. Open it with a link to a confirmation page that has
  * data-ggds-dialog="<id>"; @ggds/js opens the dialog instead. The default slot says what will happen; the "actions"
  * slot holds the action's button; Cancel comes first, in the page's language (strings). With action, the buttons go in a
- * form that posts there.
+ * form that posts there. sheet gives the bottom-edge presentation on phones only. warning is accepted for compatibility.
  */
 import { STRINGS } from './strings.mjs';
-interface Props { id: string; title: string; warning?: boolean | undefined; action?: string | undefined; cancel?: string | undefined; strings?: Record<string, string> | undefined }
-const { id, title, warning = false, action, cancel, strings } = Astro.props;
+interface Props { id: string; title: string; warning?: boolean | undefined; sheet?: boolean | undefined; action?: string | undefined; cancel?: string | undefined; strings?: Record<string, string> | undefined }
+const { id, title, warning = false, sheet = false, action, cancel, strings } = Astro.props;
 const s = { ...STRINGS, ...strings };
 const cancelLabel = cancel ?? s['dialog.cancel'];
+const classes = ['ggds-dialog', warning ? 'ggds-dialog--warning' : '', sheet ? 'ggds-dialog--sheet' : ''].filter(Boolean).join(' ');
 ---
-<dialog class={warning ? 'ggds-dialog ggds-dialog--warning' : 'ggds-dialog'} id={id} aria-labelledby={`${id}-title`}>
+<dialog class={classes} id={id} aria-labelledby={`${id}-title`}>
+  <button class="ggds-button ggds-button--icon ggds-dialog__close" type="button" data-ggds-dialog-close aria-label={s['dialog.close']}></button>
   <h2 class="ggds-dialog__title" id={`${id}-title`}>{title}</h2>
   <div class="ggds-dialog__body"><slot /></div>
   {action

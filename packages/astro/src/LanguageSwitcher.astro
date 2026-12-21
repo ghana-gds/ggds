@@ -1,14 +1,21 @@
 ---
-/** GGDS language switcher: the same page in each language, named in that language. Nothing for one language. */
+/** GGDS language switcher: the same page in each language, named in that language. Nothing for one language. Without JavaScript the list shows; @ggds/js turns it into a disclosure under a button with the current language. */
 import { LANGUAGES, STRINGS } from './strings.mjs';
-interface Props { languages: { code: string; href: string; own?: string | undefined }[]; current: string; label?: string | undefined; strings?: Record<string, string> | undefined }
-const { languages, current, label, strings } = Astro.props;
+import { icon } from '../icons.mjs';
+interface Props { languages: { code: string; href: string; own?: string | undefined }[]; current: string; label?: string | undefined; id?: string | undefined; strings?: Record<string, string> | undefined }
+const { languages, current, label, id = 'ggds-language-list', strings } = Astro.props;
 const s = { ...STRINGS, ...strings };
 const own = (code: string) => LANGUAGES.find((l: { code: string }) => l.code === code)?.own ?? code;
+const here = languages.find((l) => l.code === current) ?? languages[0];
 ---
 {languages.length > 1 && (
   <nav class="ggds-language-switcher" aria-label={label ?? s['languageSwitcher.label']}>
-    <ul class="ggds-language-switcher__list">
+    <button class="ggds-language-switcher__button" type="button" aria-expanded="false" aria-controls={id} hidden>
+      <Fragment set:html={icon('globe', 'ggds-language-switcher__icon')} />
+      <span>{here.own ?? own(here.code)}</span>
+      <Fragment set:html={icon('chevron-down', 'ggds-language-switcher__icon')} />
+    </button>
+    <ul class="ggds-language-switcher__list" id={id}>
       {languages.map((l) => <li><a class="ggds-language-switcher__link" href={l.href} lang={l.code} hreflang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}</a></li>)}
     </ul>
   </nav>

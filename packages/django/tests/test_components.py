@@ -15,9 +15,11 @@ class ComponentTests(SimpleTestCase):
         html = render('{% ggds_header name="National Communications Authority" nav=nav %}', "/services/fees/", nav=NAV)
         self.assertIn('href="/services/" aria-current="page"', html)
         self.assertNotIn('href="/regulation/" aria-current', html)
-        self.assertIn('<span class="ggds-header__monogram" aria-hidden="true">NATI</span>', html)
-        self.assertIn('class="ggds-header__menu-button"', html)
-        self.assertIn('<span class="ggds-header__search-label">Search</span>', html)
+        self.assertIn('<span class="ggds-header__mark" aria-hidden="true"></span>', html)
+        self.assertIn('ggds-header__menu-button', html)
+        self.assertIn('ggds-header__menu-labels', html)
+        self.assertIn('class="ggds-button ggds-button--icon ggds-header__search"', html)
+        self.assertIn('class="ggds-header__search-panel"', html)
 
     def test_long_names_get_the_long_modifier(self):
         html = render('{% ggds_header name=n nav=nav %}', n="Ministry of Communication, Digital Technology and Innovations", nav=NAV)

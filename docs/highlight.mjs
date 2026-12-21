@@ -109,34 +109,57 @@ export function highlight(code, lang = detect(code)) {
   return { html: run ? run(code) : esc(code), name: NAMES[lang] };
 }
 
-/** Every docs-code block in a page: the language bar and the colours. */
+/** Every docs-code block in a page: syntax colours, plus a language bar outside the example cards. Example cards
+ * have their own toolbar: their code is highlighted in place, followed by its JSX version when the HTML converts
+ * (docs.js turns the toolbar's HTML label into the HTML / JSX switch and hides the JSX label). */
 export function highlightCode(page) {
-  return page.replace(/<pre class="docs-code"([^>]*)><code>([\s\S]*?)<\/code><\/pre>/g, (_, attrs, inner) => {
+  return page.replace(/<pre class="((?:[^"]*\s)?docs-code(?:\s[^"]*)?)"([^>]*)><code>([\s\S]*?)<\/code><\/pre>/g, (_, classes, attrs, inner) => {
     const code = unesc(inner);
     // A file name in the block's label says the language best: "app/layout.tsx", "src/routes/+layout.svelte".
     const ext = attrs.match(/aria-label="[^"]*?\.(tsx|jsx|ts|js|mjs|vue|svelte|json|css|py)\b/)?.[1];
     const lang = ext ? ({ tsx: 'tsx', jsx: 'jsxfile', ts: 'ts', js: 'js', mjs: 'js', vue: 'vue', svelte: 'svelte', json: 'json', css: 'css', py: 'python' })[ext] : detect(code);
     const { html, name } = highlight(code, lang);
+    const jsxAttrs = attrs.replace(/aria-label="([^"]*)"/, (__, l) => `aria-label="${l}, as JSX"`);
+    if (classes.split(/\s+/).includes('docs-example__code')) {
+      const htmlPane = `<pre class="${classes}" data-lang="html"${attrs}><code>${html}</code></pre>`;
+      if (lang !== 'html' || !convertible(code)) return htmlPane;
+      return `${htmlPane}<div class="docs-example__alt"><span class="docs-example__lang">${NAMES.jsx}</span></div><pre class="${classes}" data-lang="jsx"${jsxAttrs}><code>${LANG.jsx(toJsx(code))}</code></pre>`;
+    }
     const pane = (l, n, h, a) => `<div class="docs-codeblock__bar" data-lang="${l}"><span class="docs-codeblock__lang">${n}</span></div><pre class="docs-code"${a}><code>${h}</code></pre>`;
     if (lang !== 'html' || !convertible(code)) return `<div class="docs-codeblock">${pane(lang, name, html, attrs)}</div>`;
-    const jsxAttrs = attrs.replace(/aria-label="([^"]*)"/, (__, l) => `aria-label="${l}, as JSX"`);
     return `<div class="docs-codeblock docs-codeblock--switch">${pane('html', name, html, attrs)}${pane('jsx', NAMES.jsx, LANG.jsx(toJsx(code)), jsxAttrs)}</div>`;
   });
 }
 
-/** The colours, for the contrast test: class → colour, and the background. */
+/** The semantic token values in each scheme, for the contrast test: class → colour, and the background. */
 export const CODE_COLOURS = {
-  background: '#0f1e2e',
-  text: '#e6edf3',
-  tag: '#7ee0a3',
-  attr: '#ffd866',
-  str: '#a5d6ff',
-  kw: '#ff9d9d',
-  fn: '#c6b6ff',
-  num: '#f7b37a',
-  comment: '#9fb0c2',
-  punct: '#a8b9cb',
-  tpl: '#ffb86b',
-  doctype: '#9fb0c2',
-  lang: '#c8d4e0',
+  background: '#f5f7fa',
+  text: '#14213d',
+  tag: '#0d6b3a',
+  attr: '#7a4b00',
+  str: '#005f8f',
+  kw: '#b3261e',
+  fn: '#5b2a86',
+  num: '#8f1e18',
+  comment: '#4a5568',
+  punct: '#4a5568',
+  tpl: '#0b5394',
+  doctype: '#4a5568',
+  lang: '#00334d',
+};
+
+export const CODE_COLOURS_DARK = {
+  background: '#0a111e',
+  text: '#e8edf5',
+  tag: '#6fd8a4',
+  attr: '#f5c46b',
+  str: '#8fd0f5',
+  kw: '#ff8f85',
+  fn: '#c9b3ee',
+  num: '#ffb0a8',
+  comment: '#a9b4c6',
+  punct: '#a9b4c6',
+  tpl: '#8cc4ff',
+  doctype: '#a9b4c6',
+  lang: '#e8edf5',
 };

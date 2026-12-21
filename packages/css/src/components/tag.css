@@ -1,17 +1,29 @@
-/* Tag: a short status label ("Approved", "In force", "Closed"). The text carries the meaning; colour supports it. */
+/* Tag: a short status label ("Approved", "In force", "Closed"). A borderless pill; the text carries the meaning
+   and colour supports it. */
 .ggds-tag {
-  display: inline-block;
-  padding: 0.125rem var(--ggds-space-2);
-  border: 1px solid currentColor;
-  border-radius: var(--ggds-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  block-size: 1.75rem;
+  padding: 0 var(--ggds-space-3);
+  border: 0;
+  border-radius: var(--ggds-radius-pill);
   background: var(--ggds-color-status-neutral-subtle);
   color: var(--ggds-color-status-neutral-strong);
-  font-size: var(--ggds-font-size-sm);
+  font-size: var(--ggds-font-size-xs);
   font-weight: var(--ggds-font-weight-bold);
-  line-height: var(--ggds-line-height-body);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .ggds-tag--info { background: var(--ggds-color-status-info-subtle); color: var(--ggds-color-status-info-strong); }
 .ggds-tag--success { background: var(--ggds-color-status-success-subtle); color: var(--ggds-color-status-success-strong); }
 .ggds-tag--warning { background: var(--ggds-color-status-warning-subtle); color: var(--ggds-color-status-warning-strong); }
 .ggds-tag--danger { background: var(--ggds-color-status-danger-subtle); color: var(--ggds-color-status-danger-strong); }
+.ggds-tag--neutral { background: var(--ggds-color-status-neutral-subtle); color: var(--ggds-color-status-neutral-strong); }
+
+/* In running text a tag takes the text's own size. */
+p .ggds-tag,
+li .ggds-tag,
+.ggds-table .ggds-tag {
+  font-size: var(--ggds-font-size-sm);
+}

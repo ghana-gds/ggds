@@ -1,0 +1,22 @@
+---
+/** GGDS pagination: links to move between pages of a long list. On phones the numbers hide and "Page 2 of 9" shows instead. */
+import { STRINGS, fillHtml } from './strings.mjs';
+interface Props { page: number; total: number; href: (page: number) => string; label?: string | undefined; strings?: Record<string, string> | undefined }
+const { page, total, href, label, strings } = Astro.props;
+const s = { ...STRINGS, ...strings };
+const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, total])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+const hidden = s['pagination.hiddenPage'];
+---
+{total > 1 && (
+  <nav class="ggds-pagination" aria-label={label ?? s['pagination.label']}>
+    <ul class="ggds-pagination__list">
+      {page > 1 && <li><a class="ggds-pagination__link ggds-pagination__link--prev" href={href(page - 1)} rel="prev">{s['pagination.previous']}<span class="ggds-visually-hidden">{hidden}</span></a></li>}
+      {shown.map((n, i) => <>
+        {i > 0 && n - shown[i - 1] > 1 && <li class="ggds-pagination__ellipsis" aria-hidden="true">…</li>}
+        <li><a class="ggds-pagination__link" href={href(n)} aria-label={fillHtml(s['pagination.page'], {}, { number: String(n) })} aria-current={n === page ? 'page' : undefined}>{n}</a></li>
+      </>)}
+      <li class="ggds-pagination__summary" hidden>{fillHtml(s['pagination.summary'], {}, { page: String(page), total: String(total) })}</li>
+      {page < total && <li><a class="ggds-pagination__link ggds-pagination__link--next" href={href(page + 1)} rel="next">{s['pagination.next']}<span class="ggds-visually-hidden">{hidden}</span></a></li>}
+    </ul>
+  </nav>
+)}

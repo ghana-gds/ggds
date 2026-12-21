@@ -1,33 +1,80 @@
 /* Styles for the GGDS documentation site only. Not part of @ggds/css. */
 
-/* Draft status: a slim strip above the header, like the identification banner. */
-.docs-draft {
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
-  background: var(--ggds-color-status-warning-subtle);
-  font-size: 0.875rem;
+/* The docs header: the wordmark on one line, with the "Draft 0.6" pill beside the name, not inside the link. */
+.docs-header-badge {
+  margin-inline-start: var(--ggds-space-3);
 }
 
-/* On phones, one line: the status and a link to what it means. */
-@media (max-width: 47.99rem) {
-  .docs-draft__more {
-    display: none;
+.docs-header-badge a {
+  text-decoration: none;
+}
+
+.docs-header-badge a:hover {
+  text-decoration: underline;
+}
+
+/* The pill links to versions.html: 13 px 600 on surface-tint. */
+.docs-header-badge .ggds-tag--neutral {
+  padding: 2px 8px;
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-surface-tint);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-xs);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+@media (min-width: 64em) {
+  .ggds-header__name {
+    white-space: nowrap;
   }
 }
 
-.docs-draft p {
-  margin: 0;
-  padding-block: var(--ggds-space-2);
+/* On a phone the full name has about 60 px beside the pill, search, scheme switch and Menu, and breaks mid-word:
+   show "GGDS", whole, and the pill as "Draft". Screen readers still read the full name and the version. */
+.docs-name-short {
+  display: none;
+  white-space: nowrap;
 }
 
-/* Homepage-style sections: a heading, an optional "All …" link, then cards. */
+@media (max-width: 47.99rem) {
+  .ggds-header__identity:has(.docs-name-short) {
+    min-inline-size: min-content;
+  }
+
+  .docs-name-short {
+    display: inline;
+  }
+
+  .docs-name-full,
+  .docs-header-badge__version {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Homepage sections: flat and quiet, separated by hairlines, one action each. */
 .docs-home-section {
-  margin-top: var(--ggds-space-12);
+  margin: 0;
+  padding-block: calc(var(--ggds-space-12) + var(--ggds-space-2)) calc(var(--ggds-space-16) + var(--ggds-space-4));
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+@media (min-width: 48rem) {
+  .docs-home-section {
+    padding-block: calc(var(--ggds-space-16) + var(--ggds-space-4));
+  }
 }
 
 .docs-home-section > h2,
 .docs-section-head h2 {
   margin: 0 0 var(--ggds-space-4);
   font-size: var(--ggds-font-size-2xl);
+  font-weight: var(--ggds-font-weight-heading);
 }
 
 .docs-section-head {
@@ -42,23 +89,95 @@
   min-width: 0;
 }
 
-.docs-section-head a {
-  flex: none;
+/* An arrow link: navigation, never a button. 17 px 600 in the link colour, no
+   underline at rest, the arrow moving 2 px inline on hover and focus. */
+.docs-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ggds-space-1);
+  min-block-size: var(--ggds-size-target);
+  color: var(--ggds-color-link);
+  font-size: var(--ggds-font-size-base);
   font-weight: var(--ggds-font-weight-bold);
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.docs-section-head a:hover {
+.docs-arrow:visited {
+  color: var(--ggds-color-link);
+}
+
+.docs-arrow:hover {
+  color: var(--ggds-color-link-hover);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.docs-arrow:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.docs-arrow svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
+.docs-arrow:is(:hover, :focus-visible) svg {
+  transform: translateX(2px);
+}
+
+:dir(rtl) .docs-arrow svg {
+  transform: scaleX(-1);
+}
+
+:dir(rtl) .docs-arrow:is(:hover, :focus-visible) svg {
+  transform: scaleX(-1) translateX(2px);
+}
+
+.docs-arrow--small {
+  font-size: var(--ggds-font-size-sm);
+}
+
+.docs-arrow--small svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-arrow svg {
+    transition: none;
+  }
+
+  .docs-arrow:is(:hover, :focus-visible) svg,
+  :dir(rtl) .docs-arrow:is(:hover, :focus-visible) svg {
+    transform: none;
+  }
+
+  :dir(rtl) .docs-arrow svg {
+    transform: scaleX(-1);
+  }
+}
+
+/* A primary action with its arrow link beside it. */
+.docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ggds-space-4) var(--ggds-space-6);
 }
 
 .docs-evidence {
-  padding-top: var(--ggds-space-8);
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  padding-block-start: var(--ggds-space-8);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
 .ggds-main > .ggds-prose {
-  margin-top: var(--ggds-space-12);
+  margin-block-start: var(--ggds-space-12);
 }
 .docs-layout {
   display: grid;
@@ -69,47 +188,20 @@
 @media (max-width: 63.99rem) {
   .docs-layout > .docs-sidenav {
     order: 2;
-    padding-top: var(--ggds-space-8);
-    border-top: 1px solid var(--ggds-color-border-subtle);
-  }
-
-  /* There, every component is a chip that wraps, so the whole list is a screen tall instead of four, and every
-     link is still one tap away. */
-  .docs-sidenav .docs-sidenav__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ggds-space-2);
-  }
-
-  .docs-sidenav .docs-sidenav__group {
-    padding-inline: 0;
-  }
-
-  .docs-sidenav .docs-sidenav__link,
-  .docs-sidenav .docs-sidenav__link:visited {
-    padding: var(--ggds-space-1) var(--ggds-space-3);
-    border: 1px solid var(--ggds-color-border-subtle);
-    border-radius: var(--ggds-radius-lg);
-    background: var(--ggds-color-surface);
-    text-decoration: none;
-  }
-
-  .docs-sidenav .docs-sidenav__link:hover {
-    border-color: var(--ggds-color-link);
-    text-decoration: underline;
-  }
-
-  .docs-sidenav .docs-sidenav__link[aria-current="page"] {
-    border-color: var(--ggds-color-brand-700);
-    background: var(--ggds-color-brand-50);
-    box-shadow: inset 0 -3px 0 var(--ggds-color-flag-gold);
+    padding-block-start: var(--ggds-space-8);
+    border-block-start: 1px solid var(--ggds-color-border-subtle);
   }
 }
 
 @media (min-width: 64rem) {
   .docs-layout {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    gap: var(--ggds-space-12);
   }
+}
+
+.docs-sidenav {
+  min-inline-size: 0;
 }
 
 .docs-sidenav__list {
@@ -122,114 +214,204 @@
 .docs-sidenav__link:visited {
   display: flex;
   align-items: center;
-  min-height: var(--ggds-size-target);
-  padding: var(--ggds-space-1) var(--ggds-space-3);
+  min-block-size: calc(var(--ggds-space-6) + var(--ggds-space-3));
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-radius: calc(var(--ggds-radius-control) * .75);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
+  text-decoration: none;
+}
+
+/* A list of pages is navigation, not running text: hover changes the colour only, with no underline and no box.
+   The current page is bold in the link colour, with no box or bar. Keyboard focus keeps the GGDS focus ring. */
+.docs-sidenav__link:hover {
   color: var(--ggds-color-link);
 }
 
 .docs-sidenav__link[aria-current="page"] {
-  color: var(--ggds-color-text);
+  color: var(--ggds-color-link);
   font-weight: var(--ggds-font-weight-bold);
-  text-decoration: none;
-  box-shadow: inset 4px 0 0 var(--ggds-color-brand-700);
 }
 
 .docs-content {
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 .docs-content > .ggds-prose,
 .docs-guidance {
-  max-width: var(--ggds-measure);
+  max-inline-size: var(--ggds-measure);
 }
 
-.docs-guidance h2 {
-  margin-top: var(--ggds-space-8);
+.docs-content h2 {
+  margin-block: var(--ggds-space-12) var(--ggds-space-4);
   font-size: var(--ggds-font-size-xl);
+  font-weight: var(--ggds-font-weight-heading);
 }
 
 .docs-example {
-  margin-block: var(--ggds-space-8);
+  margin: 0;
 }
 
-.docs-example__title {
-  font-size: var(--ggds-font-size-lg);
+.docs-content .docs-example__title {
+  margin-block: calc(var(--ggds-space-8) + var(--ggds-space-2)) var(--ggds-space-3);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: var(--ggds-line-height-h4);
+}
+
+.docs-example__card {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-popover);
+  background: var(--ggds-color-surface);
 }
 
 .docs-frame {
   display: block;
-  width: 100%;
-  border: 1px solid var(--ggds-color-border-strong);
-  border-radius: var(--ggds-radius-sm);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  border: 0;
+  border-radius: 0;
   background: var(--ggds-color-surface);
 }
 
-.docs-code {
-  max-height: 32rem;
-  margin: 0;
-  padding: var(--ggds-space-4) var(--ggds-space-5, 1.25rem);
-  overflow: auto;
-  border-radius: 0 0 var(--ggds-radius-md) var(--ggds-radius-md);
-  background: var(--docs-code-bg);
-  color: var(--docs-code-text);
-  font-family: var(--ggds-font-family-mono);
-  font-size: var(--ggds-font-size-sm);
-  line-height: 1.65;
-  white-space: pre;
-  tab-size: 2;
-  scrollbar-color: #4a5d72 transparent;
+.docs-example__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ggds-space-2) var(--ggds-space-3);
+  min-inline-size: 0;
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
-/* Code: a dark panel with a bar that names the language and holds the Copy button (docs/highlight.mjs adds the
-   bar and the colours when the site is built; docs.js adds the button). Each colour has at least 4.5:1 contrast. */
+/* Without JavaScript the JSX version follows the HTML, under its own label. */
+.docs-example__alt {
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-example__lang,
+.docs-codeblock__lang {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--ggds-space-8);
+  padding-inline: var(--ggds-space-3);
+  border-radius: var(--ggds-radius-control);
+  background: var(--ggds-color-surface-selected);
+  color: var(--ggds-color-action-secondary-text);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-example__open,
+.docs-example__open:visited {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ggds-space-8);
+  margin-inline-start: auto;
+  padding-inline: var(--ggds-space-2);
+  color: var(--ggds-color-link);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.docs-example__open:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.docs-example__open .ggds-icon {
+  --ggds-icon-size: var(--ggds-size-icon-sm);
+  margin-block-start: 0;
+}
+
+.docs-code {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  max-block-size: calc(var(--ggds-space-24) + var(--ggds-space-24) + var(--ggds-space-24) + var(--ggds-space-8));
+  margin: 0;
+  padding: var(--ggds-space-4);
+  overflow: auto;
+  border-radius: 0;
+  background: var(--ggds-color-surface-sunken);
+  color: var(--ggds-color-text);
+  font-family: var(--ggds-font-family-mono);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-body);
+  white-space: pre;
+  tab-size: 2;
+  scrollbar-color: var(--ggds-color-border-strong) transparent;
+}
+
+.docs-example__code {
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+/* Code uses the scheme's sunken surface. The syntax colours come from semantic tokens with measured light and
+   dark values. The older custom properties remain as aliases for docs features that still use them. */
 :root {
-  --docs-code-bg: #0f1e2e;
-  --docs-code-bar: #0a1622;
-  --docs-code-text: #e6edf3;
+  --docs-code-bg: var(--ggds-color-surface-sunken);
+  --docs-code-bar: var(--ggds-color-text);
+  --docs-code-text: var(--ggds-color-surface);
+  --docs-code-muted: var(--ggds-color-text-muted);
+  --docs-code-line: var(--ggds-color-border-subtle);
+  --docs-code-line-light: var(--ggds-color-border-strong);
+  --docs-code-hover: var(--ggds-color-surface-highlight);
+  --docs-code-ink: var(--ggds-color-action-secondary-text);
+  --docs-tk-tag: var(--ggds-color-status-success-strong);
+  --docs-tk-attr: var(--ggds-color-status-warning-strong);
+  --docs-tk-str: var(--ggds-color-link);
+  --docs-tk-kw: var(--ggds-color-status-danger-strong);
+  --docs-tk-fn: var(--ggds-color-link-visited);
+  --docs-tk-num: var(--ggds-color-action-danger-tonal-text);
+  --docs-tk-comment: var(--ggds-color-text-muted);
+  --docs-tk-punct: var(--ggds-color-text-muted);
+  --docs-tk-tpl: var(--ggds-color-status-info-strong);
 }
 
 .docs-codeblock {
+  max-inline-size: 100%;
+  min-inline-size: 0;
   margin: 0 0 var(--ggds-space-6);
-  border: 1px solid #22364b;
-  border-radius: var(--ggds-radius-md);
-  box-shadow: var(--ggds-shadow-1);
+  overflow: hidden;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-popover);
+  background: var(--ggds-color-surface-sunken);
 }
 
 .docs-codeblock__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ggds-space-3);
-  min-height: 2.75rem;
-  padding: 0 var(--ggds-space-2) 0 var(--ggds-space-4);
-  border-bottom: 1px solid #22364b;
-  border-radius: var(--ggds-radius-md) var(--ggds-radius-md) 0 0;
-  background:
-    linear-gradient(90deg, var(--ggds-color-flag-red) 0 33.33%, var(--ggds-color-flag-gold) 0 66.66%, var(--ggds-color-flag-green) 0) top / 100% 2px no-repeat,
-    var(--docs-code-bar);
-}
-
-.docs-codeblock__lang {
-  color: #c8d4e0;
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-  letter-spacing: 0.02em;
+  gap: var(--ggds-space-2) var(--ggds-space-3);
+  min-inline-size: 0;
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface);
 }
 
 .docs-code:focus-visible {
   outline: 3px solid var(--ggds-color-focus-ring);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
-.tk-tag { color: #7ee0a3; }
-.tk-attr { color: #ffd866; }
-.tk-str { color: #a5d6ff; }
-.tk-kw { color: #ff9d9d; }
-.tk-fn { color: #c6b6ff; }
-.tk-num { color: #f7b37a; }
-.tk-comment, .tk-doctype { color: #9fb0c2; font-style: italic; }
-.tk-punct { color: #a8b9cb; }
-.tk-tpl { color: #ffb86b; }
+.tk-tag { color: var(--docs-tk-tag); }
+.tk-attr { color: var(--docs-tk-attr); }
+.tk-str { color: var(--docs-tk-str); }
+.tk-kw { color: var(--docs-tk-kw); }
+.tk-fn { color: var(--docs-tk-fn); }
+.tk-num { color: var(--docs-tk-num); }
+.tk-comment, .tk-doctype { color: var(--docs-tk-comment); font-style: italic; }
+.tk-punct { color: var(--docs-tk-punct); }
+.tk-tpl { color: var(--docs-tk-tpl); }
 
 @media (forced-colors: active) {
   .docs-code, .docs-codeblock__bar { border: 1px solid CanvasText; }
@@ -241,8 +423,8 @@
   padding: 0.1em 0.35em;
   border: 1px solid var(--ggds-color-border-subtle);
   border-radius: var(--ggds-radius-sm);
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-brand-900);
+  background: var(--ggds-color-surface-sunken);
+  color: var(--ggds-color-text);
   font-size: 0.875em;
   overflow-wrap: anywhere;
   -webkit-box-decoration-break: clone;
@@ -252,10 +434,6 @@
 .ggds-main a > code,
 .ggds-main a :not(pre) > code {
   color: inherit;
-}
-
-.docs-example__actions {
-  margin: var(--ggds-space-2) 0 var(--ggds-space-3);
 }
 
 .docs-swatch {
@@ -300,30 +478,29 @@
   background: var(--ggds-color-surface);
 }
 
+/* A theme preview is the institution header (the band in the deep shade, as .ggds-header--institution) over a white
+   hero, a button, a link and a sunken footer: only the band changes from theme to theme. */
 .docs-theme__header {
   padding: var(--ggds-space-3) var(--ggds-space-4);
-  border-bottom: 3px solid var(--ggds-color-institution);
-  background: linear-gradient(90deg,
-    var(--ggds-color-flag-red) 0 33.33%,
-    var(--ggds-color-flag-gold) 33.33% 66.66%,
-    var(--ggds-color-flag-green) 66.66% 100%) top / 100% 3px no-repeat;
+  color-scheme: dark;
+  background: var(--ggds-color-institution-deep);
 }
 
 .docs-theme__name {
-  color: var(--ggds-color-institution);
+  color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-tight);
 }
 
 .docs-theme__hero {
   padding: var(--ggds-space-4);
-  background: var(--ggds-color-institution-deep);
-  color: var(--ggds-color-text-inverse);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
 }
 
 .docs-theme__purpose {
   margin: 0;
-  color: var(--ggds-color-flag-gold);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
 }
 
@@ -347,8 +524,9 @@
 
 .docs-theme__footer {
   padding: var(--ggds-space-2) var(--ggds-space-4);
-  background: var(--ggds-color-institution-deep);
-  color: var(--ggds-color-text-inverse);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface-sunken);
+  color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
 }
 
@@ -385,7 +563,7 @@
 }
 
 .docs-builder__form .ggds-field:last-child {
-  margin-bottom: 0;
+  margin-block-end: 0;
 }
 
 .docs-builder__colour {
@@ -438,7 +616,7 @@
 }
 
 .docs-builder__caption {
-  margin-bottom: var(--ggds-space-2);
+  margin-block-end: var(--ggds-space-2);
   font-size: var(--ggds-font-size-sm);
   color: var(--ggds-color-text-muted);
 }
@@ -448,7 +626,7 @@
 }
 
 .docs-builder__files h3 {
-  margin-top: 0;
+  margin-block-start: 0;
 }
 
 /* "Download my-agency.tokens.json" is longer than a 320px screen: let the file name wrap. */
@@ -472,13 +650,13 @@
 .docs-example-list {
   margin: var(--ggds-space-6) 0;
   padding: 0;
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
   list-style: none;
 }
 
 .docs-example-item {
   padding-block: var(--ggds-space-4);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
 }
 
 .docs-example-item > p {
@@ -521,105 +699,110 @@
 }
 
 /* Component side menu: grouped */
-.docs-sidenav__all {
-  margin: 0 0 var(--ggds-space-2);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
 .docs-sidenav__group {
-  margin: var(--ggds-space-4) 0 var(--ggds-space-1);
+  margin: var(--ggds-space-6) 0 var(--ggds-space-2);
   padding-inline: var(--ggds-space-3);
   color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
+  font-size: var(--ggds-font-size-xs);
   font-weight: var(--ggds-font-weight-bold);
 }
 
-.docs-kicker {
-  margin: 0 0 var(--ggds-space-1);
-  color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-/* "On this page": a box above the content, beside it on wide screens */
-.docs-contents {
-  margin-bottom: var(--ggds-space-6);
-  padding: var(--ggds-space-2) var(--ggds-space-4);
-  border-left: 3px solid var(--ggds-color-brand-700);
-  background: var(--ggds-color-surface-sunken);
-}
-
-.docs-contents__title {
+/* The title with its status pill beside it. */
+.docs-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: var(--ggds-size-target);
-  font-weight: var(--ggds-font-weight-bold);
-  cursor: pointer;
+  gap: var(--ggds-space-2) var(--ggds-space-4);
 }
 
-.docs-contents__details[open] .docs-contents__title {
-  margin-bottom: var(--ggds-space-2);
+.docs-title h1 {
+  margin: 0;
+  font-size: var(--ggds-font-size-3xl);
+  font-weight: var(--ggds-font-weight-heading);
+  line-height: var(--ggds-line-height-h1);
+  letter-spacing: var(--ggds-letter-spacing-h1);
 }
 
-/* An arrow that says the box opens, pointing up once it is open. */
+.docs-title__pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--ggds-space-4) + var(--ggds-space-3));
+  margin-block-start: var(--ggds-space-2);
+  text-decoration: none;
+}
+
+.docs-title__pill:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.docs-title + .ggds-lead {
+  margin-block: calc(var(--ggds-space-4) + var(--ggds-space-1)) 0;
+}
+
+/* "On this page": a plain list, in the right column on wide screens */
+.docs-contents {
+  margin-block-start: var(--ggds-space-8);
+  padding-block-start: var(--ggds-space-4);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
 .docs-contents__title {
-  gap: var(--ggds-space-3);
-  list-style: none;
-}
-
-.docs-contents__title::-webkit-details-marker {
-  display: none;
-}
-
-.docs-contents__title::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: auto;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-25%) rotate(45deg);
-}
-
-.docs-contents__details[open] > .docs-contents__title::after {
-  transform: translateY(25%) rotate(-135deg);
+  margin: 0 0 var(--ggds-space-2);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-xs);
+  font-weight: var(--ggds-font-weight-bold);
 }
 
 .docs-contents__list {
-  display: grid;
-  gap: var(--ggds-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--ggds-font-size-sm);
 }
 
-.docs-contents__list a {
-  display: inline-flex;
+.docs-contents__list a,
+.docs-contents__list a:visited {
+  display: flex;
   align-items: center;
-  min-height: 2rem;
+  min-block-size: calc(var(--ggds-space-4) + var(--ggds-space-3));
+  color: var(--ggds-color-text-muted);
+  font-weight: var(--ggds-font-weight-regular);
+  text-decoration: none;
+}
+
+/* As the side navigation: colour only on hover, no underline. */
+.docs-contents__list a:hover {
+  color: var(--ggds-color-text);
+}
+
+.docs-contents__list a[aria-current="true"] {
+  color: var(--ggds-color-text);
+  font-weight: var(--ggds-font-weight-bold);
 }
 
 @media (min-width: 80rem) {
   .docs-with-contents {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    gap: var(--ggds-space-8);
+    grid-template-columns: minmax(0, 1fr) 11.5rem;
+    gap: var(--ggds-space-12);
     align-items: start;
   }
 
   .docs-contents {
     position: sticky;
-    top: 6.5rem;
+    inset-block-start: var(--ggds-space-6);
     grid-column: 2;
     grid-row: 1;
     margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .docs-with-contents__body {
     grid-column: 1;
     grid-row: 1;
-    min-width: 0;
+    min-inline-size: 0;
   }
 }
 
@@ -637,13 +820,9 @@
 }
 
 .docs-dodont > div {
-  padding: var(--ggds-space-4);
-  border-top: 4px solid;
-  background: var(--ggds-color-surface-sunken);
+  padding: var(--ggds-space-4) 0;
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
-
-.docs-dodont__do { border-color: var(--ggds-color-status-success-strong); }
-.docs-dodont__dont { border-color: var(--ggds-color-status-danger-strong); }
 
 .docs-dodont h3 {
   margin: 0 0 var(--ggds-space-2);
@@ -655,7 +834,7 @@
 
 .docs-dodont ul {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-inline-start: 1.25rem;
 }
 
 /* Previous and next */
@@ -664,31 +843,32 @@
   /* minmax(0, 1fr): a column may be narrower than its longest word, which then wraps (wide fallback fonts). */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ggds-space-4);
-  margin-top: var(--ggds-space-12);
-  padding-top: var(--ggds-space-6);
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  margin-block-start: var(--ggds-space-12);
+  padding-block-start: var(--ggds-space-6);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
-.docs-pager__link {
+.docs-pager__link,
+.docs-pager__link:visited {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--ggds-space-1);
-  min-height: var(--ggds-size-target);
-  padding: var(--ggds-space-3) var(--ggds-space-4);
-  border: 1px solid var(--ggds-color-border-subtle);
-  border-radius: var(--ggds-radius-lg);
+  min-block-size: var(--ggds-size-target);
+  padding: var(--ggds-space-3) 0;
+  color: var(--ggds-color-link);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
 }
 
-.docs-pager__link:hover {
-  border-color: var(--ggds-color-brand-600);
+.docs-pager__link:is(:hover, :focus-visible) {
   text-decoration: underline;
+  text-underline-offset: .25em;
 }
 
 .docs-pager__link--next {
   grid-column: 2;
-  text-align: right;
+  text-align: end;
 }
 
 .docs-pager__dir {
@@ -701,22 +881,33 @@
 .docs-copy {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--ggds-space-2);
-  min-height: 2.25rem;
+  max-inline-size: 100%;
+  min-block-size: var(--ggds-space-8);
   padding: var(--ggds-space-1) var(--ggds-space-3);
-  border: 1px solid #3a5068;
-  border-radius: var(--ggds-radius-sm);
+  border: 0;
+  border-radius: var(--ggds-radius-control);
   background: transparent;
-  color: #e6edf3;
+  color: var(--ggds-color-link);
   font: inherit;
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
+.docs-codeblock__bar .docs-copy {
+  margin-inline-start: auto;
+}
+
 .docs-copy:hover {
-  border-color: #e6edf3;
-  background: #1c3047;
+  background: var(--ggds-color-surface-highlight);
+}
+
+.docs-copy:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
 }
 
 .docs-copy:focus-visible {
@@ -725,41 +916,73 @@
 }
 
 .ggds-prose .docs-codeblock pre.docs-code {
-  margin-bottom: 0;
+  margin-block-end: 0;
 }
 
-/* Homepage proof */
-.docs-proof__list {
+/* The homepage entry row: three columns with a top hairline and vertical hairlines
+   between them; on phones they stack, each separated by a hairline. */
+.docs-tiles {
   display: grid;
-  gap: var(--ggds-space-3);
-  margin: var(--ggds-space-6) 0;
-  padding: 0;
+  gap: 0;
+  margin: var(--ggds-space-8) 0 0;
+  padding: var(--ggds-space-6) 0 var(--ggds-space-8);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
   list-style: none;
 }
 
+.docs-tiles > li {
+  min-width: 0;
+}
+
+.docs-tiles > li + li {
+  margin-block-start: var(--ggds-space-4);
+  padding-block-start: var(--ggds-space-4);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-tiles__link {
+  color: var(--ggds-color-link);
+  font-size: var(--ggds-font-size-lg);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.docs-tiles__link:visited {
+  color: var(--ggds-color-link);
+}
+
+.docs-tiles__link:hover {
+  color: var(--ggds-color-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.docs-tiles__link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.docs-tiles p {
+  margin: var(--ggds-space-2) 0 0;
+  color: var(--ggds-color-text-muted);
+}
+
 @media (min-width: 48rem) {
-  .docs-proof__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .docs-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block: var(--ggds-space-8);
   }
-}
 
-@media (min-width: 64rem) {
-  .docs-proof__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .docs-tiles > li + li {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    padding-inline-start: var(--ggds-space-6);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--ggds-color-border-subtle);
   }
-}
-
-.docs-proof__list li {
-  padding: var(--ggds-space-4);
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-brand-50);
-}
-
-.docs-proof__list strong {
-  display: block;
-  color: var(--ggds-color-brand-800);
-  font-size: var(--ggds-font-size-2xl);
-  line-height: var(--ggds-line-height-tight);
 }
 
 /* Search */
@@ -776,12 +999,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
 .docs-search__result {
   padding-block: var(--ggds-space-4);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
 }
 
 .docs-search__result p {
@@ -802,12 +1025,12 @@
 
 .docs-search__az {
   columns: 16rem;
-  padding-left: 1.25rem;
+  padding-inline-start: 1.25rem;
 }
 
 .docs-search__az li {
   break-inside: avoid;
-  margin-bottom: var(--ggds-space-2);
+  margin-block-end: var(--ggds-space-2);
 }
 
 /* Example sites: a way back to the documentation, above the banner and after the footer. */
@@ -860,11 +1083,11 @@
 /* On phones the bottom bar sits above the tab bar's space. */
 @media (max-width: 47.99rem) {
   .docs-exit--bottom {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
   .ggds-footer:has(~ .docs-exit--bottom) {
-    padding-bottom: 0;
+    padding-block-end: 0;
   }
 }
 
@@ -951,21 +1174,38 @@
   overflow-wrap: anywhere;
 }
 
-/* Component pages: status and accessibility badges under the title. */
-.docs-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ggds-space-2);
-  margin: 0 0 var(--ggds-space-6);
-  padding: 0;
-  list-style: none;
+/* Scheme switch: a quiet 44 x 44 icon button beside the search, showing the moon while the page is light. */
+.docs-scheme[hidden] {
+  display: none;
 }
 
-.docs-badges a {
+.docs-scheme {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  min-height: 24px;
-  text-decoration: none;
+  justify-content: center;
+  inline-size: var(--ggds-size-target);
+  block-size: var(--ggds-size-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ggds-radius-control);
+  background: transparent;
+  color: var(--ggds-color-text);
+  cursor: pointer;
+}
+
+.docs-scheme:hover {
+  background: var(--ggds-color-surface-highlight);
+}
+
+.docs-scheme svg {
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+}
+
+.docs-scheme[aria-pressed="true"] .docs-scheme__moon,
+.docs-scheme[aria-pressed="false"] .docs-scheme__sun {
+  display: none;
 }
 
 /* Facts as term and description: the stylesheet and script a component needs, what a status means. */
@@ -995,17 +1235,56 @@
   }
 }
 
-/* "Report a problem" at the end of every page. */
-.docs-feedback {
-  margin-top: var(--ggds-space-8);
-  padding-block: var(--ggds-space-4);
-  border-top: 1px solid var(--ggds-color-border-subtle);
+/* The page end: feedback links and the Top link in one row, sharing the content's left edge. */
+.docs-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ggds-space-2) var(--ggds-space-6);
+  margin-block-start: var(--ggds-space-16);
+  padding-block: var(--ggds-space-6) var(--ggds-space-12);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-end__text {
+  margin: 0;
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
 }
 
+.docs-end__text a {
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.docs-end__text a:hover {
+  text-decoration: underline;
+}
+
+.docs-end .docs-totop {
+  margin-inline-start: auto;
+}
+
+/* On pages with a side navigation the row starts at the article column, matching the grid above. */
+@media (min-width: 64rem) {
+  .docs-layout + .docs-end {
+    margin-inline-start: calc(14.5rem + var(--ggds-space-12));
+  }
+}
+
+@media (max-width: 39.99em) {
+  .docs-end {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .docs-end .docs-totop {
+    margin-inline-start: 0;
+  }
+}
+
 /* States examples: a label over each state, and focus drawn without a keyboard. docs-state-focus repeats the
-   GGDS focus style (base.css :focus-visible, and field.css for form controls); tests/unit/site.test.mjs checks
+   GGDS focus style (base.css :focus-visible, which form controls take too); tests/unit/components.test.mjs checks
    they stay the same. */
 .docs-state-label {
   margin: var(--ggds-space-6) 0 var(--ggds-space-2);
@@ -1015,7 +1294,7 @@
 }
 
 .docs-state-label:first-child {
-  margin-top: 0;
+  margin-block-start: 0;
 }
 
 .docs-state-focus {
@@ -1024,14 +1303,10 @@
   box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
 }
 
-.ggds-input.docs-state-focus {
-  border-color: var(--ggds-color-focus-halo);
-}
-
 /* Get started: the guide for each role, as links that look like tabs. */
 .docs-roles {
-  margin-bottom: var(--ggds-space-6);
-  border-bottom: 1px solid var(--ggds-color-border-strong);
+  margin-block-end: var(--ggds-space-6);
+  border-block-end: 1px solid var(--ggds-color-border-strong);
 }
 
 .docs-roles__list {
@@ -1055,11 +1330,11 @@
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
-  box-shadow: inset 0 -4px 0 var(--ggds-color-brand-700);
+  box-shadow: inset 0 -4px 0 var(--ggds-color-link);
 }
 
 .docs-roles-grid {
-  margin-bottom: var(--ggds-space-12);
+  margin-block-end: var(--ggds-space-12);
 }
 
 .docs-nowrap {
@@ -1069,7 +1344,7 @@
 /* Foundations: token samples and the icon set */
 .docs-sample {
   display: block;
-  background: var(--ggds-color-brand-700);
+  background: var(--ggds-color-action-primary-bg);
 }
 .docs-sample--space {
   block-size: var(--ggds-space-4);
@@ -1148,7 +1423,14 @@
   display: block;
   color: var(--ggds-color-link);
   font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.docs-shots__link:hover .docs-shots__name,
+.docs-shots__link:focus-visible .docs-shots__name {
   text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 /* Screenshots are <picture> elements (AVIF, WebP, JPEG): the box is the <img>'s, styled below. */
@@ -1161,7 +1443,7 @@
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: var(--ggds-space-2);
+  margin-block-end: var(--ggds-space-2);
   border: 1px solid var(--ggds-color-border-subtle);
   border-radius: var(--ggds-radius-lg);
 }
@@ -1175,7 +1457,8 @@
   font-size: var(--ggds-font-size-sm);
 }
 
-/* What you can build: the showcase (docs/showcase.mjs), big screenshots, three across on wide screens. */
+/* What you can build: one frame for every tile, phone or not — a device rising from a tinted ground,
+   cut off by the frame's bottom edge. --docs-sc (showcase-tiles.css) is the example's colour. */
 .docs-showcase {
   display: grid;
   gap: var(--ggds-space-8) var(--ggds-space-6);
@@ -1193,15 +1476,9 @@
 
 @media (min-width: 64rem) {
   .docs-showcase { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .docs-showcase--more { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .docs-showcase--single { display: block; margin: 0; }
-
-.docs-showcase__group {
-  margin: var(--ggds-space-8) 0 0;
-  font-size: var(--ggds-font-size-lg);
-}
 
 .docs-showcase__link {
   display: flex;
@@ -1211,61 +1488,34 @@
   text-decoration: none;
 }
 
-/* The example in a small browser window, its top edge in the example's colour (showcase-tiles.css). */
 .docs-showcase__frame {
-  --docs-sc: var(--ggds-color-brand-700);
+  --docs-sc: var(--ggds-color-link);
   position: relative;
   display: block;
-  margin-bottom: var(--ggds-space-2);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--ggds-color-border-subtle);
-  border-top: 3px solid var(--docs-sc);
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-surface);
-  box-shadow: var(--ggds-shadow-1);
-}
-
-.docs-showcase__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  height: 1.5rem;
-  padding: 0 var(--ggds-space-3);
+  margin-block-end: var(--ggds-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ggds-radius-surface);
   background: var(--ggds-color-surface-sunken);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
-}
-
-.docs-showcase__dots {
-  flex: none;
-  width: 2rem;
-  height: 0.5rem;
-  background:
-    radial-gradient(circle at 0.25rem 50%, #f2675f 0.22rem, transparent 0.24rem),
-    radial-gradient(circle at 1rem 50%, #f7c04a 0.22rem, transparent 0.24rem),
-    radial-gradient(circle at 1.75rem 50%, #5ac05a 0.22rem, transparent 0.24rem);
-}
-
-.docs-showcase__address {
-  overflow: hidden;
-  color: var(--ggds-color-text-muted);
-  font-size: 0.7rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  transition: border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
 }
 
 .docs-showcase__screen {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 11;
+  position: absolute;
+  inset: 8% 8% auto;
+  block-size: 100%;
   overflow: hidden;
+  border-radius: 8px 8px 0 0;
   background: var(--ggds-color-surface);
+  box-shadow: 0 0 0 1px light-dark(rgb(20 33 61 / .08), rgb(255 255 255 / .08)), 0 8px 24px rgb(20 33 61 / .10);
 }
 
-/* A full-page screenshot, showing its top; it scrolls to the bottom when the tile is pointed at or focused. */
+/* A full-page screenshot, showing its top. */
 .docs-showcase__img {
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
   object-position: 50% 0;
 }
@@ -1277,110 +1527,55 @@
   color: var(--docs-sc);
 }
 
-/* A phone-first example: a phone on the example's colour. */
-.docs-showcase__frame--phone {
-  display: grid;
-  aspect-ratio: 16 / 12.5;
-  place-items: center;
-  border-top-width: 1px;
-  background: linear-gradient(135deg, var(--docs-sc), #0f172a);
-}
-
-.docs-showcase__frame--phone .docs-showcase__bar { display: none; }
-
+/* The phone: the same ground, a phone instead of a window. */
 .docs-showcase__frame--phone .docs-showcase__screen {
-  height: 86%;
-  aspect-ratio: 9 / 18;
-  border: 6px solid #0f172a;
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 30px rgb(0 0 0 / .35);
-}
-
-/* What it is built from: slides up over the picture. */
-.docs-showcase__peek {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ggds-space-1);
-  padding: var(--ggds-space-6) var(--ggds-space-3) var(--ggds-space-3);
-  background: linear-gradient(transparent, rgb(10 22 34 / .92) 40%);
-  color: #ffffff;
-  font-size: 0.75rem;
-  opacity: 0;
-  transform: translateY(100%);
-}
-
-.docs-showcase__peek-pages {
-  width: 100%;
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.docs-showcase__chip {
-  padding: 0.1rem 0.45rem;
-  border: 1px solid rgb(255 255 255 / .55);
-  border-radius: var(--ggds-radius-pill);
+  inset: 8% auto auto 50%;
+  inline-size: 36%;
+  translate: -50% 0;
+  border: 5px solid var(--ggds-color-border-strong);
+  border-block-end: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
 }
 
 .docs-showcase__link:is(:hover, :focus-visible) .docs-showcase__frame {
   border-color: var(--docs-sc);
-  box-shadow: var(--ggds-shadow-2);
-}
-
-.docs-showcase__link:is(:hover, :focus-visible) .docs-showcase__peek {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .docs-showcase__frame { transition: transform .25s ease-out, box-shadow .25s ease-out, border-color .25s ease-out; }
-  .docs-showcase__img { transition: object-position .6s ease-out; }
-  .docs-showcase__peek { transition: opacity .25s ease-out, transform .3s ease-out; }
-  .docs-showcase__link:is(:hover, :focus-visible) .docs-showcase__frame { transform: translateY(-4px); }
-  /* The page scrolls past once, top to bottom, in 4 seconds, and stops: then moves back when the pointer leaves. */
-  .docs-showcase__link:is(:hover, :focus-visible) .docs-showcase__img {
-    object-position: 50% 100%;
-    transition: object-position 4s cubic-bezier(.45, 0, .55, 1) .2s;
-  }
+  transition: border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
 }
 
 @media (forced-colors: active) {
   .docs-showcase__frame { border: 1px solid CanvasText; }
-  .docs-showcase__peek { background: Canvas; color: CanvasText; }
-}
-
-.docs-showcase__kind {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ggds-space-1);
-  color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  .docs-showcase__screen { box-shadow: none; }
 }
 
 .docs-showcase__name {
-  color: var(--ggds-color-link);
-  font-size: var(--ggds-font-size-lg);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-base);
   font-weight: var(--ggds-font-weight-bold);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.docs-showcase__link:hover .docs-showcase__name,
+.docs-showcase__link:focus-visible .docs-showcase__name {
   text-decoration: underline;
-  text-underline-offset: .15em;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .docs-showcase__summary {
-  margin: var(--ggds-space-2) 0 0;
+  margin: var(--ggds-space-1) 0 0;
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
+  line-height: 1.5;
 }
 
 /* The showcase page: each example with what it is built from, what is behind it, its pages and its HTML. */
 .docs-scx {
   padding: var(--ggds-space-8) 0;
-  border-top: 1px solid var(--ggds-color-border-subtle);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
-.docs-scx__title { margin-top: 0; }
+.docs-scx__title { margin-block-start: 0; }
 
 .docs-scx__grid {
   display: grid;
@@ -1393,10 +1588,10 @@
 
 .docs-scx__info { min-width: 0; }
 .docs-scx__info h4 { margin: 0 0 var(--ggds-space-2); font-size: var(--ggds-font-size-base); }
-.docs-scx__info p, .docs-scx__info ul, .docs-scx__info ol { margin-top: 0; }
+.docs-scx__info p, .docs-scx__info ul, .docs-scx__info ol { margin-block-start: 0; }
 
 .docs-section-head--sub {
-  margin-top: var(--ggds-space-12);
+  margin-block-start: var(--ggds-space-12);
 }
 
 .docs-section-head--sub h3 {
@@ -1409,28 +1604,81 @@
   }
 }
 
-/* "Back to top" at the end of every page. */
-.docs-top {
-  margin-top: var(--ggds-space-12);
+/* "Top": an ordinary link at the end of the row; floating once docs.js adds the class. */
+.docs-totop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  min-block-size: var(--ggds-size-target);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-xs);
   font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.docs-totop:hover {
+  text-decoration: underline;
+}
+
+.docs-totop--float:hover {
+  background: light-dark(var(--ggds-color-surface-sunken), rgb(255 255 255 / 0.12));
+  text-decoration: none;
+}
+
+.docs-totop__icon {
+  inline-size: var(--ggds-size-icon-sm);
+  block-size: var(--ggds-size-icon-sm);
+}
+
+.docs-totop--float {
+  position: fixed;
+  inset-block-end: var(--ggds-space-6);
+  inset-inline-end: var(--ggds-space-6);
+  min-block-size: 2.5rem;
+  padding-inline: 0.875rem;
+  border: 1px solid light-dark(var(--ggds-color-border-subtle), rgb(255 255 255 / 0.16));
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-surface-raised);
+  box-shadow: 0 0 0 1px rgb(20 33 61 / 0.08), 0 8px 24px rgb(20 33 61 / 0.12);
+  opacity: 0;
+  visibility: hidden;
+  /* Fades out, then leaves the focus order; fades in at once on show. */
+  transition: opacity var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit), visibility 0s linear var(--ggds-motion-duration-fast);
+}
+
+.docs-totop--float.docs-totop--shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter), visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-totop--float {
+    transition: none;
+  }
+}
+
+@media (max-width: 39.99em) {
+  .docs-totop--float {
+    inset-block-end: calc(var(--ggds-space-6) + env(safe-area-inset-bottom));
+  }
 }
 
 
 /* HTML / JSX switch in a code bar (docs.js) */
 .docs-switch {
   display: inline-flex;
-  padding: 2px;
-  border: 1px solid #3a5068;
-  border-radius: var(--ggds-radius-sm);
+  flex-wrap: wrap;
+  gap: var(--ggds-space-1);
 }
 
 .docs-switch__button {
-  min-height: 2rem;
+  min-block-size: var(--ggds-space-8);
   padding: 0 var(--ggds-space-3);
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--ggds-radius-control);
   background: transparent;
-  color: #c8d4e0;
+  color: var(--ggds-color-link);
   font: inherit;
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
@@ -1438,13 +1686,12 @@
 }
 
 .docs-switch__button:hover {
-  color: #ffffff;
-  text-decoration: underline;
+  background: var(--ggds-color-surface-highlight);
 }
 
 .docs-switch__button[aria-pressed="true"] {
-  background: var(--ggds-color-flag-gold);
-  color: #0a1622;
+  background: var(--ggds-color-surface-selected);
+  color: var(--ggds-color-action-secondary-text);
 }
 
 .docs-switch__button:focus-visible {
@@ -1454,7 +1701,7 @@
 
 /* Without JavaScript both versions show: space them apart. */
 .docs-codeblock--switch > pre + .docs-codeblock__bar {
-  border-top: 1px solid #22364b;
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
   border-radius: 0;
 }
 
@@ -1462,67 +1709,14 @@
   display: none;
 }
 
-/* "Find your setup": each framework's logo in its own colours, on a light tile (React's on its dark one). */
-.docs-stack-logo {
-  border: 1px solid var(--ggds-color-border-subtle);
-  background: #ffffff;
-}
-
-.docs-stack-logo > svg {
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  stroke: none;
-}
-
-@media (min-width: 48rem) {
-  .docs-stack-logo > svg {
-    inline-size: 2rem;
-    block-size: 2rem;
-  }
-}
-
-.ggds-card:has(.ggds-card__link:hover) .docs-stack-logo {
-  border-color: currentColor;
-  background: #ffffff;
-}
-
-.docs-stack-logo--react,
-.ggds-card:has(.ggds-card__link:hover) .docs-stack-logo--react {
-  border-color: #20232a;
-  background: #20232a;
-}
-
 .docs-logo-credit {
-  margin-top: calc(-1 * var(--ggds-space-4));
+  margin-block-start: calc(-1 * var(--ggds-space-4));
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
 }
 
-@media (forced-colors: active) {
-  .docs-stack-logo path { fill: CanvasText; }
-}
-
-/* The agency website starter: a band with the download. */
-.docs-starter {
-  margin: var(--ggds-space-8) 0;
-  padding: var(--ggds-space-8);
-  border-radius: var(--ggds-radius-lg);
-  background:
-    linear-gradient(90deg, var(--ggds-color-flag-red) 0 33.33%, var(--ggds-color-flag-gold) 0 66.66%, var(--ggds-color-flag-green) 0) top / 100% 4px no-repeat,
-    var(--ggds-color-brand-50);
-  border: 1px solid var(--ggds-color-border-subtle);
-}
-
-.docs-starter h2 { margin-top: 0; }
-
-.docs-starter__kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  margin: 0 0 var(--ggds-space-2);
-  color: var(--ggds-color-brand-800);
-  font-weight: var(--ggds-font-weight-bold);
-}
+/* The framework and website-starter sections: the homepage's flat rhythm, no boxes. */
+.docs-starter h2 { margin-block-start: 0; }
 
 .docs-starter__small {
   margin: 0;
@@ -1530,13 +1724,58 @@
   font-size: var(--ggds-font-size-sm);
 }
 
-/* The days left to the framework's first return (docs/framework.mjs): a woven edge, gold, red and green. */
-.docs-framework__due {
-  display: inline-block;
-  margin: 0 0 var(--ggds-space-4);
-  padding: var(--ggds-space-2) var(--ggds-space-4);
-  border-left: 6px solid;
-  border-image: linear-gradient(var(--ggds-color-flag-red) 0 33%, var(--ggds-color-flag-gold) 33% 66%, var(--ggds-color-flag-green) 66%) 1;
-  background: var(--ggds-color-surface);
+/* The countdown to the framework's first progress return: a large number, then a muted line. */
+.docs-countdown {
+  margin: var(--ggds-space-6) 0;
 }
-.docs-framework__due strong { font-size: var(--ggds-font-size-xl); }
+
+.docs-countdown__number {
+  font-size: var(--ggds-font-size-3xl);
+  font-weight: var(--ggds-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-countdown__note {
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-base);
+}
+
+/* The framework's four points: a 2 by 2 grid with hairlines between cells, one column on a phone. */
+.docs-framework-grid {
+  display: grid;
+  margin: var(--ggds-space-6) 0 var(--ggds-space-8);
+  padding: 0;
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+  list-style: none;
+}
+
+.docs-framework-grid > li {
+  min-width: 0;
+  padding-block: var(--ggds-space-4);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-framework-grid__title {
+  display: block;
+  margin-block-end: var(--ggds-space-1);
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-framework-grid__text {
+  margin: 0;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+}
+
+@media (min-width: 48rem) {
+  .docs-framework-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--ggds-space-8);
+  }
+
+  .docs-framework-grid > li:nth-child(even) {
+    padding-inline-start: var(--ggds-space-8);
+    border-inline-start: 1px solid var(--ggds-color-border-subtle);
+  }
+}

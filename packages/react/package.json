@@ -38,7 +38,8 @@
   "types": "./dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@ggds/icons": "workspace:^"
+    "@ggds/icons": "workspace:^",
+    "@ggds/js": "workspace:^"
   },
   "peerDependencies": {
     "@ggds/css": "workspace:^",

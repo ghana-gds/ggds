@@ -1,18 +1,26 @@
 {
   "css": "dialog",
-  "javascript": "Needed to open it: @ggds/js turns the link into a button that opens the dialog, and closes it with data-ggds-dialog-close. Without it, the link goes to a confirmation page.",
+  "javascript": "Needed to open it: @ggds/js turns the link into a modal opener, animates close and supports Escape and data-ggds-dialog-close. Without it, the link goes to a confirmation page.",
   "classes": [
     [
       ".ggds-dialog",
-      "On a <dialog>: a box over the page, opened as a modal."
+      "On a <dialog>: a raised, radius-surface modal with elevation 3 and a maximum inline size of 560 pixels."
     ],
     [
       ".ggds-dialog--warning",
-      "For an action that cannot be undone: an orange line at the top."
+      "Deprecated: accepted for compatibility, with no accent bar. Use a danger button for a destructive action."
+    ],
+    [
+      ".ggds-dialog--closing",
+      "Added while the 300 ms close transition runs, before close()."
+    ],
+    [
+      ".ggds-dialog__close",
+      "The icon-only close button, with an accessible name and a 44-pixel target."
     ],
     [
       ".ggds-dialog__title",
-      "The heading, named by the dialog's aria-labelledby."
+      "The H2 heading, named by the dialog's aria-labelledby."
     ],
     [
       ".ggds-dialog__body",
@@ -20,18 +28,23 @@
     ],
     [
       ".ggds-dialog__actions",
-      "The buttons, the safe one first."
+      "The buttons, with the safe choice first."
     ]
   ],
   "states": [
     [
       "[open]",
-      "The dialog is showing, over a darkened page."
+      "The dialog is showing over the scrim, with the 300 ms entrance."
+    ],
+    [
+      ".ggds-dialog--closing",
+      "Opacity and the 8-pixel translation close over 300 ms, or instantly with reduced motion."
     ]
   ],
-  "astro": "---\nimport Dialog from '@ggds/astro/Dialog.astro';\n---\n<a class=\"ggds-button ggds-button--warning\" href=\"/drafts/delete/\" data-ggds-dialog=\"delete-draft\">Delete draft</a>\n<Dialog id=\"delete-draft\" title=\"Delete this draft?\" warning action=\"/drafts/delete/\">\n  <p>Your answers will be deleted. You cannot get them back.</p>\n  <button slot=\"actions\" class=\"ggds-button ggds-button--warning\" type=\"submit\">Delete draft</button>\n</Dialog>  {/* Cancel comes first */}",
+  "astro": "---\nimport Dialog from '@ggds/astro/Dialog.astro';\n---\n<a class=\"ggds-button ggds-button--warning\" href=\"/drafts/delete/\" data-ggds-dialog=\"delete-draft\">Delete draft</a>\n<Dialog id=\"delete-draft\" title=\"Delete this draft?\" warning action=\"/drafts/delete/\">\n  <p>Your answers will be deleted. You cannot get them back.</p>\n  <button slot=\"actions\" class=\"ggds-button ggds-button--warning\" type=\"submit\">Delete draft</button>\n</Dialog>  {/* Cancel and Close come first */}",
   "django": "{% load ggds %}\n{% ggds_dialog id=\"delete-draft\" title=\"Delete this draft?\" body=\"Your answers will be deleted.\" action=\"/drafts/delete/\" confirm=\"Delete draft\" warning=True %}",
   "tests": [
-    "dialog: the link opens it, Escape and Cancel close it, and focus goes back to the link"
+    "dialog: the link opens it, Escape, Close and Cancel close it, and focus goes back to the link",
+    "dialog: close waits for the tray transition and reduced motion closes immediately"
   ]
 }

@@ -1,0 +1,6 @@
+{% if items %}<nav class="ggds-tab-links"{% if label %} aria-label="{{ label }}"{% endif %}>
+  <ul class="ggds-tab-links__list">
+    {% for item in items %}<li><a class="ggds-tab-links__link" href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>{% endif %}

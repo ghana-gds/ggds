@@ -79,7 +79,7 @@ if (root) {
     const body = document.createElement('p');
     if (c.ok) {
       title.textContent = `${hex} can be your institution's colour`;
-      body.textContent = `Its deep shade for the hero and footer is ${c.deep}. Copy or download the theme below.`;
+      body.textContent = `Its deep shade, for the institution header, is ${c.deep}. Copy or download the theme below.`;
       status.append(title, body);
     } else {
       const ratio = c.checks.find((k) => k.id === 'name-on-white').ratio;

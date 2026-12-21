@@ -4,15 +4,27 @@
   "classes": [
     [
       ".ggds-hero",
-      "The top of a homepage, in the institution's colour."
+      "The top of a homepage. White: one headline, at most one lead line, the search and action links."
+    ],
+    [
+      ".ggds-hero--home",
+      "The home hero: a display-size title."
     ],
     [
       ".ggds-hero--hub",
-      "A ministry hub: one narrower, centred column for a search across all its agencies."
+      "Deprecated: the same layout as the default hero."
     ],
     [
-      ".ggds-hero--art",
-      "Leaves room for a drawing beside the text on wide screens."
+      ".ggds-hero--heading",
+      "The page-heading variant: lane F's page heading, placed in the hero."
+    ],
+    [
+      ".ggds-hero--photo",
+      "With a photo: the image and its scrim fill the hero, and the text sits in a dark island."
+    ],
+    [
+      ".ggds-hero--urgent",
+      "An urgent band: status-danger subtle, never red text on white."
     ],
     [
       ".ggds-hero__inner",
@@ -20,78 +32,156 @@
     ],
     [
       ".ggds-hero__body",
-      "The text, search and tasks."
+      "The headline, lead, search, action and list. A dark island on a photo."
     ],
     [
       ".ggds-hero__purpose",
-      "The gold line saying what the institution does."
+      "Deprecated: renders nothing."
     ],
     [
       ".ggds-hero__title",
-      "The heading: a question about the visitor's need."
+      "The heading: H1 size, display size on the home hero."
     ],
     [
       ".ggds-hero__lede",
-      "A short sentence under the heading."
+      "At most one short sentence under the heading."
+    ],
+    [
+      ".ggds-hero__text",
+      "The paragraph under the title on an urgent hero."
+    ],
+    [
+      ".ggds-search",
+      "The search form (lane J styles it). The hero only gives it room: at most 640px wide."
     ],
     [
       ".ggds-hero__search",
-      "The search form."
+      "Deprecated: the same room as .ggds-search."
     ],
     [
       ".ggds-hero__input",
-      "The search box."
+      "Deprecated: the old search box hook."
     ],
     [
       ".ggds-hero__button",
-      "The search button."
+      "Deprecated: the old search button hook."
     ],
     [
       ".ggds-hero__button-icon",
-      "The search button's icon."
+      "Deprecated: the old search button's icon hook."
     ],
     [
       ".ggds-hero__button-label",
-      "The search button's word, hidden on narrow screens but kept for screen readers."
+      "Deprecated: the old search button's word hook."
     ],
     [
-      ".ggds-hero__tasks-label",
-      "\"Common tasks:\" before the task links."
+      ".ggds-hero__start",
+      "Service start: the main action, a large button with an arrow."
+    ],
+    [
+      ".ggds-hero__links",
+      "The action links under the search: 17/600 in the link colour, an arrow after each."
+    ],
+    [
+      ".ggds-hero__link",
+      "One action link: no underline at rest, underlined on hover."
     ],
     [
       ".ggds-hero__tasks",
-      "The task links: one row that scrolls sideways on phones."
+      "Deprecated: an alias of .ggds-hero__links."
     ],
     [
       ".ggds-hero__task",
-      "A task link."
+      "Deprecated: an alias of .ggds-hero__link."
+    ],
+    [
+      ".ggds-hero__tasks-label",
+      "Deprecated: the label above the old task chips."
     ],
     [
       ".ggds-hero__task-tag",
-      "On a hub, the agency that handles the task."
+      "Deprecated: the agency tag on a ministry hub task."
+    ],
+    [
+      ".ggds-hero__seal",
+      "The home hero's seal: decorative, at the inline end, shown at 64rem and wider."
+    ],
+    [
+      ".ggds-hero__before",
+      "\"Before you start\": what the visitor needs first."
+    ],
+    [
+      ".ggds-hero__before-title",
+      "The \"Before you start\" heading."
+    ],
+    [
+      ".ggds-hero__before-list",
+      "The \"Before you start\" links."
+    ],
+    [
+      ".ggds-hero__pill",
+      "A pill above the title, such as \"Closes soon\" or \"Service paused\"."
+    ],
+    [
+      ".ggds-hero__deadline",
+      "The call to action beside the closing date."
+    ],
+    [
+      ".ggds-hero__date",
+      "The closing date block."
+    ],
+    [
+      ".ggds-hero__date-label",
+      "Above the date, such as \"Closing date\"."
+    ],
+    [
+      ".ggds-hero__date-value",
+      "The closing date itself."
+    ],
+    [
+      ".ggds-hero__date-note",
+      "Under the date, such as \"101 days left\"."
+    ],
+    [
+      ".ggds-hero__photo",
+      "The photo filling a photo hero."
+    ],
+    [
+      ".ggds-hero__scrim",
+      "The scrim over the photo, so the text stays readable."
+    ],
+    [
+      ".ggds-hero__credit",
+      "The photo's credit: 13 on the image."
+    ],
+    [
+      ".ggds-hero--art",
+      "Deprecated: leaves room for a drawing beside the text on wide screens."
     ],
     [
       ".ggds-hero__art",
-      "Holds the drawing (aria-hidden). Hidden on phones."
+      "Deprecated: holds the drawing (aria-hidden). Hidden on phones."
     ],
     [
       ".ggds-hero-art",
-      "The shared animated drawing. It moves only when the visitor has not asked for less motion."
+      "Deprecated: the shared animated drawing."
     ],
     [
       ".ggds-hero-art__*",
-      "Parts of the shared drawing (plane, side, surface, shadow, orbit, node, edge, links, pulse). Not for other use."
+      "Deprecated: parts of the shared drawing. Not for other use."
     ]
   ],
   "states": [
     [
       "prefers-reduced-motion: reduce",
-      "The drawing stays still."
+      "The deprecated drawing stays still."
     ]
   ],
-  "astro": "<Hero purpose=\"We regulate communications in Ghana.\" title=\"What do you need help with?\"\n  search={{ action: '/search/', label: 'Search this website' }}\n  tasks={[{ label: 'Make a complaint', href: '/complaints/' }]} />",
-  "django": "{% ggds_hero title=\"What do you need help with?\" purpose=\"We regulate communications in Ghana.\" search_action=\"/search/\" tasks=tasks %}",
+  "astro": "<Hero home seal=\"/assets/ghana-seal.svg\" title=\"What do you need help with?\"\n  lede=\"Find a service, make a complaint or look up a regulation.\"\n  search={{ action: '/search/', label: 'Search this website' }}\n  links={[{ label: 'Renew a passport', href: '/passports/renew/' }]} />",
+  "django": "{% ggds_hero title=\"What do you need help with?\" home=True seal=\"/assets/ghana-seal.svg\" search_action=\"/search/\" links=links %}",
   "tests": [
-    "no horizontal scrolling at 320px"
+    "no horizontal scrolling at 320px",
+    "the seal is hidden from screen readers and hidden under 64rem",
+    "every hero works at 320px with a wide font"
   ]
 }

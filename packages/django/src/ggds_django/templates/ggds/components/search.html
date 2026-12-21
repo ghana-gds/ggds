@@ -1,0 +1,8 @@
+{% load ggds %}<form class="ggds-search{% if size == "hero" %} ggds-search--hero{% endif %}" role="search" action="{{ action|default:"/search" }}" method="get"
+  data-ggds-suggestions="{% ggds_text "search.suggestions" %}" data-ggds-suggestions-label="{% ggds_text "search.suggestionsLabel" %}"
+  data-ggds-recent-label="{% ggds_text "search.recentLabel" %}" data-ggds-clear-recent="{% ggds_text "search.clearRecent" %}">
+  <label class="ggds-visually-hidden" for="{{ id }}">{% if label %}{{ label }}{% else %}{% ggds_text "search.label" %}{% endif %}</label>
+  <span class="ggds-search__icon" aria-hidden="true"></span>
+  <input class="ggds-search__input" id="{{ id }}" name="{{ name|default:"q" }}" type="search" autocomplete="off" placeholder="{% if placeholder %}{{ placeholder }}{% else %}{% ggds_text "search.placeholder" %}{% endif %}"{% if value %} value="{{ value }}"{% endif %}>
+  <button class="ggds-button ggds-search__button" type="submit">{% ggds_text "search.button" %}</button>
+</form>

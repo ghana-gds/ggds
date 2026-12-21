@@ -1,5 +1,56 @@
-/* Breadcrumbs, pagination, tab links, back link, side navigation, contents list and language switcher: navigation
-   built from plain links. */
+/* Back link, breadcrumbs, pagination, tab links, side nav, contents and language switcher. Directional icons are masks, so they flip in RTL. */
+
+.ggds-back-link,
+.ggds-back-link:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  min-height: var(--ggds-size-target);
+  margin-bottom: var(--ggds-space-4);
+  color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+  font-size: var(--ggds-font-size-base);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.ggds-back-link:hover,
+.ggds-back-link:focus-visible {
+  color: var(--ggds-color-action-quiet-hover-text, var(--ggds-color-link-hover));
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.ggds-back-link::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask: var(--ggds-icon-arrow-left) 0/contain;
+  forced-color-adjust: none;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
+.ggds-back-link:hover::before {
+  transform: translateX(-0.125rem);
+}
+
+:dir(rtl) .ggds-back-link:hover::before {
+  transform: scaleX(-1) translateX(-0.125rem);
+}
+
+/* Smaller, for header chrome. */
+.ggds-back-link--small,
+.ggds-back-link--small:visited {
+  gap: var(--ggds-space-1);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.ggds-back-link--small::before {
+  width: 1rem;
+  height: 1rem;
+}
 
 /* Breadcrumbs */
 .ggds-breadcrumbs {
@@ -10,6 +61,7 @@
 .ggds-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -17,27 +69,77 @@
 
 .ggds-breadcrumbs__item {
   display: inline-flex;
-  align-items: center;
 }
 
 .ggds-breadcrumbs__item + .ggds-breadcrumbs__item::before {
   content: "";
-  width: 0.4em;
-  height: 0.4em;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
   margin-inline: var(--ggds-space-2);
-  border-top: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-  transform: rotate(45deg);
+  background-color: var(--ggds-color-text-muted);
+  mask: var(--ggds-icon-chevron-right) 0/contain;
+  forced-color-adjust: none;
 }
 
-.ggds-breadcrumbs__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
+/* Every directional mask flips in right-to-left text. The side-nav bar and the phone breadcrumb have their
+   own rules below (a shadow, and a rule inside the phone media query). */
+:dir(rtl) .ggds-back-link::before,
+:dir(rtl) .ggds-breadcrumbs__item + .ggds-breadcrumbs__item::before,
+:dir(rtl) .ggds-pagination__link--prev::before,
+:dir(rtl) .ggds-pagination__link--next::after {
+  transform: scaleX(-1);
+}
+
+.ggds-breadcrumbs__link,
+.ggds-breadcrumbs__link:visited {
+  color: var(--ggds-color-link);
+  font-weight: var(--ggds-font-weight-regular);
+}
+
+.ggds-breadcrumbs__link:hover,
+.ggds-breadcrumbs__link:focus-visible {
+  color: var(--ggds-color-link-hover);
+  text-decoration-line: underline;
+}
+
+/* Current page: text, not a link. */
+.ggds-breadcrumbs__item[aria-current="page"] {
+  color: var(--ggds-color-text);
+}
+
+/* Phones: only the parent shows, as a back link. */
+@media (max-width: 47.99rem) {
+  .ggds-breadcrumbs__item {
+    display: none;
+  }
+
+  .ggds-breadcrumbs__item:nth-last-child(2) {
+    display: inline-flex;
+  }
+
+  .ggds-breadcrumbs__item:nth-last-child(2)::before {
+    margin-inline: 0 var(--ggds-space-1);
+    background-color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+    mask: var(--ggds-icon-arrow-left) 0/contain;
+  }
+
+  :dir(rtl) .ggds-breadcrumbs__item:nth-last-child(2)::before {
+    transform: scaleX(-1);
+  }
+
+  .ggds-breadcrumbs__item:nth-last-child(2) .ggds-breadcrumbs__link,
+  .ggds-breadcrumbs__item:nth-last-child(2) .ggds-breadcrumbs__link:visited {
+    color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+    font-size: var(--ggds-font-size-base);
+    font-weight: var(--ggds-font-weight-bold);
+    text-decoration: none;
+  }
 }
 
 /* Pagination */
 .ggds-pagination {
+  container: ggds-pagination / inline-size;
   margin-block: var(--ggds-space-8);
 }
 
@@ -51,37 +153,86 @@
   list-style: none;
 }
 
-.ggds-pagination__link {
+.ggds-pagination__link,
+.ggds-pagination__link:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ggds-space-2);
+  min-width: var(--ggds-size-target);
+  min-height: var(--ggds-size-target);
+  padding-inline: var(--ggds-space-3);
+  border-radius: var(--ggds-radius-sm);
+  color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
+  text-decoration: none;
+}
+
+.ggds-pagination__link:hover {
+  background: var(--ggds-color-action-quiet-hover-bg, var(--ggds-color-brand-50));
+  color: var(--ggds-color-action-quiet-hover-text, var(--ggds-color-link-hover));
+}
+
+.ggds-pagination__link--prev::before,
+.ggds-pagination__link--next::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  forced-color-adjust: none;
+}
+
+.ggds-pagination__link--prev::before {
+  mask: var(--ggds-icon-arrow-left) 0/contain;
+}
+
+.ggds-pagination__link--next::after {
+  mask: var(--ggds-icon-arrow-right) 0/contain;
+}
+
+/* Current page. */
+.ggds-pagination__link[aria-current="page"],
+.ggds-pagination__link[aria-current="page"]:visited {
+  background: var(--ggds-color-action-secondary-bg, var(--ggds-color-brand-100));
+  color: var(--ggds-color-action-secondary-text, var(--ggds-color-brand-900));
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.ggds-pagination__ellipsis {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: var(--ggds-size-target);
   min-height: var(--ggds-size-target);
-  padding-inline: var(--ggds-space-3);
-  border-radius: var(--ggds-radius-sm);
-  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
 }
 
-.ggds-pagination__link:hover {
-  background: var(--ggds-color-brand-50);
+/* "Page 2 of 9": only where the numbers hide (below). */
+.ggds-pagination__summary {
+  font-size: var(--ggds-font-size-sm);
+  color: var(--ggds-color-text-muted);
 }
 
-.ggds-pagination__link[aria-current="page"],
-.ggds-pagination__link[aria-current="page"]:visited {
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
-  text-decoration: none;
-}
+/* Under 400 px of its own width (not the screen's), the numbers give way to "Page 2 of 9". */
+@container ggds-pagination (max-width: 24.99rem) {
+  .ggds-pagination__link:not(.ggds-pagination__link--prev):not(.ggds-pagination__link--next),
+  .ggds-pagination__ellipsis {
+    display: none;
+  }
 
-.ggds-pagination__ellipsis {
-  padding-inline: var(--ggds-space-2);
+  .ggds-pagination__summary {
+    display: block;
+  }
 }
 
 /* Tab links: section navigation that looks like tabs. Each "tab" is a link to its own URL, so it works without
    JavaScript, can be bookmarked, and is announced as a link, not as an ARIA tab. */
 .ggds-tab-links {
   margin-bottom: var(--ggds-space-6);
-  border-bottom: 1px solid var(--ggds-color-border-strong);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
 }
 
 .ggds-tab-links__list {
@@ -99,41 +250,42 @@
   align-items: center;
   min-height: var(--ggds-size-target);
   padding-inline: var(--ggds-space-4);
-  color: var(--ggds-color-link);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
   white-space: nowrap;
+  text-decoration: none;
 }
 
-.ggds-tab-links__link[aria-current="page"] {
+.ggds-tab-links__link:hover,
+.ggds-tab-links__link:focus-visible {
+  color: var(--ggds-color-text);
+  text-decoration-line: underline;
+}
+
+.ggds-tab-links__link[aria-current="page"],
+.ggds-tab-links__link[aria-current="page"]:visited {
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
-  box-shadow: inset 0 -4px 0 var(--ggds-color-brand-700);
+  box-shadow: inset 0 -2px 0 var(--ggds-color-action-primary-bg, var(--ggds-color-brand-700));
 }
 
-/* Back link: to the previous page of a task, above the content. Only where the browser's back button might not
-   do the same, such as after a form submits. */
-.ggds-back-link,
-.ggds-back-link:visited {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  min-height: var(--ggds-size-target);
-  margin-bottom: var(--ggds-space-4);
-  color: var(--ggds-color-text);
-}
+/* On phones the row scrolls sideways, fading at the inline end. */
+@media (max-width: 47.99rem) {
+  .ggds-tab-links__list {
+    mask-image: linear-gradient(90deg, black 88%, transparent);
+  }
 
-.ggds-back-link::before {
-  content: "";
-  width: 0.45em;
-  height: 0.45em;
-  border-bottom: 2px solid currentColor;
-  border-left: 2px solid currentColor;
-  transform: rotate(45deg);
+  :dir(rtl) .ggds-tab-links__list {
+    mask-image: linear-gradient(270deg, black 88%, transparent);
+  }
 }
 
 /* Side navigation: the pages of one section, beside its content (in ggds-with-aside) or above it on phones. */
 .ggds-side-nav {
   margin-bottom: var(--ggds-space-6);
+  font-size: var(--ggds-font-size-sm);
 }
 
 .ggds-side-nav__list {
@@ -151,18 +303,27 @@
   display: flex;
   align-items: center;
   min-height: var(--ggds-size-target);
-  padding: var(--ggds-space-2) var(--ggds-space-3);
-  border-inline-start: 4px solid transparent;
-  color: var(--ggds-color-link);
+  padding: 9px var(--ggds-space-3);
+  color: var(--ggds-color-text);
+  font-weight: var(--ggds-font-weight-regular);
+  text-decoration: none;
+}
+
+.ggds-side-nav__link:hover {
+  background: var(--ggds-color-surface-highlight, var(--ggds-color-brand-50));
+  color: var(--ggds-color-text);
 }
 
 .ggds-side-nav__link[aria-current="page"],
 .ggds-side-nav__link[aria-current="page"]:visited {
-  border-inline-start-color: var(--ggds-color-brand-700);
-  background: var(--ggds-color-brand-50);
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
+  box-shadow: inset 2px 0 0 var(--ggds-color-action-primary-bg, var(--ggds-color-brand-700));
+}
+
+:dir(rtl) .ggds-side-nav__link[aria-current="page"] {
+  box-shadow: inset -2px 0 0 var(--ggds-color-action-primary-bg, var(--ggds-color-brand-700));
 }
 
 /* Contents list: "On this page", linking to the page's own headings. */
@@ -177,32 +338,63 @@
 
 .ggds-contents__list {
   margin: 0;
-  padding: 0;
+  padding-top: var(--ggds-space-2);
+  border-top: 1px solid var(--ggds-color-border-subtle);
   list-style: none;
-}
-
-.ggds-contents__list > li {
-  position: relative;
-  padding-inline-start: var(--ggds-space-6);
-}
-
-.ggds-contents__list > li::before {
-  content: "—" / ""; /* drawn, not read aloud */
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--ggds-color-text-muted);
 }
 
 .ggds-contents__link {
   display: inline-block;
-  padding-block: var(--ggds-space-1);
+  min-height: var(--ggds-size-target);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
 }
 
-/* Language switcher: the same page in another language, each named in its own language. */
+.ggds-contents__link:hover,
+.ggds-contents__link:focus-visible {
+  color: var(--ggds-color-link-hover);
+  text-decoration-line: underline;
+}
+
+.ggds-contents__link[aria-current="location"] {
+  color: var(--ggds-color-text);
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+/* Language switcher: the same page in another language, each named in its own language. Without JavaScript the
+   button stays hidden and the list of links shows. With it, the button opens the list. */
 .ggds-language-switcher {
+  position: relative;
   font-size: var(--ggds-font-size-sm);
 }
 
+.ggds-language-switcher__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  min-height: var(--ggds-size-target);
+  padding-inline: var(--ggds-space-2);
+  border: 0;
+  border-radius: var(--ggds-radius-sm);
+  background: transparent;
+  color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+  font-weight: var(--ggds-font-weight-bold);
+  cursor: pointer;
+}
+
+.ggds-language-switcher__button:hover {
+  background: var(--ggds-color-action-quiet-hover-bg, var(--ggds-color-brand-50));
+  color: var(--ggds-color-action-quiet-hover-text, var(--ggds-color-link-hover));
+}
+
+.ggds-language-switcher__icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Without JavaScript the button stays hidden and this row of links shows. */
 .ggds-language-switcher__list {
   display: flex;
   flex-wrap: wrap;
@@ -213,17 +405,65 @@
   list-style: none;
 }
 
+/* With JavaScript the button shows, and the list is a menu under it. */
+.ggds-language-switcher__button:not([hidden]) + .ggds-language-switcher__list {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + var(--ggds-space-1));
+  z-index: var(--ggds-layer-raised);
+  flex-direction: column;
+  padding: var(--ggds-space-1);
+  border-radius: var(--ggds-radius-lg);
+  background: var(--ggds-color-surface-raised, var(--ggds-color-surface));
+  box-shadow: var(--ggds-elevation-2);
+}
+
 .ggds-language-switcher__link,
 .ggds-language-switcher__link:visited {
   display: inline-flex;
   align-items: center;
   min-height: var(--ggds-size-target);
-  padding-inline: var(--ggds-space-2);
-  color: var(--ggds-color-link);
+  padding-inline: var(--ggds-space-3);
+  border-radius: var(--ggds-radius-md);
+  color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+  font-weight: var(--ggds-font-weight-regular);
+  text-decoration: none;
 }
 
-.ggds-language-switcher__link[aria-current="true"] {
+.ggds-language-switcher__button:not([hidden]) + .ggds-language-switcher__list .ggds-language-switcher__link,
+.ggds-language-switcher__button:not([hidden]) + .ggds-language-switcher__list .ggds-language-switcher__link:visited {
+  display: flex;
+  color: var(--ggds-color-text);
+}
+
+.ggds-language-switcher__link:hover {
+  background: var(--ggds-color-surface-highlight, var(--ggds-color-brand-50));
+}
+
+.ggds-language-switcher__link[aria-current="true"],
+.ggds-language-switcher__link[aria-current="true"]:visited {
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  .ggds-language-switcher__button:not([hidden]) + .ggds-language-switcher__list {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-back-link::before {
+    transition: none;
+  }
+
+  .ggds-back-link:hover::before,
+  :dir(rtl) .ggds-back-link:hover::before {
+    transform: none;
+  }
+
+  :dir(rtl) .ggds-back-link::before {
+    transform: scaleX(-1);
+  }
 }

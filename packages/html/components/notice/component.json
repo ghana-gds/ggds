@@ -19,6 +19,10 @@
       "Something is wrong or risky."
     ],
     [
+      ".ggds-notice--neutral",
+      "A note that is neither good nor bad news."
+    ],
+    [
       ".ggds-notice--urgent",
       "A site-wide notice under the header, such as an emergency."
     ],

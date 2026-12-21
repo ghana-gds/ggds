@@ -21,6 +21,10 @@
     [
       ".ggds-tag--danger",
       "A bad outcome, such as \"Revoked\" or \"Rejected\"."
+    ],
+    [
+      ".ggds-tag--neutral",
+      "The default: a state that is neither good nor bad, such as \"Closed\" or \"Draft\"."
     ]
   ],
   "states": [],

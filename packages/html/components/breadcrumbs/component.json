@@ -12,7 +12,7 @@
     ],
     [
       ".ggds-breadcrumbs__item",
-      "One step, with an arrow drawn before every step after the first."
+      "One step, with a chevron between steps."
     ],
     [
       ".ggds-breadcrumbs__link",
@@ -23,9 +23,13 @@
     [
       "aria-current=\"page\" on the last item",
       "The current page: plain text, not a link."
+    ],
+    [
+      "a narrow screen",
+      "Only the parent shows, as a back link."
     ]
   ],
-  "astro": null,
+  "astro": "<Breadcrumbs items={[{ label: 'Home', href: '/' }]} current=\"Apply for a licence\" />",
   "django": "{% ggds_breadcrumbs crumbs %}",
   "tests": []
 }

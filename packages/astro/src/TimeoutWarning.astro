@@ -27,6 +27,6 @@ const [before, after] = s['timeoutWarning.message'].split('{time}');
   </div>
   <div class="ggds-dialog__actions">
     <button class="ggds-button" type="button" data-ggds-timeout-continue>{s['timeoutWarning.continue']}</button>
-    <a href={signOutHref ?? signOut}>{s['timeoutWarning.signOut']}</a>
+    <a class="ggds-button ggds-button--quiet" href={signOutHref ?? signOut}>{s['timeoutWarning.signOut']}</a>
   </div>
 </dialog>

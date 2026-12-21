@@ -1,43 +1,66 @@
 /*
- * Footer in the institution's deep colour: a woven band in the flag colours, the
- * institution (logo, name, purpose, contact details), its main sections with their most-used pages, and a bottom
- * bar with the links NITA's Systems and Applications Standard expects on every public website (6.4.18:
- * disclaimer, privacy, copyright) plus accessibility. White text on the deep shade is at 7:1 or more.
+ * Footer: who runs the website and the links every website must have. Navy
+ * (color.footer.*, the same navy in both schemes, so every port gets the seal
+ * with no new markup); a light service footer for service pages. Section and
+ * bottom links are footer.link at rest with no underline, footer.text with a
+ * 1 px underline on hover and focus-visible. Content is flat, separated by
+ * 1 px footer.rule hairlines; the seal is the only decoration.
  */
 .ggds-footer {
-  margin-top: var(--ggds-space-16);
-  background: var(--ggds-color-institution-deep);
-  color: var(--ggds-color-text-inverse);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-block-start: var(--ggds-space-16);
+  padding-block: var(--ggds-space-12) var(--ggds-space-8);
+  background: var(--ggds-color-footer-bg);
+  color: var(--ggds-color-footer-text);
 }
 
-/* The flag colours as a woven band (a kente band). Decoration only, never text. */
+/* The coat of arms as a watermark: the same file as the header's, greyed and faded into the navy, whole and never
+   redrawn. Decorative, so it adds no markup and every port gets it. Hidden on phones and in forced colours. */
 .ggds-footer::before {
   content: "";
-  display: block;
-  height: 8px;
-  background: repeating-linear-gradient(90deg,
-    var(--ggds-color-flag-gold) 0 14px,
-    var(--ggds-color-flag-green) 14px 20px,
-    var(--ggds-color-flag-gold) 20px 34px,
-    var(--ggds-color-flag-red) 34px 40px,
-    var(--ggds-color-flag-black) 40px 44px);
+  position: absolute;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 1.5rem;
+  inline-size: 26rem;
+  aspect-ratio: 6 / 5;
+  background: url("marks/ghana-arms-mark.svg") center / contain no-repeat;
+  filter: grayscale(1);
+  opacity: 0.1;
+  pointer-events: none;
 }
 
+/* The seal comes first in the footer, so content after it, positioned too, paints over it. */
+.ggds-footer > * {
+  position: relative;
+}
+
+@media (max-width: 47.99rem) {
+  .ggds-footer::before {
+    display: none;
+  }
+}
+
+/* Any footer link the rules below do not name: footer.link at rest with no
+   underline, footer.text with a 1 px underline on hover and focus-visible. */
 .ggds-footer a,
 .ggds-footer a:visited {
-  color: var(--ggds-color-text-inverse);
+  color: var(--ggds-color-footer-link);
   text-decoration: none;
 }
 
-.ggds-footer a:hover {
-  color: var(--ggds-color-text-inverse);
+.ggds-footer a:hover,
+.ggds-footer a:focus-visible {
+  color: var(--ggds-color-footer-text);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 .ggds-footer__main {
   display: grid;
-  gap: var(--ggds-space-8) var(--ggds-space-12);
-  padding-block: var(--ggds-space-12);
+  gap: var(--ggds-space-8);
 }
 
 .ggds-footer__identity {
@@ -45,9 +68,14 @@
   align-items: center;
   gap: var(--ggds-space-3);
   margin: 0;
-  font-size: var(--ggds-font-size-lg);
+  font-size: var(--ggds-font-size-base);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-tight);
+}
+
+/* No monogram circle in the footer: the seal and the arms say whose it is. */
+.ggds-footer .ggds-header__monogram {
+  display: none;
 }
 
 .ggds-footer__logo {
@@ -62,40 +90,69 @@
 .ggds-footer__purpose {
   max-width: 24rem;
   margin: var(--ggds-space-2) 0 0;
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
+  color: var(--ggds-color-footer-link);
+  font-size: var(--ggds-font-size-sm);
 }
 
 .ggds-footer__contact {
   display: grid;
   gap: var(--ggds-space-1);
   margin-top: var(--ggds-space-4);
+  color: var(--ggds-color-footer-link);
+  font-size: var(--ggds-font-size-sm);
   font-style: normal;
 }
 
 .ggds-footer__more {
   margin: var(--ggds-space-4) 0 0;
+  color: var(--ggds-color-footer-text);
   font-weight: var(--ggds-font-weight-bold);
 }
 
-/* Sections: two columns on phones, three from 48rem. */
+/* Sections: one or two columns on phones, four fixed columns from 64em. */
 .ggds-footer__sections {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ggds-space-8) var(--ggds-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--ggds-space-8);
   align-content: start;
 }
 
+@media (min-width: 64rem) {
+  .ggds-footer__sections {
+    grid-template-columns: repeat(4, 13rem);
+  }
+}
+
 .ggds-footer__section {
+  display: grid;
+  gap: var(--ggds-space-3);
+  align-content: start;
   min-width: 0;
 }
 
 .ggds-footer__heading {
-  margin: 0 0 var(--ggds-space-2);
-  font-size: var(--ggds-font-size-base);
+  margin: 0;
+  color: var(--ggds-color-footer-text);
+  font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
 }
 
-/* The official social media accounts: a section whose heading is not a link, so it keeps the text colour. */
+/* A heading that is a link looks the same, and underlines only on hover. */
+a.ggds-footer__heading,
+a.ggds-footer__heading:visited {
+  color: var(--ggds-color-footer-text);
+  text-decoration: none;
+}
+
+a.ggds-footer__heading:hover,
+a.ggds-footer__heading:focus-visible {
+  color: var(--ggds-color-footer-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* The official social media accounts: a section whose heading is not a link. */
 .ggds-footer__social .ggds-footer__heading {
   color: inherit;
 }
@@ -112,48 +169,137 @@
 .ggds-footer__list a:visited {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ggds-size-target);
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 88%, transparent);
-  line-height: var(--ggds-line-height-tight);
-}
-
-.ggds-footer__list a:hover {
-  color: var(--ggds-color-text-inverse);
-}
-
-/* Bottom bar: copyright and the required links. */
-.ggds-footer__bottom {
-  border-top: 1px solid color-mix(in srgb, var(--ggds-color-text-inverse) 15%, transparent);
+  min-block-size: 1.5rem;
+  color: var(--ggds-color-footer-link);
   font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
+  line-height: var(--ggds-line-height-tight);
+  text-decoration: none;
+}
+
+.ggds-footer__list a:hover,
+.ggds-footer__list a:focus-visible {
+  color: var(--ggds-color-footer-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Bottom row: the arms, the maintainer line and the required links, 13 px. */
+.ggds-footer__bottom {
+  margin-block-start: 2.5rem;
+  border-block-start: 1px solid var(--ggds-color-footer-rule);
+  padding-block-start: 1.25rem;
+  color: var(--ggds-color-footer-link);
+  font-size: var(--ggds-font-size-xs);
 }
 
 .ggds-footer__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--ggds-space-6);
+  gap: var(--ggds-space-3) var(--ggds-space-6);
+  /* Block only: the bar is also .ggds-container, whose inline margin and padding line it up with the columns. */
   margin-block: 0;
-  padding-block: var(--ggds-space-3);
+  padding-block: 0;
   list-style: none;
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
+}
+
+/* The arms open the row, so every port shows them with no new markup. */
+.ggds-footer__bar::before {
+  content: "";
+  flex: none;
+  inline-size: 1.875rem;
+  aspect-ratio: 6 / 5;
+  background: var(--ggds-footer-arms, url("marks/ghana-arms-mark.svg")) center / contain no-repeat;
 }
 
 .ggds-footer__bar > li {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ggds-size-target);
+  min-block-size: var(--ggds-size-target);
 }
 
-@media (min-width: 48rem) {
-  .ggds-footer__sections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* Text items follow the arms; the first item holding a link sits at the
+   right end, after the last text item. */
+.ggds-footer__bar > li:not(:has(a)) + li:has(a) {
+  margin-inline-start: auto;
 }
 
-@media (min-width: 64rem) {
-  .ggds-footer__main {
-    grid-template-columns: 1.05fr 2.2fr;
-  }
+.ggds-footer__bar a,
+.ggds-footer__bar a:visited {
+  color: var(--ggds-color-footer-link);
+  text-decoration: none;
+}
+
+.ggds-footer__bar a:hover,
+.ggds-footer__bar a:focus-visible {
+  color: var(--ggds-color-footer-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * Service footer: one light row of links and the institution's name, for
+ * service pages that need a lighter touch than the full footer. No seal.
+ */
+.ggds-footer--service {
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-text);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-footer--service::before {
+  content: none;
+}
+
+.ggds-footer__service {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ggds-space-6);
+  margin: 0;
+  padding-block: var(--ggds-space-6);
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+/* The arms open the service row too, at the service size. */
+.ggds-footer__service::before {
+  content: "";
+  flex: none;
+  inline-size: 1.5rem;
+  aspect-ratio: 6 / 5;
+  background: var(--ggds-footer-arms, url("marks/ghana-arms-mark.svg")) center / contain no-repeat;
+}
+
+.ggds-footer__service a,
+.ggds-footer__service a:visited {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ggds-size-target);
+  color: var(--ggds-color-link);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.ggds-footer__service a:hover,
+.ggds-footer__service a:focus-visible {
+  color: var(--ggds-color-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.ggds-footer__service-name {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ggds-size-target);
+  margin-inline-start: auto;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-xs);
 }
 
 /* Room for the phone tab bar, when the page has one. */
@@ -161,5 +307,19 @@
   .ggds-tab-bar ~ .ggds-footer,
   .ggds-footer:has(~ .ggds-tab-bar) {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (forced-colors: active) {
+  .ggds-footer {
+    border-block-start: 2px solid CanvasText;
+  }
+
+  .ggds-footer::before {
+    display: none;
+  }
+
+  .ggds-footer::before {
+    display: none;
   }
 }

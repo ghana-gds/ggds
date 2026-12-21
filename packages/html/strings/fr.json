@@ -18,7 +18,8 @@
   "banner.pinHeading": "Nous ne vous demanderons jamais votre code PIN",
   "banner.pin": "Les agents du gouvernement ne vous demanderont jamais votre code PIN, votre mot de passe ou votre code de mobile money, ni par téléphone, ni par SMS, ni sur un site.",
 
-  "header.country": "République du Ghana",
+  "header.close": "Fermer",
+  "header.signOut": "Se déconnecter",
   "header.home": " – accueil",
   "header.navLabel": "Menu principal",
   "header.search": "Rechercher",
@@ -26,7 +27,33 @@
 
   "hero.searchLabel": "Rechercher sur ce site",
   "hero.search": "Rechercher",
+  "hero.beforeYouStart": "Avant de commencer",
+  "hero.closingDate": "Date limite",
   "hero.tasks": "Démarches courantes :",
+
+  "search.label": "Rechercher",
+  "search.button": "Rechercher",
+  "search.placeholder": "Rechercher des services publics",
+  "search.suggestions": "{count} suggestions",
+  "search.suggestionsLabel": "Suggestions",
+  "search.recentLabel": "Recherches récentes",
+  "search.clearRecent": "Effacer",
+
+  "steps.showAll": "Afficher toutes les étapes",
+  "steps.hideAll": "Masquer toutes les étapes",
+
+  "fileUpload.dropZone": "Glissez des fichiers ici ou",
+  "fileUpload.choose": "choisissez des fichiers",
+  "fileUpload.wrongType": "{name} n’est pas un fichier que nous pouvons utiliser. Choisissez {accept}.",
+  "fileUpload.tooLarge": "{name} est trop volumineux. La taille maximale est {max}.",
+  "fileUpload.progress": "Progression de l’envoi de {name}",
+  "fileUpload.remove": "Retirer",
+  "fileUpload.removeFile": "Retirer {name}",
+  "fileUpload.chosen": "Fichiers choisis : {names}",
+  "fileUpload.removed": "{name} retiré",
+
+  "dialog.close": "Fermer",
+  "toast.close": "Fermer",
 
   "breadcrumbs.label": "Fil d’Ariane",
 
@@ -35,6 +62,7 @@
   "pagination.next": "Suivante",
   "pagination.hiddenPage": " page",
   "pagination.page": "Page {number}",
+  "pagination.summary": "Page {page} sur {total}",
 
   "footer.enquiries": "Renseignements : {phone}",
   "footer.contactMore": "Toutes les coordonnées et tous les bureaux",
@@ -51,6 +79,7 @@
   "notice.success": "Réussite :",
   "notice.warning": "Attention :",
   "notice.danger": "Important :",
+  "notice.neutral": "Remarque :",
   "notice.emergency": "Urgence",
 
   "summaryList.notGiven": "Non renseigné",
@@ -87,7 +116,7 @@
   "cookieBanner.analytics": "Nous aimerions aussi utiliser des cookies de mesure d’audience pour comprendre comment vous utilisez le site, afin de l’améliorer.",
   "cookieBanner.accept": "Accepter les cookies de mesure d’audience",
   "cookieBanner.reject": "Refuser les cookies de mesure d’audience",
-  "cookieBanner.view": "Voir les cookies",
+  "cookieBanner.view": "Paramètres des cookies",
   "cookieBanner.accepted": "Vous avez accepté les cookies de mesure d’audience.",
   "cookieBanner.rejected": "Vous avez refusé les cookies de mesure d’audience.",
   "cookieBanner.change": "Vous pouvez {change} à tout moment.",

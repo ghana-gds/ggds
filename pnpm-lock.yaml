@@ -220,6 +220,9 @@ importers:
       '@ggds/icons':
         specifier: workspace:^
         version: link:../icons
+      '@ggds/js':
+        specifier: workspace:^
+        version: link:../js
     devDependencies:
       '@ggds/css':
         specifier: workspace:^

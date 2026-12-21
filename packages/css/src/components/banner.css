@@ -1,69 +1,166 @@
-/* Government website identification banner. Works without JavaScript (<details>). Never sticky. */
+/*
+ * Government website identification banner. Works without JavaScript (<details>). Never sticky.
+ * One thin row: 24 px coat-of-arms mark (marks/ghana-arms-mark.svg, 6:5), official text, and
+ * "How to tell" toggle (13/600 link colour, 16 px chevron-down mask turning up when open,
+ * 44 px target with -4 px block margin).
+ */
 .ggds-banner {
   background: var(--ggds-color-surface-sunken);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
-  font-size: 0.8125rem;
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-xs);
+  line-height: 1.4;
+}
+
+.ggds-banner__details {
+  display: block;
 }
 
 .ggds-banner__summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ggds-space-1) 0.6rem;
-  min-height: var(--ggds-size-target);
-  padding-block: var(--ggds-space-1);
+  gap: var(--ggds-space-1) var(--ggds-space-2);
+  min-block-size: 2.25rem;
+  padding-block: 0;
   cursor: pointer;
   list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .ggds-banner__summary {
+    column-gap: 0.625rem;
+  }
 }
 
 .ggds-banner__summary::-webkit-details-marker {
   display: none;
 }
 
-.ggds-banner__flag {
+.ggds-banner__mark,
+.ggds-banner__flag /* deprecated: use .ggds-banner__mark */ {
+  display: inline-block;
   flex: none;
-  width: 1.25rem;
-  height: 0.875rem;
+  inline-size: 1.5rem;
+  block-size: 1.25rem;
+  background: var(--ggds-banner-arms, url("marks/ghana-arms-mark.svg")) center / contain no-repeat;
 }
 
-.ggds-banner__flag-red { fill: var(--ggds-color-flag-red); }
-.ggds-banner__flag-gold { fill: var(--ggds-color-flag-gold); }
-.ggds-banner__flag-green { fill: var(--ggds-color-flag-green); }
-.ggds-banner__flag-star { fill: var(--ggds-color-flag-black); }
+/* deprecated: flag stripes are no longer shown in the official banner */
+.ggds-banner__flag-red,
+.ggds-banner__flag-gold,
+.ggds-banner__flag-green,
+.ggds-banner__flag-star {
+  display: none;
+}
 
 .ggds-banner__text {
-  min-width: 0;
+  min-inline-size: 0;
+}
+
+/* On a narrow phone the line wraps beside the arms, rather than dropping below them. */
+@media (max-width: 47.99rem) {
+  .ggds-banner__text {
+    flex: 1 1 12rem;
+  }
+}
+
+/*
+ * The short label ("Official government website", the banner's own aria-label) comes just before the sentence
+ * and shows only on a phone, where the sentence does not fit on one row beside the arms and "How to tell". The
+ * sentence is then visually hidden, never removed, so screen readers still read it. A banner without the short
+ * label (an unofficial copy, or 0.6 markup) is unchanged.
+ */
+.ggds-banner__short {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .ggds-banner__summary:has(.ggds-banner__short) {
+    flex-wrap: nowrap;
+  }
+
+  .ggds-banner__short {
+    display: block;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .ggds-banner__short + .ggds-banner__text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .ggds-banner__toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--ggds-space-1);
+  min-block-size: var(--ggds-size-target);
+  margin-block: calc(-1 * var(--ggds-space-1));
+  padding-inline: var(--ggds-space-2);
+  border: 0;
+  border-radius: var(--ggds-radius-control);
+  background: transparent;
   color: var(--ggds-color-link);
+  font-family: inherit;
+  font-size: var(--ggds-font-size-xs);
   font-weight: var(--ggds-font-weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  line-height: 1;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter),
+    color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
+.ggds-banner__summary:hover .ggds-banner__toggle,
+.ggds-banner__toggle:hover {
+  background: var(--ggds-color-action-quiet-hover-bg);
+  color: var(--ggds-color-action-quiet-hover-text);
+}
+
+.ggds-banner__details[open] .ggds-banner__toggle,
+.ggds-banner__summary[aria-expanded="true"] .ggds-banner__toggle,
+.ggds-banner__toggle[aria-expanded="true"] {
+  background: var(--ggds-color-action-quiet-hover-bg);
 }
 
 .ggds-banner__toggle::after {
   content: "";
-  width: 0.5em;
-  height: 0.5em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-25%) rotate(45deg);
-  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-standard);
+  display: inline-block;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background-color: currentColor;
+  --ggds-mask: var(--ggds-icon-chevron-down);
+  -webkit-mask: var(--ggds-mask) center / contain no-repeat;
+  mask: var(--ggds-mask) center / contain no-repeat;
+  forced-color-adjust: none;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
 }
 
-.ggds-banner__details[open] .ggds-banner__toggle::after {
-  transform: translateY(25%) rotate(-135deg);
+.ggds-banner__details[open] .ggds-banner__toggle::after,
+.ggds-banner__summary[aria-expanded="true"] .ggds-banner__toggle::after,
+.ggds-banner__toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+  transition: transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
 }
 
 .ggds-banner__content {
   display: grid;
-  gap: var(--ggds-space-4);
-  padding-block: var(--ggds-space-2) var(--ggds-space-6);
+  gap: var(--ggds-space-4) var(--ggds-space-8);
+  padding-block: var(--ggds-space-3) var(--ggds-space-6);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
 }
 
 @media (min-width: 48rem) {
@@ -72,20 +169,35 @@
   }
 }
 
-.ggds-banner__heading {
-  margin: 0 0 var(--ggds-space-1);
+.ggds-banner__item p {
+  margin: 0;
+}
+
+.ggds-banner__item p + p {
+  margin-block-start: var(--ggds-space-1);
+}
+
+.ggds-banner__item strong {
+  color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
 }
 
-.ggds-banner__item p:last-child {
-  margin-bottom: 0;
+.ggds-banner__heading {
+  margin: 0 0 var(--ggds-space-1);
+  color: var(--ggds-color-text);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-heading);
 }
 
-.ggds-banner__summary:hover .ggds-banner__toggle {
-  color: var(--ggds-color-link-hover);
-}
-
-/* A copy served anywhere but the official address (staging, preview, a mirror). */
+/* A copy served anywhere other than the official address (staging, preview, mirror): flat status tint, no flag colours. */
 .ggds-banner--unofficial {
   background: var(--ggds-color-status-warning-subtle);
+  color: var(--ggds-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-banner__toggle,
+  .ggds-banner__toggle::after {
+    transition: none;
+  }
 }

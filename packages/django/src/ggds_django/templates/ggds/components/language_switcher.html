@@ -1,5 +1,6 @@
 {% if languages|length > 1 %}<nav class="ggds-language-switcher" aria-label="{{ label }}">
-  <ul class="ggds-language-switcher__list">
+  <button class="ggds-language-switcher__button" type="button" aria-expanded="false" aria-controls="{{ list_id }}" hidden>{{ globe_svg }}<span>{{ current_own }}</span>{{ chevron_svg }}</button>
+  <ul class="ggds-language-switcher__list" id="{{ list_id }}">
     {% for l in languages %}<li><a class="ggds-language-switcher__link" href="{{ l.href }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.own }}</a></li>
     {% endfor %}
   </ul>

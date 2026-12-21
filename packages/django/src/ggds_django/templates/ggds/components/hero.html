@@ -1,24 +1,72 @@
-{% load ggds %}<section class="ggds-hero{% if hub %} ggds-hero--hub{% endif %}{% if art %} ggds-hero--art{% endif %}" aria-labelledby="hero-title">
-  <div class="ggds-hero__inner">
-    <div class="ggds-hero__body">
-      {% if purpose %}<p class="ggds-hero__purpose">{{ purpose }}</p>{% endif %}
-      <h1 class="ggds-hero__title" id="hero-title">{{ title }}</h1>
-      {% if lede %}<p class="ggds-hero__lede">{{ lede }}</p>{% endif %}
-      {% if search_action %}
-      <form class="ggds-hero__search" action="{{ search_action }}" method="get" role="search">
-        <label class="ggds-visually-hidden" for="hero-q">{{ search_label }}</label>
-        <input class="ggds-hero__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"{% if search_placeholder %} placeholder="{{ search_placeholder }}"{% endif %}>
-        <button class="ggds-hero__button" type="submit">{{ search_icon }}<span class="ggds-hero__button-label">{% ggds_text "hero.search" %}</span></button>
-      </form>
-      {% endif %}
-      {% if tasks %}
-      <p class="ggds-hero__tasks-label" id="hero-tasks">{{ tasks_label }}</p>
-      <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-        {% for t in tasks %}<li><a class="ggds-hero__task" href="{{ t.href }}">{{ t.label }}{% if t.tag %} <span class="ggds-hero__task-tag">{{ t.tag }}</span>{% endif %}</a></li>
-        {% endfor %}
-      </ul>
-      {% endif %}
+{% load ggds %}{% if page_heading %}
+<section class="ggds-hero ggds-hero--heading{% if home %} ggds-hero--home{% endif %}{% if hub %} ggds-hero--hub{% endif %}" aria-labelledby="hero-title">
+  <div class="ggds-page-heading{% if page_heading.danger %} ggds-page-heading--danger{% endif %}">
+    <div class="ggds-container">{% if page_heading.eyebrow %}
+      <p class="ggds-page-heading__eyebrow">{{ page_heading.eyebrow }}</p>{% endif %}
+      <h1 class="ggds-page-heading__title" id="hero-title">{{ page_heading.title }}</h1>{% if page_heading.lede %}
+      <p class="ggds-page-heading__lede">{{ page_heading.lede }}</p>{% endif %}
     </div>
-    {% if art %}<div class="ggds-hero__art"{% if art_decorative %} aria-hidden="true"{% endif %}>{{ art }}</div>{% endif %}
   </div>
 </section>
+{% else %}
+<section class="ggds-hero{% if home %} ggds-hero--home{% endif %}{% if hub %} ggds-hero--hub{% endif %}{% if photo %} ggds-hero--photo{% endif %}{% if urgent %} ggds-hero--urgent{% endif %}{% if art %} ggds-hero--art{% endif %}" aria-labelledby="hero-title">
+  {% if photo %}
+  <img class="ggds-hero__photo" src="{{ photo.src }}" alt="{{ photo.alt|default:'' }}">
+  <div class="ggds-hero__scrim" aria-hidden="true"></div>
+  {% endif %}
+  {% if seal and not photo %}<img class="ggds-hero__seal" src="{{ seal }}" alt="" width="480" height="400">{% endif %}
+  <div class="ggds-hero__inner">
+    {% if deadline %}<div class="ggds-hero__deadline">{% endif %}
+      <div class="ggds-hero__body"{% if photo %} data-ggds-scheme="dark"{% endif %}>
+        {% if pill %}<p class="ggds-hero__pill">{{ pill }}</p>{% endif %}
+        <h1 class="ggds-hero__title" id="hero-title">{{ title }}</h1>
+        {% if lede %}<p class="{% if urgent %}ggds-hero__text{% else %}ggds-hero__lede{% endif %}">{{ lede }}</p>{% endif %}
+        {% if search_action %}
+        <form class="ggds-search" action="{{ search_action }}" method="get" role="search">
+          <label class="ggds-visually-hidden" for="hero-q">{{ search_label }}</label>
+          {% ggds_icon "search" "ggds-search__icon" %}
+          <input class="ggds-search__input" id="hero-q" name="{{ search_name|default:'q' }}" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"{% if search_placeholder %} placeholder="{{ search_placeholder }}"{% endif %}>
+          <button class="ggds-button ggds-search__button" type="submit">{% ggds_text "hero.search" %}</button>
+        </form>
+        {% endif %}
+        {% if start %}
+        <p class="ggds-hero__start">
+          <a class="ggds-button ggds-button--large" href="{{ start.href }}">{{ start.label }} {% ggds_icon "arrow-right" %}</a>
+        </p>
+        {% endif %}
+        {% if links %}
+        <ul class="ggds-hero__links">
+          {% for l in links %}<li><a class="ggds-hero__link" href="{{ l.href }}">{{ l.label }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if tasks %}
+        <p class="ggds-hero__tasks-label" id="hero-tasks">{{ tasks_label }}</p>
+        <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
+          {% for t in tasks %}<li><a class="ggds-hero__task" href="{{ t.href }}">{{ t.label }}{% if t.tag %} <span class="ggds-hero__task-tag">{{ t.tag }}</span>{% endif %}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if before_you_start %}
+        <div class="ggds-hero__before">
+          <h2 class="ggds-hero__before-title">{{ before_you_start_label }}</h2>
+          <ul class="ggds-hero__before-list">
+            {% for l in before_you_start %}<li><a href="{{ l.href }}">{{ l.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+      {% if deadline %}
+      <p class="ggds-hero__date">
+        <span class="ggds-hero__date-label">{% if deadline.date_label %}{{ deadline.date_label }}{% else %}{% ggds_text "hero.closingDate" %}{% endif %}</span>
+        <span class="ggds-hero__date-value">{{ deadline.date }}</span>
+        {% if deadline.note %}<span class="ggds-hero__date-note">{{ deadline.note }}</span>{% endif %}
+      </p>
+      {% endif %}
+    {% if deadline %}</div>{% endif %}
+    {% if art %}<div class="ggds-hero__art"{% if art_decorative %} aria-hidden="true"{% endif %}>{{ art }}</div>{% endif %}
+  </div>
+  {% if photo.credit %}<span class="ggds-hero__credit">{{ photo.credit }}</span>{% endif %}
+</section>
+{% endif %}

@@ -26,7 +26,8 @@ const patterns = count('patterns');
 const icons = Object.keys(ICONS).length;
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 const cssGz = gzipSync(readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'))).length;
-const jsGz = gzipSync(Buffer.concat(readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(root, 'packages', 'js', 'dist', f))))).length;
+// What a form page downloads: auto.js loads only the modules a page's components need, each file sent gzipped.
+const jsGz = ['auto', 'menu', 'error-summary'].reduce((n, f) => n + gzipSync(readFileSync(join(root, 'packages', 'js', 'dist', `${f}.js`))).length, 0);
 
 const FONT = `font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"`;
 const RED = '#ce1126';
@@ -147,7 +148,7 @@ const STATS = [
   ['sliders', String(THEMES.length), 'institution themes'],
   ['shield-check', 'WCAG 2.2', 'AA, on every change'],
   ['energy', kb(cssGz), 'of CSS, gzipped'],
-  ['code', kb(jsGz), 'of optional JavaScript'],
+  ['code', kb(jsGz), 'of JavaScript on a form page'],
 ];
 const cardW = 172;
 const gap = 12;
