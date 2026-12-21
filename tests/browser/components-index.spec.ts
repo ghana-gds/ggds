@@ -28,8 +28,8 @@ const openFilters = async (page: Page) => {
   if (isPhone(page)) await page.getByRole('button', { name: /^Show filters/ }).click();
 };
 
-test('the counts are GGDS’s own: 47 components, four groups, three statuses, four that need JavaScript', () => {
-  expect(COMPONENTS).toHaveLength(47);
+test('the counts are GGDS’s own: 48 components, four groups, three statuses, four that need JavaScript', () => {
+  expect(COMPONENTS).toHaveLength(48);
   expect(new Set(COMPONENTS.map((c) => c.group)).size).toBe(4);
   expect(count((c) => !c.noJs)).toBe(4);
 });

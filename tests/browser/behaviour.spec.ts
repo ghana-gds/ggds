@@ -800,6 +800,157 @@ test.describe('the documentation\'s phone menu', () => {
   });
 });
 
+test.describe('search suggestions', () => {
+  const wireSuggestions = (page: Page) => page.evaluate(async () => {
+    const { initSearch } = await import('/assets/js/index.js');
+    const form = document.querySelector('.ggds-search') as HTMLFormElement;
+    const action = form.getAttribute('action') ?? '/search';
+    initSearch(form, {
+      suggest: (query: string) => fetch(`${action}?q=${encodeURIComponent(query)}`, { headers: { accept: 'application/json' } })
+        .then((response) => response.json() as Promise<{ text: string }[]>),
+    });
+  });
+  const stubSuggestions = (page: Page) => page.route((url) => url.searchParams.has('q'), async (route) => {
+    if (route.request().resourceType() !== 'fetch') { await route.continue(); return; }
+    const q = new URL(route.request().url()).searchParams.get('q') ?? '';
+    const texts = [`${q} renewal`, `${q} fees`, `${q} office locations`];
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(texts.map((text) => ({ text }))) });
+  });
+
+  test('Arrow keys move the active option and Enter chooses it', async ({ page }) => {
+    await stubSuggestions(page);
+    await page.goto('/examples/search/1-hero.html');
+    await wireSuggestions(page);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    const options = page.getByRole('listbox').getByRole('option');
+    await expect(options).toHaveCount(3);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await input.press('ArrowDown');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await expect(input).toHaveAttribute('aria-activedescendant', /option-0$/);
+    await input.press('ArrowDown');
+    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await input.press('ArrowUp');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/[?&]q=passp.renewal/);
+  });
+
+  test('Escape closes and then clears; Tab closes', async ({ page }) => {
+    await stubSuggestions(page);
+    await page.goto('/examples/search/1-hero.html');
+    await wireSuggestions(page);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3);
+    await input.press('Escape');
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).toHaveValue('passp');
+    await input.press('Escape');
+    await expect(input).toHaveValue('');
+    await input.fill('passp');
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3);
+    await input.press('Tab');
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Search' })).toBeFocused();
+  });
+
+  test('stale suggestion responses never replace a newer result set', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await page.evaluate(async () => {
+      const { initSearch } = await import('/assets/js/index.js');
+      const pending = new Map<string, (value: { text: string }[]) => void>();
+      (window as unknown as Record<string, (q: string, items: { text: string }[]) => void>).__resolveSearch =
+        (q, items) => pending.get(q)?.(items);
+      initSearch(document.querySelector('.ggds-search') as HTMLFormElement, {
+        suggest: (query: string) => new Promise<{ text: string }[]>((resolve) => { pending.set(query, resolve); }),
+      });
+    });
+    const resolve = (q: string, items: { text: string }[]) =>
+      page.evaluate(([query, value]) => (window as unknown as Record<string, (q: string, items: { text: string }[]) => void>).__resolveSearch(query, value), [q, items] as const);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    await page.clock.runFor(200);
+    await input.fill('passport');
+    await page.clock.runFor(200);
+    await resolve('passport', [{ text: 'passport renewal' }]);
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['passport renewal']);
+    await resolve('passp', [{ text: 'passp fees' }]);
+    await page.clock.runFor(200);
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['passport renewal']);
+  });
+
+  test('recent searches are capped at five and blocked storage does not break search', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    // Recent searches are opt-in. Starting search again after each Back is harmless (it starts once per form) and
+    // covers a browser that reloads the page instead of restoring it.
+    const wireRecent = () => page.evaluate(async () => {
+      const { initSearch } = await import('/assets/js/index.js');
+      initSearch(document.querySelector('.ggds-search') as HTMLFormElement, { suggest: () => Promise.resolve([]), recent: true });
+    });
+    const input = page.getByLabel('Search services');
+    const terms = ['passport renewal', 'ghana card replacement', 'driving licence test', 'birth certificate', 'tax return', 'business permit'];
+    for (const term of terms) {
+      await wireRecent();
+      await input.fill(term);
+      await input.press('Enter');
+      await expect(page).toHaveURL(/[?&]q=/);
+      await page.goBack();
+      await expect(page).toHaveURL(/1-hero/);
+    }
+    await wireRecent();
+    await input.focus();
+    const recent = page.getByRole('listbox').getByRole('option');
+    await expect(recent).toHaveCount(5);
+    await expect(recent.first()).toContainText('business permit');
+    await expect(recent.nth(4)).toContainText('ghana card replacement');
+    // Blocked storage: suggestions and search keep working with nowhere to remember.
+    await page.addInitScript(() => {
+      const block = () => { throw new Error('storage blocked'); };
+      window.localStorage.setItem = block;
+      window.localStorage.getItem = block;
+      window.localStorage.removeItem = block;
+    });
+    await page.reload();
+    await wireRecent();
+    await page.getByLabel('Search services').fill('visa fees');
+    await page.getByLabel('Search services').press('Enter');
+    await expect(page).toHaveURL(/[?&]q=visa.fees/);
+  });
+
+  test('no horizontal scrolling at 320px, with the button kept', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/examples/search/4-phone.html');
+    await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('the icon stays at the inline start and button at the inline end in RTL', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+    const icon = (await page.locator('.ggds-search__icon').boundingBox())!;
+    const button = (await page.locator('.ggds-search__button').boundingBox())!;
+    expect(icon.x).toBeGreaterThan(button.x + button.width - 1);
+  });
+});
+
+test.describe('search without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('plain GET search works without JavaScript', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await expect(page.locator('form.ggds-search')).toHaveAttribute('method', /get/i);
+    await expect(page.getByLabel('Search services')).toHaveAttribute('name', 'q');
+    await page.getByLabel('Search services').fill('passport');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/[?&]q=passport/);
+  });
+});
+
 test.describe('dialog close behaviour', () => {
   test('dialog: the link opens it, Escape, Close and Cancel close it, and focus goes back to the link', async ({ page }) => {
     await page.goto('/examples/dialog/1-confirm.html');

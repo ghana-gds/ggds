@@ -180,10 +180,11 @@ function ggds_hero(): string {
     <div class="ggds-hero__body">
       ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
       <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
-      <form class="ggds-hero__search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
+      <form class="ggds-search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
         <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
-        <input class="ggds-hero__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
-        <button class="ggds-hero__button" type="submit">' . ggds_icon( 'search', 'ggds-hero__button-icon' ) . '<span class="ggds-hero__button-label">Search</span></button>
+        ' . ggds_icon( 'search', 'ggds-search__icon' ) . '
+        <input class="ggds-search__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
+        <button class="ggds-button ggds-search__button" type="submit">Search</button>
       </form>' . $list . '
     </div>
   </div>

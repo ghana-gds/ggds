@@ -1,0 +1,51 @@
+<!-- title: In a results page; layout: bare; height: 1100 -->
+<main class="ggds-main ggds-container" id="main">
+  <h1>Search government services</h1>
+  <form class="ggds-search ggds-search--hero" id="results-form" role="search" action="/search" method="get">
+    <label class="ggds-visually-hidden" for="results-search">Search government services</label>
+    <span class="ggds-search__icon" aria-hidden="true"></span>
+    <input class="ggds-search__input" id="results-search" name="q" type="search" autocomplete="off" value="passport">
+    <button class="ggds-button ggds-search__button" type="submit">Search</button>
+  </form>
+  <div class="ggds-with-aside">
+    <div>
+      <h2>12 results for ‘passport’</h2>
+      <article>
+        <h3><a href="/services/renew-passport">Renew a passport</a></h3>
+        <p>Renew an adult or child passport online. It takes about 10 working days.</p>
+        <p class="ggds-caption ggds-text-muted">Service · Passport Office</p>
+      </article>
+      <article>
+        <h3><a href="/services/passport-fees">Passport fees</a></h3>
+        <p>What you pay for a first passport, a renewal or a replacement.</p>
+        <p class="ggds-caption ggds-text-muted">Service · Passport Office</p>
+      </article>
+      <article>
+        <h3><a href="/services/first-passport">Apply for a first passport</a></h3>
+        <p>Who can apply, the documents you need and how to book an appointment.</p>
+        <p class="ggds-caption ggds-text-muted">Service · Passport Office</p>
+      </article>
+      <nav class="ggds-pagination" aria-label="Search results pages">
+        <ul class="ggds-pagination__list">
+          <li><a class="ggds-pagination__link" href="?q=passport&amp;page=1" aria-current="page" aria-label="Page 1">1</a></li>
+          <li><a class="ggds-pagination__link" href="?q=passport&amp;page=2" aria-label="Page 2">2</a></li>
+          <li><a class="ggds-pagination__link" href="?q=passport&amp;page=3" aria-label="Page 3">3</a></li>
+          <li><a class="ggds-pagination__link" href="?q=passport&amp;page=2" rel="next">Next<span class="ggds-visually-hidden"> page</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <aside aria-labelledby="filter-heading">
+      <h2 id="filter-heading">Filter</h2>
+      <fieldset class="ggds-fieldset">
+        <legend class="ggds-fieldset__legend">Type</legend>
+        <div class="ggds-choices">
+          <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" form="results-form" id="filter-services" name="type" type="checkbox" value="services" checked></span><label class="ggds-choice__label" for="filter-services">Services</label></div>
+          <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" form="results-form" id="filter-guidance" name="type" type="checkbox" value="guidance"></span><label class="ggds-choice__label" for="filter-guidance">Guidance</label></div>
+          <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" form="results-form" id="filter-news" name="type" type="checkbox" value="news"></span><label class="ggds-choice__label" for="filter-news">News</label></div>
+        </div>
+      </fieldset>
+      <!-- The filters belong to the search form through the form attribute, so they work without JavaScript. -->
+      <button class="ggds-button ggds-button--secondary" form="results-form" type="submit">Apply filters</button>
+    </aside>
+  </div>
+</main>

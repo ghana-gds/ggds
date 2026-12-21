@@ -67,6 +67,14 @@
 - The timeout warning ticks every second in tabular numbers but only milestone sentences reach the live region, and Sign out is now a quiet button. <!-- components: timeout-warning, dialog -->
 - Feedback sits in a sunken panel with popover corners: a 15 px question with small secondary Yes and No buttons. The answers still post a form, so it works without JavaScript. <!-- components: feedback -->
 
+### Search
+
+- New: `ggds-search`, a website search that is a plain GET form first, so it works without JavaScript and every search keeps an address people can bookmark or share. Call `initSearch(form, { suggest })` from `@ggds/js` to add suggestions (in React, pass `onSuggest`): your function takes what was typed and resolves to `{ text, href? }`. Requests wait 150 ms after typing, and a slow reply never replaces a newer one. <!-- components: search -->
+- New: recent searches, off unless you pass `recent: true`. They are kept on the device, newest first, five at most, and search still works when storage is blocked. Leave them off where people search for health, money, legal or other personal matters: on a shared computer the next person would see them. <!-- components: search -->
+- Suggestions follow the ARIA 1.2 combobox pattern: Arrow Down and Up move through the options, Enter chooses, Escape closes the panel and then clears the field, and Tab closes the panel. A polite live region announces the count once per result set, and the typed part of each suggestion is bold, not colour alone. <!-- components: search -->
+- Panel text comes from `data-ggds-suggestions` (with `{count}`), `data-ggds-suggestions-label`, `data-ggds-recent-label` and `data-ggds-clear-recent`, which React, Astro and Django set from the strings system. A suggestion with an http or https `href` opens that page; other links are ignored, and one without an `href` fills the field and submits the search. <!-- components: search -->
+- `ggds-search--hero` caps the form at 640 px for a homepage. On phones the form keeps its Search button at full width, and the icon and the button stay at the inline start and end in right-to-left languages. <!-- components: search -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

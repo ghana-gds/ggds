@@ -105,9 +105,9 @@ test('the page heading, key figures, progress, timeline, meter and steps match t
   assert.deepEqual(shape(noDrawing('<h2>x</h2>' + html(h(g.Steps, { urgent: true, steps: icons.map((title) => ({ icon: 'arrow-up', title, text: 'x' })) })))), shape(noDrawing(steps)), `Steps (${n})`);
 });
 
-test('Header, ErrorSummary, CharacterCount, PasswordInput, Dialog and TimeoutWarning are client components; the rest work in Next.js server components', built, () => {
+test('Header, ErrorSummary, CharacterCount, PasswordInput, Dialog, TimeoutWarning, Search and Toast are client components; the rest work in Next.js server components', built, () => {
   const d = join(root, 'packages', 'react', 'dist');
-  for (const f of ['Header.js', 'ErrorSummary.js', 'CharacterCount.js', 'PasswordInput.js', 'Dialog.js', 'TimeoutWarning.js']) assert.match(readFileSync(join(d, f), 'utf8'), /^'use client';/, f);
+  for (const f of ['Header.js', 'ErrorSummary.js', 'CharacterCount.js', 'PasswordInput.js', 'Dialog.js', 'TimeoutWarning.js', 'Search.js', 'Toast.js']) assert.match(readFileSync(join(d, f), 'utf8'), /^'use client';/, f);
   for (const f of ['Banner.js', 'Hero.js', 'Footer.js', 'TabBar.js', 'fields.js', 'content.js', 'data.js', 'Icon.js', 'SkipLink.js', 'navigation.js', 'util.js']) {
     const js = readFileSync(join(d, f), 'utf8');
     assert.doesNotMatch(js, /use client|useState|useEffect/, `${f} must stay a server component`);

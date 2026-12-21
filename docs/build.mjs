@@ -286,7 +286,7 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
   // The menu (docs/chrome.mjs): one item for each reason people come, each a section with its own page. Every page
   // marks its section (current), so people always know where they are.
   const content = bare ? body : markDocsText(`<a class="ggds-skip-link" href="#main">Skip to main content</a>
-${docsMasthead({ base, version, current, title, search: title !== 'Search' })}
+${docsMasthead({ base, version, current, title, search: title !== 'Search' || depth > 0 })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}${body || crumbs ? `<div class="ggds-main ggds-container">
 ${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}

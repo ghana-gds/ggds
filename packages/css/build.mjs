@@ -25,7 +25,7 @@ const tokensCss = join(here, '..', 'tokens', 'dist', 'tokens.css');
 
 // Order matters only within a layer; keep it stable and readable.
 export const COMPONENTS = [
-  'skip-link', 'cookie-banner', 'banner', 'phase-banner', 'header', 'footer', 'navigation', 'button', 'field', 'password-input', 'error-summary',
+  'skip-link', 'cookie-banner', 'banner', 'phase-banner', 'header', 'footer', 'navigation', 'button', 'field', 'search', 'password-input', 'error-summary',
   'date-input', 'progress', 'summary-list', 'panel', 'notice', 'tag', 'icon', 'card', 'table', 'meter', 'key-figures',
   'timeline', 'steps', 'task-list', 'dialog', 'sheet', 'toast', 'disclosure', 'prose', 'feedback', 'hero', 'page-heading', 'tab-bar', 'motion', 'layout',
 ];

@@ -1,20 +1,23 @@
 <?php
 /**
- * The search form on the search page: the words, and which types of content to look in (Volume III, B2.5). The
- * filters are plain checkboxes sent with the form, so they work without JavaScript. None ticked looks in all of
- * them. inc/standards.php applies them.
+ * The search form on the search page: the words, and which types of content to look in (Volume III, B2.5). It is a
+ * plain GET form: the filters are checkboxes sent with it, so they work without JavaScript, and none ticked looks in
+ * all of them. inc/standards.php applies them. The search row is the GGDS search component.
  *
  * @package GGDS
  */
 
 defined( 'ABSPATH' ) || exit;
-$ggds_types  = ggds_search_types();
-$ggds_chosen = ggds_search_chosen();
+$ggds_types       = ggds_search_types();
+$ggds_chosen      = ggds_search_chosen();
+$ggds_placeholder = (string) ggds_mod( 'search_placeholder' );
 ?>
-<form action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get" role="search">
-	<div class="ggds-field">
-		<label class="ggds-label" for="search-q"><?php esc_html_e( 'Search this website', 'ggds' ); ?></label>
-		<input class="ggds-input ggds-input--width-long" id="search-q" name="s" type="search" value="<?php echo esc_attr( get_search_query() ); ?>" enterkeyhint="search">
+<form role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
+	<div class="ggds-search">
+		<label class="ggds-visually-hidden" for="search-q"><?php esc_html_e( 'Search this website', 'ggds' ); ?></label>
+		<span class="ggds-search__icon" aria-hidden="true"></span>
+		<input class="ggds-search__input" id="search-q" name="s" type="search" autocomplete="off" enterkeyhint="search"<?php echo '' !== $ggds_placeholder ? ' placeholder="' . esc_attr( $ggds_placeholder ) . '"' : ''; ?> value="<?php echo esc_attr( get_search_query() ); ?>">
+		<button class="ggds-button ggds-search__button" type="submit"><?php esc_html_e( 'Search', 'ggds' ); ?></button>
 	</div>
 	<fieldset class="ggds-fieldset ggds-mt-4" aria-describedby="search-types-hint">
 		<legend class="ggds-fieldset__legend"><?php esc_html_e( 'Look in', 'ggds' ); ?></legend>
@@ -28,5 +31,4 @@ $ggds_chosen = ggds_search_chosen();
 			<?php endforeach; ?>
 		</div>
 	</fieldset>
-	<button class="ggds-button" type="submit"><?php esc_html_e( 'Search', 'ggds' ); ?></button>
 </form>

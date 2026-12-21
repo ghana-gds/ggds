@@ -27,6 +27,15 @@
   "hero.searchLabel": "Rechercher sur ce site",
   "hero.search": "Rechercher",
   "hero.tasks": "Démarches courantes :",
+
+  "search.label": "Rechercher",
+  "search.button": "Rechercher",
+  "search.placeholder": "Rechercher des services publics",
+  "search.suggestions": "{count} suggestions",
+  "search.suggestionsLabel": "Suggestions",
+  "search.recentLabel": "Recherches récentes",
+  "search.clearRecent": "Effacer",
+
   "steps.showAll": "Afficher toutes les étapes",
   "steps.hideAll": "Masquer toutes les étapes",
 
