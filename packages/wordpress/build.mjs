@@ -17,6 +17,11 @@ const { version } = JSON.parse(readFileSync(join(packages, 'css', 'package.json'
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(packages, 'css', 'dist', 'ggds.min.css'), join(out, 'ggds.min.css'));
+// The national marks the stylesheet links to, beside it (dist/marks/ in @ggds/css).
+mkdirSync(join(out, 'marks'), { recursive: true });
+for (const f of ['ghana-arms-mark.svg']) {
+  cpSync(join(packages, 'icons', 'marks', f), join(out, 'marks', f));
+}
 cpSync(join(packages, 'themes', 'dist'), join(out, 'themes'), { recursive: true });
 cpSync(join(packages, 'js', 'dist'), join(out, 'js'), { recursive: true, filter: (f) => !f.endsWith('.d.ts') });
 for (const f of ['wordpress.css', 'editor.css']) cpSync(join(here, 'src', f), join(out, f));

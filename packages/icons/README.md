@@ -37,6 +37,17 @@ the [GGDS download](https://github.com/ghana-gds/ggds/releases) has every icon i
 | `@ggds/icons/catalogue.json` | Each icon's category and search keywords |
 | `@ggds/icons/ggds-icons.svg` | Every icon on one labelled sheet, as named layers, for Figma and other design tools |
 
+## Marks
+
+`marks/` holds the national and payment marks, which are not icons: the icon build never sweeps
+this folder into the set, and nothing there may be redrawn, recoloured or rearranged. See
+[`marks/README.md`](marks/README.md) for each file's source and licence.
+
+- The coat of arms (`ghana-arms.svg`, 96 px and above), the simplified arms mark
+  (`ghana-arms-mark.svg`, 16 to 64 px, for the banner and the header) and the tone-on-tone seal
+  (`ghana-seal.svg`, decorative, for the home hero): for official Government of Ghana services
+  only, with NITA sign-off still being obtained.
+
 ## Use the icons
 
 In JavaScript, import the icons you need:

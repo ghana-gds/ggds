@@ -45,33 +45,38 @@ function ggds_initials( string $name ): string {
 
 /** The government website banner. Official when the site is served from the official address in the settings. */
 function ggds_banner(): string {
-	$host       = trim( (string) ggds_mod( 'official_host' ) );
-	$short      = ggds_short_name();
-	$here       = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-	$unofficial = '' === $host || strtolower( $host ) !== strtolower( $here );
-	$register   = (string) ggds_mod( 'register_url' );
-	$text       = $unofficial ? sprintf( 'This copy is not the official %s website', esc_html( $short ) ) : 'An official website of the Government of Ghana';
-	if ( '' === $host ) {
-		$address = sprintf( 'The %s has not confirmed its official address yet.', esc_html( $short ) );
-	} elseif ( $unofficial ) {
-		$address = sprintf( 'The official %s website is <strong>%s</strong>.', esc_html( $short ), esc_html( $host ) );
+	$ggds_host       = trim( (string) ggds_mod( 'official_host' ) );
+	$ggds_short      = ggds_short_name();
+	$ggds_here       = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+	$ggds_unofficial = '' === $ggds_host || strtolower( $ggds_host ) !== strtolower( $ggds_here );
+	$ggds_register   = (string) ggds_mod( 'register_url' );
+	$ggds_banner_txt = $ggds_unofficial
+		? sprintf( 'This copy is not the official %s website', esc_html( $ggds_short ) )
+		: 'An official website of the Government of Ghana';
+	if ( '' === $ggds_host ) {
+		$ggds_address = sprintf( 'The %s has not confirmed its official address yet.', esc_html( $ggds_short ) );
+	} elseif ( $ggds_unofficial ) {
+		$ggds_address = sprintf( 'The official %s website is <strong>%s</strong>.', esc_html( $ggds_short ), esc_html( $ggds_host ) );
 	} else {
-		$address = sprintf( 'The official address of this website is <strong>%s</strong>.', esc_html( $host ) );
+		$ggds_address = sprintf( 'The official address of this website is <strong>%s</strong>.', esc_html( $ggds_host ) );
 	}
-	$flag = '<svg class="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect class="ggds-banner__flag-red" width="30" height="6.67"/><rect class="ggds-banner__flag-gold" y="6.67" width="30" height="6.67"/><rect class="ggds-banner__flag-green" y="13.33" width="30" height="6.67"/><polygon class="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99"/></svg>';
-	return '<section class="ggds-banner' . ( $unofficial ? ' ggds-banner--unofficial' : '' ) . '" aria-label="Official government website">
+	ob_start();
+	?>
+<section class="ggds-banner<?php echo $ggds_unofficial ? ' ggds-banner--unofficial' : ''; ?>" aria-label="<?php esc_attr_e( 'Official government website', 'ggds' ); ?>">
   <details class="ggds-banner__details ggds-container">
-    <summary class="ggds-banner__summary">' . $flag . '<span class="ggds-banner__text">' . $text . '</span> <span class="ggds-banner__toggle">How to tell</span></summary>
+    <summary class="ggds-banner__summary"><span class="ggds-banner__mark" aria-hidden="true"></span><?php if ( ! $ggds_unofficial ) : ?><span class="ggds-banner__short" aria-hidden="true"><?php esc_html_e( 'Official government website', 'ggds' ); ?></span><?php endif; ?><span class="ggds-banner__text"><?php echo $ggds_banner_txt; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></span> <span class="ggds-banner__toggle"><?php esc_html_e( 'How to tell', 'ggds' ); ?></span></summary>
     <div class="ggds-banner__content">
-      <div class="ggds-banner__item"><p class="ggds-banner__heading">Check the address</p><p>' . $address . ' Most government websites end in <strong>.gov.gh</strong>, but some official websites do not. You can check it in the <a href="' . esc_url( $register ) . '">register of official government websites</a>.</p></div>
-      <div class="ggds-banner__item"><p class="ggds-banner__heading">A padlock is not proof</p><p>A padlock or <strong>https://</strong> before the address means your connection to the website is private. It does not show who runs the website.</p></div>
-      <div class="ggds-banner__item"><p class="ggds-banner__heading">We will never ask for your PIN</p><p>Government officials will never ask for your PIN, password or mobile money code, by phone, by SMS or on a website.</p></div>
+      <div class="ggds-banner__item"><p class="ggds-banner__heading"><?php esc_html_e( 'Check the address', 'ggds' ); ?></p><p><?php echo $ggds_address; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?> Most government websites end in <strong>.gov.gh</strong>, but some official websites do not.<?php if ( '' !== $ggds_register ) : ?> You can check it in the <a href="<?php echo esc_url( $ggds_register ); ?>"><?php esc_html_e( 'register of official government websites', 'ggds' ); ?></a>.<?php endif; ?></p></div>
+      <div class="ggds-banner__item"><p class="ggds-banner__heading"><?php esc_html_e( 'A padlock is not proof', 'ggds' ); ?></p><p>A padlock or <strong>https://</strong> before the address means your connection to the website is private. It does not show who runs the website.</p></div>
+      <div class="ggds-banner__item"><p class="ggds-banner__heading"><?php esc_html_e( 'We will never ask for your PIN', 'ggds' ); ?></p><p><?php esc_html_e( 'Government officials will never ask for your PIN, password or mobile money code, by phone, by SMS or on a website.', 'ggds' ); ?></p></div>
     </div>
   </details>
-</section>';
+</section>
+	<?php
+	return trim( (string) ob_get_clean() );
 }
 
-/** The institution's mark: its logo (Appearance > Customise > Site identity), or its initials until there is one. */
+/** The institution's mark: its logo (Appearance > Customise > Site identity), the header's coat-of-arms mark, or its initials elsewhere until there is a logo. */
 function ggds_mark( string $cls = 'ggds-header__logo' ): string {
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
 	if ( $logo_id ) {
@@ -79,6 +84,9 @@ function ggds_mark( string $cls = 'ggds-header__logo' ): string {
 		if ( $src ) {
 			return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $src ) . '" alt="" width="44" height="44">';
 		}
+	}
+	if ( 'ggds-header__logo' === $cls ) {
+		return '<span class="ggds-header__mark" aria-hidden="true"></span>';
 	}
 	$initials = trim( (string) ggds_mod( 'initials' ) );
 	return '<span class="ggds-header__monogram" aria-hidden="true">' . esc_html( '' !== $initials ? $initials : ggds_short_name() ) . '</span>';
@@ -127,59 +135,150 @@ function ggds_current_section( array $items ): string {
 	return $best;
 }
 
-/** The header: flag line, logo or initials, name and country, the main sections (menu "Main"), and Search. */
+/** The header: the coat-of-arms mark or logo, name, the main sections (menu "Main"), search panel and phone tray. */
 function ggds_header(): string {
-	$name    = get_bloginfo( 'name' );
-	$country = (string) ggds_mod( 'country' );
-	$nav     = ggds_menu( 'primary' );
-	$current = ggds_current_section( $nav );
-	$items   = array();
-	foreach ( $nav as $n ) {
-		$items[] = '<li><a class="ggds-header__link" href="' . esc_url( $n['href'] ) . '"' . ( $n['href'] === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $n['label'] ) . '</a></li>';
-	}
-	return '<header class="ggds-header">
+	$ggds_site_name   = get_bloginfo( 'name' );
+	$ggds_logo_id     = (int) get_theme_mod( 'custom_logo' );
+	$ggds_logo_src    = $ggds_logo_id ? wp_get_attachment_image_url( $ggds_logo_id, 'medium' ) : false;
+	$ggds_variant     = (string) apply_filters( 'ggds_header_variant', (string) ggds_mod( 'header_variant' ) );
+	$ggds_is_inst     = 'institution' === $ggds_variant;
+	$ggds_is_service  = 'service' === $ggds_variant;
+	$ggds_nav         = (array) apply_filters( 'ggds_header_nav', ggds_menu( 'primary' ) );
+	$ggds_current     = ggds_current_section( $ggds_nav );
+	$ggds_has_nav     = ! empty( $ggds_nav ) && ! $ggds_is_service;
+	$ggds_placeholder = (string) ggds_mod( 'search_placeholder' );
+	ob_start();
+	?>
+<header class="ggds-header<?php echo $ggds_is_inst ? ' ggds-header--institution' : ''; ?><?php echo $ggds_is_service ? ' ggds-header--service' : ''; ?>"<?php echo $ggds_is_inst ? ' data-ggds-scheme="dark"' : ''; ?>>
   <div class="ggds-container ggds-header__inner">
-    <a class="ggds-header__identity" href="' . esc_url( home_url( '/' ) ) . '">
-      ' . ggds_mark() . '
+    <a class="ggds-header__identity" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+      <?php if ( $ggds_logo_src ) : ?>
+        <img class="ggds-header__logo" src="<?php echo esc_url( $ggds_logo_src ); ?>" alt="" width="44" height="44">
+      <?php else : ?>
+        <span class="ggds-header__mark" aria-hidden="true"></span>
+      <?php endif; ?>
       <span class="ggds-header__text">
-        <span class="ggds-header__name' . ( mb_strlen( $name ) > 45 ? ' ggds-header__name--long' : '' ) . '">' . esc_html( $name ) . '</span>
-        ' . ( '' !== $country ? '<span class="ggds-header__country">' . esc_html( $country ) . '</span>' : '' ) . '
-        <span class="ggds-visually-hidden"> – home</span>
+        <span class="ggds-header__name<?php echo mb_strlen( $ggds_site_name ) > 45 ? ' ggds-header__name--long' : ''; ?>"><?php echo esc_html( $ggds_site_name ); ?></span>
+        <span class="ggds-visually-hidden"><?php esc_html_e( ' – home', 'ggds' ); ?></span>
       </span>
     </a>
-    <nav class="ggds-header__nav" id="ggds-header-nav" aria-label="Main">
+    <?php if ( $ggds_has_nav ) : ?>
+    <nav class="ggds-header__nav" id="ggds-header-nav" aria-label="<?php esc_attr_e( 'Main', 'ggds' ); ?>">
       <ul class="ggds-header__list">
-        ' . implode( "\n        ", $items ) . '
+        <?php foreach ( array_values( $ggds_nav ) as $ggds_idx => $ggds_item ) :
+          $ggds_label   = (string) ( $ggds_item['label'] ?? $ggds_item['text'] ?? '' );
+          $ggds_href    = (string) ( $ggds_item['href'] ?? '#' );
+          $ggds_is_cur  = ! empty( $ggds_item['current'] ) || ( '' !== $ggds_current && $ggds_href === $ggds_current );
+          $ggds_panel   = $ggds_item['panel'] ?? null;
+          if ( ! $ggds_panel && ! empty( $ggds_item['children'] ) && is_array( $ggds_item['children'] ) ) {
+            $ggds_links = array();
+            foreach ( $ggds_item['children'] as $ggds_child ) {
+              $ggds_links[] = array(
+                'text' => (string) ( $ggds_child['text'] ?? $ggds_child['label'] ?? '' ),
+                'href' => (string) ( $ggds_child['href'] ?? '#' ),
+                'hint' => (string) ( $ggds_child['hint'] ?? $ggds_child['description'] ?? '' ),
+              );
+            }
+            $ggds_panel = array(
+              'columns' => array(
+                array(
+                  'heading' => $ggds_label,
+                  'links'   => $ggds_links,
+                ),
+              ),
+              'allLink' => ( '' !== $ggds_href && '#' !== $ggds_href ) ? array( 'text' => $ggds_label, 'href' => $ggds_href ) : null,
+            );
+          }
+          ?>
+        <li class="ggds-header__item">
+          <?php if ( is_array( $ggds_panel ) && ! empty( $ggds_panel['columns'] ) ) :
+            $ggds_panel_id = 'ggds-header-nav-panel-' . (int) $ggds_idx;
+            ?>
+          <button type="button" class="ggds-header__link ggds-header__trigger" aria-expanded="false" aria-controls="<?php echo esc_attr( $ggds_panel_id ); ?>"<?php echo $ggds_is_cur ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $ggds_label ); ?></button>
+          <div class="ggds-header__panel" id="<?php echo esc_attr( $ggds_panel_id ); ?>" hidden>
+            <div class="ggds-header__drill-header">
+              <button type="button" class="ggds-button ggds-button--quiet ggds-header__back"><?php esc_html_e( 'Back', 'ggds' ); ?></button>
+              <p class="ggds-header__drill-title"><?php echo esc_html( $ggds_label ); ?></p>
+            </div>
+            <div class="ggds-container ggds-header__panel-inner">
+              <div class="ggds-header__columns">
+                <?php foreach ( array_values( (array) $ggds_panel['columns'] ) as $ggds_col_idx => $ggds_col ) :
+                  $ggds_heading_id = 'ggds-header-nav-col-' . (int) $ggds_idx . '-' . (int) $ggds_col_idx;
+                  ?>
+                <div class="ggds-header__column">
+                  <p class="ggds-header__column-heading" id="<?php echo esc_attr( $ggds_heading_id ); ?>"><?php echo esc_html( (string) ( $ggds_col['heading'] ?? '' ) ); ?></p>
+                  <ul class="ggds-header__column-list" aria-labelledby="<?php echo esc_attr( $ggds_heading_id ); ?>">
+                    <?php foreach ( (array) ( $ggds_col['links'] ?? array() ) as $ggds_lnk ) : ?>
+                    <li><a class="ggds-header__panel-link" href="<?php echo esc_url( (string) ( $ggds_lnk['href'] ?? '#' ) ); ?>"><span class="ggds-header__panel-link-text"><?php echo esc_html( (string) ( $ggds_lnk['text'] ?? $ggds_lnk['label'] ?? '' ) ); ?></span><?php if ( ! empty( $ggds_lnk['hint'] ) ) : ?><span class="ggds-header__panel-hint"><?php echo esc_html( (string) $ggds_lnk['hint'] ); ?></span><?php endif; ?></a></li>
+                    <?php endforeach; ?>
+                  </ul>
+                </div>
+                <?php endforeach; ?>
+              </div>
+              <?php if ( ! empty( $ggds_panel['allLink']['href'] ) ) : ?>
+              <a class="ggds-header__all-link" href="<?php echo esc_url( (string) $ggds_panel['allLink']['href'] ); ?>"><?php echo esc_html( (string) ( $ggds_panel['allLink']['text'] ?? '' ) ); ?></a>
+              <?php endif; ?>
+            </div>
+          </div>
+          <?php else : ?>
+          <a class="ggds-header__link" href="<?php echo esc_url( $ggds_href ); ?>"<?php echo $ggds_is_cur ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $ggds_label ); ?></a>
+          <?php endif; ?>
+        </li>
+        <?php endforeach; ?>
       </ul>
     </nav>
-    <a class="ggds-header__search" href="' . esc_url( home_url( '/?s=' ) ) . '">' . ggds_icon( 'search', 'ggds-header__icon' ) . '<span class="ggds-header__search-label">Search</span></a>
-    <button type="button" class="ggds-header__menu-button" aria-controls="ggds-header-nav" aria-expanded="false" hidden>' . ggds_icon( 'menu', 'ggds-header__icon ggds-header__icon--menu' ) . ggds_icon( 'close', 'ggds-header__icon ggds-header__icon--close' ) . '<span class="ggds-visually-hidden">Menu</span></button>
+    <?php endif; ?>
+    <?php if ( ! $ggds_is_service || $ggds_has_nav ) : ?>
+    <div class="ggds-header__actions">
+      <?php if ( ! $ggds_is_service ) : ?>
+      <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label="<?php esc_attr_e( 'Search', 'ggds' ); ?>" aria-expanded="false" aria-controls="ggds-header-nav-search"></button>
+      <?php endif; ?>
+      <?php if ( $ggds_has_nav ) : ?>
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="ggds-header-nav" aria-expanded="false" hidden><span class="ggds-header__menu-glyphs" aria-hidden="true"><span class="ggds-header__icon ggds-header__icon--menu"></span><span class="ggds-header__icon ggds-header__icon--close"></span></span><span class="ggds-header__menu-labels"><span class="ggds-header__menu-label ggds-header__menu-label--open"><?php esc_html_e( 'Menu', 'ggds' ); ?></span><span class="ggds-header__menu-label ggds-header__menu-label--close"><?php esc_html_e( 'Close', 'ggds' ); ?></span></span></button>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
   </div>
-</header>';
+  <?php if ( ! $ggds_is_service ) : ?>
+  <div class="ggds-header__search-panel" id="ggds-header-nav-search" hidden>
+    <div class="ggds-container ggds-header__search-inner">
+      <form class="ggds-search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get" role="search">
+        <label class="ggds-visually-hidden" for="ggds-header-nav-search-input"><?php esc_html_e( 'Search this website', 'ggds' ); ?></label>
+        <?php echo ggds_icon( 'search', 'ggds-search__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG from the pack. ?>
+        <input class="ggds-search__input" id="ggds-header-nav-search-input" name="s" type="search"<?php echo '' !== $ggds_placeholder ? ' placeholder="' . esc_attr( $ggds_placeholder ) . '"' : ''; ?>>
+        <button class="ggds-button ggds-search__button" type="submit"><?php esc_html_e( 'Search', 'ggds' ); ?></button>
+      </form>
+    </div>
+  </div>
+  <?php endif; ?>
+</header>
+	<?php
+	return trim( (string) ob_get_clean() );
 }
 
-/** The homepage hero: purpose (the site's tagline), question, search, and common tasks (menu "Common tasks"). */
+/** The homepage hero: question, the site's tagline as its one lead line, search, action links (menu "Common tasks") and the seal when one is set. */
 function ggds_hero(): string {
-	$purpose = get_bloginfo( 'description' );
-	$tasks   = ggds_menu( 'tasks' );
-	$list    = '';
+	$lede  = (string) get_bloginfo( 'description' );
+	$tasks = ggds_menu( 'tasks' );
+	$list  = '';
 	if ( $tasks ) {
 		$links = array();
 		foreach ( array_slice( $tasks, 0, 6 ) as $t ) {
-			$links[] = '<li><a class="ggds-hero__task" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
+			$links[] = '<li><a class="ggds-hero__link" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
 		}
 		$list = '
-      <p class="ggds-hero__tasks-label" id="hero-tasks">Common tasks:</p>
-      <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
+      <ul class="ggds-hero__links">
         ' . implode( "\n        ", $links ) . '
       </ul>';
 	}
 	$placeholder = (string) ggds_mod( 'search_placeholder' );
-	return '<section class="ggds-hero" aria-labelledby="hero-title">
+	$seal        = (string) ggds_mod( 'seal_url' );
+	return '<section class="ggds-hero ggds-hero--home" aria-labelledby="hero-title">
+  ' . ( '' !== $seal ? '<img class="ggds-hero__seal" src="' . esc_url( $seal ) . '" alt="" width="480" height="400">' : '' ) . '
   <div class="ggds-hero__inner">
     <div class="ggds-hero__body">
-      ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
-      <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
+      <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>' . ( '' !== $lede ? '
+      <p class="ggds-hero__lede">' . esc_html( $lede ) . '</p>' : '' ) . '
       <form class="ggds-search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
         <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
         ' . ggds_icon( 'search', 'ggds-search__icon' ) . '
@@ -202,8 +301,8 @@ function ggds_page_heading( string $title, string $lede = '', string $before = '
 </div>';
 }
 
-/** The footer: flag band, the institution and its contact details, its sections (menu "Footer") and the bottom bar (menu "Footer links"). */
-function ggds_footer(): string {
+/** The footer: the institution and its contact details, its sections (menu "Footer") and the bottom bar (menu "Footer links"). $service: one row of links and the institution's name, for service pages. */
+function ggds_footer( bool $service = false ): string {
 	$name     = get_bloginfo( 'name' );
 	$purpose  = (string) ggds_mod( 'purpose' );
 	$address  = (string) ggds_mod( 'address' );
@@ -241,6 +340,14 @@ function ggds_footer(): string {
 	$bar = array();
 	foreach ( ggds_menu( 'legal' ) as $l ) {
 		$bar[] = '<li><a href="' . esc_url( $l['href'] ) . '">' . esc_html( $l['label'] ) . '</a></li>';
+	}
+	if ( $service ) {
+		return '<footer class="ggds-footer ggds-footer--service">
+  <ul class="ggds-container ggds-footer__service">
+    ' . implode( "\n    ", $bar ) . '
+    <li class="ggds-footer__service-name">' . esc_html( $name ) . '</li>
+  </ul>
+</footer>';
 	}
 	return '<footer class="ggds-footer">
   <div class="ggds-container ggds-footer__main">

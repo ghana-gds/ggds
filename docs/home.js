@@ -1,24 +1,21 @@
-// Documentation homepage only (docs/home.mjs): the remembered theme, the form to try and the page to resize. The
-// theme picker itself needs no script. Strict CSP: sizes are set through the CSSOM, never a style attribute.
+// Documentation homepage only (docs/home.mjs): the institution preview, the form to try and the page to resize.
+// Strict CSP: sizes are set through the CSSOM, never a style attribute.
 
-// Remember the institution chosen in "One design system, every institution" for the whole site: theme-pref.js
-// reads it on every page and sets data-ggds-theme on <html>, which themes.css colours. Here the radio button is
-// ticked again to match, and a new choice is saved and applied at once.
-const THEME_PREF = 'ggds-docs-theme';
-const themeInputs = [...document.querySelectorAll('input[name="home-theme"]')];
-if (themeInputs.length) {
-  const root = document.documentElement;
-  const match = themeInputs.find((i) => i.value === root.getAttribute('data-ggds-theme'));
-  if (match) match.checked = true;
-  for (const input of themeInputs) {
-    input.addEventListener('change', () => {
-      if (!input.checked) return;
-      root.setAttribute('data-ggds-theme', input.value);
-      root.setAttribute('data-docs-theme-chosen', ''); // cards' edges take the colour until a reload (theme-pref.js)
-      try { localStorage.setItem(THEME_PREF, input.value); } catch { /* storage blocked: this page only */ }
-      try { sessionStorage.setItem('ggds-docs-theme-chosen', '1'); } catch { /* storage blocked: this page only */ }
-    });
-  }
+// Choosing an institution themes only the preview header beside the picker: the choice is never stored and never
+// touches the page around it. Without JavaScript the select shows and the preview shows the default theme.
+const themeSelect = document.querySelector('[data-home-theme-select]');
+const themePreview = document.querySelector('[data-home-theme-preview]');
+const themeNote = document.querySelector('[data-home-theme-note]');
+if (themeNote) themeNote.hidden = true;
+if (themeSelect && themePreview) {
+  const themeName = themePreview.querySelector('[data-home-theme-name]');
+  const applyTheme = () => {
+    const current = themeSelect.options[themeSelect.selectedIndex];
+    themePreview.setAttribute('data-ggds-theme', themeSelect.value);
+    if (themeName && current) themeName.textContent = current.text;
+  };
+  themeSelect.addEventListener('change', applyTheme);
+  applyTheme();
 }
 
 // The days left to the framework's first return (docs/framework.mjs writes them when the page is built): kept right

@@ -51,7 +51,7 @@ export function suggestInstitutionColour(hex) {
 }
 
 /**
- * The institution colour and a deep shade of it for the hero and footer. The shade darkens the colour only as far
+ * The institution colour and a deep shade of it for the institution header's band. The shade darkens the colour only as far
  * as contrast needs (scaling the channels keeps its hue).
  */
 export function institutionPalette(hex) {
@@ -81,7 +81,7 @@ export function checkInstitutionColour(hex) {
   };
   const checks = [
     check('name-on-white', 'Your colour on white: the institution name in the header', colour, WHITE, MIN_ON_WHITE),
-    check('white-on-deep', 'White text on the deep shade: the hero and footer', WHITE, deep, MIN_WHITE_ON_DEEP),
+    check('white-on-deep', 'White text on the deep shade: the institution header', WHITE, deep, MIN_WHITE_ON_DEEP),
     check('gold-on-deep', 'Gold on the deep shade: the purpose line on the hero', GOLD, deep, MIN_GOLD_ON_DEEP),
   ];
   return { ok, colour, problems, suggestion, accent, deep, checks };
@@ -116,12 +116,12 @@ export function institutionCss(hex, { slug, name } = {}) {
 export function institutionTokens(hex, { name } = {}) {
   const { accent, deep } = institutionPalette(hex);
   return {
-    $description: `GGDS institution theme${name ? `: ${name}` : ''}. Use these colours only on the header line, the institution name, the homepage hero, the footer and the institution's card in a list.`,
+    $description: `GGDS institution theme${name ? `: ${name}` : ''}. Use the deep shade only for the institution header's band, and the colour itself only for the institution's name in text.`,
     color: {
       $type: 'color',
       institution: {
-        default: { $value: accent, $description: `The institution colour (${contrast(accent, WHITE).toFixed(1)}:1 on white). Header line, institution name, cards.` },
-        deep: { $value: deep, $description: `The deep shade for the hero and footer (${contrast(WHITE, deep).toFixed(1)}:1 under white text).` },
+        default: { $value: accent, $description: `The institution colour (${contrast(accent, WHITE).toFixed(1)}:1 on white). Only for the institution's name in text.` },
+        deep: { $value: deep, $description: `The deep shade for the institution header's band (${contrast(WHITE, deep).toFixed(1)}:1 under white text).` },
       },
     },
   };

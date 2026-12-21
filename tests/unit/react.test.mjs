@@ -45,7 +45,7 @@ test('the page parts match the documentation\'s canonical markup', built, async 
     shape(parts.hero({ purpose: 'We help.', title: 'What do you need?', lede: 'Find a service.', search: { action: '/search/', label: 'Search', placeholder: 'e.g. fees' }, tasks: TASKS })), 'Hero');
   const SECTIONS = [{ label: 'Services', href: '/services/', links: [{ label: 'Fees', href: '/fees/' }] }];
   assert.deepEqual(shape(html(h(g.Footer, { name: 'Example Agency', logo: h('span', { className: 'ggds-header__monogram', 'aria-hidden': true }, 'EA'), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [{ label: 'Privacy', href: '/privacy/' }] }))),
-    shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
+    shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
   const TABS = [{ label: 'Home', href: '/', icon: 'home', current: true }, { label: 'Search', href: '/search/', icon: 'search' }];
   assert.deepEqual(shape(html(h(g.TabBar, { tabs: TABS }))), shape(parts.tabBar(TABS)), 'TabBar');
   assert.equal(html(h(g.SkipLink)), '<a class="ggds-skip-link" href="#main">Skip to main content</a>');
@@ -232,7 +232,10 @@ test('the task list, password input, code input, prefix and suffix, dialog and t
 test('the strings prop translates GGDS\'s own text, and stringsFor falls back to English', built, async () => {
   const { h, html, g } = await load();
   const marked = { 'header.menu': '[x] Menu', 'banner.officialAddress': '[x] {host} is ours.' };
-  assert.match(html(h(g.Header, { name: 'A', nav: [], strings: marked })), /<span class="ggds-visually-hidden">\[x\] Menu<\/span>/);
+  // The menu button, and so its label, is there only when there is navigation to open.
+  const header = html(h(g.Header, { name: 'A', nav: [{ label: 'Services', href: '/services/' }], strings: marked }));
+  assert.match(header, /<span class="ggds-header__menu-label ggds-header__menu-label--open">\[x\] Menu<\/span>/);
+  assert.match(header, /<span class="ggds-header__menu-label ggds-header__menu-label--close">Close<\/span>/, 'English where the strings do not say');
   assert.match(html(h(g.Banner, { shortName: 'A', host: '<b>x</b>', official: true, strings: marked })), /\[x\] <strong>&lt;b&gt;x&lt;\/b&gt;<\/strong> is ours\./);
   assert.deepEqual(g.stringsFor('tw'), g.STRINGS, 'no Twi yet: all English');
   assert.deepEqual(g.LANGUAGES.map((l) => l.code), ['en', 'tw', 'ee', 'gaa', 'ha', 'dag', 'fr']);
@@ -254,7 +257,7 @@ test('Page puts the page parts around <main> in GGDS order, and Feedback matches
     + parts.banner({ unofficial: false, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' })
     + parts.header({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' })
     + '<main id="main" tabindex="-1" class="ggds-container ggds-main"><h1>Services</h1></main>'
-    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
+    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
     + parts.tabBar(TABS);
   assert.deepEqual(shape(page), shape(want), 'Page');
   const bare = html(h(g.Page, { banner: { shortName: 'EA', host: 'example.gov.gh' }, header: { name: 'Example Agency', nav: NAV }, footer: { name: 'Example Agency' }, mainClassName: '' }, 'x'));

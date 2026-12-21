@@ -53,6 +53,11 @@ class PageTests(SimpleTestCase):
         self.assertNotIn('name="robots"', html)
         self.assertIn("An official website of the Government of Ghana", html, "official by default")
 
+    def test_header_variant_shows_the_theme_as_the_institution_band_and_a_theme_alone_keeps_it_white(self):
+        self.assertRegex(self.render("/fees/"), r'<header class="ggds-header"[ >]')
+        with self.settings(GGDS_SITE={**SITE, "header_variant": "institution"}):
+            self.assertRegex(self.render("/fees/"), r'<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark"')
+
     def test_the_page_address_marks_the_header_and_tab_unless_the_view_says(self):
         html = self.render("/services/licences/")
         self.assertRegex(html, r'<a class="ggds-header__link" href="/services/" aria-current="page">')
@@ -65,8 +70,9 @@ class PageTests(SimpleTestCase):
     def test_a_missing_setting_takes_ggds_default(self):
         with override_settings(GGDS_SITE={"name": "Example Agency", "short_name": "EA", "host": "example.gov.gh"}):
             html = self.render("/")
-        self.assertIn('<span class="ggds-header__country">Republic of Ghana</span>', html, "country: GGDS's words, not empty")
-        self.assertIn('href="/search/"', html)
+        self.assertIn('<span class="ggds-header__name">Example Agency</span>', html)
+        self.assertNotIn("ggds-header__country", html, "the header has no country line")
+        self.assertIn('action="/search/"', html, "the header's search form goes to GGDS's default address")
         self.assertNotIn("ggds-tab-bar", html, "no tabs, no tab bar")
         self.assertEqual(site(None)["ggds_site"]["nav_id"], "ggds-header-nav")
 

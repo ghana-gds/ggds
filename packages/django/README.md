@@ -72,7 +72,8 @@ GGDS_SITE = {
 
 Other blocks: `head` (your own CSS and scripts), `main_class`, `scripts`, and one per part to replace it. A view can
 mark the header link with `ggds_current` and the tab with `ggds_tab` in its context. `npx @ggds/create --stack
-django` makes a whole website this way.
+django` makes a whole website this way. The theme's colour shows in the institution header: add
+`"header_variant": "institution"` to `GGDS_SITE` for the band in its deep shade; without it the header stays white.
 
 ## Forms
 

@@ -1,5 +1,5 @@
 <!-- title: Fast pages; lead: How to make a GGDS website load as fast as it can, on any phone and any connection: four steps, in the order that saves the most. -->
-<p>GGDS is small to begin with: all of its CSS is about 8 KB compressed, its optional script under 2 KB, and it uses the fonts already on people's phones, so there is no font to download. These steps make a website faster still. Each works on its own; do the first two on every website.</p>
+<p>Each step works on its own; do the first two on every website.</p>
 
 <h2 id="cache">1. Let browsers keep the files</h2>
 <p>A file the browser already has costs nothing. Put each GGDS version in its own folder, such as <code>/ggds/${version}/</code>, and tell browsers they may keep everything in it for a year:</p>
@@ -19,7 +19,7 @@
 <p>Compression makes the CSS about a sixth of its size. In the download, every CSS, JavaScript, SVG and JSON file also comes ready-compressed, as a <code>.br</code> (Brotli) and a <code>.gz</code> (gzip) file made at the strongest setting, so the server does no work for it: switch on <code>gzip_static on;</code> in nginx (and <code>brotli_static on;</code> with the Brotli module), or <code>file_server { precompressed br gzip }</code> in Caddy. On other servers, switch on their own compression for CSS, JavaScript and SVG.</p>
 
 <h2 id="only-what-you-use">3. Load only the components and icons you use</h2>
-<p><code>ggds.min.css</code> holds every component. A website that uses a few of them can load one file holding only those, with the same result: the pages look exactly the same, because each component keeps its place in the cascade layers. The command finds the components from the <code>ggds-</code> classes in your website's own files:</p>
+<p><code>ggds.min.css</code> holds every component, about 21 KB compressed; a form page that loads only its own components needs about 11 KB. GGDS uses the fonts already on people's phones, so there is no font to download. A website that uses a few of them can load one file holding only those, with the same result: the pages look exactly the same, because each component keeps its place in the cascade layers. The command finds the components from the <code>ggds-</code> classes in your website's own files:</p>
 <pre class="docs-code" tabindex="0" aria-label="CSS subset commands"><code># from npm
 npx --package=@ggds/css ggds-css-subset --scan templates --out static/ggds/site.min.css
 
@@ -47,4 +47,4 @@ npx --package=@ggds/css ggds-css-subset header footer button field error-summary
 <p><code>npx @ggds/check https://www.example.gov.gh</code> reports what a live website still needs: the page parts, accessibility, security headers, its email domain and speed, with the source of every rule. <code>npx @ggds/check ./dist</code> checks the built pages before they go live. It is a readiness check, not a statement of NITA compliance. See <a href="${repo}/tree/main/packages/check#readme">@ggds/check</a>.</p>
 
 <h2 id="script">The script</h2>
-<p>The optional script loads as a module, so it never holds up the page, and every component works before it has loaded and without it. Load it only on pages that use the header menu or the error summary if you want to save the request elsewhere.</p>
+<p>The optional script loads only the parts each page uses, about 5 KB for a page with a header and a form. It loads as a module, so it never holds up the page, and every component works before it has loaded and without it. Load it only on pages that use the header menu or the error summary if you want to save the request elsewhere.</p>

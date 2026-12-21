@@ -14,10 +14,12 @@ function ggds_defaults(): array {
 		'initials'           => '',
 		'country'            => 'Republic of Ghana',
 		'theme'              => '',
+		'header_variant'     => '',
 		'official_host'      => '',
 		'register_url'       => '',
 		'hero_title'         => 'What do you need help with?',
 		'search_placeholder' => '',
+		'seal_url'           => '',
 		'purpose'            => '',
 		'address'            => '',
 		'email'              => '',
@@ -42,6 +44,17 @@ function ggds_social_accounts(): array {
 	);
 }
 
+/**
+ * The site-wide header styles: white (the default) or the institution's colour as a band, which is where a theme shows.
+ * A service's pages choose the service header through the ggds_header_variant filter, not here.
+ */
+function ggds_header_variants(): array {
+	return array(
+		''            => 'White',
+		'institution' => 'Institution colour',
+	);
+}
+
 /** The ready-made institution themes shipped with GGDS: slug => name. */
 function ggds_themes(): array {
 	$file = get_template_directory() . '/assets/themes/themes.json';
@@ -56,16 +69,18 @@ function ggds_themes(): array {
 add_action(
 	'customize_register',
 	static function ( WP_Customize_Manager $wp_customize ) {
-		$wp_customize->add_section( 'ggds', array( 'title' => 'GGDS', 'priority' => 30, 'description' => 'Your institution\'s details. The site title is its name, and the tagline says what it does.' ) );
+		$wp_customize->add_section( 'ggds', array( 'title' => 'GGDS', 'priority' => 30, 'description' => 'Your institution\'s details. The site title is its name.' ) );
 		$fields = array(
 			'short_name'         => array( 'Short name', 'text', 'Such as NCA. Used in the banner.' ),
 			'initials'           => array( 'Initials for the badge', 'text', 'Shown until you add a logo (Site identity).' ),
 			'country'            => array( 'Line under the name', 'text', '' ),
-			'theme'              => array( 'Institution theme', 'select', 'Your institution\'s colour, in the header line, hero and footer.' ),
+			'theme'              => array( 'Institution theme', 'select', 'Your institution\'s colour. It shows when the header style is "Institution colour".' ),
+			'header_variant'     => array( 'Header style', 'select', 'White, or a band in your institution\'s colour.' ),
 			'official_host'      => array( 'Official address', 'text', 'Such as nca.gov.gh. The banner says the site is official only when it is served from this address.' ),
 			'register_url'       => array( 'Register of official websites', 'url', 'Where the banner tells people to check the address.' ),
 			'hero_title'         => array( 'Homepage question', 'text', '' ),
 			'search_placeholder' => array( 'Homepage search example', 'text', 'Such as: Search, for example: SIM registration' ),
+			'seal_url'           => array( 'Homepage seal', 'url', 'The Ghana seal beside the homepage heading, such as https://example.gov.gh/seal.svg. Leave empty for no seal.' ),
 			'purpose'            => array( 'Footer: what you do', 'text', '' ),
 			'address'            => array( 'Footer: address', 'text', '' ),
 			'email'              => array( 'Footer: email', 'email', '' ),
@@ -77,10 +92,13 @@ add_action(
 			if ( 'theme' === $key ) {
 				$sanitize = static fn( $v ) => array_key_exists( $v, ggds_themes() ) ? $v : '';
 			}
+			if ( 'header_variant' === $key ) {
+				$sanitize = static fn( $v ) => array_key_exists( $v, ggds_header_variants() ) ? $v : '';
+			}
 			$wp_customize->add_setting( 'ggds_' . $key, array( 'default' => ggds_defaults()[ $key ], 'sanitize_callback' => $sanitize ) );
 			$control = array( 'label' => $label, 'section' => 'ggds', 'type' => $type, 'description' => $help );
 			if ( 'select' === $type ) {
-				$control['choices'] = ggds_themes();
+				$control['choices'] = 'header_variant' === $key ? ggds_header_variants() : ggds_themes();
 			}
 			$wp_customize->add_control( 'ggds_' . $key, $control );
 		}

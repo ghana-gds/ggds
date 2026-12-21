@@ -17,14 +17,14 @@ export const BUILDER_CSS = `/* The website builder (builder.html): layout only, 
 @media (min-width: 64rem) { .wb { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .wb__aside { position: sticky; top: var(--ggds-space-4); } }
 .wb__steps { display: flex; flex-wrap: wrap; gap: var(--ggds-space-2); margin: 0 0 var(--ggds-space-6); padding: 0; list-style: none; counter-reset: wb-step; }
 .wb__steps li { counter-increment: wb-step; }
-.wb__step-link { display: inline-flex; align-items: center; gap: var(--ggds-space-2); padding: var(--ggds-space-1) var(--ggds-space-3); border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-full, 999px); color: var(--ggds-color-text); font-size: var(--ggds-font-size-sm); text-decoration: none; }
+.wb__step-link { display: inline-flex; align-items: center; gap: var(--ggds-space-2); padding: var(--ggds-space-1) var(--ggds-space-3); border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-pill); color: var(--ggds-color-text); font-size: var(--ggds-font-size-sm); text-decoration: none; }
 .wb__step-link::before { content: counter(wb-step); display: inline-grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; background: var(--ggds-color-surface-sunken); font-weight: 700; }
-.wb__step-link[aria-current="step"] { border-color: var(--ggds-color-institution); font-weight: 700; }
-.wb__step-link[aria-current="step"]::before { background: var(--ggds-color-institution); color: var(--ggds-color-text-inverse, #fff); }
+.wb__step-link[aria-current="step"] { border-color: var(--ggds-color-action-primary-bg); font-weight: 700; }
+.wb__step-link[aria-current="step"]::before { background: var(--ggds-color-action-primary-bg); color: var(--ggds-color-action-primary-text); }
 .wb__step > h2 { margin-top: 0; }
 .wb__form .ggds-fieldset { margin-bottom: var(--ggds-space-8); }
 .wb__form .ggds-fieldset__legend { font-size: var(--ggds-font-size-lg); }
-.wb__item { margin: 0 0 var(--ggds-space-6); padding: var(--ggds-space-4) var(--ggds-space-4) var(--ggds-space-2); border: 1px solid var(--ggds-color-border-subtle); border-left: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface); }
+.wb__item { margin: 0 0 var(--ggds-space-6); padding: var(--ggds-space-4) var(--ggds-space-4) var(--ggds-space-2); border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface); }
 .wb__item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ggds-space-2); margin-bottom: var(--ggds-space-2); }
 .wb__item-head h3, .wb__item-head h4 { margin: 0; font-size: var(--ggds-font-size-lg); }
 .wb__row { display: grid; gap: var(--ggds-space-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; margin-bottom: var(--ggds-space-4); }
@@ -33,14 +33,14 @@ export const BUILDER_CSS = `/* The website builder (builder.html): layout only, 
 .wb__nav { display: flex; flex-wrap: wrap; gap: var(--ggds-space-4); align-items: center; margin-top: var(--ggds-space-8); }
 .wb__toolbar { display: flex; flex-wrap: wrap; gap: var(--ggds-space-2); align-items: end; margin-bottom: var(--ggds-space-2); }
 .wb__toolbar .ggds-field { margin-bottom: 0; flex: 1 1 12rem; }
-.wb__preview { max-block-size: 75vh; overflow: auto; border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-background, #fff); }
+.wb__preview { max-block-size: 75vh; overflow: auto; border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-surface); }
 .wb__preview-inner { width: 200%; transform: scale(0.5); transform-origin: 0 0; }
 .wb__preview--phone { max-inline-size: 24.375rem; margin-inline: auto; }
 .wb__preview--phone .wb__preview-inner { width: 100%; transform: none; }
 /* Full screen: the preview over the whole page, with the toolbar at the top. Not the Fullscreen API, which iPhones do not
    have for elements. While it is open, everything behind it is inert and the page does not scroll. */
 html.wb-full { overflow: hidden; }
-.wb__aside.wb__aside--full { position: fixed; inset: 0; z-index: var(--ggds-layer-modal); display: flex; flex-direction: column; gap: var(--ggds-space-2); block-size: 100dvh; padding: var(--ggds-space-4); background: var(--ggds-color-background, #fff); }
+.wb__aside.wb__aside--full { position: fixed; inset: 0; z-index: var(--ggds-layer-modal); display: flex; flex-direction: column; gap: var(--ggds-space-2); block-size: 100dvh; padding: var(--ggds-space-4); background: var(--ggds-color-surface); }
 .wb__aside--full .wb__toolbar { margin-bottom: 0; }
 .wb__aside--full .wb__preview { flex: 1 1 auto; inline-size: 100%; max-block-size: none; }
 .wb__aside--full .wb__preview--phone { max-inline-size: 24.375rem; }
@@ -75,12 +75,12 @@ ${o.textarea || o.lines
 </div>`;
 
 const check = (id, label, hintText, path) => `<div class="ggds-choice">
-<input class="ggds-choice__input" id="wb-${id}" name="${id}" type="checkbox" value="yes" data-path="${path}"${hintText ? ` aria-describedby="wb-${id}-hint"` : ''}>
+<span class="ggds-choice__box"><input class="ggds-choice__input" id="wb-${id}" name="${id}" type="checkbox" value="yes" data-path="${path}"${hintText ? ` aria-describedby="wb-${id}-hint"` : ''}></span>
 <label class="ggds-choice__label" for="wb-${id}">${label}${hintText ? ` <span class="ggds-choice__hint" id="wb-${id}-hint">${hintText}</span>` : ''}</label>
 </div>`;
 
 const radio = (name, value, label, hintText, checked = false) => `<div class="ggds-choice">
-<input class="ggds-choice__input" id="wb-${name}-${value}" name="${name}" type="radio" value="${value}"${checked ? ' checked' : ''}${hintText ? ` aria-describedby="wb-${name}-${value}-hint"` : ''}>
+<span class="ggds-choice__box"><input class="ggds-choice__input" id="wb-${name}-${value}" name="${name}" type="radio" value="${value}"${checked ? ' checked' : ''}${hintText ? ` aria-describedby="wb-${name}-${value}-hint"` : ''}></span>
 <label class="ggds-choice__label" for="wb-${name}-${value}">${label}${hintText ? ` <span class="ggds-choice__hint" id="wb-${name}-${value}-hint">${hintText}</span>` : ''}</label>
 </div>`;
 
@@ -100,12 +100,11 @@ ${i > 0 ? '<button class="ggds-button ggds-button--secondary" type="button" data
 /** The page body. themes: [{ slug, name, shortName, accent, deep }]; starterZip: the example download's file name. */
 export function builderBody({ themes, defaultTheme, starterZip, version }) {
   return `<h1>Make your website</h1>
-<p class="ggds-lead ggds-measure">Answer a few questions about your institution and write the words of your pages. You get a complete government website, built with GGDS ${esc(version)}, ready to put online, with a guide for whoever does it.</p>
-<p class="ggds-measure">Everything happens in your browser: nothing you type is sent anywhere. What you type is kept on this device, so you can stop and come back. Most people take 20 to 40 minutes.</p>
+<p class="ggds-lead ggds-measure">A few questions get you a complete government website, built with GGDS ${esc(version)}, and a guide to put it online.</p>
 
 <div class="ggds-notice" data-wb-fallback>
 <p class="ggds-notice__title">The website builder needs JavaScript</p>
-<p>Without it, <a href="downloads/${esc(starterZip)}" download>download the example website</a> and change its name and details by hand, or, with Node.js, run <code>npx @ggds/create</code>, which asks the same questions.</p>
+<p>Without it, <a href="downloads/${esc(starterZip)}" download>download the example website</a> and change its details by hand, or, with Node.js, run <code>npx @ggds/create</code>, which asks the same questions.</p>
 </div>
 
 <div class="wb" data-wb hidden>
@@ -147,6 +146,7 @@ ${STEPS.map(([id, label], i) => `<li><a class="wb__step-link" href="#wb-step-${i
 </ol>
 </nav>
 
+<p class="ggds-measure">Nothing you type is sent anywhere. It is kept on this device, so you can stop and come back. Most people take 20 to 40 minutes.</p>
 <form class="wb__form" id="wb-form" action="#" novalidate>
 
 <section class="wb__step" id="wb-step-who" data-step="0" aria-labelledby="wb-step-who-h" data-preview="index.html">

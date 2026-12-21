@@ -4,9 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
 
-// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). The
-// homepage loom's cloth follows the scroll only where it can.
-const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
 
 test.describe('header menu on a narrow screen', () => {
   test.use({ viewport: { width: 375, height: 800 } });
@@ -189,29 +186,6 @@ test.describe('documentation features', () => {
     expect(box.width).toBe('1.5px');
   });
 
-  test('the homepage loom: decoration only, its threads meet the loom\'s without a seam, and the cloth flows only as people scroll', async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the hero shows the loom from 64rem');
-    await page.goto('/index.html');
-    await expect(page.locator('.ggds-hero__art')).toHaveAttribute('aria-hidden', 'true');
-    // The hero's parallel threads end at the hero's bottom edge, exactly where the loom's begin.
-    const [hero, loom, heroWarp, loomWarp] = await Promise.all(['.ggds-hero', '.woven-loom', '.woven-hero-loom .woven-warp', '.woven-warp--loom']
-      .map((s) => page.locator(s).evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, width: r.width }; })));
-    expect(Math.abs(heroWarp.bottom - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loom.top - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loomWarp.top - loom.top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.left - loomWarp.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.width - loomWarp.width)).toBeLessThanOrEqual(1);
-    // The cloth moves with the scroll, and only with it; where the browser cannot follow the scroll, it stays still.
-    const weave = page.locator('.woven-cloth__weave');
-    const y = () => weave.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-    const before = await y();
-    await page.waitForTimeout(400);
-    expect(await y()).toBe(before);
-    await page.evaluate(() => window.scrollBy(0, 400));
-    if (await scrollTimelines(page)) await expect.poll(y).toBeGreaterThan(before);
-    else { await page.waitForTimeout(400); expect(await y()).toBe(before); }
-  });
-
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
     await page.goto('/examples/tutorial/sign-in.html');
     const summary = page.locator('.ggds-error-summary');
@@ -274,24 +248,31 @@ test.describe('documentation features', () => {
   });
 
   test('code switches between HTML and JSX, on every block, and the choice carries to the next page', async ({ page }) => {
+    // Example cards: the toolbar's label becomes the switch, and one Copy button copies the version shown.
     await page.goto('/components/field.html');
-    const block = page.locator('.docs-codeblock--switch').first();
-    await page.locator('details.docs-example__code').first().evaluate((d) => { (d as HTMLDetailsElement).open = true; });
-    const html = block.locator('pre').first();
-    const jsx = block.locator('pre').nth(1);
+    const card = page.locator('.docs-example__card').first();
+    const html = card.locator('pre[data-lang="html"]');
+    const jsx = card.locator('pre[data-lang="jsx"]');
     await expect(html).toBeVisible();
     await expect(jsx).toBeHidden();
-    await block.getByRole('button', { name: 'JSX (React)' }).first().click();
+    await expect(card.locator('.docs-example__alt')).toHaveCount(0);
+    await expect(card.getByRole('button', { name: /^Copy/ })).toHaveCount(1);
+    const jsxButton = card.getByRole('button', { name: 'JSX (React)' });
+    await jsxButton.click();
     await expect(jsx).toBeVisible();
     await expect(html).toBeHidden();
     await expect(jsx).toContainText('className="ggds-field"');
-    await expect(block.locator('.docs-codeblock__bar:visible')).toHaveCount(1);
-    await expect(block.locator('.docs-codeblock__bar[data-lang="jsx"]').getByRole('button', { name: 'JSX (React)' })).toBeFocused();
-    await expect(block.locator('.docs-codeblock__bar[data-lang="jsx"]').getByRole('button', { name: 'JSX (React)' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(jsxButton).toBeFocused();
+    await expect(jsxButton).toHaveAttribute('aria-pressed', 'true');
+    // The choice carries to every example on the next page, and to code blocks outside the examples.
     await page.goto('/components/button.html');
-    await page.locator('details.docs-example__code').first().evaluate((d) => { (d as HTMLDetailsElement).open = true; });
-    await expect(page.locator('.docs-codeblock--switch pre').nth(1)).toBeVisible();
-    await expect(page.locator('.docs-codeblock--switch pre').nth(1)).toContainText('className="ggds-button"');
+    await expect(page.locator('.docs-example__card pre[data-lang="jsx"]').first()).toBeVisible();
+    await expect(page.locator('.docs-example__card pre[data-lang="jsx"]').first()).toContainText('className="ggds-button"');
+    await page.goto('/components/layout.html');
+    const block = page.locator('.docs-codeblock--switch').first();
+    await expect(block.locator('pre').nth(1)).toBeVisible();
+    await expect(block.locator('pre').first()).toBeHidden();
+    await expect(block.locator('.docs-codeblock__bar:visible')).toHaveCount(1);
   });
 
   test('the showcase: an online service and a booking work by clicking from start to finish', async ({ page }) => {
@@ -318,16 +299,20 @@ test.describe('documentation features', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vaccination booked');
   });
 
-  test('"What you can build": pointing at an example scrolls through its page and says what it is built from', async ({ page }) => {
+  // DESIGN-FIDELITY section 14: the homepage has one eight-tile list, no peek, and no picture pan on hover.
+  test('"What you can build": pointing at an example leaves the picture still', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 768, 'hover is for wide screens; phones tap straight through');
     await page.goto('/index.html');
-    const tile = page.locator('.docs-showcase__link').nth(5);
+    const list = page.locator('section[aria-labelledby="built-h"] .docs-showcase');
+    await expect(list).toHaveCount(1);
+    await expect(list.locator('.docs-showcase__item')).toHaveCount(8);
+    await expect(list.locator('.docs-showcase__peek')).toHaveCount(0);
+    const tile = list.locator('.docs-showcase__link').nth(5);
     const img = tile.locator('.docs-showcase__img');
     await expect(img).toHaveCSS('object-position', /^50% 0(%|px)$/);
     await tile.hover();
-    await expect(tile.locator('.docs-showcase__peek')).toHaveCSS('opacity', '1');
-    await expect.poll(() => img.evaluate((el) => getComputedStyle(el).objectPosition), { timeout: 8000 }).toBe('50% 100%');
-    await expect(page.locator('.docs-showcase').first().locator('.docs-showcase__item')).toHaveCount(8);
+    await page.waitForTimeout(600);
+    await expect(img).toHaveCSS('object-position', /^50% 0(%|px)$/);
   });
 
   test('the agency website starter: forms check answers the GGDS way, and search works', async ({ page }) => {
@@ -370,8 +355,9 @@ test.describe('documentation features', () => {
 
   test('the homepage search goes to results', async ({ page }) => {
     await page.goto('/index.html');
-    await page.getByLabel('Search the GGDS documentation').fill('theme');
-    await page.getByLabel('Search the GGDS documentation').press('Enter');
+    const search = page.getByRole('searchbox', { name: 'Search GGDS', exact: true });
+    await search.fill('theme');
+    await search.press('Enter');
     await expect(page).toHaveURL(/search\.html\?q=theme/);
     await expect(page.locator('.docs-search__result').first()).toBeVisible();
   });
@@ -387,10 +373,8 @@ test.describe('documentation features', () => {
 
   test('"On this page" links to every section, and pages lead on to the next', async ({ page }) => {
     await page.goto('/components/header.html');
+    // A plain list at every width: beside the text on wide screens, under the title on narrow ones.
     const contents = page.getByRole('navigation', { name: 'On this page' });
-    // Closed on phones, open on wide screens.
-    const summary = contents.locator('summary');
-    if (!(await contents.locator('details').evaluate((d) => (d as HTMLDetailsElement).open))) await summary.click();
     for (const name of ['When to use', 'When not to use', 'How to use', 'Accessibility', 'Related components']) {
       await expect(contents.getByRole('link', { name, exact: true })).toBeVisible();
     }
@@ -463,7 +447,7 @@ test.describe('ggds-django example site', () => {
 test.describe('moving drawings', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const onItsOwn = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline);
-  for (const [path, movesAtFirst] of [['/examples/hero/3-art.html', true], ['/index.html', false]] as const) {
+  for (const [path, movesAtFirst] of [['/index.html', false]] as const) {
     test(`everything on ${path} stops moving within 5 seconds`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(path);
@@ -1025,6 +1009,30 @@ test.describe('accordion without JavaScript', () => {
   });
 });
 
+test.describe('hero', () => {
+  test('the seal is hidden from screen readers and hidden under 64rem', async ({ page }) => {
+    await page.goto('/examples/hero/1-default.html');
+    const seal = page.locator('.ggds-hero__seal');
+    await expect(seal).toHaveAttribute('alt', '');
+    await page.setViewportSize({ width: 800, height: 800 });
+    await expect(seal).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(seal).toBeVisible();
+  });
+
+  test('every hero works at 320px with a wide font', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 800 }, bypassCSP: true });
+    const page = await context.newPage();
+    for (const file of ['1-default', '2-service', '3-photo', '4-deadline', '5-urgent', '6-page-heading']) {
+      await page.goto(`/examples/hero/${file}.html`);
+      await page.addStyleTag({ content: 'html{font-size:125% !important}' });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${file} at 320px with a wide font`).toBeLessThanOrEqual(0);
+    }
+    await context.close();
+  });
+});
+
 test.describe('sheet', () => {
   test('sheet uses the dialog keyboard behaviour and returns focus to its trigger', async ({ page }) => {
     await page.goto('/examples/sheet/1-phone-sheet.html');
@@ -1170,6 +1178,89 @@ test.describe('toast', () => {
     const instant = page.locator('.ggds-toast', { hasText: 'Gone at once' });
     await instant.getByRole('button', { name: 'Close' }).click();
     await expect(instant).toBeHidden();
+  });
+});
+
+test.describe('header mega menu', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the mega menu opens one panel at a time and switches panels without closing', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const services = page.getByRole('button', { name: 'Services' });
+    const guidance = page.getByRole('button', { name: 'Guidance' });
+    await services.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeVisible();
+    await expect(services).toHaveAttribute('aria-expanded', 'true');
+    await guidance.click();
+    await expect(page.locator('#mega-nav-panel-1')).toBeVisible();
+    await expect(page.locator('#mega-nav-panel-1')).toHaveClass(/ggds-header__panel--switching/);
+    await expect(page.locator('#mega-nav-panel-0')).toBeHidden();
+    await expect(services).toHaveAttribute('aria-expanded', 'false');
+    await expect(guidance).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('Escape closes the mega menu and returns focus to its trigger', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const services = page.getByRole('button', { name: 'Services' });
+    await services.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeVisible();
+    await page.locator('#mega-nav-panel-0').getByRole('link', { name: 'Passports' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mega-nav-panel-0')).toBeHidden();
+    await expect(services).toBeFocused();
+  });
+
+  test('the header search panel takes focus and Escape returns it to the Search button', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const search = page.getByRole('button', { name: 'Search' });
+    await search.click();
+    await expect(page.locator('#mega-nav-search')).toBeVisible();
+    await expect(page.locator('#mega-nav-search-input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mega-nav-search')).toBeHidden();
+    await expect(search).toBeFocused();
+  });
+});
+
+test.describe('header on a phone', () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  test('on a phone a section drills down, Back returns, and Tab stays inside the open menu', async ({ page }) => {
+    await page.goto('/examples/header/6-phone.html');
+    const menu = page.locator('.ggds-header__menu-button');
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    const services = page.getByRole('button', { name: 'Services' });
+    await services.click();
+    await expect(page.locator('#phone-nav-panel-0')).toBeVisible();
+    const back = page.getByRole('button', { name: 'Back' });
+    await expect(back).toBeFocused();
+    await back.click();
+    await expect(page.locator('#phone-nav-panel-0')).toBeHidden();
+    await expect(services).toBeFocused();
+    await page.getByRole('link', { name: 'Contact us' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(menu).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('link', { name: 'Contact us' })).toBeFocused();
+  });
+});
+
+test.describe('header scrolled edge', () => {
+  test('the header gains its scrolled edge once the page scrolls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/examples/header/1-default.html');
+    const header = page.locator('.ggds-header');
+    await expect(header).not.toHaveClass(/ggds-header--scrolled/);
+    await page.evaluate(() => {
+      const spacer = document.createElement('div');
+      spacer.style.height = '200vh';
+      document.body.append(spacer);
+    });
+    await page.evaluate(() => window.scrollTo(0, 5));
+    await expect(header).toHaveClass(/ggds-header--scrolled/);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(header).not.toHaveClass(/ggds-header--scrolled/);
   });
 });
 

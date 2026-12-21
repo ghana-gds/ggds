@@ -1,11 +1,9 @@
 // The documentation homepage's interactive sections: GGDS shows what it promises instead of saying it.
 //
-//   themeSection   Choose an institution and the whole page takes its colours: the header line, the hero, the
-//                  drawing and the footer. Buttons, links and fields stay the same. Radio buttons and CSS :has()
-//                  only, so it works without JavaScript; the colours glide between themes through registered custom
-//                  properties (@property), except under prefers-reduced-motion. With JavaScript, home.js saves
-//                  the choice and theme-pref.js applies it to every documentation page ([data-ggds-theme] on <html>);
-//                  the :has() rules are then switched off so the attribute alone sets the colour.
+//   themeSection   Choose an institution in a native select and a real institution header beside it takes its
+//                  name and colours. The choice themes only the preview: home.js sets data-ggds-theme on the
+//                  preview element, which assets/themes/themes.css themes per institution. Without JavaScript
+//                  the select shows and the preview shows the default theme.
 //   tryForm        A real GGDS form: leave it empty or type something wrong to see the error summary and the
 //                  field's error, then a confirmation panel. Needs home.js; without it, a link to the components.
 //   screensSection A real example page in a frame that you resize from a 320px phone to a wide screen. With home.js
@@ -14,86 +12,34 @@
 // Strict CSP: no inline styles or scripts. home.js sets sizes through the CSSOM only.
 import { esc } from './parts.mjs';
 
-/** The theme picker and its live preview. themes: [{ slug, name, shortName, accent, deep }], default first. */
-export function themeSection(themes) {
+/** The theme picker and its live preview. themes: [{ slug, name }], default first. icon: the docs' icon helper. */
+export function themeSection(themes, icon) {
   const [first] = themes;
-  const options = themes.map((t) => `
-  <input class="home-theme__input" type="radio" name="home-theme" id="home-theme-${t.slug}" value="${t.slug}"${t === first ? ' checked' : ''}>
-  <label class="home-theme__chip" for="home-theme-${t.slug}"><span class="home-theme__dot home-theme__dot--${t.slug}" aria-hidden="true"></span>${esc(t.shortName)}<span class="ggds-visually-hidden">: ${esc(t.name)}</span></label>`).join('');
-  const names = themes.map((t) => `<span class="home-theme__name" data-theme="${t.slug}"><strong>${esc(t.name)}</strong> <code>${t.accent}</code> <code>${t.deep}</code></span>`).join('');
+  const options = themes.map((t) => `<option value="${t.slug}"${t === first ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
   return `
 <section class="docs-home-section home-theme" aria-labelledby="home-theme-h">
 <div class="home-theme__grid">
 <div class="home-theme__text">
-<h2 id="home-theme-h">One design system, every institution</h2>
-<p class="ggds-measure">Choose an institution and watch this page take on its colour: the line under the header, the top of the page, the loom, the cloth and the footer. Buttons, links and boxes to fill in stay exactly the same, so people know how to use every government website.</p>
-<fieldset class="home-theme__picker">
-<legend class="home-theme__legend">See this page in an institution's theme</legend>
-<div class="home-theme__options">${options}
+<h2 id="home-theme-h">Every institution's colours</h2>
+<p class="ggds-measure">Choose an institution to see its header. Everything else stays the same, so people know how to use every government website.</p>
+<div class="ggds-field">
+<label class="ggds-label" for="home-theme-select">Institution</label>
+<select class="ggds-select" id="home-theme-select" data-home-theme-select>
+${options}
+</select>
 </div>
-</fieldset>
-<p class="home-theme__now" aria-hidden="true">${names}</p>
-<p><a class="ggds-with-icon" href="themes.html#make-a-theme">Make a theme from your own colour<span aria-hidden="true"> →</span></a></p>
+<p class="home-theme__note" data-home-theme-note>Choose an institution to see its header.</p>
+<p><a class="docs-arrow" href="themes.html#make-a-theme"><span>Make a theme from your own colour</span>${icon('arrow-right')}</a></p>
 </div>
-<div class="home-theme__demo" aria-hidden="true">
-<div class="home-theme__compare">
-<div class="docs-theme home-theme__preview">
-  <div class="docs-theme__header"><span class="docs-theme__name">Your institution</span></div>
-  <div class="docs-theme__hero"><p class="docs-theme__purpose">Changes with the theme</p><p class="docs-theme__title">What do you need help with?</p></div>
-  <div class="docs-theme__body"><span class="ggds-button">Start now</span> <span class="home-theme__link">Never changes</span></div>
-  <div class="docs-theme__footer">The footer changes too</div>
+<div class="home-theme__preview" data-home-theme-preview data-ggds-theme="${first.slug}">
+<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">
+<div class="ggds-container ggds-header__inner">
+<span class="ggds-header__identity"><span class="ggds-header__mark" aria-hidden="true"></span><span class="ggds-header__text"><span class="ggds-header__name" data-home-theme-name>${esc(first.name)}</span></span></span>
 </div>
-</div>
+</header>
 </div>
 </div>
 </section>`;
-}
-
-/** The picker's CSS: one rule per theme on :root, so every institution surface follows. */
-export function themeCss(themes) {
-  const rule = (t) => `:root:not([data-ggds-theme]):has(#home-theme-${t.slug}:checked) { --ggds-color-institution: ${t.accent}; --ggds-color-institution-deep: ${t.deep}; }
-:root:has(#home-theme-${t.slug}:checked) .home-theme__name[data-theme="${t.slug}"] { display: inline; }
-.home-theme__dot--${t.slug} { background: ${t.accent}; }`;
-  // The tour: the preview takes each institution's colours in turn as people scroll, then comes back to the page's.
-  const n = themes.length;
-  // The tour plays while the whole preview is on screen (contain), so people see every institution.
-  const at = (i) => +((100 * i) / n).toFixed(2);
-  const frames = themes.map((t, i) => `  ${+((100 * i) / n).toFixed(2)}% { --ggds-color-institution: ${t.accent}; --ggds-color-institution-deep: ${t.deep}; }`).join('\n');
-  const dots = themes.map((t, i) => `    .home-theme__dot--${t.slug} { animation-range: contain ${at(i)}% contain ${at(i + 1)}%; }`).join('\n');
-  return `/* Generated by docs/home.mjs: the homepage's theme picker. */
-${themes.map(rule).join('\n')}
-
-/* The story, told as people scroll: the preview takes on one institution's colours after another while its button
-   and link stay exactly the same, as the words beside it say, and the chip of each institution grows while its
-   colours are shown. Only the preview changes, never the page around it. It jumps from one theme to the next (steps),
-   never through a mix of two, so its words are always at full contrast. It ends on the page's own theme, and stops
-   as soon as someone chooses an institution. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .home-theme { timeline-scope: --home-preview; }
-    .home-theme__preview { view-timeline: --home-preview block; animation: home-theme-tour steps(1, end) both; animation-timeline: --home-preview; animation-range: contain 0% contain 100%; }
-    .home-theme__dot { animation: home-theme-dot linear both; animation-timeline: --home-preview; }
-${dots}
-    :root:is([data-ggds-theme], :has(.home-theme__input:not(:first-of-type):checked)) :is(.home-theme__preview, .home-theme__dot) { animation: none; }
-  }
-}
-/* On a phone there is no pointer to straighten the tilted preview, so it settles flat as it comes up the screen. */
-@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
-  @supports (animation-timeline: view()) {
-    .home-theme__preview {
-      animation: home-theme-tour steps(1, end) both, home-theme-settle linear both;
-      animation-timeline: --home-preview, --home-preview;
-      animation-range: contain 0% contain 100%, entry 0% entry 100%;
-    }
-  }
-}
-@keyframes home-theme-tour {
-${frames}
-  100% { --ggds-color-institution: ${themes[0].accent}; --ggds-color-institution-deep: ${themes[0].deep}; }
-}
-@keyframes home-theme-dot { 0%, 100% { transform: none; } 15%, 85% { transform: scale(1.3); } }
-@keyframes home-theme-settle { from { transform: rotateY(-14deg) rotateX(6deg) translateY(var(--ggds-space-6)); } }
-`;
 }
 
 /** A Ghana Card number form that really checks its answer. */
@@ -169,149 +115,100 @@ ${screensSection({ src, title })}
 </section>`;
 }
 
-/** The homepage's own stylesheet (assets/home.css): the static part, then the generated theme rules. */
-export function homeCss(themes) {
+/** The homepage's own stylesheet (assets/home.css): the theme preview, the facts list and the demos. */
+export function homeCss() {
   return `/* Generated by docs/home.mjs: the documentation homepage's interactive sections. */
 
-/* Theme colours glide from one institution to the next: registered custom properties can be animated, so
-   everything that uses them, the SVG drawing included, follows. */
-@property --ggds-color-institution { syntax: '<color>'; inherits: true; initial-value: ${themes[0].accent}; }
-@property --ggds-color-institution-deep { syntax: '<color>'; inherits: true; initial-value: ${themes[0].deep}; }
-@media (prefers-reduced-motion: no-preference) {
-  :root { transition: --ggds-color-institution .6s ease-out, --ggds-color-institution-deep .6s ease-out; }
-}
-
-/* One design system, every institution */
-.home-theme {
-  position: relative;
-  padding: var(--ggds-space-8) 0;
-  border-block: 1px solid var(--ggds-color-border-subtle);
-  background:
-    linear-gradient(90deg, var(--ggds-color-flag-red) 0 33.33%, var(--ggds-color-flag-gold) 33.33% 66.66%, var(--ggds-color-flag-green) 66.66%) top / 100% 3px no-repeat,
-    radial-gradient(60rem 30rem at 100% 0%, color-mix(in srgb, var(--ggds-color-institution) 10%, transparent), transparent 70%);
-}
-
+/* Every institution's colours: the picker on the left, a real institution header on the right. */
 .home-theme__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ggds-space-8);
-  align-items: center;
+  align-items: start;
 }
 
 @media (min-width: 64rem) {
-  .home-theme__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .home-theme__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }
 
-.home-theme__text h2 { margin-top: 0; font-size: var(--ggds-font-size-2xl); }
+.home-theme__text h2 { margin-block-start: 0; }
 
-.home-theme__picker { margin: 0 0 var(--ggds-space-4); padding: 0; border: 0; min-width: 0; }
+.home-theme__text .ggds-field { margin-block: var(--ggds-space-6) 0; }
 
-.home-theme__legend {
-  margin-bottom: var(--ggds-space-3);
-  font-weight: var(--ggds-font-weight-bold);
+.home-theme__note {
+  margin-block: var(--ggds-space-4) 0;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
 }
 
-.home-theme__options { display: flex; flex-wrap: wrap; gap: var(--ggds-space-2); }
+.home-theme__note[hidden] { display: none; }
 
-/* The radio stays in the page for keyboards and screen readers; its label is the chip. */
-.home-theme__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-}
-
-.home-theme__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  min-height: 44px;
-  padding: 0 var(--ggds-space-4) 0 var(--ggds-space-2);
-  border: 2px solid var(--ggds-color-border-strong);
-  border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-surface);
-  font-weight: var(--ggds-font-weight-bold);
-  cursor: pointer;
-}
-
-.home-theme__chip:hover { border-color: var(--ggds-color-text); }
-
-.home-theme__input:checked + .home-theme__chip {
-  border-color: var(--ggds-color-text);
-  background: var(--ggds-color-text);
-  color: var(--ggds-color-text-inverse);
-}
-
-.home-theme__input:focus-visible + .home-theme__chip {
-  outline: 3px solid var(--ggds-color-focus-ring);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
-}
-
-.home-theme__dot {
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 2px solid var(--ggds-color-surface);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--ggds-color-border-strong);
-}
-
-.home-theme__now { min-height: 1.6em; margin: 0 0 var(--ggds-space-4); color: var(--ggds-color-text-muted); }
-.home-theme__name { display: none; }
-.home-theme__name code { margin-inline-start: var(--ggds-space-1); }
-
-/* Without :has(), the picker cannot change the page; show the default's name. */
-@supports not selector(:has(*)) {
-  .home-theme__picker, .home-theme__now { display: none; }
-}
-
-.home-theme__demo { perspective: 1200px; }
-
+/* The preview is a real header at the column's width: never sticky, with a hairline around it. */
 .home-theme__preview {
-  box-shadow: var(--ggds-shadow-2);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-surface);
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
-  .home-theme__preview { transform: rotateY(-8deg) rotateX(3deg); transition: transform .4s ease-out; }
-  .home-theme__demo:hover .home-theme__preview { transform: none; }
+.home-theme__preview .ggds-header {
+  position: static;
+  border-block-end: 0;
 }
 
-.home-theme__preview .docs-theme__body .ggds-button { pointer-events: none; }
-.home-theme__link { color: var(--ggds-color-link); text-decoration: underline; text-underline-offset: .15em; }
+/* What is GGDS: the introduction beside the questions on wide screens, stacked above them below that. */
+.home-what__intro h2 { margin-block-start: 0; }
 
-/* See it work */
-.home-work__grid { display: grid; gap: var(--ggds-space-6); }
+.home-what__intro .ggds-lead { margin-block-end: 0; }
 
 @media (min-width: 64rem) {
-  .home-work__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+  .home-what {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--ggds-space-16);
+    align-items: start;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .home-what__more { display: none; }
+}
+
+/* See it work: two flat columns with a hairline between them, stacked on phones. */
+.home-work__grid { display: grid; gap: var(--ggds-space-8); }
+
+@media (min-width: 64rem) {
+  .home-work__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+
+  .home-work__item + .home-work__item {
+    padding-inline-start: var(--ggds-space-8);
+    border-inline-start: 1px solid var(--ggds-color-border-subtle);
+  }
 }
 
 .home-work__item {
   min-width: 0;
-  padding: var(--ggds-space-6);
-  border: 1px solid var(--ggds-color-border-subtle);
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-surface-sunken);
 }
 
-.home-work__item > h3 { margin-top: 0; }
+.home-work__item > h3 {
+  margin-block: 0 var(--ggds-space-2);
+  font-size: var(--ggds-font-size-lg);
+  font-weight: var(--ggds-font-weight-bold);
+}
 
 .home-try__card {
   padding: var(--ggds-space-4);
-  border-radius: var(--ggds-radius-md);
-  background: var(--ggds-color-surface);
-  box-shadow: var(--ggds-shadow-1);
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
 }
 
 .home-try__card .ggds-input { max-width: 100%; }
-.home-try__card .ggds-button { margin-bottom: 0; }
-.home-try__screen > :last-child { margin-bottom: 0; }
+.home-try__card .ggds-button { margin-block-end: 0; }
+.home-try__screen > :last-child { margin-block-end: 0; }
 
+/* Only a switch animates: on load the form is simply there, at full contrast from the first frame. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Only a switch of screens fades: the form is there and finished when the page opens. */
   .home-try__card[data-switched] .home-try__screen:not([hidden]) { animation: home-in var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter); }
-  @keyframes home-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes home-in { from { opacity: 0; } }
 }
 
 /* Same page, any screen */
@@ -320,13 +217,13 @@ export function homeCss(themes) {
   flex-wrap: wrap;
   align-items: end;
   gap: var(--ggds-space-4);
-  margin-bottom: var(--ggds-space-4);
+  margin-block-end: var(--ggds-space-4);
 }
 
 .home-screens__controls[hidden] { display: none; }
 
 .home-screens__slider { flex: 1 1 14rem; }
-.home-screens__slider .ggds-label { margin-bottom: var(--ggds-space-1); }
+.home-screens__slider .ggds-label { margin-block-end: var(--ggds-space-1); }
 .home-screens__range { width: 100%; min-height: 44px; accent-color: var(--ggds-color-link); }
 .home-screens__out { display: block; font-variant-numeric: tabular-nums; color: var(--ggds-color-text-muted); }
 
@@ -360,12 +257,11 @@ export function homeCss(themes) {
   border: 1px solid var(--ggds-color-border-strong);
   border-radius: var(--ggds-radius-lg);
   background: var(--ggds-color-surface);
-  box-shadow: var(--ggds-shadow-2);
   transform-origin: top left;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-screens__device { transition: width .25s ease-out, transform .25s ease-out; }
+  .home-screens__device { transition: width var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter), transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter); }
 }
 
 .home-screens__bar {
@@ -373,7 +269,7 @@ export function homeCss(themes) {
   align-items: center;
   gap: 6px;
   padding: var(--ggds-space-2) var(--ggds-space-3);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
   background: var(--ggds-color-surface-sunken);
 }
 
@@ -381,6 +277,5 @@ export function homeCss(themes) {
 .home-screens__bar code { margin-inline-start: auto; font-size: var(--ggds-font-size-xs); }
 
 .home-screens__frame { display: block; width: 100%; height: 640px; border: 0; }
-
-${themeCss(themes)}`;
+`;
 }

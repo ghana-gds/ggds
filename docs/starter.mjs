@@ -35,7 +35,7 @@ const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Br
     <li class="ggds-breadcrumbs__item" aria-current="page">${current}</li>
   </ol>
 </nav>`;
-const card = (iconName, href, title, text, level = 3) => `<li class="ggds-card ggds-card--icon"><span class="ggds-card__icon">${ic(iconName)}</span><h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href}">${title}</a></h${level}><p class="ggds-card__body">${text}</p></li>`;
+const card = (iconName, href, title, text, level = 3) => `<li class="ggds-card"><h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href}">${ic(iconName)} ${title}</a></h${level}><p class="ggds-card__body">${text}</p></li>`;
 const summary = (rows, change) => `<dl class="ggds-summary-list">${rows.map(([k, v, href]) => `
   <div class="ggds-summary-list__row">
     <dt class="ggds-summary-list__key">${k}</dt>
@@ -63,7 +63,7 @@ const radios = (name, legend, items, required, hint = '') => `<div class="ggds-f
     <p class="ggds-hint" id="${name}-hint">${hint}</p>` : ''}
     <div class="ggds-choices">
       ${items.map(([v, l, h]) => `<div class="ggds-choice">
-        <input class="ggds-choice__input" id="${name}-${v}" name="${name}" type="radio" value="${v}"${h ? ` aria-describedby="${name}-${v}-hint"` : ''}>
+        <span class="ggds-choice__box"><input class="ggds-choice__input" id="${name}-${v}" name="${name}" type="radio" value="${v}"${h ? ` aria-describedby="${name}-${v}-hint"` : ''}></span>
         <label class="ggds-choice__label" for="${name}-${v}">${l}${h ? ` <span class="ggds-choice__hint" id="${name}-${v}-hint">${h}</span>` : ''}</label>
       </div>`).join('\n      ')}
     </div>
@@ -198,7 +198,7 @@ const PAGES = (s, has, c) => [
       <fieldset class="ggds-fieldset" data-required="Confirm your answers are true">
         <legend class="ggds-fieldset__legend">Declaration</legend>
         <div class="ggds-choices">
-          <div class="ggds-choice"><input class="ggds-choice__input" id="declare-yes" name="declare" type="checkbox" value="yes"><label class="ggds-choice__label" for="declare-yes">I confirm my answers are true and complete.</label></div>
+          <div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="declare-yes" name="declare" type="checkbox" value="yes"></span><label class="ggds-choice__label" for="declare-yes">I confirm my answers are true and complete.</label></div>
         </div>
       </fieldset>
     </div>
@@ -527,7 +527,7 @@ const PAGES = (s, has, c) => [
         <legend class="ggds-fieldset__legend">Show results from</legend>
         <p class="ggds-hint" id="type-hint">Leave them all ticked to search everything.</p>
         <div class="ggds-choices">
-          ${c.searchTypes.map((t, i) => `<div class="ggds-choice"><input class="ggds-choice__input" id="type-${i}" name="type" type="checkbox" value="${esc(t)}" checked><label class="ggds-choice__label" for="type-${i}">${esc(t)}</label></div>`).join('\n          ')}
+          ${c.searchTypes.map((t, i) => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="type-${i}" name="type" type="checkbox" value="${esc(t)}" checked></span><label class="ggds-choice__label" for="type-${i}">${esc(t)}</label></div>`).join('\n          ')}
         </div>
       </fieldset>
     </div>
@@ -833,22 +833,22 @@ const siteCss = (name) => `/* ${name.replace(/\*\//g, '')}: the layout this webs
 .st-layout > * { min-width: 0; }
 @media (min-width: 64rem) { .st-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 .st-narrow { max-width: 40rem; }
-.st-aside { padding: var(--ggds-space-6); border-top: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-surface-sunken); }
+.st-aside { padding: var(--ggds-space-6); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-surface-sunken); }
 .st-aside > :last-child { margin-bottom: 0; }
 .st-aside__title { display: flex; align-items: center; gap: var(--ggds-space-2); margin-top: 0; font-size: var(--ggds-font-size-xl); }
 .st-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ggds-space-2); margin: 0 0 var(--ggds-space-2); color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }
 .st-muted { color: var(--ggds-color-text-muted); font-weight: 400; }
-.st-links { padding-left: var(--ggds-space-6); }
+.st-links { padding-inline-start: var(--ggds-space-6); }
 .st-links li { margin-bottom: var(--ggds-space-2); }
 .st-search { max-width: 40rem; }
-.st-results { padding-left: var(--ggds-space-6); }
+.st-results { padding-inline-start: var(--ggds-space-6); }
 .st-results li { margin-bottom: var(--ggds-space-4); }
 .st-results p { margin: var(--ggds-space-1) 0 0; color: var(--ggds-color-text-muted); }
 .st-name { margin: 0 0 var(--ggds-space-2); font-weight: 700; }
 .st-org, .st-org__list { margin: 0; padding: 0; list-style: none; }
-.st-org__list { margin-left: var(--ggds-space-4); padding-left: var(--ggds-space-4); border-left: 2px solid var(--ggds-color-border-subtle); }
+.st-org__list { margin-inline-start: var(--ggds-space-4); padding-inline-start: var(--ggds-space-4); border-inline-start: 2px solid var(--ggds-color-border-subtle); }
 .st-org__item { margin: var(--ggds-space-3) 0; }
-.st-org__name { display: inline-block; margin: 0; padding: var(--ggds-space-2) var(--ggds-space-3); border-left: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); font-weight: 700; }
+.st-org__name { display: inline-block; margin: 0; padding: var(--ggds-space-2) var(--ggds-space-3); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); font-weight: 700; }
 .st-org__does { margin: var(--ggds-space-1) 0 0; color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }
 `;
 
@@ -903,7 +903,7 @@ for (const form of document.querySelectorAll('form[data-validate]')) {
     }
     if (!errors.length) {
       // Remember the answers for the next page (only in this browser tab). Your server would do this instead.
-      try { for (const [k, v] of new FormData(form)) sessionStorage.setItem(\`answer-\${k}\`, form.querySelector(\`[name="\${k}"]:checked + label\`)?.textContent ?? v); } catch { /* private browsing */ }
+      try { for (const [k, v] of new FormData(form)) sessionStorage.setItem(\`answer-\${k}\`, form.querySelector(\`[name="\${k}"]:checked\`)?.labels?.[0]?.textContent ?? v); } catch { /* private browsing */ }
       return;
     }
     event.preventDefault();
@@ -1008,7 +1008,7 @@ Everything works without a server, without JavaScript, and under a strict Conten
    them, open https://ghana-gds.github.io/ggds/builder.html, open \`${SITE_FILE}\` there ("Made a website here
    before?"), change what you need, and download the website again. Or, with Node.js:
    \`npx @ggds/create --from ${SITE_FILE}\`.
-2. **Your logo.** Until your logo is approved, your initials (${site.short}) are shown in a round badge.
+2. **Your logo.** Until your logo is approved, the header shows Ghana's coat of arms and the footer shows your initials (${site.short}).
 3. **Your words.** Write them in the website builder: your services, each with its own page, your homepage, about
    us, fees, news, documents and jobs. ${(() => { const left = exampleWords(site); return left.length ? `These are still the example's:\n${left.map((x) => `   - ${x.where}: ${x.what}`).join('\n')}\n  ` : 'They are all your own.'; })()} https://ghana-gds.github.io/ggds/get-started/content.html helps you write them.
 4. **Your documents.** Put them in \`assets/files/\` and link to them from the page they belong to.

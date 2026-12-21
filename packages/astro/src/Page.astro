@@ -6,7 +6,10 @@
  * banner, header and footer take the props of Banner, Header and Footer; tabs, TabBar's (left out when empty).
  * Put the page's content in the default slot, your logo in the "logo" slot (class ggds-header__logo, 44px) and in
  * the "footer-logo" slot (class ggds-footer__logo, 48px). Without them, the header's initials badge shows. mainClass: classes on <main> (default
- * "ggds-container ggds-main"; "" for full-width parts such as a hero). strings: GGDS's own text, for every part.
+ * "ggds-container ggds-main"; "" for full-width parts such as a hero). scheme: "light" (default, renders nothing),
+ * "auto" or "dark": a `data-ggds-scheme` island around the page, for previews; for page-level dark mode put
+ * `data-ggds-scheme` and the color-scheme meta on your `<html>` instead. strings: GGDS's own text, for every part.
+ * Keep `<html lang>` in the site's own layout: Page renders what goes inside <body>.
  */
 import SkipLink from './SkipLink.astro';
 import Banner from './Banner.astro';
@@ -21,12 +24,17 @@ interface Props {
   tabs?: Record<string, any>[] | undefined;
   skipLink?: Record<string, any> | undefined;
   mainClass?: string | undefined;
+  scheme?: 'light' | 'auto' | 'dark' | undefined;
   strings?: Record<string, string> | undefined;
 }
-const { banner, header, footer, tabs = [], skipLink = {}, mainClass = 'ggds-container ggds-main', strings } = Astro.props;
+const { banner, header, footer, tabs = [], skipLink = {}, mainClass = 'ggds-container ggds-main', scheme = 'light', strings } = Astro.props;
 const logo = Astro.slots.has('logo') ? await Astro.slots.render('logo') : '';
 const footerLogo = Astro.slots.has('footer-logo') ? await Astro.slots.render('footer-logo') : '';
+// The light scheme adds no element; another scheme puts the page in a data-ggds-scheme island.
+const Wrap = scheme === 'light' ? Fragment : 'div';
+const wrapAttrs = scheme === 'light' ? {} : { 'data-ggds-scheme': scheme };
 ---
+<Wrap {...wrapAttrs}>
 <SkipLink strings={strings} {...skipLink} />
 <Banner strings={strings} {...banner} />
 {logo
@@ -37,3 +45,4 @@ const footerLogo = Astro.slots.has('footer-logo') ? await Astro.slots.render('fo
   {footerLogo ? <Fragment slot="logo" set:html={footerLogo} /> : header.initials && <span slot="logo" class="ggds-header__monogram" aria-hidden="true">{header.initials}</span>}
 </Footer>
 {tabs.length > 0 && <TabBar strings={strings} tabs={tabs} />}
+</Wrap>

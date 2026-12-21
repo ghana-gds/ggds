@@ -110,7 +110,7 @@ ${o.rows
     ? `<textarea class="ggds-textarea" id="wb-${id}" rows="${o.rows}" data-path="${path}"${o.lines ? ' data-lines' : ''}${o.hint ? ` aria-describedby="wb-${id}-hint"` : ''}></textarea>`
     : `<input class="ggds-input${o.width ? ` ggds-input--width-${o.width}` : ''}" id="wb-${id}" type="text" data-path="${path}"${o.hint ? ` aria-describedby="wb-${id}-hint"` : ''}>`}
 </div>`;
-  const tick = (id, label, path, hint = '') => `<div class="ggds-choice"><input class="ggds-choice__input" id="wb-${id}" type="checkbox" data-path="${path}"${hint ? ` aria-describedby="wb-${id}-hint"` : ''}><label class="ggds-choice__label" for="wb-${id}">${label}${hint ? ` <span class="ggds-choice__hint" id="wb-${id}-hint">${hint}</span>` : ''}</label></div>`;
+  const tick = (id, label, path, hint = '') => `<div class="ggds-choice"><span class="ggds-choice__box"><input class="ggds-choice__input" id="wb-${id}" type="checkbox" data-path="${path}"${hint ? ` aria-describedby="wb-${id}-hint"` : ''}></span><label class="ggds-choice__label" for="wb-${id}">${label}${hint ? ` <span class="ggds-choice__hint" id="wb-${id}-hint">${hint}</span>` : ''}</label></div>`;
   const remove = (list, i, what) => `<button class="wb__link-button" type="button" data-remove="${list}" data-index="${i}">Remove<span class="ggds-visually-hidden"> ${what}</span></button>`;
 
   const LISTS = {

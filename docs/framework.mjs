@@ -258,24 +258,20 @@ export function frameworkHome(icon, today = new Date()) {
   // Days left to the first return, as the page is built; assets/home.js keeps it right between builds.
   const due = '2027-03-31';
   const days = Math.ceil((Date.parse(`${due}T23:59:59Z`) - today.getTime()) / 86400000);
-  const countdown = days > 0 ? `\n<p class="docs-framework__due" data-days-until="${due}"><strong><span data-days>${days}</span> ${days === 1 ? 'day' : 'days'}</strong> until each institution’s first progress return is due, on 31 March 2027 (H2.2&nbsp;E).</p>` : '';
+  const countdown = days > 0 ? `\n<p class="docs-countdown" data-days-until="${due}"><strong class="docs-countdown__number"><span data-days>${days}</span> ${days === 1 ? 'day' : 'days'}</strong> <span class="docs-countdown__note">until each institution’s first progress return, 31 March 2027</span></p>` : '';
   return `
 <section class="docs-home-section docs-starter" aria-labelledby="framework-h">
 <div class="docs-starter__text">
-<p class="docs-starter__kicker">${icon('scale', 'ggds-icon ggds-icon--sm')} The Government Digital Presence Framework</p>
 <h2 id="framework-h">Ready for the framework’s first progress return</h2>
-<p class="ggds-measure">The Office of the President’s framework sets what every government website and official account must do. From January 2027 each institution assesses itself against it, and by 31 March 2027 sends its first progress return: where it stands, its gaps and what it is doing about them. GGDS gives you what the framework asks of a website and its tools.</p>${countdown}
-<ul class="ggds-measure">
-<li><strong>The pages it asks for.</strong> A website made with the <a href="builder.html">builder</a> has leadership and structure, a Client Service Charter, Right to Information with the disclosure log, procurement, laws and regulations, and an archive. Every page says when it was last reviewed.</li>
-<li><strong>Evidence for your return.</strong> The <a href="https://github.com/ghana-gds/ggds/tree/main/packages/check#readme">GGDS check</a>, run with <code>--evidence</code>, tests your website against the clauses a computer can test, and fills in the Website Review Form and Compliance Checklist.</li>
-<li><strong>The registers and forms.</strong> Every website the builder makes comes with the manual’s registers, trackers and forms, ready to fill in.</li>
-<li><strong>A safer WordPress website.</strong> <a href="wordpress.html#switch">GGDS Switch</a> checks the website’s security against the manual, and fixes what can be fixed safely, with undo.</li>
+<p class="ggds-lead ggds-measure">The Office of the President’s framework sets what every government website and official account must do. From January 2027 each institution assesses itself against it, and by 31 March 2027 sends its first progress return: where it stands, its gaps and what it is doing about them.</p>${countdown}
+<ul class="docs-framework-grid">
+<li><strong class="docs-framework-grid__title">The pages it asks for</strong><p class="docs-framework-grid__text">A website made with the <a href="builder.html">builder</a> has leadership and structure, a Client Service Charter, Right to Information with the disclosure log, procurement, laws and regulations, and an archive. Every page says when it was last reviewed.</p></li>
+<li><strong class="docs-framework-grid__title">Evidence for your return</strong><p class="docs-framework-grid__text">The <a href="https://github.com/ghana-gds/ggds/tree/main/packages/check#readme">GGDS check</a>, run with <code>--evidence</code>, tests your website against the clauses a computer can test, and fills in the Website Review Form and Compliance Checklist.</p></li>
+<li><strong class="docs-framework-grid__title">The registers and forms</strong><p class="docs-framework-grid__text">Every website the builder makes comes with the manual’s registers, trackers and forms, ready to fill in.</p></li>
+<li><strong class="docs-framework-grid__title">A safer WordPress website</strong><p class="docs-framework-grid__text"><a href="wordpress.html#switch">GGDS Switch</a> checks the website’s security against the manual, and fixes what can be fixed safely, with undo.</p></li>
 </ul>
-<div class="ggds-button-group">
-<a class="ggds-button ggds-with-icon" href="framework.html"><span>See all ${FRAMEWORK.length} clauses</span>${icon('arrow-right')}</a>
-<a class="ggds-button ggds-button--secondary ggds-with-icon" href="digital-presence.html"><span>Social media guidance</span>${icon('arrow-right')}</a>
-</div>
-<p class="docs-starter__small">GGDS cannot make an institution compliant on its own: naming officers, training and reporting are its own work. The <a href="maturity-model.html">maturity model</a> shows where you are.</p>
+<p class="docs-actions"><a class="docs-arrow" href="framework.html"><span>See all ${FRAMEWORK.length} clauses</span>${icon('arrow-right')}</a><a class="docs-arrow" href="digital-presence.html"><span>Social media guidance</span>${icon('arrow-right')}</a></p>
+<p class="docs-starter__small ggds-measure">GGDS cannot make an institution compliant on its own: naming officers, training and reporting are its own work. The <a href="maturity-model.html">maturity model</a> shows where you are.</p>
 </div>
 </section>`;
 }

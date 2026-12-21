@@ -1,0 +1,53 @@
+<!-- title: Institution colour (dark island); layout: bare; height: 340; themes: true -->
+<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">
+  <div class="ggds-container ggds-header__inner">
+    <a class="ggds-header__identity" href="/">
+      <span class="ggds-header__mark" aria-hidden="true"></span>
+      <span class="ggds-header__text">
+        <span class="ggds-header__name">Ministry of Transport</span>
+        <span class="ggds-visually-hidden"> – home</span>
+      </span>
+    </a>
+    <nav class="ggds-header__nav" id="inst-nav" aria-label="Main">
+      <ul class="ggds-header__list">
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/services/" aria-current="page">Services</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/guidance/">Guidance</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/news/">News</a></li>
+        <li class="ggds-header__item"><a class="ggds-header__link" href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <div class="ggds-header__actions">
+      <button type="button" class="ggds-button ggds-button--icon ggds-header__search" aria-label="Search" aria-expanded="false" aria-controls="inst-nav-search"></button>
+      <div class="ggds-header__dropdown">
+        <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__action ggds-header__menu-trigger" aria-expanded="false" aria-controls="inst-nav-lang">English</button>
+        <div class="ggds-header__popover" id="inst-nav-lang" hidden>
+          <ul class="ggds-header__popover-list" aria-label="Choose a language">
+            <li><a class="ggds-header__popover-link" href="/" lang="en" hreflang="en" aria-current="true">English</a></li>
+            <li><a class="ggds-header__popover-link" href="/tw/" lang="tw" hreflang="tw">Twi</a></li>
+            <li><a class="ggds-header__popover-link" href="/gaa/" lang="gaa" hreflang="gaa">Gã</a></li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" class="ggds-button ggds-button--quiet ggds-button--small ggds-header__menu-button" aria-controls="inst-nav" aria-expanded="false" hidden>
+        <span class="ggds-header__menu-glyphs" aria-hidden="true">
+          <span class="ggds-header__icon ggds-header__icon--menu"></span>
+          <span class="ggds-header__icon ggds-header__icon--close"></span>
+        </span>
+        <span class="ggds-header__menu-labels">
+          <span class="ggds-header__menu-label ggds-header__menu-label--open">Menu</span>
+          <span class="ggds-header__menu-label ggds-header__menu-label--close">Close</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="ggds-header__search-panel" id="inst-nav-search" hidden>
+    <div class="ggds-container ggds-header__search-inner">
+      <form class="ggds-search" action="/search/" method="get" role="search">
+        <label class="ggds-visually-hidden" for="inst-nav-search-input">Search this website</label>
+        <svg class="ggds-search__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="ggds-search__input" id="inst-nav-search-input" name="q" type="search" placeholder="Search services and guidance">
+        <button class="ggds-button ggds-search__button" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</header>

@@ -14,6 +14,7 @@ const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 /** Every rule as { selector, body }, including the rules inside @media blocks. */
 const rules = (css) => [...strip(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .map(([, selector, body]) => ({ selector: selector.trim().replace(/\s+/g, ' '), body }));
+const everyComponent = (check) => components.flatMap(([name, css]) => check(name, css).map((problem) => `${name}: ${problem}`));
 
 test('base.css holds the four scheme rules', () => {
   const expected = [
@@ -53,6 +54,116 @@ test('the mask paint rule paints with currentColor and survives forced colours',
   const rule = rules(base).find((r) => r.selector.includes('.ggds-icon-mask')
     && /background-color\s*:\s*currentColor/.test(r.body) && /forced-color-adjust\s*:\s*none/.test(r.body));
   assert.ok(rule, 'base.css has no .ggds-icon-mask rule with background-color: currentColor and forced-color-adjust: none');
+});
+
+// DESIGN.md 1.3 and 7: shadows only on floating surfaces, the focus ring, or a 2px inset bar (side nav, tab links).
+const ALLOWED_SHADOWS = ['none', '0 0 0 2px var(--ggds-color-focus-halo)', 'var(--ggds-elevation-1)', 'var(--ggds-elevation-2)', 'var(--ggds-elevation-3)'];
+function isInsetBar(value) {
+  const parts = value.trim().toLowerCase().split(/\s+/);
+  if (parts[0] !== 'inset') return false;
+  const lengths = [];
+  for (const part of parts.slice(1)) {
+    const length = part.match(/^(-?[\d.]+)(px|rem)?$/);
+    if (length) lengths.push(Number(length[1]) * (length[2] === 'rem' ? 16 : 1));
+    else break; // the colour starts here
+  }
+  return lengths.length >= 2 && lengths.filter((l) => Math.abs(l) === 2).length === 1 && lengths.every((l) => l === 0 || Math.abs(l) === 2);
+}
+function shadowProblems(css) {
+  const problems = [];
+  for (const { selector, body } of rules(css)) {
+    for (const [, raw] of body.matchAll(/box-shadow\s*:\s*([^;]+)/g)) {
+      const value = raw.replace(/!important/, '').trim().replace(/\s+/g, ' ');
+      if (!ALLOWED_SHADOWS.includes(value) && !isInsetBar(value)) problems.push(`${selector} { box-shadow: ${value} }`);
+    }
+  }
+  return problems;
+}
+test('component CSS has no shadow except none, the focus ring, an elevation token or a 2px inset bar', () => {
+  assert.deepEqual(everyComponent((_, css) => shadowProblems(css)), []);
+  // The control: an allowed shadow passes, a made-up shadow and a 1px inset do not.
+  assert.deepEqual(shadowProblems('.a { box-shadow: none; } .b { box-shadow: 0 0 0 2px var(--ggds-color-focus-halo); } .c { box-shadow: var(--ggds-elevation-2); } .d { box-shadow: inset 2px 0 0 var(--ggds-color-action-primary-bg); }'), []);
+  assert.equal(shadowProblems('.bad { box-shadow: 0 2px 4px rgb(0 0 0 / 0.2); }').length, 1);
+  assert.equal(shadowProblems('.bad { box-shadow: inset 0 0 0 1px black; }').length, 1);
+});
+
+const ACCENT_PROPERTY = /^(?:border-(?:left|right|top|bottom|inline-start|inline-end|block-start|block-end)(?:-width)?|border-width)$/;
+function accentBarProblems(css) {
+  const problems = [];
+  for (const m of strip(css).matchAll(/(?:^|[;{])\s*([a-z-]+)\s*:\s*([^;}]+)/g)) {
+    if (!ACCENT_PROPERTY.test(m[1])) continue;
+    const lengths = [...m[2].matchAll(/(-?[\d.]+)(px|rem)/g)].map(([, n, unit]) => Number(n) * (unit === 'rem' ? 16 : 1));
+    if (lengths.some((l) => l >= 3)) problems.push(`${m[1]}: ${m[2].trim()}`);
+  }
+  return problems;
+}
+test('no component has an accent bar of 3px or more', () => {
+  assert.deepEqual(everyComponent((_, css) => accentBarProblems(css)), []);
+  const bad = '.a { border-left: 4px solid red; } .b { border-inline-start-width: 0.25rem; } .c { border-width: 0 0 0 3px; } .d { border-bottom-width: 3px; } .e { border-block-end: 4px solid; }';
+  assert.equal(accentBarProblems(bad).length, 5);
+  assert.deepEqual(accentBarProblems('.a { border-left: 1px solid var(--ggds-color-border-subtle); } .b { border-block-start: 2px solid; }'), []);
+});
+
+function flagProblems(name, css) {
+  // The header's tricolour hairline is the only place on a page for the flag colours.
+  return name === 'header.css' ? [] : [...strip(css).matchAll(/--ggds-color-flag-[a-z]+/g)].map((m) => m[0]);
+}
+test('the flag colours appear only in the header hairline', () => {
+  assert.deepEqual(everyComponent(flagProblems), []);
+  assert.ok(flagProblems('header.css', '.a { background: linear-gradient(var(--ggds-color-flag-red), var(--ggds-color-flag-gold)); }').length === 0);
+  assert.equal(flagProblems('footer.css', '.a { border-top: 1px solid var(--ggds-color-flag-gold); }').length, 1);
+});
+
+function weightProblems(css) {
+  const problems = [];
+  for (const m of strip(css).matchAll(/font-weight\s*:\s*([^;}]+)/g)) {
+    if (/(?:^|\s)(?:700|bold)(?:\s|$)/i.test(m[1].trim())) problems.push(`font-weight: ${m[1].trim()}`);
+  }
+  for (const m of strip(css).matchAll(/--ggds-motion-easing-spring/g)) problems.push(m[0]);
+  return problems;
+}
+test('no component uses a 700 or bold weight literal, or the deprecated spring easing', () => {
+  assert.deepEqual(everyComponent((_, css) => weightProblems(css)), []);
+  const bad = '.a { font-weight: 700; } .b { font-weight: bold; } .c { transition: all var(--ggds-motion-easing-spring) 1s; }';
+  assert.equal(weightProblems(bad).length, 3);
+  assert.deepEqual(weightProblems('.a { font-weight: 600; } .b { font-weight: var(--ggds-font-weight-bold); }'), []);
+});
+
+function physicalProblems(css) {
+  const text = strip(css);
+  const problems = [];
+  for (const m of text.matchAll(/(?:^|[;{])\s*((?:margin|padding|border)-(?:left|right)(?:-[a-z]+)?)\s*:/g)) problems.push(m[1]);
+  for (const m of text.matchAll(/(?:^|[;{])\s*(left|right)\s*:/g)) problems.push(m[1]);
+  for (const m of text.matchAll(/\b(?:text-align|float)\s*:\s*(left|right)\b/g)) problems.push(m[0]);
+  return problems;
+}
+test('no component uses a physical property: logical properties only', () => {
+  assert.deepEqual(everyComponent((_, css) => physicalProblems(css)), []);
+  const bad = '.a { margin-left: 4px; padding-right: 2px; left: 0; right: 0; text-align: right; float: left; border-right: 1px solid; }';
+  assert.equal(physicalProblems(bad).length, 7);
+  assert.deepEqual(physicalProblems('.a { margin-inline-start: 4px; padding-block-end: 2px; inset-inline-start: 0; text-align: start; border-inline-end: 1px solid; }'), []);
+});
+
+function disabledOpacityProblems(css) {
+  return rules(css).filter((r) => /(?::disabled|\[disabled|\[aria-disabled)/.test(r.selector) && /(?:^|[;{])\s*opacity\s*:/.test(r.body))
+    .map((r) => r.selector);
+}
+test('a disabled control never fades with opacity', () => {
+  assert.deepEqual(everyComponent((_, css) => disabledOpacityProblems(css)), []);
+  assert.equal(disabledOpacityProblems('.ggds-button:disabled { opacity: 0.4; } .x[aria-disabled="true"] { opacity: 0.5; }').length, 2);
+  assert.deepEqual(disabledOpacityProblems('.ggds-button:disabled { color: var(--ggds-color-action-disabled-text); background: var(--ggds-color-action-disabled-bg); }'), []);
+});
+
+const DIRECTIONAL = ['--ggds-icon-arrow-left', '--ggds-icon-arrow-right', '--ggds-icon-chevron-right'];
+function rtlProblems(css) {
+  const text = strip(css);
+  const used = DIRECTIONAL.filter((icon) => text.includes(icon));
+  return used.length && !/:dir\(rtl\)/.test(text) ? used : [];
+}
+test('every component with a directional icon also flips it in right-to-left text', () => {
+  assert.deepEqual(everyComponent((_, css) => rtlProblems(css)), []);
+  assert.equal(rtlProblems('.x::before { --ggds-mask: var(--ggds-icon-arrow-left); }').length, 1);
+  assert.deepEqual(rtlProblems('.x::before { --ggds-mask: var(--ggds-icon-arrow-left); } :dir(rtl) .x::before { transform: scaleX(-1); }'), []);
 });
 
 test('the deprecated button modifiers are still styled', () => {

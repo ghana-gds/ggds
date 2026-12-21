@@ -51,20 +51,24 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // prefix and suffix (about 1 KB gzipped), then to 88 KB for the feedback component (about 0.5 KB gzipped), then to
   // 94 KB for the scroll effects (motion.css, under 2 KB gzipped), then to 98 KB for tables that stack into cards on
   // phones and scenes that build as they rise on phones instead of pinning (about 0.5 KB gzipped), then to 102 KB for
-  // the picture-book scene on phones (well under 0.5 KB gzipped), then to 106 KB for dark mode: every colour token
-  // carries its dark value, and the base styles draw their mask icons from @ggds/icons (12.3 KB gzipped in all).
-  // then to 118 KB for the reworked buttons, cards, notices, tags and tables (13.4 KB gzipped in all).
-  // then to 133 KB for the reworked form controls, the drawn radios and checkboxes and the file upload (14.6 KB gzipped in all).
-  // then to 144 KB for the flat key figures, meter, progress, steps, task list and timeline, and the step-by-step guide (15.4 KB gzipped in all).
-  // then to 156 KB for dialogs with a close button and closing motion, the sheet, toasts and the reworked disclosures (16.4 KB gzipped in all).
-  // then to 160 KB for the search form with suggestions and recent searches (17.0 KB gzipped in all).
-  // then to 168 KB for quieter navigation, the floating cookie banner and the header script (17.7 KB gzipped in all).
-  // Sites can load only the components they use.
-  assert.ok(css.length < 168_000, `ggds.css is ${css.length} bytes`);
-  // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
+  // the picture-book scene on phones (well under 0.5 KB gzipped), then to 212 KB for the rework: dark mode in every
+  // component, the mega menu, dialog, sheet, toast, search suggestions, file upload, step by step, pay button states
+  // and the seal (about 9 KB gzipped in all). Sites can load only the components they use: see the next test.
+  assert.ok(css.length < 212_000, `ggds.css is ${css.length} bytes`);
+  // The whole minified stylesheet, gzipped: 11.5 KB at 0.5.0, 20.4 KB after the rework. This guards the real cost.
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 18_100, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 21_800, `ggds.min.css is ${gz} bytes with gzip`);
+});
+
+test('a page that loads only its own components stays small', async () => {
+  const { subset } = await import('../../packages/css/subset.mjs');
+  const gz = (components) => gzipSync(subset(components), { level: 9 }).length;
+  // Tokens and base, which every page loads: 3.6 KB gzipped after the rework.
+  assert.ok(gz([]) < 4_000, `tokens and base: ${gz([])} bytes with gzip`);
+  // A form page, the most common page on a government website: 10.8 KB gzipped after the rework.
+  const form = ['skip-link', 'banner', 'header', 'footer', 'button', 'field', 'error-summary', 'tab-bar'];
+  assert.ok(gz(form) < 11_800, `a form page: ${gz(form)} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {
@@ -88,9 +92,8 @@ test('the busy spinner is the only loop, and reduced motion stops it', () => {
 });
 
 test('no animation repeats for ever', async () => {
-  const { wovenCss, wovenSiteCss } = await import('../../docs/woven.mjs');
   const { homeCss } = await import('../../docs/home.mjs');
   const docs = [['docs/docs.css', readFileSync(new URL('../../docs/docs.css', import.meta.url), 'utf8')],
-    ['docs/woven.mjs', wovenCss()], ['docs/woven.mjs (site)', wovenSiteCss()], ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
+    ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
   for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(loops(name, strip(css)), /\binfinite\b/, name);
 });
