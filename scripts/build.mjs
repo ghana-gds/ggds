@@ -42,7 +42,10 @@ function closure(asked) {
   return out;
 }
 
-const env = { ...process.env, PATH: [join(root, 'node_modules', '.bin'), process.env.PATH].join(delimiter) };
+// node_modules/.bin first on the search path. Windows calls it Path (any case): set that one, not a second PATH,
+// or the shell may read the other and not find tsc.
+const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
+const env = { ...process.env, [pathKey]: [join(root, 'node_modules', '.bin'), process.env[pathKey]].filter(Boolean).join(delimiter) };
 
 function run(step) {
   return new Promise((resolve, reject) => {

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Websites update themselves
+
+- **WordPress**: the GGDS theme and GGDS Switch now update themselves from GGDS's releases on GitHub. Each download is checked against the release's `SHA256SUMS` and refused if it does not match. Patch releases install by themselves; minor and major releases appear in Dashboard > Updates for someone to install. Both now carry `Update URI: https://github.com/ghana-gds/ggds`, so a plugin or theme of the same name on WordPress.org can never be offered in their place. `define( 'GGDS_AUTO_UPDATE', false );` keeps updates offered but never automatic; `define( 'GGDS_UPDATES', false );` stops the checks. Websites on 0.6.0 need updating by hand once, to the first version with this.
+- **`npx @ggds/create --check my-website`** says whether a newer GGDS is out for a website made with the builder or `@ggds/create`, and the `--update` command that moves it there. It exits with code 1 when there is one, for CI.
+- **Release notifications**: each release sends a `ggds-release` event to the repositories in `consumers.json`, starting with the MoCDTI agency platform, so they can update, test and deploy straight away. It needs the "GGDS updates" GitHub App (see `.github/workflows/release.yml`); without it the release goes ahead and says it skipped.
+- "Stay up to date" in Versions and support: how each kind of website gets new versions.
+
+### Windows
+
+- `pnpm run build` works on Windows. It no longer needs the `zip` command (the agency starter download is written by GGDS's own zip writer, now able to compress), runs TypeScript with Node instead of a shell script, and sets the search path Windows reads. CI now builds on Windows too.
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

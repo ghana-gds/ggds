@@ -2,10 +2,9 @@
 // page (what the browser tests check), foundations, and the example sites. The site uses GGDS itself and
 // runs under a strict CSP: no inline scripts, styles or style attributes. No dependencies.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { deflateRawSync, gzipSync } from 'node:zlib';
 import { loadAgencies, writeAgencyPages } from './agencies.mjs';
 import { contrast, cssName, flatten, loadTokens, resolveAll } from '../packages/tokens/lib.mjs';
 import { DEFAULT_THEME, getTheme, themes } from '../packages/themes/index.mjs';
@@ -23,6 +22,7 @@ import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stacksSection } from './stacks.mjs';
+import { makeZip } from './zip.mjs';
 import { wordpressBody, wordpressHome } from './wordpress.mjs';
 import { LANGUAGES as GGDS_LANGUAGES, STRINGS as GGDS_STRINGS, TRANSLATIONS as GGDS_TRANSLATIONS } from '../packages/html/strings/build.mjs';
 
@@ -1355,7 +1355,9 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
     write(join(stage, 'ggds-agency-starter'));
     mkdirSync(join(site, 'downloads'), { recursive: true });
     const walkFiles = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkFiles(join(d, f.name)) : [join(d, f.name)])).sort();
-    execFileSync('zip', ['-X', '-q', join(site, 'downloads', starterZip), ...walkFiles(join(stage, 'ggds-agency-starter')).map((f) => relative(stage, f))], { cwd: stage });
+    // Written here, not with the zip command, which Windows does not have; deflated, as zip -9 would.
+    writeFileSync(join(site, 'downloads', starterZip), makeZip(Object.fromEntries(walkFiles(join(stage, 'ggds-agency-starter'))
+      .map((f) => [relative(stage, f).split('\\').join('/'), readFileSync(f)])), { deflate: (b) => deflateRawSync(b, { level: 9 }) }));
     rmSync(stage, { recursive: true, force: true });
   }
   // The website builder (docs/builder.mjs, docs/builder.js): the starter as an institution's own website, made in the

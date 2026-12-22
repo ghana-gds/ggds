@@ -11,6 +11,7 @@
  * License:           Apache-2.0
  * License URI:       https://www.apache.org/licenses/LICENSE-2.0
  * Text Domain:       ggds-switch
+ * Update URI:        https://github.com/ghana-gds/ggds
  *
  * @package GGDS_Switch
  */
@@ -24,6 +25,11 @@ require GGDS_SWITCH_DIR . 'inc/scan.php';
 require GGDS_SWITCH_DIR . 'inc/switch.php';
 require GGDS_SWITCH_DIR . 'inc/tidy.php';
 require GGDS_SWITCH_DIR . 'inc/security.php';
+require GGDS_SWITCH_DIR . 'inc/updater.php';
+// New versions from GGDS's releases, checked against SHA256SUMS; patch releases install by themselves.
+GGDS_Updater::register( 'plugin', plugin_basename( __FILE__ ), 'ggds-switch' );
+// And the theme it installs, while that theme is not the active one (an active theme registers itself).
+GGDS_Updater::register( 'theme', 'ggds', 'ggds-wordpress' );
 if ( is_admin() ) {
 	require GGDS_SWITCH_DIR . 'inc/menu.php';
 	require GGDS_SWITCH_DIR . 'inc/admin.php';

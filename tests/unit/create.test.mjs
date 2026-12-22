@@ -46,6 +46,19 @@ test('from saved settings: the builder’s website, with GGDS, and it will not w
     assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), '<p>Our own homepage</p>');
     assert.equal(readFileSync(join(out, 'ggds', 'ggds.min.css'), 'utf8'), readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'), 'utf8'));
     assert.equal(JSON.parse(readFileSync(join(out, 'ggds-site.json'), 'utf8')).ggds, version);
+
+    // --check: up to date, a patch release, a minor release (with GGDS_LATEST standing in for npm).
+    const check = (latest) => spawnSync(process.execPath, [bin, '--check', 'gra-website'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GGDS_LATEST: latest } });
+    const [ma, mi, pa] = version.split('.').map(Number);
+    const same = check(version);
+    assert.equal(same.status, 0, same.stderr);
+    assert.match(same.stdout, new RegExp(`GGDS ${version}, up to date`));
+    const patch = check(`${ma}.${mi}.${pa + 1}`);
+    assert.equal(patch.status, 1);
+    assert.match(patch.stdout, new RegExp(`npx @ggds/create@${ma}\\.${mi}\\.${pa + 1} --update gra-website`));
+    assert.match(patch.stdout, /patch release/);
+    assert.match(check(`${ma}.${mi + 1}.0`).stdout, /Changes you need to make/);
+    assert.match(spawnSync(process.execPath, [bin, '--check', 'nowhere'], { cwd: dir, encoding: 'utf8' }).stderr, /not a GGDS website/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

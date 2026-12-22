@@ -6,6 +6,8 @@
 //   npx @ggds/create --from ggds-site.json      makes it again from saved settings, with this version of GGDS
 //   npx @ggds/create --update my-website        moves a website you have changed to this version of GGDS:
 //                                               replaces only its ggds/ folder, so your words are kept
+//   npx @ggds/create --check my-website         says whether a newer GGDS has been published for the website,
+//                                               and how to move to it (exit code 1 when there is one, for CI)
 //
 //   --stack <kind>    html (plain pages, the default), next (Next.js with @ggds/react), astro (Astro with
 //                     @ggds/astro), django (Django with ggds-django), or wordpress (a WordPress import for the GGDS
@@ -58,6 +60,40 @@ const ggdsFiles = () => Object.fromEntries(walk(GGDS).map((f) => {
   const rel = f.slice(GGDS.length + 1).split('\\').join('/');
   return [/^LICENSE(\.md)?$/.test(rel) ? rel : `ggds/${rel}`, f];
 }));
+
+// ---- --check: is there a newer GGDS for this website? -------------------------------------------------------
+const check = option('check');
+if (check) {
+  const dir = resolve(check);
+  const css = join(dir, 'ggds', 'ggds.min.css');
+  if (!existsSync(css)) fail(`${check} is not a GGDS website made by this tool: it has no ggds/ggds.min.css. For npm, Django or WordPress, see https://ghana-gds.github.io/ggds/versions.html`);
+  const banner = /^\/\*! GGDS (\d+\.\d+\.\d+)/.exec(readFileSync(css, 'utf8'));
+  const settings = join(dir, SITE_FILE);
+  const has = banner?.[1] ?? (existsSync(settings) ? JSON.parse(readFileSync(settings, 'utf8')).ggds : undefined);
+  if (!has) fail(`${check}: cannot tell which GGDS it has (ggds/ggds.min.css has no "GGDS <version>" line)`);
+  // The newest @ggds/create on npm: GGDS_LATEST stands in for it in tests and on a computer with no internet.
+  let latest = process.env.GGDS_LATEST;
+  if (!latest) {
+    try {
+      const res = await fetch('https://registry.npmjs.org/@ggds/create/latest', { signal: AbortSignal.timeout(10000) });
+      latest = res.ok ? (await res.json()).version : undefined;
+    } catch { /* offline */ }
+  }
+  if (!latest) {
+    latest = version;
+    console.warn(`ggds-create: npm could not be reached, so ${check} is compared with this tool's own GGDS, ${version}`);
+  }
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+  if (newer(latest, has) <= 0) {
+    console.log(`${check}: GGDS ${has}, up to date.`);
+    process.exit(0);
+  }
+  const [a, b] = [has.split('.'), latest.split('.')];
+  const patch = a[0] === b[0] && a[1] === b[1];
+  console.log(`${check}: GGDS ${has}; GGDS ${latest} is out. Move to it, keeping your pages: npx @ggds/create@${latest} --update ${check}`);
+  console.log(patch ? 'It is a patch release: fixes only, nothing for you to change.' : 'Read "Changes you need to make" for each version first: https://ghana-gds.github.io/ggds/changelog.html');
+  process.exit(1);
+}
 
 // ---- --update: a newer GGDS for a website someone has already changed ---------------------------------------
 const update = option('update');

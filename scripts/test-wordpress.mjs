@@ -10,22 +10,27 @@
 //   node scripts/test-wordpress.mjs --keep   leave the site running at http://localhost:8089 afterwards
 //   node scripts/test-wordpress.mjs --switch only the switch tests
 //   node scripts/test-wordpress.mjs --tidy   only the Tidy up content tests
+//  4. Updates from GGDS's releases, on a website of their own (packages/wordpress/test/update-tests.mjs).
+//   node scripts/test-wordpress.mjs --updates only the update tests
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tidyTests } from '../packages/wordpress/test/tidy-tests.mjs';
+import { updateTests } from '../packages/wordpress/test/update-tests.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compose = ['compose', '-f', 'packages/wordpress/test/compose.yml'];
 const keep = process.argv.includes('--keep');
 const onlySwitch = process.argv.includes('--switch');
 const onlyTidy = process.argv.includes('--tidy');
+const onlyUpdates = process.argv.includes('--updates');
 const URL_ = 'http://localhost:8089';
 
 if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   console.warn('wordpress: Docker is not running; WordPress theme tests skipped');
   process.exit(0);
 }
+if (onlyUpdates) process.exit(await updateTests({ root }));
 const docker = (...args) => execFileSync('docker', [...compose, ...args], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' }).trim();
 const wp = (...args) => docker('run', '--rm', 'cli', 'wp', ...args);
 
@@ -45,6 +50,7 @@ try {
   status = onlySwitch || onlyTidy ? 0 : themeTests();
   if (status === 0 && !onlyTidy) status = switchTests();
   if (status === 0 && !onlySwitch) status = await tidyTests({ wp, playwright, install, url: URL_ });
+  if (status === 0 && !onlySwitch && !onlyTidy) status = await updateTests({ root });
 } finally {
   if (!keep) docker('down', '-v', '--remove-orphans');
   else console.log(`wordpress: still running at ${URL_} (admin / admin-password-not-secret). Stop it with: docker ${compose.join(' ')} down -v`);
