@@ -1,0 +1,200 @@
+[
+ {
+  "slug": "ahafo",
+  "name": "Ahafo",
+  "capital": "Goaso",
+  "label": "Place",
+  "caption": "the Asumura rockfowl conservation site near Akrodie",
+  "fact": "Asumura white-necked rockfowl conservation site, near Akrodie (a place)",
+  "sources": [
+   "https://visitghana.com/ahafo-region/",
+   "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf"
+  ]
+ },
+ {
+  "slug": "ashanti",
+  "name": "Ashanti",
+  "capital": "Kumasi",
+  "label": "Craft",
+  "caption": "Adinkra cloth printing at Ntonso, where cloth is dyed and stamped by hand",
+  "fact": "Adinkra cloth printing at Ntonso",
+  "sources": [
+   "https://visitghana.com/ntonso-adinkra-cloth-village/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/AR/Kwabre_East.pdf",
+   "https://ghanaculture.gov.gh/ashanti-region/"
+  ]
+ },
+ {
+  "slug": "bono",
+  "name": "Bono",
+  "capital": "Sunyani",
+  "label": "Place",
+  "caption": "the Hani archaeological site, with remains of Begho",
+  "fact": "The Hani archaeological site, with remains of the old settlement of Begho",
+  "sources": [
+   "https://visitghana.com/bono-region/",
+   "https://gmmb.gov.gh/archaeological-sites-and-other-sites-of-historical-cultural-relevance-to-ghana/"
+  ]
+ },
+ {
+  "slug": "bono-east",
+  "name": "Bono East",
+  "capital": "Techiman",
+  "label": "Place",
+  "caption": "Boabeng-Fiema Monkey Sanctuary",
+  "fact": "Boabeng-Fiema Monkey Sanctuary, north of Nkoranza (a place)",
+  "sources": [
+   "https://visitghana.com/bono-east-region/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/BE/Nkoranza_North.pdf"
+  ]
+ },
+ {
+  "slug": "central",
+  "name": "Central",
+  "capital": "Cape Coast",
+  "label": "Craft",
+  "caption": "Asafo company flags, shown at festivals such as Aboakyer",
+  "fact": "Asafo company flags, shown at festivals such as Aboakyer",
+  "sources": [
+   "https://visitghana.com/aboakyer-festival/"
+  ]
+ },
+ {
+  "slug": "eastern",
+  "name": "Eastern",
+  "capital": "Koforidua",
+  "label": "Craft",
+  "caption": "Krobo glass bead making",
+  "fact": "Krobo glass bead making",
+  "sources": [
+   "https://ghanaculture.gov.gh/beads-symbols-and-accessories-the-language-of-ornamentation/",
+   "https://ghanaculture.gov.gh/dipo-puberty-rites-festival-february/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/ER/Lower_Manya_Krobo.pdf"
+  ]
+ },
+ {
+  "slug": "greater-accra",
+  "name": "Greater Accra",
+  "capital": "Accra",
+  "label": "Craft",
+  "caption": "figurative coffins made at Teshie and Nungua",
+  "fact": "Figurative coffins, made at Teshie and Nungua",
+  "sources": [
+   "https://visitghana.com/greater-accra-region/"
+  ]
+ },
+ {
+  "slug": "north-east",
+  "name": "North East",
+  "capital": "Nalerigu",
+  "label": "Place",
+  "caption": "the Nalerigu Defence Wall",
+  "fact": "Nalerigu Defence Wall (a historic site)",
+  "sources": [
+   "https://gmmb.gov.gh/other-monuments/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NE/East_Mamprusi.pdf"
+  ]
+ },
+ {
+  "slug": "northern",
+  "name": "Northern",
+  "capital": "Tamale",
+  "label": "Craft",
+  "caption": "smock (fugu) weaving, shared across the north",
+  "fact": "Smock (fugu or batakari) weaving",
+  "sources": [
+   "https://ghanaculture.gov.gh/northern-region/",
+   "https://ghanaculture.gov.gh/fashion-as-living-heritage-2/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NR/Tamale.pdf"
+  ]
+ },
+ {
+  "slug": "oti",
+  "name": "Oti",
+  "capital": "Dambai",
+  "label": "Tradition",
+  "caption": "Shiare, a hill village of terraced stone and clay houses",
+  "fact": "Shiare, a hill village with terraced houses of stone and clay",
+  "sources": [
+   "https://orcc.gov.gh/tourism-and-culture",
+   "https://visitghana.com/oti-region/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/OR/Nkwanta_South.pdf"
+  ]
+ },
+ {
+  "slug": "savannah",
+  "name": "Savannah",
+  "capital": "Damongo",
+  "label": "Place",
+  "caption": "Larabanga Mosque, one of the old mosques of northern Ghana",
+  "fact": "Larabanga Mosque, one of the old mosques of northern Ghana",
+  "sources": [
+   "https://visitghana.com/savannah-region/",
+   "https://visitghana.com/northern-region/",
+   "https://gmmb.gov.gh/other-monuments/"
+  ]
+ },
+ {
+  "slug": "upper-east",
+  "name": "Upper East",
+  "capital": "Bolgatanga",
+  "label": "Craft",
+  "caption": "Bolga basket weaving, centred on Bolgatanga",
+  "fact": "Bolga basket weaving",
+  "sources": [
+   "https://visitghana.com/upper-east-region/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UE/Bolgatanga.pdf"
+  ]
+ },
+ {
+  "slug": "upper-west",
+  "name": "Upper West",
+  "capital": "Wa",
+  "label": "Place",
+  "caption": "Wa Naa's Palace in Wa, built in the Sudanic style",
+  "fact": "Wa Naa's Palace, built in the Sudanic style",
+  "sources": [
+   "https://visitghana.com/upper-west-region/",
+   "https://gmmb.gov.gh/other-monuments/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UW/Wa.pdf"
+  ]
+ },
+ {
+  "slug": "volta",
+  "name": "Volta",
+  "capital": "Ho",
+  "label": "Place",
+  "caption": "Wli Falls at Wli, in the Hohoe Municipality, listed as Ghana's highest waterfall",
+  "fact": "Wli Falls (Agumatsa Falls), at Wli in the Hohoe Municipality, listed as Ghana's highest waterfall",
+  "sources": [
+   "https://visitghana.com/wli-waterfalls/",
+   "https://visitghana.com/volta-region/",
+   "https://fc.gov.gh/agmatsa-wildlife-sanctuary/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/VR/Hohoe.pdf"
+  ]
+ },
+ {
+  "slug": "western",
+  "name": "Western",
+  "capital": "Sekondi-Takoradi",
+  "label": "Place",
+  "caption": "Nzulezu, a village built on stilts over a lake",
+  "fact": "Nzulezu, a village built on stilts over a lake",
+  "sources": [
+   "https://gmmb.gov.gh/other-monuments/",
+   "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WR/Jomoro.pdf",
+   "https://visitghana.com/western-region/"
+  ]
+ },
+ {
+  "slug": "western-north",
+  "name": "Western North",
+  "capital": "Sefwi Wiawso",
+  "label": "Place",
+  "caption": "Bia National Park, part of a UNESCO biosphere reserve",
+  "fact": "Bia National Park, part of a UNESCO biosphere reserve (a place)",
+  "sources": [
+   "https://visitghana.com/western-north-region/"
+  ]
+ }
+]
