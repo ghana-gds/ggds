@@ -464,44 +464,7 @@
   white-space: nowrap;
 }
 
-/* Example sites: inner pages */
-.docs-example-note {
-  margin-block: var(--ggds-space-6);
-}
-
-.docs-example-list {
-  margin: var(--ggds-space-6) 0;
-  padding: 0;
-  border-top: 1px solid var(--ggds-color-border-subtle);
-  list-style: none;
-}
-
-.docs-example-item {
-  padding-block: var(--ggds-space-4);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
-}
-
-.docs-example-item > p {
-  margin: var(--ggds-space-1) 0 0;
-  color: var(--ggds-color-text-muted);
-}
-
-.docs-example-item__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  font-size: var(--ggds-font-size-sm);
-}
-
-.docs-example-item__title {
-  margin: var(--ggds-space-2) 0 0;
-  font-size: var(--ggds-font-size-lg);
-}
-
-.docs-example-form {
-  max-width: var(--ggds-measure);
-}
-
+/* The search page's field and button in one row (also on the example sites' search pages, example-sites.css). */
 .docs-example-search {
   max-width: var(--ggds-measure);
 }
@@ -810,64 +773,6 @@
   margin-bottom: var(--ggds-space-2);
 }
 
-/* Example sites: a way back to the documentation, above the banner and after the footer. */
-.docs-exit {
-  background: var(--ggds-color-text);
-  color: var(--ggds-color-text-inverse);
-  font-size: var(--ggds-font-size-sm);
-}
-
-.docs-exit__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--ggds-space-6);
-}
-
-.docs-exit__text {
-  margin: 0;
-  padding-block: var(--ggds-space-2);
-}
-
-.docs-exit__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--ggds-space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.docs-exit__links a,
-.docs-exit__links a:visited {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--ggds-size-target);
-  color: var(--ggds-color-text-inverse);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.docs-exit__links a:hover {
-  color: var(--ggds-color-text-inverse);
-  text-decoration-thickness: 2px;
-}
-
-.docs-exit__links a:focus-visible {
-  outline-color: var(--ggds-color-flag-gold);
-}
-
-/* On phones the bottom bar sits above the tab bar's space. */
-@media (max-width: 47.99rem) {
-  .docs-exit--bottom {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
-  }
-
-  .ggds-footer:has(~ .docs-exit--bottom) {
-    padding-bottom: 0;
-  }
-}
-
 /* Foundations: colour pairs with a live sample */
 .docs-pairs {
   display: grid;
@@ -1002,30 +907,6 @@
   border-top: 1px solid var(--ggds-color-border-subtle);
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
-}
-
-/* States examples: a label over each state, and focus drawn without a keyboard. docs-state-focus repeats the
-   GGDS focus style (base.css :focus-visible, and field.css for form controls); tests/unit/site.test.mjs checks
-   they stay the same. */
-.docs-state-label {
-  margin: var(--ggds-space-6) 0 var(--ggds-space-2);
-  color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.docs-state-label:first-child {
-  margin-top: 0;
-}
-
-.docs-state-focus {
-  outline: 3px solid var(--ggds-color-focus-ring);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
-}
-
-.ggds-input.docs-state-focus {
-  border-color: var(--ggds-color-focus-halo);
 }
 
 /* Get started: the guide for each role, as links that look like tabs. */

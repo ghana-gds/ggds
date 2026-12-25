@@ -70,6 +70,7 @@ test('no animation repeats for ever', async () => {
   const { wovenCss, wovenSiteCss } = await import('../../docs/woven.mjs');
   const { homeCss } = await import('../../docs/home.mjs');
   const docs = [['docs/docs.css', readFileSync(new URL('../../docs/docs.css', import.meta.url), 'utf8')],
+    ...['examples.css', 'exit-bar.css', 'example-sites.css'].map((f) => [`docs/${f}`, readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8')]),
     ['docs/woven.mjs', wovenCss()], ['docs/woven.mjs (site)', wovenSiteCss()], ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
   for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(strip(css), /\binfinite\b/, name);
 });

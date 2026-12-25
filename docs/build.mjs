@@ -115,6 +115,27 @@ mkdirSync(join(site, 'assets', 'js'), { recursive: true });
 mkdirSync(join(site, 'assets', 'themes'), { recursive: true });
 writeFileSync(join(site, 'assets', 'woven-site.css'), wovenSiteCss());
 
+/** A source file under docs/, read as text. The build stops if it is missing, so no page is written without it. */
+function docsSource(name) {
+  const file = join(root, 'docs', name);
+  if (!existsSync(file)) throw new Error(`docs: docs/${name} is missing`);
+  return readFileSync(file, 'utf8');
+}
+/** text with find replaced once by replacement. The build stops if find is not there, so nothing is skipped unseen. */
+function replaceOnce(text, find, replacement, where) {
+  const at = text.indexOf(find);
+  if (at === -1) throw new Error(`docs: ${where}: expected ${JSON.stringify(find.slice(0, 60))}, not found`);
+  return text.slice(0, at) + replacement + text.slice(at + find.length);
+}
+/** A page's GGDS footer marked docs-exit-host: its bottom space gives way to the exit bar below it (exit-bar.css). */
+const exitHost = (html, where) => replaceOnce(html, '<footer class="ggds-footer">', '<footer class="ggds-footer docs-exit-host">', where);
+
+// What the bare pages load instead of docs.css, so the documentation's own look never reaches them: the example
+// pages get examples.css, and the showcase, starter preview and example sites the exit bar (starter-preview.css).
+writeFileSync(join(site, 'assets', 'examples.css'), docsSource('examples.css'));
+writeFileSync(join(site, 'assets', 'starter-preview.css'), docsSource('exit-bar.css'));
+if (EXAMPLES) writeFileSync(join(site, 'assets', 'example-sites.css'), docsSource('example-sites.css'));
+
 // Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
@@ -198,14 +219,16 @@ function breadcrumbs(crumbs, title, base) {
 `;
 }
 
-/** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one. */
-function shell({ title, depth, body, extraCss = [], bare = false, current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null }) {
+/** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
+ * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
+function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null }) {
   const base = '../'.repeat(depth);
   // Documentation pages follow the institution chosen on the homepage: themes.css and theme-pref.js (docs/theme-pref.js).
   const siteTheme = bare ? [] : [`${base}assets/themes/themes.css`];
   // The woven thread through the documentation site (docs/woven.mjs); never on an example or a service, which stay still.
   const woven = bare ? [] : [`${base}assets/woven-site.css`];
-  const css = [...new Set([`${base}assets/ggds.css`, ...siteTheme, `${base}assets/docs.css`, ...woven, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
+  const docsCss = bare ? bareCss.map((h) => `${base}${h}`) : [`${base}assets/docs.css`];
+  const css = [...new Set([`${base}assets/ggds.css`, ...siteTheme, ...docsCss, ...woven, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
   // The menu: one item for each reason people come, each a section with its own page. Every page marks its section
   // (current), so people always know where they are. Themes and icons are part of Foundations; the builder,
   // WordPress, the showcase and the example sites are part of Make a website; the framework leads Standards.
@@ -759,7 +782,7 @@ ${tokenTable('layer-caption', 'Layer tokens', ['layer'])}
 </ul>
 ${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Themes', href: 'themes.html' })}` }));
 
-writeFileSync(join(site, 'assets', 'docs.css'), `${readFileSync(join(root, 'docs', 'docs.css'), 'utf8')}\n/* Generated */\n${[...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n')}\n${swatchCss.join('\n')}\n${typeCss.join('\n')}\n${pairCss.join('\n')}\n${tokenCss.join('\n')}\n`);
+writeFileSync(join(site, 'assets', 'docs.css'), `${docsSource('docs.css')}\n/* Generated */\n${[...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n')}\n${swatchCss.join('\n')}\n${typeCss.join('\n')}\n${pairCss.join('\n')}\n${tokenCss.join('\n')}\n`);
 
 // Themes: one default, and a ready-made theme per institution. Each preview is real markup inside an element
 // carrying data-ggds-theme, so the page itself demonstrates the attribute method.
@@ -1326,12 +1349,8 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
     };
     write(join(site, 'starter'));
     // The live preview only (not the download): a bar at the top and bottom of every page, the way back to the
-    // documentation, as on the showcase. Its styles are the documentation's (starter-preview.css), so the starter
-    // itself looks exactly as it does when downloaded.
-    const docsCss = readFileSync(join(root, 'docs', 'docs.css'), 'utf8');
-    const exitStart = docsCss.indexOf('/* Example sites: a way back to the documentation');
-    const exitEnd = docsCss.indexOf('/* ', docsCss.indexOf('.ggds-footer:has(~ .docs-exit--bottom)'));
-    writeFileSync(join(site, 'assets', 'starter-preview.css'), docsCss.slice(exitStart, exitEnd));
+    // documentation, as on the showcase. Its styles are the exit bar's own (docs/exit-bar.css, written as
+    // starter-preview.css above), so the starter itself looks exactly as it does when downloaded.
     const bar = (where) => `<nav class="docs-exit docs-exit--${where}" aria-label="${where === 'top' ? 'Preview of the agency website starter' : 'Leave the preview'}">
   <div class="ggds-container docs-exit__inner">
     <p class="docs-exit__text"><strong>Preview</strong> of the agency website starter, built with GGDS. ${esc(STARTER.name)} is made up.</p>
@@ -1344,10 +1363,11 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
 </nav>`;
     for (const f of readdirSync(join(site, 'starter')).filter((f) => f.endsWith('.html'))) {
       const file = join(site, 'starter', f);
-      writeFileSync(file, readFileSync(file, 'utf8')
-        .replace('<link rel="stylesheet" href="assets/site.css">', '<link rel="stylesheet" href="assets/site.css">\n  <link rel="stylesheet" href="../assets/starter-preview.css">')
-        .replace('<a class="ggds-skip-link" href="#main">Skip to main content</a>\n', `<a class="ggds-skip-link" href="#main">Skip to main content</a>\n${bar('top')}\n`)
-        .replace('</footer>\n', `</footer>\n${bar('bottom')}\n`));
+      let html = readFileSync(file, 'utf8');
+      html = replaceOnce(html, '<link rel="stylesheet" href="assets/site.css">', '<link rel="stylesheet" href="assets/site.css">\n  <link rel="stylesheet" href="../assets/starter-preview.css">', `starter/${f}`);
+      html = replaceOnce(html, '<a class="ggds-skip-link" href="#main">Skip to main content</a>\n', `<a class="ggds-skip-link" href="#main">Skip to main content</a>\n${bar('top')}\n`, `starter/${f}`);
+      html = replaceOnce(html, '</footer>\n', `</footer>\n${bar('bottom')}\n`, `starter/${f}`);
+      writeFileSync(file, exitHost(html, `starter/${f}`));
     }
     // The download: the same files in one folder, "ggds-agency-starter", zipped with no machine-specific details.
     const stage = join(root, '.starter-build');
@@ -1445,7 +1465,7 @@ ${shots.length ? `<ul class="docs-shots docs-shots--small">${shots.map(({ file, 
     for (const [slug, css] of Object.entries(showcaseThemes())) writeFileSync(join(site, 'assets', 'showcase', `${slug}.css`), css);
     for (const p of showcasePages(themes)) {
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, p.file), shell({ title: p.title, depth: 1, body: p.body, bare: true, noindex: true, extraCss: ['../assets/showcase/showcase.css', `../assets/showcase/${p.sc.slug}.css`], scripts: ['assets/showcase/showcase.js'] }));
+      writeFileSync(join(dir, p.file), shell({ title: p.title, depth: 1, body: exitHost(p.body, `showcase/${p.file}`), bare: true, bareCss: ['assets/starter-preview.css'], noindex: true, extraCss: ['../assets/showcase/showcase.css', `../assets/showcase/${p.sc.slug}.css`], scripts: ['assets/showcase/showcase.js'] }));
     }
     writeFileSync(join(site, 'assets', 'showcase', 'showcase.css'), showcaseCss());
     copyFileSync(join(root, 'docs', 'showcase.js'), join(site, 'assets', 'showcase', 'showcase.js'));
