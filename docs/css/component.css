@@ -1,0 +1,75 @@
+/* Component and pattern pages, and the tutorial (assets/docs-component.css): the side menu, do and don't, badges.
+   docs/build.mjs adds the example frames' heights. */
+
+/* Component side menu: grouped */
+.docs-sidenav__all {
+  margin: 0 0 var(--ggds-space-2);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-sidenav__group {
+  margin: var(--ggds-space-4) 0 var(--ggds-space-1);
+  padding-inline: var(--ggds-space-3);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-kicker {
+  margin: 0 0 var(--ggds-space-1);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+/* Do and don't */
+.docs-dodont {
+  display: grid;
+  gap: var(--ggds-space-4);
+  margin-block: var(--ggds-space-6);
+}
+
+@media (min-width: 48rem) {
+  .docs-dodont {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.docs-dodont > div {
+  padding: var(--ggds-space-4);
+  border-top: 4px solid;
+  background: var(--ggds-color-surface-sunken);
+}
+
+.docs-dodont__do { border-color: var(--ggds-color-status-success-strong); }
+.docs-dodont__dont { border-color: var(--ggds-color-status-danger-strong); }
+
+.docs-dodont h3 {
+  margin: 0 0 var(--ggds-space-2);
+  font-size: var(--ggds-font-size-base);
+}
+
+.docs-dodont__do h3 { color: var(--ggds-color-status-success-strong); }
+.docs-dodont__dont h3 { color: var(--ggds-color-status-danger-strong); }
+
+.docs-dodont ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Component pages: status and accessibility badges under the title. */
+.docs-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ggds-space-2);
+  margin: 0 0 var(--ggds-space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.docs-badges a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  text-decoration: none;
+}

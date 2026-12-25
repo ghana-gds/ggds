@@ -1,0 +1,58 @@
+/* Example sites: a way back to the documentation, above the banner and after the footer. */
+.docs-exit {
+  background: var(--ggds-color-text);
+  color: var(--ggds-color-text-inverse);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.docs-exit__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ggds-space-6);
+}
+
+.docs-exit__text {
+  margin: 0;
+  padding-block: var(--ggds-space-2);
+}
+
+.docs-exit__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ggds-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-exit__links a,
+.docs-exit__links a:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ggds-size-target);
+  color: var(--ggds-color-text-inverse);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-exit__links a:hover {
+  color: var(--ggds-color-text-inverse);
+  text-decoration-thickness: 2px;
+}
+
+.docs-exit__links a:focus-visible {
+  outline-color: var(--ggds-color-flag-gold);
+}
+
+/* On phones the bottom bar sits above the tab bar's space. The page's footer carries docs-exit-host, so it drops its
+   own bottom space above the bar. */
+@media (max-width: 47.99rem) {
+  .docs-exit--bottom {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .docs-exit-host {
+    padding-bottom: 0;
+  }
+}

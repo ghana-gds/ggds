@@ -87,7 +87,7 @@ if (root) {
       body.textContent = `It has ${ratio.toFixed(2)}:1 contrast on white; your institution's name in the header needs 4.5:1. The nearest shade with the same hue that passes is ${c.suggestion}.`;
       const use = document.createElement('button');
       use.type = 'button';
-      use.className = 'ggds-button ggds-button--secondary';
+      use.className = 'ggds-button ggds-button--secondary docs-builder__use';
       use.textContent = `Use ${c.suggestion} instead`;
       use.addEventListener('click', () => { colour.value = c.suggestion; render(); colour.focus(); });
       status.append(title, body, use);

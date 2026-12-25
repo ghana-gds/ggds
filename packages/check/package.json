@@ -1,6 +1,6 @@
 {
   "name": "@ggds/check",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Checks a Government of Ghana website, or its built pages, for what every government website needs: the GGDS page parts, accessibility, security headers, the email domain and speed. Each result names its published source.",
   "author": "Ghana Government Design System (GGDS) contributors",
   "keywords": [

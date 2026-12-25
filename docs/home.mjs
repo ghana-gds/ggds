@@ -40,7 +40,7 @@ export function themeSection(themes) {
 <div class="docs-theme home-theme__preview">
   <div class="docs-theme__header"><span class="docs-theme__name">Your institution</span></div>
   <div class="docs-theme__hero"><p class="docs-theme__purpose">Changes with the theme</p><p class="docs-theme__title">What do you need help with?</p></div>
-  <div class="docs-theme__body"><span class="ggds-button">Start now</span> <span class="home-theme__link">Never changes</span></div>
+  <div class="docs-theme__body"><span class="ggds-button docs-theme__button">Start now</span> <span class="home-theme__link">Never changes</span></div>
   <div class="docs-theme__footer">The footer changes too</div>
 </div>
 </div>
@@ -111,9 +111,9 @@ export function tryForm() {
 <label class="ggds-label" for="home-try-card">What is your Ghana Card number?</label>
 <p class="ggds-hint" id="home-try-hint">It is on the front of your card, for example GHA-123456789-0</p>
 <p class="ggds-error-message" id="home-try-error" hidden><span class="ggds-visually-hidden">Error:</span> <span data-message></span></p>
-<input class="ggds-input ggds-input--width-medium" id="home-try-card" name="card" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="home-try-hint">
+<input class="ggds-input ggds-input--width-medium docs-try__input" id="home-try-card" name="card" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="home-try-hint">
 </div>
-<button class="ggds-button" type="submit">Continue</button>
+<button class="ggds-button docs-try__button" type="submit">Continue</button>
 </form>
 </div>
 <div class="home-try__screen" id="home-try-done" hidden>
@@ -121,7 +121,7 @@ export function tryForm() {
   <h3 class="ggds-panel__title">Card number checked</h3>
   <p class="ggds-panel__body">Your Ghana Card number <strong class="ggds-panel__reference" id="home-try-reference"></strong></p>
 </div>
-<button class="ggds-button ggds-button--secondary" type="button" id="home-try-again">Try again</button>
+<button class="ggds-button ggds-button--secondary docs-try__button" type="button" id="home-try-again">Try again</button>
 </div>
 </div>`;
 }
@@ -133,7 +133,7 @@ export function screensSection({ src, title }) {
 <div class="home-screens" data-home-screens>
 <div class="home-screens__controls" data-home-screens-controls hidden>
 <div class="home-screens__slider">
-<label class="ggds-label" for="home-width">Screen width</label>
+<label class="ggds-label docs-screens__label" for="home-width">Screen width</label>
 <input class="home-screens__range" id="home-width" type="range" min="320" max="1280" step="10" value="390" aria-describedby="home-width-out">
 <output class="home-screens__out" id="home-width-out" for="home-width">390px: a phone</output>
 </div>
@@ -277,7 +277,7 @@ export function homeCss(themes) {
   .home-theme__demo:hover .home-theme__preview { transform: none; }
 }
 
-.home-theme__preview .docs-theme__body .ggds-button { pointer-events: none; }
+.home-theme__preview .docs-theme__button { pointer-events: none; }
 .home-theme__link { color: var(--ggds-color-link); text-decoration: underline; text-underline-offset: .15em; }
 
 /* See it work */
@@ -304,8 +304,8 @@ export function homeCss(themes) {
   box-shadow: var(--ggds-shadow-1);
 }
 
-.home-try__card .ggds-input { max-width: 100%; }
-.home-try__card .ggds-button { margin-bottom: 0; }
+.home-try__card .docs-try__input { max-width: 100%; }
+.home-try__card .docs-try__button { margin-bottom: 0; }
 .home-try__screen > :last-child { margin-bottom: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -325,7 +325,7 @@ export function homeCss(themes) {
 .home-screens__controls[hidden] { display: none; }
 
 .home-screens__slider { flex: 1 1 14rem; }
-.home-screens__slider .ggds-label { margin-bottom: var(--ggds-space-1); }
+.home-screens__slider .docs-screens__label { margin-bottom: var(--ggds-space-1); }
 .home-screens__range { width: 100%; min-height: 44px; accent-color: var(--ggds-color-link); }
 .home-screens__out { display: block; font-variant-numeric: tabular-nums; color: var(--ggds-color-text-muted); }
 

@@ -1,0 +1,96 @@
+/* The example sites (site/agencies/, built with GGDS_AGENCY_SITES=1) only: the documentation rules their pages
+   use, copied unchanged from docs.css, so they look exactly as they did. */
+
+/* Homepage-style sections: a heading, an optional "All …" link, then cards. */
+.docs-home-section {
+  margin-top: var(--ggds-space-12);
+}
+
+.docs-home-section > h2,
+.docs-section-head h2 {
+  margin: 0 0 var(--ggds-space-4);
+  font-size: var(--ggds-font-size-2xl);
+}
+
+.docs-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--ggds-space-4);
+}
+
+.docs-section-head h2 {
+  min-width: 0;
+}
+
+.docs-section-head a {
+  flex: none;
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+}
+
+.docs-section-head a:hover {
+  text-decoration: underline;
+}
+
+.docs-evidence {
+  padding-top: var(--ggds-space-8);
+  border-top: 1px solid var(--ggds-color-border-subtle);
+}
+
+/* Example sites: inner pages */
+.docs-example-note {
+  margin-block: var(--ggds-space-6);
+}
+
+.docs-example-list {
+  margin: var(--ggds-space-6) 0;
+  padding: 0;
+  border-top: 1px solid var(--ggds-color-border-subtle);
+  list-style: none;
+}
+
+.docs-example-item {
+  padding-block: var(--ggds-space-4);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-example-item > p {
+  margin: var(--ggds-space-1) 0 0;
+  color: var(--ggds-color-text-muted);
+}
+
+.docs-example-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.docs-example-item__title {
+  margin: var(--ggds-space-2) 0 0;
+  font-size: var(--ggds-font-size-lg);
+}
+
+.docs-example-form {
+  max-width: var(--ggds-measure);
+}
+
+.docs-example-search {
+  max-width: var(--ggds-measure);
+}
+
+.docs-example-search__row {
+  display: flex;
+  gap: var(--ggds-space-2);
+}
+
+.docs-example-search__row .ggds-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.docs-example-search__row .ggds-button {
+  margin: 0;
+}

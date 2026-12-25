@@ -22,17 +22,17 @@ export const BUILDER_CSS = `/* The website builder (builder.html): layout only, 
 .wb__step-link[aria-current="step"] { border-color: var(--ggds-color-institution); font-weight: 700; }
 .wb__step-link[aria-current="step"]::before { background: var(--ggds-color-institution); color: var(--ggds-color-text-inverse, #fff); }
 .wb__step > h2 { margin-top: 0; }
-.wb__form .ggds-fieldset { margin-bottom: var(--ggds-space-8); }
-.wb__form .ggds-fieldset__legend { font-size: var(--ggds-font-size-lg); }
+.wb__form .docs-wb__fieldset { margin-bottom: var(--ggds-space-8); }
+.wb__form .docs-wb__legend { font-size: var(--ggds-font-size-lg); }
 .wb__item { margin: 0 0 var(--ggds-space-6); padding: var(--ggds-space-4) var(--ggds-space-4) var(--ggds-space-2); border: 1px solid var(--ggds-color-border-subtle); border-left: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface); }
 .wb__item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ggds-space-2); margin-bottom: var(--ggds-space-2); }
 .wb__item-head h3, .wb__item-head h4 { margin: 0; font-size: var(--ggds-font-size-lg); }
 .wb__row { display: grid; gap: var(--ggds-space-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; margin-bottom: var(--ggds-space-4); }
-.wb__row .ggds-field { margin-bottom: 0; }
+.wb__row .docs-wb__field { margin-bottom: 0; }
 .wb__link-button { padding: 0; border: 0; background: none; color: var(--ggds-color-link); font: inherit; text-decoration: underline; cursor: pointer; }
 .wb__nav { display: flex; flex-wrap: wrap; gap: var(--ggds-space-4); align-items: center; margin-top: var(--ggds-space-8); }
 .wb__toolbar { display: flex; flex-wrap: wrap; gap: var(--ggds-space-2); align-items: end; margin-bottom: var(--ggds-space-2); }
-.wb__toolbar .ggds-field { margin-bottom: 0; flex: 1 1 12rem; }
+.wb__toolbar .docs-wb__field { margin-bottom: 0; flex: 1 1 12rem; }
 .wb__preview { max-block-size: 75vh; overflow: auto; border: 1px solid var(--ggds-color-border-subtle); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-background, #fff); }
 .wb__preview-inner { width: 200%; transform: scale(0.5); transform-origin: 0 0; }
 .wb__preview--phone { max-inline-size: 24.375rem; margin-inline: auto; }
@@ -59,14 +59,14 @@ html.wb-full { overflow: hidden; }
 .wb__picker { inline-size: 3rem; block-size: 2.75rem; padding: 0; border: 1px solid var(--ggds-color-border-strong); border-radius: var(--ggds-radius-md); background: none; }
 .wb__done[hidden] { display: none; }
 .wb__start { display: grid; gap: var(--ggds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-bottom: var(--ggds-space-8); }
-.wb__start .ggds-file-upload { max-inline-size: 100%; }
+.wb__start .docs-wb__upload { max-inline-size: 100%; }
 `;
 
 const hint = (id, text) => (text ? `\n<p class="ggds-hint" id="wb-${id}-hint">${text}</p>` : '');
 const errorLine = (id) => `<p class="ggds-error-message" id="wb-${id}-error" hidden><span class="ggds-visually-hidden">Error:</span> <span data-message></span></p>`;
 
 /** A text field bound to a setting (data-path). lines: a textarea whose lines are a list. */
-const text = (id, label, o = {}) => `<div class="ggds-field" data-field="${o.field ?? id}">
+const text = (id, label, o = {}) => `<div class="ggds-field docs-wb__field" data-field="${o.field ?? id}">
 <label class="ggds-label" for="wb-${id}">${label}</label>${hint(id, o.hint)}
 ${errorLine(id)}
 ${o.textarea || o.lines
@@ -117,10 +117,10 @@ export function builderBody({ themes, defaultTheme, starterZip, version }) {
   </div>
   <div class="ggds-card">
     <h2 class="ggds-card__title">Made a website here before?</h2>
-    <div class="ggds-field" data-field="settings">
+    <div class="ggds-field docs-wb__field" data-field="settings">
     <label class="ggds-label" for="wb-settings">Open its <code>ggds-site.json</code> to carry on</label>
     ${errorLine('settings')}
-    <input class="ggds-file-upload" id="wb-settings" type="file" accept=".json,application/json">
+    <input class="ggds-file-upload docs-wb__upload" id="wb-settings" type="file" accept=".json,application/json">
     </div>
   </div>
 </div>
@@ -151,7 +151,7 @@ ${STEPS.map(([id, label], i) => `<li><a class="wb__step-link" href="#wb-step-${i
 
 <section class="wb__step" id="wb-step-who" data-step="0" aria-labelledby="wb-step-who-h" data-preview="index.html">
 <h2 id="wb-step-who-h">Step 1 of 5: who you are</h2>
-<div class="ggds-field" data-field="known">
+<div class="ggds-field docs-wb__field" data-field="known">
 <label class="ggds-label" for="wb-known">Your institution, if GGDS already knows it</label>
 <p class="ggds-hint" id="wb-known-hint">Fills in your name, initials and colour. Not in the list? Leave it, and type them below.</p>
 <select class="ggds-select" id="wb-known" aria-describedby="wb-known-hint">
@@ -159,9 +159,9 @@ ${STEPS.map(([id, label], i) => `<li><a class="wb__step-link" href="#wb-step-${i
 ${themes.map((t) => `<option value="${esc(t.slug)}" data-name="${esc(t.name)}" data-short="${esc(t.shortName ?? '')}">${esc(t.name)}</option>`).join('\n')}
 </select>
 </div>
-<div class="ggds-field" data-field="kind">
-<fieldset class="ggds-fieldset" aria-describedby="wb-kind-hint">
-<legend class="ggds-fieldset__legend">What kind of institution are you?</legend>
+<div class="ggds-field docs-wb__field" data-field="kind">
+<fieldset class="ggds-fieldset docs-wb__fieldset" aria-describedby="wb-kind-hint">
+<legend class="ggds-fieldset__legend docs-wb__legend">What kind of institution are you?</legend>
 <p class="ggds-hint" id="wb-kind-hint">Your website starts with the services and pages this kind of institution needs, in example words you then make your own. Something else? Choose the nearest: you can change every word.</p>
 <div class="ggds-choices">
 ${KINDS.map((k, i) => radio('kind', k.id, esc(k.label), esc(k.hint), i === 0)).join('\n')}
@@ -178,8 +178,8 @@ ${nav(0)}
 <section class="wb__step" id="wb-step-do" data-step="1" aria-labelledby="wb-step-do-h" data-preview="index.html" hidden>
 <h2 id="wb-step-do-h">Step 2 of 5: what people come to do</h2>
 <p class="ggds-measure">Most people come to a government website to do one thing. Put those things first. Each service gets its own page; write what people need to know, in plain words.</p>
-<fieldset class="ggds-fieldset">
-<legend class="ggds-fieldset__legend">The top of your homepage</legend>
+<fieldset class="ggds-fieldset docs-wb__fieldset">
+<legend class="ggds-fieldset__legend docs-wb__legend">The top of your homepage</legend>
 ${text('question', 'The question people see first', { hint: 'Such as "What do you need to do?"', width: 'long', path: 'question' })}
 ${text('lede', 'The line under it', { hint: 'The three or four things most people come to do, in one sentence.', textarea: true, rows: 2, path: 'lede' })}
 </fieldset>
@@ -193,9 +193,9 @@ ${nav(1)}
 <section class="wb__step" id="wb-step-pages" data-step="2" aria-labelledby="wb-step-pages-h" data-preview="about.html" hidden>
 <h2 id="wb-step-pages-h">Step 3 of 5: your other pages</h2>
 <p class="ggds-measure">Every website has a homepage, a page for each service, about us, leadership and structure, a Client Service Charter, Right to Information, procurement, laws and regulations, an archive, contact us, search, and the accessibility, privacy and disclaimer pages: what Volume I of the Government Digital Presence Governance Framework asks every government website for. Choose the rest, and write their words.</p>
-<div class="ggds-field" data-field="parts">
-<fieldset class="ggds-fieldset">
-<legend class="ggds-fieldset__legend">What else your website needs</legend>
+<div class="ggds-field docs-wb__field" data-field="parts">
+<fieldset class="ggds-fieldset docs-wb__fieldset">
+<legend class="ggds-fieldset__legend docs-wb__legend">What else your website needs</legend>
 <div class="ggds-choices">
 ${PARTS.filter((p) => p.id !== 'apply').map((p) => check(`part-${p.id}`, p.label, p.hint, `parts.${p.id}`)).join('\n')}
 </div>
@@ -282,8 +282,8 @@ ${nav(2)}
 
 <section class="wb__step" id="wb-step-look" data-step="3" aria-labelledby="wb-step-look-h" data-preview="contact.html" hidden>
 <h2 id="wb-step-look-h">Step 4 of 5: contact details and look</h2>
-<fieldset class="ggds-fieldset">
-<legend class="ggds-fieldset__legend">How people contact you</legend>
+<fieldset class="ggds-fieldset docs-wb__fieldset">
+<legend class="ggds-fieldset__legend docs-wb__legend">How people contact you</legend>
 ${text('phone', 'Phone number', { width: 'medium', type: 'tel', inputmode: 'tel', autocomplete: 'tel' })}
 ${text('hours', 'Opening hours', { hint: 'Such as Monday to Friday, 8am to 5pm', width: 'long' })}
 ${text('email', 'Email address', { hint: 'For enquiries. The pages also name accessibility@, privacy@ and consultations@ at the same domain: make sure they reach someone.', width: 'long', type: 'email', autocomplete: 'email', spellcheck: false })}
@@ -315,15 +315,15 @@ ${text('emergency-text', 'What people should do (optional)', { textarea: true, r
 ${text('emergency-url', 'A page that says more (optional)', { width: 'long', path: 'emergency.url' })}
 </div>
 </details>
-<fieldset class="ggds-fieldset">
-<legend class="ggds-fieldset__legend">Your look</legend>
-<div class="ggds-field" data-field="logo">
+<fieldset class="ggds-fieldset docs-wb__fieldset">
+<legend class="ggds-fieldset__legend docs-wb__legend">Your look</legend>
+<div class="ggds-field docs-wb__field" data-field="logo">
 <label class="ggds-label" for="wb-logo">Your logo (optional)</label>
 <p class="ggds-hint" id="wb-logo-hint">Only an approved logo. A square SVG, PNG, JPEG or WebP image, under 200 KB.</p>
 ${errorLine('logo')}
-<input class="ggds-file-upload" id="wb-logo" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="wb-logo-hint">
+<input class="ggds-file-upload docs-wb__upload" id="wb-logo" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp" aria-describedby="wb-logo-hint">
 </div>
-<div class="ggds-field" data-field="theme">
+<div class="ggds-field docs-wb__field" data-field="theme">
 <label class="ggds-label" for="wb-theme">Your colour</label>
 <p class="ggds-hint" id="wb-theme-hint">In the header, the homepage and the footer. Links, buttons and forms stay the same on every government website.</p>
 ${errorLine('theme')}
@@ -332,7 +332,7 @@ ${themes.map((t) => `<option value="${esc(t.slug)}" data-accent="${esc(t.accent)
 <option value="custom">My own colour</option>
 </select>
 </div>
-<div class="ggds-field" data-field="colour" id="wb-colour-field" hidden>
+<div class="ggds-field docs-wb__field" data-field="colour" id="wb-colour-field" hidden>
 <label class="ggds-label" for="wb-colour">Your own colour</label>
 <p class="ggds-hint" id="wb-colour-hint">A hex code from your brand guidelines, such as #006e35. If it is too light to read on white, the website uses the nearest darker shade.</p>
 ${errorLine('colour')}
@@ -353,9 +353,9 @@ ${nav(3)}
 <p>You can download your website now and change them later, but rewrite them before it goes live:</p>
 <ul id="wb-examples-list"></ul>
 </div>
-<div class="ggds-field" data-field="output">
-<fieldset class="ggds-fieldset" aria-describedby="wb-output-hint">
-<legend class="ggds-fieldset__legend">How will your website go online?</legend>
+<div class="ggds-field docs-wb__field" data-field="output">
+<fieldset class="ggds-fieldset docs-wb__fieldset" aria-describedby="wb-output-hint">
+<legend class="ggds-fieldset__legend docs-wb__legend">How will your website go online?</legend>
 <p class="ggds-hint" id="wb-output-hint">You get the same website each way, with a guide written for that way.</p>
 <div class="ggds-choices">
 ${radio('output', 'team', 'Our IT team or web host puts it online', 'You get the website as a zip, with a one-page guide to give them.', true)}
@@ -365,9 +365,9 @@ ${radio('output', 'developer', 'Our developer builds it with a framework', 'Next
 </div>
 </fieldset>
 </div>
-<div class="ggds-field" data-field="stack" id="wb-stacks" hidden>
-<fieldset class="ggds-fieldset">
-<legend class="ggds-fieldset__legend">Which framework?</legend>
+<div class="ggds-field docs-wb__field" data-field="stack" id="wb-stacks" hidden>
+<fieldset class="ggds-fieldset docs-wb__fieldset">
+<legend class="ggds-fieldset__legend docs-wb__legend">Which framework?</legend>
 <div class="ggds-choices">
 ${STACKS.filter((s) => s.id !== 'html').map((s, i) => radio('stack', s.id, esc(s.label), esc(s.hint), i === 0)).join('\n')}
 </div>
@@ -377,7 +377,7 @@ ${STACKS.filter((s) => s.id !== 'html').map((s, i) => radio('stack', s.id, esc(s
 <summary class="ggds-disclosure__summary">For your developer: forms and search engines</summary>
 <div class="ggds-disclosure__content">
 ${text('forms', 'Where your forms send their answers', { hint: 'The address of your server that receives applications, complaints and messages, starting https://. Leave it empty for now: the forms then show the next page of the example without sending anything.', width: 'long', type: 'url', inputmode: 'url', spellcheck: false })}
-<div class="ggds-field" data-field="live">
+<div class="ggds-field docs-wb__field" data-field="live">
 ${errorLine('live')}
 <div class="ggds-choices">
 ${check('live', 'Ready to go live', 'Lets search engines find the website. Leave it until you have rewritten the example words.', 'live')}
@@ -394,7 +394,7 @@ ${nav(4)}
 <aside class="wb__aside" aria-labelledby="wb-preview-h">
 <h2 id="wb-preview-h" class="ggds-visually-hidden">Preview</h2>
 <div class="wb__toolbar">
-<div class="ggds-field">
+<div class="ggds-field docs-wb__field">
 <label class="ggds-label" for="wb-preview-page">Preview a page</label>
 <select class="ggds-select" id="wb-preview-page"></select>
 </div>

@@ -3,7 +3,7 @@
  * Plugin Name:       GGDS Switch
  * Plugin URI:        https://ghana-gds.github.io/ggds/
  * Description:       Turns an existing WordPress website into a GGDS government website: installs the GGDS theme, carries your logo, menus and details over, and cleans page-builder layouts into plain, accessible pages. Preview first; undo at any time. GGDS > Switch to GGDS, GGDS > Tidy up content for placeholder pages such as "Hello world!", and GGDS > Security, a check against the Volume III Implementation Standards with safe fixes you can undo.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Ghana Government Design System (GGDS) contributors
