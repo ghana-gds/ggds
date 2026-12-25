@@ -1,0 +1,68 @@
+/* The search page (assets/docs-search.css). */
+
+/* The search page's field and button in one row (also on the example sites' search pages, example-sites.css). */
+.docs-example-search {
+  max-width: var(--ggds-measure);
+}
+
+.docs-example-search__row {
+  display: flex;
+  gap: var(--ggds-space-2);
+}
+
+.docs-example-search__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.docs-example-search__button {
+  margin: 0;
+}
+
+/* Search */
+.docs-search {
+  max-width: var(--ggds-measure);
+}
+
+.docs-search__status {
+  margin: var(--ggds-space-4) 0;
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-search__results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-search__result {
+  padding-block: var(--ggds-space-4);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-search__result p {
+  margin: var(--ggds-space-1) 0 0;
+  color: var(--ggds-color-text-muted);
+}
+
+.docs-search__title {
+  margin: 0;
+  font-size: var(--ggds-font-size-lg);
+}
+
+.docs-search__section {
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-regular);
+}
+
+.docs-search__az {
+  columns: 16rem;
+  padding-left: 1.25rem;
+}
+
+.docs-search__az li {
+  break-inside: avoid;
+  margin-bottom: var(--ggds-space-2);
+}

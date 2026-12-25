@@ -103,7 +103,7 @@ if (root) {
     for (const d of form.querySelectorAll('[data-part]')) d.hidden = !state.parts[d.dataset.part];
   }
 
-  const field = (id, label, path, o = {}) => `<div class="ggds-field" data-field="${id}">
+  const field = (id, label, path, o = {}) => `<div class="ggds-field docs-wb__field" data-field="${id}">
 <label class="ggds-label" for="wb-${id}">${label}</label>${o.hint ? `\n<p class="ggds-hint" id="wb-${id}-hint">${o.hint}</p>` : ''}
 <p class="ggds-error-message" id="wb-${id}-error" hidden><span class="ggds-visually-hidden">Error:</span> <span data-message></span></p>
 ${o.rows

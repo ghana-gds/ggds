@@ -136,6 +136,43 @@ writeFileSync(join(site, 'assets', 'examples.css'), docsSource('examples.css'));
 writeFileSync(join(site, 'assets', 'starter-preview.css'), docsSource('exit-bar.css'));
 if (EXAMPLES) writeFileSync(join(site, 'assets', 'example-sites.css'), docsSource('example-sites.css'));
 
+// The documentation's own stylesheets: docs/css/base.css with one part for the page's type, comments stripped, in
+// one file per type, so a page loads only what its type uses. Written at the end of the build (writeDocsCss), when
+// the generated rules are complete. Every documentation page links assets/docs.css first; the end of the build points
+// it at its type's file.
+const DOCS_CSS = { page: 'docs.css', home: 'docs-base.css', index: 'docs-base.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css' };
+const DOCS_PARTS = { page: ['base', 'page'], home: ['base'], index: ['base'], component: ['base', 'component'], foundations: ['base', 'foundations'], search: ['base', 'search'] };
+/** A documentation page's type, from its path under site/. */
+function docsType(url) {
+  if (url === 'index.html') return 'home';
+  if (url === 'search.html') return 'search';
+  if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
+  if (/^(components|patterns)\/[^/]+\.html$/.test(url) || url === 'get-started/tutorial.html') return 'component';
+  if (/^(foundations|themes|icons)\.html$/.test(url)) return 'foundations';
+  return 'page';
+}
+const stripCss = (css) => `${css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.trimEnd()).filter(Boolean).join('\n')}\n`;
+/** Rules the build makes for a page type (example frame heights, token samples), filled in as pages are built. */
+const docsGenerated = {};
+
+// The documentation's own font (docs/fonts/README.md): Noto Sans, subset, with its licence next to it. Used by the
+// docs' own text only; GGDS components keep the fonts already on the device.
+mkdirSync(join(site, 'assets', 'fonts'), { recursive: true });
+for (const f of ['noto-sans-ggds-docs.woff2', 'OFL.txt']) {
+  if (!existsSync(join(root, 'docs', 'fonts', f))) throw new Error(`docs: docs/fonts/${f} is missing`);
+  copyFileSync(join(root, 'docs', 'fonts', f), join(site, 'assets', 'fonts', f));
+}
+
+// The documentation's own text containers and tables, marked with a docs- class, so the docs CSS can style them
+// without a single .ggds- selector: ggds-main, ggds-prose, ggds-measure, ggds-lead and ggds-table, where the
+// documentation uses them for its own text, keep their GGDS class and gain docs-main, docs-prose and so on.
+const DOCS_MARKS = { 'ggds-main': 'docs-main', 'ggds-prose': 'docs-prose', 'ggds-measure': 'docs-measure', 'ggds-lead': 'docs-lead', 'ggds-table': 'docs-table' };
+const markDocsText = (html) => html.replace(/ class="([^"]*)"/g, (whole, value) => {
+  const tokens = value.split(/\s+/).filter(Boolean);
+  const add = tokens.filter((t) => DOCS_MARKS[t] && !tokens.includes(DOCS_MARKS[t])).map((t) => DOCS_MARKS[t]);
+  return add.length ? ` class="${[...tokens, ...add].join(' ')}"` : whole;
+});
+
 // Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
@@ -228,7 +265,10 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
   // The woven thread through the documentation site (docs/woven.mjs); never on an example or a service, which stay still.
   const woven = bare ? [] : [`${base}assets/woven-site.css`];
   const docsCss = bare ? bareCss.map((h) => `${base}${h}`) : [`${base}assets/docs.css`];
-  const css = [...new Set([`${base}assets/ggds.css`, ...siteTheme, ...docsCss, ...woven, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
+  // Documentation pages load their docs stylesheet first: it names the docs-reset layer before GGDS's layers, so
+  // that layer is the lowest of all, and GGDS's own rules always win over it. Docs rules outside it are unlayered,
+  // so they still come after GGDS's (layered) rules, wherever the file sits. Bare pages keep their order.
+  const css = [...new Set(bare ? [`${base}assets/ggds.css`, ...siteTheme, ...docsCss, ...woven, ...extraCss] : [...docsCss, `${base}assets/ggds.css`, ...siteTheme, ...woven, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
   // The menu: one item for each reason people come, each a section with its own page. Every page marks its section
   // (current), so people always know where they are. Themes and icons are part of Foundations; the builder,
   // WordPress, the showcase and the example sites are part of Make a website; the framework leads Standards.
@@ -240,8 +280,8 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
     { label: 'Foundations', href: `${base}foundations.html` },
     { label: 'Standards', href: `${base}standards.html` },
   ];
-  const content = bare ? body : `<a class="ggds-skip-link" href="#main">Skip to main content</a>
-<div class="docs-draft"><p class="ggds-container"><strong>This is a draft (version ${version}).</strong> <span class="docs-draft__more">The National Information Technology Agency (NITA) plans to make GGDS official guidance for government websites after independent accessibility testing.</span> <a href="${base}versions.html">What this means</a></p></div>
+  const content = bare ? body : markDocsText(`<a class="ggds-skip-link" href="#main">Skip to main content</a>
+<div class="docs-draft"><p class="ggds-container docs-draft__text"><strong>This is a draft (version ${version}).</strong> <span class="docs-draft__more">The National Information Technology Agency (NITA) plans to make GGDS official guidance for government websites after independent accessibility testing.</span> <a href="${base}versions.html">What this means</a></p></div>
 ${header({ name: 'Ghana Government Design System', country: 'Design system for Government of Ghana websites', logo: '<span class="ggds-header__monogram" aria-hidden="true">GGDS</span>', nav: docsNav, current: docsNav.find((n) => n.label === current)?.href, navId: 'docs-nav', home: `${base}index.html`, search: `${base}search.html` })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}<div class="ggds-main ggds-container">
@@ -265,13 +305,13 @@ ${footer({
     { label: 'About GGDS', href: `${base}changelog.html`, links: [{ label: 'What\u2019s new', href: `${base}changelog.html` }, { label: 'Contribute', href: `${base}contribute.html` }, { label: 'Versions and support', href: `${base}versions.html` }, { label: 'Fast pages', href: `${base}performance.html` }, { label: 'Accessibility statement', href: `${base}accessibility.html` }, { label: 'Search', href: `${base}search.html` }] },
   ],
   bar: [['Code licence: Apache-2.0', `${base}index.html#licence`]],
-})}`;
+})}`);
   return highlightCode(`<!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${bare ? '' : `\n  <script src="${base}assets/theme-pref.js"></script>`}
+  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${bare ? '' : `\n  <script src="${base}assets/theme-pref.js"></script>\n  <link rel="preload" href="${base}assets/fonts/noto-sans-ggds-docs.woff2" as="font" type="font/woff2" crossorigin>`}
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
@@ -782,7 +822,8 @@ ${tokenTable('layer-caption', 'Layer tokens', ['layer'])}
 </ul>
 ${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Themes', href: 'themes.html' })}` }));
 
-writeFileSync(join(site, 'assets', 'docs.css'), `${docsSource('docs.css')}\n/* Generated */\n${[...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n')}\n${swatchCss.join('\n')}\n${typeCss.join('\n')}\n${pairCss.join('\n')}\n${tokenCss.join('\n')}\n`);
+docsGenerated.component = () => [...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n');
+docsGenerated.foundations = () => [...swatchCss, ...typeCss, ...pairCss, ...tokenCss].join('\n');
 
 // Themes: one default, and a ready-made theme per institution. Each preview is real markup inside an element
 // carrying data-ggds-theme, so the page itself demonstrates the attribute method.
@@ -793,7 +834,7 @@ const themePreview = (t) => `
 <li class="docs-theme" data-ggds-theme="${t.slug}">
   <div class="docs-theme__header"><span class="docs-theme__name">${esc(t.name)}</span></div>
   <div class="docs-theme__hero"><p class="docs-theme__purpose">${esc(t.shortName)}</p><p class="docs-theme__title">What do you need help with?</p></div>
-  <div class="docs-theme__body"><a class="ggds-button" href="#theme-${t.slug}-use">Start now</a> <a href="#theme-${t.slug}-use">A link</a></div>
+  <div class="docs-theme__body"><a class="ggds-button docs-theme__button" href="#theme-${t.slug}-use">Start now</a> <a href="#theme-${t.slug}-use">A link</a></div>
   <div class="docs-theme__footer" id="theme-${t.slug}-use"><code>themes/${t.slug}.css</code></div>
 </li>`;
 // The theme builder (theme-builder.js): hidden until its script runs, and filled in for the default theme so the
@@ -803,21 +844,21 @@ const themeBuilder = `
 <p class="ggds-notice" data-theme-builder-fallback>The theme builder needs JavaScript. Without it, make a theme on the command line with <code>npx @ggds/themes '#rrggbb'</code>: see <a href="#in-code">make a theme in code</a>.</p>
 <div class="docs-builder" data-theme-builder hidden>
 <form class="docs-builder__form" action="#" novalidate>
-<div class="ggds-field">
+<div class="ggds-field docs-builder__field">
 <label class="ggds-label" for="tb-colour">Your institution's colour</label>
 <div class="ggds-hint" id="tb-colour-hint">A hex code from your brand guidelines, such as #006e35, or pick one</div>
 <p class="ggds-error-message" id="tb-colour-error" hidden><span class="ggds-visually-hidden">Error:</span> <span data-message></span></p>
 <div class="docs-builder__colour">
-<input class="ggds-input ggds-input--width-short" id="tb-colour" type="text" value="${builderStart.accent}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tb-colour-hint tb-colour-error">
+<input class="ggds-input ggds-input--width-short docs-builder__input" id="tb-colour" type="text" value="${builderStart.accent}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tb-colour-hint tb-colour-error">
 <input class="docs-builder__picker" id="tb-picker" type="color" value="${builderStart.accent}" aria-label="Pick a colour">
 </div>
 </div>
-<div class="ggds-field">
+<div class="ggds-field docs-builder__field">
 <label class="ggds-label" for="tb-name">Institution name (optional)</label>
 <div class="ggds-hint" id="tb-name-hint">Shown in the preview and named in the files</div>
 <input class="ggds-input" id="tb-name" type="text" autocomplete="organization" aria-describedby="tb-name-hint">
 </div>
-<div class="ggds-field">
+<div class="ggds-field docs-builder__field">
 <label class="ggds-label" for="tb-slug">Theme name (optional)</label>
 <div class="ggds-hint" id="tb-slug-hint">Only for a page that shows several institutions, such as a list of agencies. Lower-case letters, digits and hyphens, such as my-agency. Leave it empty to theme your whole website.</div>
 <p class="ggds-error-message" id="tb-slug-error" hidden><span class="ggds-visually-hidden">Error:</span> <span data-message></span></p>
@@ -835,7 +876,7 @@ const themeBuilder = `
 <div class="docs-theme" id="tb-preview">
   <div class="docs-theme__header"><span class="docs-theme__name" id="tb-preview-name">Your institution</span></div>
   <div class="docs-theme__hero"><p class="docs-theme__purpose" id="tb-preview-purpose">Your purpose line</p><p class="docs-theme__title">What do you need help with?</p></div>
-  <div class="docs-theme__body"><a class="ggds-button" href="#make-a-theme">Start now</a> <a href="#make-a-theme">A link</a></div>
+  <div class="docs-theme__body"><a class="ggds-button docs-theme__button" href="#make-a-theme">Start now</a> <a href="#make-a-theme">A link</a></div>
   <div class="docs-theme__footer">Footer</div>
 </div>
 </figure>
@@ -848,10 +889,10 @@ const themeBuilder = `
 <h3>Your theme files</h3>
 <p>For developers: the stylesheet, to load after <code>ggds.css</code>.</p>
 ${themeCode('theme.css', institutionCss(builderStart.accent)).replace('<pre class="docs-code" ', '<pre class="docs-code" id="tb-css" ')}
-<p><a class="ggds-button ggds-button--secondary" id="tb-download-css" href="#make-a-theme" download>Download <span data-file>theme.css</span></a></p>
+<p><a class="ggds-button ggds-button--secondary docs-builder__download" id="tb-download-css" href="#make-a-theme" download>Download <span data-file>theme.css</span></a></p>
 <p>For designers: the same colours as design tokens, to <a href="#in-figma">import into Figma</a>.</p>
 ${themeCode('theme.tokens.json', JSON.stringify(institutionTokens(builderStart.accent), null, 2)).replace('<pre class="docs-code" ', '<pre class="docs-code" id="tb-tokens" ')}
-<p><a class="ggds-button ggds-button--secondary" id="tb-download-tokens" href="#make-a-theme" download>Download <span data-file>theme.tokens.json</span></a></p>
+<p><a class="ggds-button ggds-button--secondary docs-builder__download" id="tb-download-tokens" href="#make-a-theme" download>Download <span data-file>theme.tokens.json</span></a></p>
 <p>Or make the same file on the command line. The address of this page also keeps your theme, so you can share it.</p>
 ${themeCode('Command', `npx @ggds/themes '${builderStart.accent}' --out theme.css`).replace('<pre class="docs-code" ', '<pre class="docs-code" id="tb-cli" ')}
 </div>
@@ -1101,7 +1142,7 @@ ${whereToGetIt()}
 <p>Choose what your website is built with. Plain HTML websites follow steps 2 to 4 below; every framework has its own short section, with the same steps in its own words.</p>
 </div>
 <ul class="ggds-card-grid docs-stack-grid">${STACKS.map(([id, name, logo, text]) => `
-  <li class="ggds-card ggds-card--icon">${stackLogo(logo, STACK_LOGOS)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="#${id}">${name}</a></h3><p class="ggds-card__body">${text}</p></li>`).join('')}
+  <li class="ggds-card ggds-card--icon docs-stack-card">${stackLogo(logo, STACK_LOGOS)}<h3 class="ggds-card__title"><a class="ggds-card__link docs-stack-card__link" href="#${id}">${name}</a></h3><p class="ggds-card__body">${text}</p></li>`).join('')}
 </ul>
 <p class="docs-logo-credit">Framework logos are trademarks of their owners, shown to say GGDS works with them; they are not part of GGDS. Shapes from <a href="https://simpleicons.org/">Simple Icons</a>. Angular logo: <a href="https://angular.dev/press-kit">Google</a>, CC BY 4.0. Vue logo: <a href="https://github.com/vuejs/art">Evan You</a>, CC BY-NC-SA 4.0.</p>
 <div class="ggds-prose">
@@ -1442,10 +1483,10 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
 <p class="ggds-measure">Each template works in any institution’s theme, including MoCDTI’s and each of its agencies’: open one and choose the theme at the top.</p>
 ${starterSection('')}
 <h3 class="docs-showcase__group">Built most often</h3>
-<ul class="docs-showcase ggds-scroll-row">${common.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
+<ul class="docs-showcase ggds-scroll-row docs-scroll-row">${common.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
 </ul>
 <h3 class="docs-showcase__group">More examples</h3>
-<ul class="docs-showcase docs-showcase--more ggds-scroll-row">${more.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
+<ul class="docs-showcase docs-showcase--more ggds-scroll-row docs-scroll-row">${more.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
 </ul>
 <p class="docs-shots__note">Every organisation, person and figure in the showcase is made up.</p>
 ${EXAMPLES && hubSite ? `<div class="docs-section-head docs-section-head--sub"><h3>And websites for real institutions</h3><a href="agencies/index.html">${withIcon('arrow-right', `See all ${agencies.length} example sites`, true)}</a></div>
@@ -1577,8 +1618,8 @@ ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing lice
 <form class="docs-search" action="search.html" method="get" role="search">
   <label class="ggds-label" for="search-q">Search the GGDS documentation</label>
   <div class="docs-example-search__row">
-    <input class="ggds-input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off">
-    <button class="ggds-button" type="submit">Search</button>
+    <input class="ggds-input docs-example-search__input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off">
+    <button class="ggds-button docs-example-search__button" type="submit">Search</button>
   </div>
 </form>
 <p class="docs-search__status" id="search-status" role="status"></p>
@@ -1592,3 +1633,21 @@ ${az}
 }
 
 for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+
+// The documentation's stylesheets (see DOCS_CSS), and each documentation page pointed at its type's file.
+{
+  for (const [type, file] of Object.entries(DOCS_CSS)) {
+    const css = stripCss(DOCS_PARTS[type].map((part) => docsSource(`css/${part}.css`)).join('\n'));
+    writeFileSync(join(site, 'assets', file), `${css}${docsGenerated[type] ? `${docsGenerated[type]()}\n` : ''}`);
+  }
+  const walkHtml = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkHtml(join(d, f.name)) : f.name.endsWith('.html') ? [join(d, f.name)] : []));
+  for (const file of walkHtml(site)) {
+    const html = readFileSync(file, 'utf8');
+    const links = html.match(/<link rel="stylesheet" href="(?:\.\.\/)*assets\/docs\.css">/g) ?? [];
+    if (!links.length) continue;
+    if (links.length > 1) throw new Error(`docs: ${file} links docs.css ${links.length} times`);
+    const url = relative(site, file).split('\\').join('/');
+    const type = docsType(url);
+    if (type !== 'page') writeFileSync(file, html.replace(links[0], links[0].replace('assets/docs.css', `assets/${DOCS_CSS[type]}`)));
+  }
+}
