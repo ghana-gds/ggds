@@ -9,7 +9,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 @cache
 def _icons() -> dict[str, str]:
-    return json.loads((Path(__file__).parent / "icons.json").read_text())
+    return json.loads((Path(__file__).parent / "icons.json").read_text("utf-8"))
 
 
 def icon(name: str, cls: str) -> SafeString:

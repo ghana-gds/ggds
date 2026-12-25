@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { GOLD, institutionColourProblems, institutionCss, institutionPalette } from '../../packages/tokens/institution.mjs';
 import { contrast, cssName, flatten, loadTokens, resolveAll } from '../../packages/tokens/lib.mjs';
 
-const file = new URL('../../packages/tokens/tokens.json', import.meta.url).pathname;
+const file = fileURLToPath(new URL('../../packages/tokens/tokens.json', import.meta.url));
 const source = loadTokens(file);
 const tokens = resolveAll(flatten(source));
 const value = (path) => tokens.get(path).resolved;

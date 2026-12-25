@@ -2,13 +2,15 @@
 // has a language and title, and every local link and asset exists.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const site = fileURLToPath(new URL('../../site/', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const pages = existsSync(site) ? walk(site).filter((f) => f.endsWith('.html')) : [];
+// A page's name in the site, such as examples/back-link/1-default.html: with / on every computer, also on Windows.
+const rel = (p) => p.slice(site.length).split(sep).join('/');
 // The example sites are built from the MoCDTI platform folder (GGDS_PLATFORM_DIR). Without it (in CI, for
 // instance) the build skips them, and so do the tests that read them.
 const exampleSites = existsSync(join(site, 'agencies'));
@@ -21,7 +23,7 @@ test('the site was built', () => {
 test('no inline scripts, styles, style attributes or event handlers', () => {
   for (const p of pages) {
     const html = readFileSync(p, 'utf8');
-    const name = p.slice(site.length);
+    const name = rel(p);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, `${name}: inline <script>`);
     assert.doesNotMatch(html, /<style\b/i, `${name}: <style>`);
     assert.doesNotMatch(html, /\sstyle=/i, `${name}: style attribute`);
@@ -33,7 +35,7 @@ test('no inline scripts, styles, style attributes or event handlers', () => {
 test('every page has a language, a title and one h1', () => {
   for (const p of pages) {
     const html = readFileSync(p, 'utf8');
-    const name = p.slice(site.length);
+    const name = rel(p);
     assert.match(html, /<html lang="en-GB">/, name);
     assert.match(html, /<title>[^<]+<\/title>/, name);
     // Example pages of a single component (a footer, a notice) have no h1 of their own.
@@ -49,7 +51,7 @@ test('every relative link and asset exists', () => {
       if (/^([a-z]+:|\/|#)/i.test(url)) continue; // external, site-absolute example paths, fragments
       const target = join(dirname(p), url.split(/[?#]/)[0]);
       if (!exampleSites && target.startsWith(join(site, 'agencies'))) continue;
-      if (!existsSync(target)) missing.push(`${p.slice(site.length)} → ${url}`);
+      if (!existsSync(target)) missing.push(`${rel(p)} → ${url}`);
     }
   }
   assert.deepEqual(missing, []);
@@ -164,7 +166,7 @@ test('every code colour has at least 4.5:1 contrast on the code background, and 
     const html = readFileSync(p, 'utf8');
     const blocks = (html.match(/<pre class="docs-code"/g) ?? []).length;
     const named = (html.match(/<div class="docs-codeblock__bar" data-lang="[a-z]+"><span class="docs-codeblock__lang">[^<]+<\/span>/g) ?? []).length;
-    assert.equal(named, blocks, `${p.slice(site.length)}: every code block has its language bar`);
+    assert.equal(named, blocks, `${rel(p)}: every code block has its language bar`);
   }
 });
 
@@ -178,8 +180,8 @@ test('every JSX version of the HTML parses, so it pastes into a React component'
       count++;
       const jsx = unesc(inner);
       const file = ts.createSourceFile('x.tsx', `const x = (${jsx});`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-      assert.deepEqual(file.parseDiagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')), [], `${p.slice(site.length)}:\n${jsx.slice(0, 300)}`);
-      assert.doesNotMatch(jsx, /\sclass=|\sfor=|<!--/, `${p.slice(site.length)}: HTML left in the JSX`);
+      assert.deepEqual(file.parseDiagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')), [], `${rel(p)}:\n${jsx.slice(0, 300)}`);
+      assert.doesNotMatch(jsx, /\sclass=|\sfor=|<!--/, `${rel(p)}: HTML left in the JSX`);
     }
   }
   assert.ok(count > 50, `${count} JSX snippets`);

@@ -21,7 +21,7 @@ def shape(html):
 
 
 def example(slug, file):
-    return (EXAMPLES / slug / "examples" / file).read_text().split("\n", 1)[1]
+    return (EXAMPLES / slug / "examples" / file).read_text("utf-8").split("\n", 1)[1]
 
 
 def render(src, **ctx):

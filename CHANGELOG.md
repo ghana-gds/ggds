@@ -18,6 +18,10 @@ templates and `@ggds/create` are the same as in 0.6.0 apart from the version num
 - New tests keep the docs and GGDS apart: no docs rule may select or change a GGDS component, no docs colour may copy a GGDS token, docs text meets 4.5:1 contrast, and every docs page stays within its weight budget. The build now stops with an error instead of writing a broken page.
 - The new look for the documentation site (homepage, a map of the 16 regions and the component pages) is still being built and will come in 0.6.2.
 
+### Fixed
+
+- For contributors: `pnpm run build` works on Windows. It stopped at the React package, because Windows cannot start `node_modules/.bin/tsc`, and at the starter download, because Windows has no `zip` command. The React build now runs TypeScript with Node, and where there is no `zip` the documentation build makes the starter's zip with GGDS's own zip writer. `pnpm test` passes on Windows too (the Django tests need Python 3.12 or later, for Django 6), every checkout has Unix line endings (`.gitattributes`), and CI runs the build and unit tests on Windows as well as Linux.
+
 ## Version 0.6.0 (draft, 16 December 2026)
 
 ### The Government Digital Presence Governance Framework
