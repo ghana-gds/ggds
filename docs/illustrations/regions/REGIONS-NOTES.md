@@ -3,7 +3,7 @@
 These are 16 concept drawings, one for each region, for the list "The 16 regions and their capitals" on the docs home page. They are **concept artwork, for review by people from each region**, and are not for release.
 
 - **Specimen:** `index.html`, built by `../build-regions.mjs` from `*.svg` and `regions.json`.
-- **Screens:** `screens/`. Also `screens/consistency-120.png`: all 16 at 120 px in one grid, to compare weight and gold at a glance.
+- **Screens:** `screens/`. The grid of all 16 at 120 px (`consistency-120.png`) is kept privately while two drawings are withheld (see "Withheld drawings").
 - **Integration files:**
   - `region-illus.css` (277 B gzipped) builds on `../illustration.css`;
   - `region-illus.js` (506 B gzipped) draws a drawing on when its `<details>` row opens, and again each time it reopens.
@@ -77,7 +77,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
   - The UNESCO tentative-list pages refused automated access (HTTP 403).
   - GMMB's "other monuments" page only names the Nalerigu wall and Wa Naa's Palace.
   - The GTA pages only name Larabanga, Wa Naa's Palace, Asumura and Boabeng-Fiema.
-- **Where shapes come from general knowledge:** the shapes of the Larabanga Mosque, Wa Naa's Palace, the Nalerigu wall, Nzulezo, the Bolga basket handle, the rockfowl, the colobus and Begho come from my general knowledge of these places, not from a cited page. Each is flagged below. These are the first things a reviewer should check.
+- **Where shapes come from general knowledge:** the shapes of the Larabanga Mosque, Wa Naa's Palace, the Nalerigu wall, Nzulezu, the Bolga basket handle, the rockfowl, the colobus and Begho come from my general knowledge of these places, not from a cited page. Each is flagged below. These are the first things a reviewer should check.
 
 ---
 
@@ -115,7 +115,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 ## 3. Bono: `bono.svg`
 
-- **Subject:** Begho, an old trading town near Hani, now an archaeological site.
+- **Subject:** the Hani archaeological site, with remains of the old settlement of Begho.
 - **Sources:** gmmb.gov.gh archaeological sites page (names Begho as an excavated settlement); visitghana.com/bono-region.
 - **Shows (revision 2):**
   - the ground in section: a low trench with stepped edges, soil layers and pebbles;
@@ -145,7 +145,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 ## 5. Central: `central.svg`
 
-- **Subject:** Asafo company flags, made with appliqué.
+- **Subject:** Asafo company flags, shown at festivals such as Aboakyer. (The fact no longer mentions appliqué; the drawing's appliqué shapes are to be redrawn as a plain flag.)
 - **Sources:**
   - brooklynmuseum.org/objects/188917;
   - si.edu Asafo flag record;
@@ -246,7 +246,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 ## 11. Savannah: `savannah.svg`
 
-- **Subject:** Larabanga Mosque, built in the Sudanic mud style.
+- **Subject:** Larabanga Mosque, one of the old mosques of northern Ghana. (Not to be used until its custodians agree.)
 - **Sources:** whc.unesco.org/en/tentativelists/1395 (refused automated access); gmmb.gov.gh/other-monuments; visitghana.com/savannah-region (names it only).
 - **Shows (revision 2):** the building only, front-on:
   - two pyramidal towers with rounded tops, the left taller;
@@ -280,7 +280,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 ## 13. Upper West: `upper-west.svg`
 
-- **Subject:** Wa Naa's Palace, built in the Sudanic mud style.
+- **Subject:** Wa Naa's Palace in Wa, built in the Sudanic style. (Not to be used until its custodians agree.)
 - **Sources:** gmmb.gov.gh/other-monuments (listed); visitghana.com/upper-west-region ("impressive Sudanese architecture").
 - **Shows (revision 2):** the building only, front-on:
   - a long earthen front with a flat roof and a smooth, gently rounded parapet: **no crenellations**;
@@ -299,7 +299,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 - **Subject:** Wli Falls (chosen by the owner in revision 4).
 - **Why it changed:** the owner chose Wli Falls over the kente drawings. The earlier loom drawing, with its gold on the woven strip, sat too close to the loom composition another design family uses for its crafts drawing. The loom and the strip-joining option are retired, and kept outside this folder.
-- **Sources:** being re-sourced from official sources. The content editor is writing them into `REGION_FACTS.json`.
+- **Sources:** the official sources for this region's fact are listed in `regions.json`.
 - **Shows:**
   - a tall fall dropping from a cliff edge between two rock faces, drawn as three falling lines;
   - forest crowns along the cliff top, and trees at its foot on both sides;
@@ -315,7 +315,7 @@ The official sources cited in `REGION_FACTS.json` name these places and crafts, 
 
 ## 15. Western: `western.svg`
 
-- **Subject:** Nzulezo, a village built on stilts over Lake Tadane.
+- **Subject:** Nzulezu, a village built on stilts over a lake.
 - **Sources:** the official sources for this region's fact are listed in `regions.json`.
 - **Shows:**
   - two houses with pitched thatch roofs on a raised walkway;
@@ -385,7 +385,7 @@ What changed across the set:
   - the large fills (tower, fish, wall, canopy, cloth square) are gone;
   - gold now covers 243–429 units² in every drawing (round 1: 113–2,600).
 - **Every drawing has a ground and a context cue,** with the same frame margins.
-- **Density was evened out at 120 px:** 8–11 strokes, 6.9–11.7% ink. See `screens/consistency-120.png`.
+- **Density was evened out at 120 px:** 8–11 strokes, 6.9–11.7% ink. (The grid is kept privately while two drawings are withheld.)
 - **Redrawn:** Ashanti, Bono, Bono East, Eastern, Greater Accra, North East, Oti, Savannah, Upper West, Western North.
 - **Polished:** Ahafo, Central, Northern, Upper East, Volta, Western.
 
@@ -413,7 +413,7 @@ Rendering checks:
   - the file is 1,343 B gzipped (budget 3 KB);
   - `illustration.js` is unchanged.
 - `region-illus.css` timing changes: 0.8 s lines, 30 ms stagger.
-- See `screens/signature-before-after.png`.
+- The before-and-after picture is kept privately, because it shows a withheld drawing.
 
 **Spots.** Each spot's gold is now its key form shifted by 4:
 - the phone screen (a screen outline was added), the photo frame, the clipboard clip, the tick circle, the map pin, the ringed day, the lens, the top sign, the speech bubble, the doorway;
@@ -480,3 +480,15 @@ Every region's fact now rests on official Government of Ghana sources and state 
 
 - **Central:** the fact is now "Asafo company flags, shown at festivals such as Aboakyer". It no longer mentions appliqué, so the plain shapes on the flag are a drawing choice, not a claim. Redraw them, or keep the flag plain, as the regional reviewers advise.
 - **Savannah and Upper West:** the facts say "Sudanic style", not "mud". The earth-built forms are still right for these buildings, but check them with the custodians.
+
+## Withheld drawings (25 December 2026)
+
+Two drawings show places with living custodians: the Larabanga Mosque (Savannah) and Wa Naa's Palace (Upper West).
+Their files are not published until the custodians agree. They are kept privately, unchanged, with the two screens
+that show them, and are restored here once consent is given.
+
+- **If the custodians agree:** restore `savannah.svg` or `upper-west.svg`, remove `withheld` from its entry in
+  `regions.json`, and run `node build-regions.mjs`. Gemini-DNA redraws it with any changes the custodians ask for.
+- **If they decline:** Savannah's drawing becomes Mole National Park, and Upper West's the Dumba of the Wala, after
+  the regional review.
+- The facts themselves (the names of the mosque and the palace) stay, because they come from official sources.

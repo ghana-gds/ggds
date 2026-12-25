@@ -307,7 +307,7 @@ Avoid:
 ## 9. Licence proposal
 
 - **Drawings:** Creative Commons Attribution 4.0 (CC BY 4.0). Any government site, partner or citizen may reuse and adapt them. The code (`illustration.css`, `illustration.js`) is Apache-2.0, like the rest of GGDS.
-- **Credit line** (on the Illustration page and in the release notes, not on every use): *"Illustrations: GGDS, drawn by [illustrator names], CC BY 4.0."*
+- **Credit line** (on the Illustration page and in the release notes, not on every use): *"Illustrations by Gemini-DNA, CC BY 4.0"*, used only for drawings he has redrawn and signed off (D21).
 - **Contracts** give the Government of Ghana the right to release under CC BY 4.0. Illustrators keep their moral right to be named. A fee covers the starter library; later additions are commissioned the same way.
 - **The concept scenes** in this folder are drafts, not for release, so they carry no licence. They are replaced by the commissioned work.
 

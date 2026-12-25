@@ -132,7 +132,8 @@
    "https://visitghana.com/savannah-region/",
    "https://visitghana.com/northern-region/",
    "https://gmmb.gov.gh/other-monuments/"
-  ]
+  ],
+  "withheld": "Withheld until the custodians of the Larabanga Mosque agree. The drawing is kept privately and restored once they do; if they decline, Mole National Park is the fallback."
  },
  {
   "slug": "upper-east",
@@ -157,7 +158,8 @@
    "https://visitghana.com/upper-west-region/",
    "https://gmmb.gov.gh/other-monuments/",
    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UW/Wa.pdf"
-  ]
+  ],
+  "withheld": "Withheld until the custodians of Wa Naa's Palace agree. The drawing is kept privately and restored once they do; if they decline, the Dumba of the Wala is the fallback."
  },
  {
   "slug": "volta",

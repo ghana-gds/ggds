@@ -20,7 +20,15 @@ const contrast = grounds.map(([n, g]) => [n, ratio(ink, g).toFixed(2)]);
 const goldOnPaper = ratio("#fcd116", "#faf7f0").toFixed(2);
 
 let total = 0;
+// A region whose drawing shows a place with living custodians is withheld until they agree: its file is not
+// published, and its card says why.
+const withheld = (r) => `<li class="rg-card" id="i-${r.slug}">
+<h3>${esc(r.name)} <small>${r.slug}.svg</small></h3>
+<p class="rg-concept"><strong>Drawing withheld.</strong> ${esc(r.withheld)}</p>
+<p><span class="rg-label">${esc(r.label)}:</span> ${esc(r.caption)}</p>
+</li>`;
 const cards = regions.map((r) => {
+  if (r.withheld) return withheld(r);
   const raw = readFileSync(dir + r.slug + ".svg");
   const gz = gzipSync(raw, { level: 9 }).length; total += gz;
   const svg = raw.toString("utf8");
@@ -39,7 +47,7 @@ const cards = regions.map((r) => {
 }).join("\n");
 
 const rows = regions.map((r) => `<li class="docs-regionlist__item"><details class="docs-regionlist__more"><summary class="docs-regionlist__summary"><span class="docs-regionlist__name">${esc(r.name)}</span> <span class="docs-regionlist__capital"><span class="vh">, capital </span>${esc(r.capital)}</span></summary>
-<div class="rg-row">${inline(readFileSync(dir + r.slug + ".svg", "utf8"))}<p><strong>${esc(r.label)}:</strong> ${esc(cap(r.caption))}</p></div></details></li>`).join("\n");
+<div class="rg-row">${r.withheld ? "" : inline(readFileSync(dir + r.slug + ".svg", "utf8"))}<p><strong>${esc(r.label)}:</strong> ${esc(cap(r.caption))}</p></div></details></li>`).join("\n");
 
 const html = `<!doctype html>
 <html lang="en-GB">
