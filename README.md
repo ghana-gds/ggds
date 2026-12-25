@@ -105,8 +105,8 @@ The same from WP-CLI, for many websites at once: `wp ggds-switch run --dry-run`,
 Put two lines in the `<head>` of any page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ggds/css@0.6.0/dist/ggds.min.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@ggds/js@0.6.0/dist/auto.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ggds/css@0.6.1/dist/ggds.min.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@ggds/js@0.6.1/dist/auto.js"></script>
 ```
 
 Then copy the HTML for any part from the [components](https://ghana-gds.github.io/ggds/components/index.html). For a
@@ -190,7 +190,7 @@ Every claim here is checked automatically on every change:
 
 ## Status
 
-**Draft, version 0.6.0.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
+**Draft, version 0.6.1.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
 be NITA guidance, recommended for every government website, after the independent accessibility audit. Until then
 names may change; every change is in [`CHANGELOG.md`](CHANGELOG.md), and
 [Versions and support](https://ghana-gds.github.io/ggds/versions.html) says how long each version is supported.

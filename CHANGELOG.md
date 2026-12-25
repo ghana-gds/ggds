@@ -1,6 +1,10 @@
 # What's new
 
-## Unreleased
+## Version 0.6.1 (draft, 25 December 2026)
+
+A documentation release. Nothing that government websites receive has changed: `ggds.min.css`, `@ggds/js`, the
+templates and `@ggds/create` are the same as in 0.6.0 apart from the version number, and a new script,
+`scripts/compare-docs.mjs`, checks this against the previous release.
 
 ### Documentation
 
@@ -8,6 +12,11 @@
 - The homepage says what is new: a section on the Government Digital Presence Framework (the pages it asks for, the check's evidence, the registers and forms, and the WordPress security check), "Get ready for the framework" in "Start here", the framework pages in "Make a whole website" and the security check in the WordPress section, and the number of framework clauses mapped in "Proof, not promises".
 - The homepage story reads well at every point of the scroll: a pinned scene sits in the middle of the screen and is held a little less long, so no screen is half empty; on a phone each drawing has its first layer as it arrives. The payment form in "Parts become services" is on a solid screen before its words appear, and the numbers in "Proof, not promises" arrive at full strength, in rows of four. As the page opens, the hero's threads arrive and run down to the loom (once, within about a second and a half; never with less motion).
 - "Proof, not promises" counts the institutions whose websites are being built with GGDS (MoCDTI and its agencies), and the framework section counts the days until the first progress return (31 March 2027, Volume III H2.2 E).
+- Example pages, the showcase, the starter preview and the agency example sites now load only what a government website would: GGDS itself, plus a small sheet of the docs rules they used before. They look exactly as they did; `compare-docs.mjs` checks every element on 383 such pages at desktop and phone widths.
+- The docs stylesheet is split into a base and one part for each kind of page, so a component page loads 7.2 KB of docs CSS instead of 10.9 KB, and the homepage and changelog are back under the 30 KB page budget.
+- The docs site's menus, contents and headings use a subset of Noto Sans (48 KB, with every Ghanaian letter, the tones and the cedi sign, under the SIL Open Font License), shown only once it has arrived. GGDS components on docs pages keep the system font that government websites get.
+- New tests keep the docs and GGDS apart: no docs rule may select or change a GGDS component, no docs colour may copy a GGDS token, docs text meets 4.5:1 contrast, and every docs page stays within its weight budget. The build now stops with an error instead of writing a broken page.
+- The new look for the documentation site (homepage, a map of the 16 regions and the component pages) is still being built and will come in 0.6.2.
 
 ## Version 0.6.0 (draft, 16 December 2026)
 
