@@ -4,8 +4,8 @@
 //
 //   pnpm run readme:art
 //
-// Every picture is a plain SVG with its own background, so it reads the same in GitHub's light and dark modes. The
-// banner's badges float once and stop, and not at all for people who ask for less motion.
+// Every picture is a plain SVG with its own background, so it reads the same in GitHub's light and dark modes. In
+// the banner the map's borders draw once and stop, and not at all for people who ask for less motion.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +18,11 @@ const out = join(root, '.github', 'assets');
 mkdirSync(out, { recursive: true });
 
 const { version } = JSON.parse(readFileSync(join(root, 'packages', 'css', 'package.json'), 'utf8'));
+// The banner shows the documentation's design, which arrives in 0.6.1. Until the packages say 0.6.1, it names that
+// draft; from then on it follows the packages again.
+const NEXT = '0.6.1';
+const newer = (x, y) => { const [a, b] = [x, y].map((v) => v.split('.').map(Number)); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
+const shown = newer(NEXT, version) ? NEXT : version;
 const themes = JSON.parse(readFileSync(join(root, 'packages', 'themes', 'dist', 'themes.json'), 'utf8'));
 const THEMES = Array.isArray(themes) ? themes : themes.themes ?? Object.values(themes);
 const count = (dir) => readdirSync(join(root, 'packages', 'html', dir), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
@@ -28,118 +33,93 @@ const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 const cssGz = gzipSync(readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'))).length;
 const jsGz = gzipSync(Buffer.concat(readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(root, 'packages', 'js', 'dist', f))))).length;
 
-const FONT = `font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"`;
+// The look of the documentation (Direction A): paper, ink, one blue, hairline rules, the flag's colours as a thin
+// stripe, and gold as the one accent, printed slightly offset under the line drawing like a print registration.
+// Noto Sans, the documentation's own font, is embedded in each picture (.github/assets/src/README.md says why).
+const FONT_DATA = readFileSync(join(out, 'src', 'noto-sans-readme.woff2')).toString('base64');
+const FONT_FACE = `<style>@font-face{font-family:"GGDS Docs Sans";src:url(data:font/woff2;base64,${FONT_DATA}) format("woff2");font-weight:400 700}</style>`;
+const FONT = `font-family="'GGDS Docs Sans', 'Noto Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"`;
 const RED = '#ce1126';
 const GOLD = '#fcd116';
 const GREEN = '#006b3f';
-const NAVY = '#062a44';
 const BLUE = '#005f8f';
+const DEEP = '#00334d';
+const INK = '#14213d';
+const INK2 = '#2e3a52';
+const MUTED = '#4a5568';
+const PAPER = '#fbf8f2';
+const PAPER2 = '#f3ede2';
+const RULE = '#e2d9c8';
+const FRAME = '#cfc3ad';
+const LAND = '#e3ebf2';
 /** A GGDS icon at (x, y), size s, in colour c. */
 const icon = (name, x, y, s, c, w = 2) => `<g transform="translate(${x} ${y}) scale(${s / 24})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</g>`;
+/** An icon with the gold dot printed first, offset down and right: the documentation's signature. */
+const signed = (name, x, y, s, c) => `<circle cx="${x + s / 2 + s * 0.16}" cy="${y + s / 2 + s * 0.16}" r="${s * 0.36}" fill="${GOLD}"/>${icon(name, x, y, s, c)}`;
 const flag = (w, h = 6, y = 0) => `<rect y="${y}" width="${w / 3}" height="${h}" fill="${RED}"/><rect x="${w / 3}" y="${y}" width="${w / 3}" height="${h}" fill="${GOLD}"/><rect x="${(2 * w) / 3}" y="${y}" width="${w / 3}" height="${h}" fill="${GREEN}"/>`;
 const write = (name, svg) => { writeFileSync(join(out, name), `${svg.trim()}\n`); console.log(`  .github/assets/${name}`); };
+const MAP = JSON.parse(readFileSync(join(out, 'src', 'ghana-regions.json'), 'utf8'));
 
 // ---------------------------------------------------------------------------------------------------------------
-// The banner: the name, and a government website on a computer and a phone, built from GGDS parts.
-// Position on the outer group, animation on the inner one: a CSS transform would replace the SVG one.
-const chip = (x, y, iconName, text, w, delay) => `<g transform="translate(${x} ${y})"><g class="float" style="animation-delay:${delay}s">
-    <rect width="${w}" height="44" rx="22" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35"/>
-    ${icon(iconName, 14, 11, 22, GOLD)}
-    <text x="46" y="28.5" fill="#ffffff" font-size="16" font-weight="700" ${FONT}>${text}</text>
-  </g></g>`;
+// The banner: the documentation's homepage, in one picture. The headline on the left; on the right, the map of all
+// 16 regions, its gold printed first and offset, then its borders drawn once (not at all for people who ask for less
+// motion).
+const BW = 1280;
+const BH = 560;
+const mapScale = 372 / 582;
 write('banner.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}" role="img" aria-labelledby="t d">
   <title id="t">GGDS: Ghana Government Design System</title>
-  <desc id="d">Build government services people trust, on any phone, for everyone. A government website on a computer and a phone, built from GGDS parts.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${NAVY}"/><stop offset="1" stop-color="${BLUE}"/></linearGradient>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity=".08"/></pattern>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
-    <clipPath id="screen"><rect x="0" y="0" width="430" height="290" rx="12"/></clipPath>
-    <clipPath id="phone"><rect x="0" y="0" width="128" height="250" rx="18"/></clipPath>
-    <clipPath id="round"><rect width="1280" height="440" rx="20"/></clipPath>
-  </defs>
+  <desc id="d">The design system for Government of Ghana websites. Build government websites people can trust. A map of all 16 regions of Ghana.</desc>
+  ${FONT_FACE}
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .float { animation: float 3.2s ease-in-out 2; }
-      .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+      .gold { animation: print .15s ease-out both; }
+      .border { stroke-dasharray: 1; animation: draw 1.6s cubic-bezier(.4,0,.2,1) .15s both; }
+      .land { animation: print .6s ease-out .9s both; }
     }
-    @keyframes float { 50% { transform: translateY(-8px); } }
-    @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes print { from { opacity: 0; } }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   </style>
+  <defs><clipPath id="round"><rect width="${BW}" height="${BH}" rx="20"/></clipPath></defs>
   <g clip-path="url(#round)">
-  <rect width="1280" height="440" rx="20" fill="url(#bg)"/>
-  <rect width="1280" height="440" rx="20" fill="url(#dots)"/>
-  ${flag(1280, 8)}
-
+  <rect width="${BW}" height="${BH}" fill="${PAPER}"/>
+  ${flag(BW, 6)}
   <g ${FONT}>
-    <g transform="translate(64 78)">
-      <rect width="232" height="34" rx="17" fill="#ffffff" fill-opacity=".14"/>
-      <circle cx="20" cy="17" r="5" fill="${GOLD}"/>
-      <text x="34" y="22.5" fill="#ffffff" font-size="15" font-weight="700">Open source · Version ${version}</text>
+    <text x="64" y="66" fill="${INK}" font-size="26" font-weight="700" letter-spacing="-.5">GGDS</text>
+    <rect x="144" y="44" width="1.5" height="28" fill="${FRAME}"/>
+    <text x="160" y="65" fill="${INK}" font-size="18">Ghana Government Design System</text>
+    <g transform="translate(478 42)">
+      <rect width="112" height="30" rx="3" fill="none" stroke="#a8742a" stroke-width="1.5"/>
+      <text x="56" y="20.5" text-anchor="middle" fill="#7a4a00" font-size="15" font-weight="600">Draft ${shown}</text>
     </g>
-    <text x="60" y="226" fill="#ffffff" font-size="132" font-weight="800" letter-spacing="-4">GGDS</text>
-    <text x="64" y="274" fill="#ffffff" font-size="32" font-weight="700">Ghana Government Design System</text>
-    <text x="64" y="318" fill="#d6e6f2" font-size="21">Build government services people trust:</text>
-    <text x="64" y="348" fill="#d6e6f2" font-size="21">on any phone, any connection, for everyone.</text>
-    <g transform="translate(64 380)">
-      <rect width="8" height="8" y="-7" fill="${RED}"/><rect x="10" width="8" height="8" y="-7" fill="${GOLD}"/><rect x="20" width="8" height="8" y="-7" fill="${GREEN}"/>
-      <text x="40" y="1" fill="#a9c6dc" font-size="15" font-weight="600">For ministries, departments and agencies · Maintained by NITA</text>
+    <rect y="100" width="${BW}" height="1" fill="${RULE}"/>
+    <text x="64" y="166" fill="${BLUE}" font-size="20" font-weight="600">The design system for Government of Ghana websites</text>
+    <g fill="${INK}" font-size="70" letter-spacing="-2.9">
+      <text x="60" y="246">Build government</text>
+      <text x="60" y="318">websites people</text>
+      <text x="60" y="390">can trust</text>
     </g>
+    <text x="64" y="446" fill="${INK2}" font-size="20">Tested page parts, their code and guidance on using them, for</text>
+    <text x="64" y="474" fill="${INK2}" font-size="20">ministries, departments and agencies. Free, for any phone.</text>
+    <rect x="64" y="504" width="620" height="1" fill="${RULE}"/>
+    <text x="64" y="532" fill="${MUTED}" font-size="15">${components} components · ${patterns} patterns · ${icons} icons · ${THEMES.length} institution themes · WCAG 2.2 AA</text>
   </g>
-
-  <g transform="translate(680 64)"><g class="rise" filter="url(#shadow)">
-    <g clip-path="url(#screen)">
-      <rect width="430" height="290" fill="#ffffff"/>
-      <rect width="430" height="22" fill="#eef2f6"/>
-      <circle cx="14" cy="11" r="4" fill="#f2675f"/><circle cx="28" cy="11" r="4" fill="#f7c04a"/><circle cx="42" cy="11" r="4" fill="#5ac05a"/>
-      <rect x="64" y="6" width="220" height="10" rx="5" fill="#ffffff"/>
-      ${flag(430, 4, 22)}
-      <rect y="26" width="430" height="34" fill="#ffffff"/>
-      <circle cx="22" cy="43" r="10" fill="${BLUE}"/>
-      <rect x="38" y="36" width="88" height="7" rx="3.5" fill="${BLUE}"/><rect x="38" y="47" width="54" height="5" rx="2.5" fill="#c3ccd6"/>
-      <rect x="250" y="40" width="34" height="6" rx="3" fill="#4b5563"/><rect x="292" y="40" width="34" height="6" rx="3" fill="#4b5563"/><rect x="334" y="40" width="34" height="6" rx="3" fill="#4b5563"/>
-      ${icon('search', 396, 33, 18, BLUE)}
-      <rect y="60" width="430" height="3" fill="${BLUE}"/>
-      <rect y="63" width="430" height="104" fill="${BLUE}"/>
-      <rect x="22" y="80" width="150" height="7" rx="3.5" fill="${GOLD}"/>
-      <rect x="22" y="96" width="230" height="14" rx="5" fill="#ffffff"/>
-      <rect x="22" y="122" width="210" height="24" rx="6" fill="#ffffff"/><rect x="232" y="122" width="44" height="24" rx="6" fill="${GOLD}"/>
-      ${[0, 1, 2].map((i) => `<rect x="${22 + i * 136}" y="182" width="124" height="88" rx="8" fill="#ffffff" stroke="#dbe2ea" stroke-width="1.5"/>
-      <circle cx="${44 + i * 136}" cy="204" r="12" fill="#e5f0f7"/>${icon(['certificate', 'cedi', 'calendar'][i], 35 + i * 136, 195, 18, BLUE)}
-      <rect x="${34 + i * 136}" y="226" width="80" height="6" rx="3" fill="${BLUE}"/><rect x="${34 + i * 136}" y="240" width="96" height="4" rx="2" fill="#c3ccd6"/><rect x="${34 + i * 136}" y="250" width="70" height="4" rx="2" fill="#c3ccd6"/>`).join('')}
-    </g>
-  </g></g>
-
-  <g transform="translate(1100 160)"><g class="rise" style="animation-delay:.25s" filter="url(#shadow)">
-    <rect x="-8" y="-8" width="144" height="266" rx="24" fill="#0f172a"/>
-    <g clip-path="url(#phone)">
-      <rect width="128" height="250" fill="#ffffff"/>
-      ${flag(128, 3)}
-      <circle cx="16" cy="18" r="7" fill="${BLUE}"/><rect x="28" y="14" width="50" height="6" rx="3" fill="${BLUE}"/>
-      ${icon('menu', 104, 10, 16, '#374151')}
-      <rect y="32" width="128" height="2" fill="${BLUE}"/>
-      <rect x="12" y="46" width="70" height="5" rx="2.5" fill="#6b7280"/>
-      <rect x="12" y="56" width="104" height="5" rx="2.5" fill="#e5e7eb"/><rect x="12" y="56" width="52" height="5" rx="2.5" fill="${BLUE}"/>
-      <rect x="12" y="72" width="96" height="10" rx="3" fill="#1f2937"/>
-      <rect x="12" y="96" width="62" height="5" rx="2.5" fill="#1f2937"/>
-      <rect x="12" y="106" width="104" height="20" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-      <rect x="12" y="138" width="62" height="5" rx="2.5" fill="#1f2937"/>
-      <rect x="12" y="148" width="104" height="20" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-      <rect x="12" y="182" width="104" height="22" rx="4" fill="${BLUE}"/><rect x="40" y="190" width="48" height="5" rx="2.5" fill="#ffffff"/>
-      <rect y="216" width="128" height="34" fill="#ffffff" stroke="#e5e7eb"/>
-      ${icon('home', 12, 222, 14, BLUE)}${icon('services', 44, 222, 14, '#6b7280')}${icon('phone', 76, 222, 14, '#6b7280')}${icon('search', 106, 222, 14, '#6b7280')}
-    </g>
-  </g></g>
-
-  ${chip(680, 378, 'shield-check', 'WCAG 2.2 AA', 176, 0)}
-  ${chip(870, 378, 'star', `${icons} icons`, 140, .6)}
-  ${chip(1112, 96, 'sliders', `${THEMES.length} themes`, 148, 1.2)}
+  <g transform="translate(930 120) scale(${mapScale.toFixed(4)})">
+    <g class="gold" transform="translate(12 12)" fill="${GOLD}">${MAP.regions.map((r) => `<path d="${r.d}"/>`).join('')}</g>
+    <g class="land" fill="${LAND}">${MAP.regions.map((r) => `<path d="${r.d}"/>`).join('')}</g>
+    <g fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round">${MAP.regions.map((r) => `<path class="border" pathLength="1" d="${r.d}"/>`).join('')}</g>
+  </g>
+  <g ${FONT} font-size="13" fill="${MUTED}" text-anchor="end">
+    <text x="1216" y="514">All 16 regions, on equal terms.</text>
+    <text x="1216" y="534">Boundaries: geoBoundaries, © OpenStreetMap contributors (ODbL)</text>
+  </g>
+  <rect x=".5" y=".5" width="${BW - 1}" height="${BH - 1}" rx="19.5" fill="none" stroke="${RULE}"/>
   </g>
 </svg>`);
 
 // ---------------------------------------------------------------------------------------------------------------
-// The numbers: what GGDS gives you, each with its GGDS icon.
+// The numbers: what GGDS gives you, each with its GGDS icon, in one panel divided by hairlines.
 const STATS = [
   ['grid', String(components), 'components'],
   ['clipboard', String(patterns), 'patterns'],
@@ -149,19 +129,19 @@ const STATS = [
   ['energy', kb(cssGz), 'of CSS, gzipped'],
   ['code', kb(jsGz), 'of optional JavaScript'],
 ];
-const cardW = 172;
-const gap = 12;
+const SW = 1280;
+const col = (SW - 32) / STATS.length;
 write('stats.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="${STATS.length * (cardW + gap) - gap}" height="148" viewBox="0 0 ${STATS.length * (cardW + gap) - gap} 148" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="168" viewBox="0 0 ${SW} 168" role="img" aria-labelledby="t">
   <title id="t">${STATS.map(([, v, l]) => `${v} ${l}`).join(', ')}</title>
+  ${FONT_FACE}
+  <rect x=".5" y=".5" width="${SW - 1}" height="167" rx="16" fill="${PAPER}" stroke="${RULE}"/>
   <g ${FONT}>
-  ${STATS.map(([ic, value, label], i) => `<g transform="translate(${i * (cardW + gap)} 0)">
-    <rect width="${cardW}" height="148" rx="16" fill="${NAVY}"/>
-    <rect width="${cardW}" height="4" rx="2" fill="${[RED, GOLD, GREEN][i % 3]}"/>
-    <circle cx="36" cy="40" r="20" fill="#ffffff" fill-opacity=".1"/>
-    ${icon(ic, 24, 28, 24, GOLD)}
-    <text x="20" y="98" fill="#ffffff" font-size="${value.length > 6 ? 26 : 32}" font-weight="800">${value}</text>
-    <text x="20" y="124" fill="#a9c6dc" font-size="13.5" font-weight="600">${label}</text>
+  ${STATS.map(([ic, value, label], i) => `<g transform="translate(${16 + i * col} 0)">
+    ${i ? `<rect x="0" y="28" width="1" height="112" fill="${RULE}"/>` : ''}
+    ${signed(ic, 24, 30, 26, BLUE)}
+    <text x="24" y="110" fill="${INK}" font-size="${value.length > 6 ? 27 : 34}" letter-spacing="-1">${value}</text>
+    <text x="24" y="136" fill="${MUTED}" font-size="14">${label}</text>
   </g>`).join('\n  ')}
   </g>
 </svg>`);
@@ -169,23 +149,25 @@ write('stats.svg', `
 // ---------------------------------------------------------------------------------------------------------------
 // The themes: every institution's colour, the only thing that changes between government websites.
 const sw = 98;
+const TW = THEMES.length * (sw + 8) - 8 + 48;
 write('themes.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="${THEMES.length * (sw + 8) - 8 + 48}" height="150" viewBox="0 0 ${THEMES.length * (sw + 8) - 8 + 48} 150" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="150" viewBox="0 0 ${TW} 150" role="img" aria-labelledby="t">
   <title id="t">${THEMES.length} institution themes: ${THEMES.map((t) => t.shortName).join(', ')}</title>
-  <rect width="100%" height="150" rx="16" fill="#ffffff" stroke="#dbe2ea"/>
+  ${FONT_FACE}
+  <rect x=".5" y=".5" width="${TW - 1}" height="149" rx="16" fill="${PAPER}" stroke="${RULE}"/>
   <g ${FONT}>
   ${THEMES.map((t, i) => `<g transform="translate(${24 + i * (sw + 8)} 24)">
-    <rect width="${sw}" height="72" rx="10" fill="${t.color}"/>
+    <rect width="${sw}" height="72" rx="4" fill="${t.color}"/>
     <rect y="62" width="${sw}" height="10" fill="${t.deep ?? t.color}"/>
-    <rect width="${sw}" height="4" rx="2" fill="${GOLD}"/>
-    <text x="${sw / 2}" y="98" text-anchor="middle" fill="#1f2937" font-size="12.5" font-weight="700">${t.shortName}</text>
-    <text x="${sw / 2}" y="114" text-anchor="middle" fill="#6b7280" font-size="11">${t.color}</text>
+    <text x="${sw / 2}" y="98" text-anchor="middle" fill="${INK}" font-size="12.5" font-weight="600">${t.shortName}</text>
+    <text x="${sw / 2}" y="114" text-anchor="middle" fill="${MUTED}" font-size="11">${t.color}</text>
   </g>`).join('\n  ')}
   </g>
 </svg>`);
 
 // ---------------------------------------------------------------------------------------------------------------
-// How it fits together: tokens → styles → components → patterns → your website.
+// How it fits together: tokens → styles → components → patterns → your website, numbered as the documentation
+// numbers a list.
 const LAYERS = [
   ['sliders', 'Tokens', 'colours, type, spacing', '@ggds/tokens'],
   ['code', 'Styles', 'one stylesheet, any site', '@ggds/css'],
@@ -196,20 +178,22 @@ const LAYERS = [
 const lw = 220;
 const lg = 36;
 write('layers.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="${LAYERS.length * (lw + lg) - lg}" height="170" viewBox="0 0 ${LAYERS.length * (lw + lg) - lg} 170" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="${LAYERS.length * (lw + lg) - lg}" height="176" viewBox="0 0 ${LAYERS.length * (lw + lg) - lg} 176" role="img" aria-labelledby="t">
   <title id="t">How GGDS fits together: ${LAYERS.map(([, n]) => n).join(', then ')}</title>
+  ${FONT_FACE}
   <g ${FONT}>
   ${LAYERS.map(([ic, name, line, small], i) => {
     const last = i === LAYERS.length - 1;
     return `<g transform="translate(${i * (lw + lg)} 0)">
-    <rect width="${lw}" height="170" rx="18" fill="${last ? BLUE : '#ffffff'}" stroke="${last ? BLUE : '#dbe2ea'}" stroke-width="1.5"/>
-    <circle cx="44" cy="46" r="24" fill="${last ? '#ffffff' : '#e5f0f7'}" fill-opacity="${last ? .15 : 1}"/>
-    ${icon(ic, 30, 32, 28, last ? GOLD : BLUE)}
-    <text x="24" y="104" fill="${last ? '#ffffff' : '#0f172a'}" font-size="22" font-weight="800">${name}</text>
-    <text x="24" y="128" fill="${last ? '#d6e6f2' : '#374151'}" font-size="14">${line}</text>
-    <text x="24" y="150" fill="${last ? GOLD : '#6b7280'}" font-size="12.5" font-weight="700">${small}</text>
+    <rect x=".75" y=".75" width="${lw - 1.5}" height="174.5" rx="12" fill="${last ? DEEP : PAPER}" stroke="${last ? DEEP : RULE}" stroke-width="1.5"/>
+    <circle cx="38" cy="40" r="15" fill="${last ? GOLD : 'none'}" stroke="${last ? GOLD : INK}" stroke-width="1.5"/>
+    <text x="38" y="45.5" text-anchor="middle" fill="${INK}" font-size="15" font-weight="600">${i + 1}</text>
+    ${last ? icon(ic, 172, 26, 28, GOLD) : signed(ic, 172, 26, 28, BLUE)}
+    <text x="24" y="104" fill="${last ? '#ffffff' : INK}" font-size="23" letter-spacing="-.6">${name}</text>
+    <text x="24" y="130" fill="${last ? '#d6e6f2' : INK2}" font-size="14">${line}</text>
+    <text x="24" y="154" fill="${last ? GOLD : BLUE}" font-size="13" font-weight="600">${small}</text>
   </g>${last ? '' : `
-  ${icon('arrow-right', i * (lw + lg) + lw + 6, 73, 24, '#94a3b8')}`}`;
+  ${icon('arrow-right', i * (lw + lg) + lw + 6, 76, 24, FRAME)}`}`;
   }).join('\n  ')}
   </g>
 </svg>`);
@@ -222,15 +206,16 @@ const tw = 104;
 write('stack.svg', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${STACK.length * (tw + 8) - 8}" height="112" viewBox="0 0 ${STACK.length * (tw + 8) - 8} 112" role="img" aria-labelledby="t">
   <title id="t">Works with ${STACK.map(([, n]) => n).join(', ')}</title>
+  ${FONT_FACE}
   <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e40035"/><stop offset=".55" stop-color="#dc087d"/><stop offset="1" stop-color="#7b1ef0"/></linearGradient></defs>
   <g ${FONT}>
   ${STACK.map(([key, name], i) => {
     const l = STACK_LOGOS[key];
     const dark = key === 'react';
     return `<g transform="translate(${i * (tw + 8)} 0)">
-    <rect width="${tw}" height="112" rx="14" fill="${dark ? '#20232a' : '#ffffff'}" stroke="#dbe2ea"/>
+    <rect x=".5" y=".5" width="${tw - 1}" height="111" rx="10" fill="${dark ? '#20232a' : PAPER}" stroke="${dark ? '#20232a' : RULE}"/>
     <g transform="translate(${tw / 2 - 18} 18) scale(1.5)"><path fill="${key === 'angular' ? 'url(#ng)' : l.colour}" d="${l.path}"/></g>
-    <text x="${tw / 2}" y="92" text-anchor="middle" fill="${dark ? '#ffffff' : '#1f2937'}" font-size="13.5" font-weight="700">${name}</text>
+    <text x="${tw / 2}" y="92" text-anchor="middle" fill="${dark ? '#ffffff' : INK}" font-size="13.5" font-weight="600">${name}</text>
   </g>`;
   }).join('\n  ')}
   </g>

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ghana-gds.github.io/ggds/"><img src=".github/assets/banner.svg" alt="GGDS: Ghana Government Design System. Build government services people trust: on any phone, any connection, for everyone." width="100%"></a>
+  <a href="https://ghana-gds.github.io/ggds/"><img src=".github/assets/banner.svg" alt="GGDS: Ghana Government Design System, draft 0.6.1. The design system for Government of Ghana websites. Build government websites people can trust. A map of all 16 regions of Ghana." width="100%"></a>
 </p>
 
 <p align="center">
@@ -11,12 +11,13 @@
 </p>
 
 <p align="center">
-  <b><a href="https://ghana-gds.github.io/ggds/">Documentation</a></b> ·
   <b><a href="https://ghana-gds.github.io/ggds/get-started.html">Get started</a></b> ·
-  <b><a href="https://ghana-gds.github.io/ggds/get-started/tutorial.html">Tutorial</a></b> ·
+  <b><a href="https://ghana-gds.github.io/ggds/make-a-website.html">Make a website</a></b> ·
   <b><a href="https://ghana-gds.github.io/ggds/components/index.html">Components</a></b> ·
-  <b><a href="https://ghana-gds.github.io/ggds/showcase/index.html">Showcase</a></b> ·
-  <b><a href="https://ghana-gds.github.io/ggds/builder.html">Make your website</a></b>
+  <b><a href="https://ghana-gds.github.io/ggds/patterns/index.html">Patterns</a></b> ·
+  <b><a href="https://ghana-gds.github.io/ggds/foundations.html">Foundations</a></b> ·
+  <b><a href="https://ghana-gds.github.io/ggds/standards.html">Standards</a></b> ·
+  <b><a href="https://ghana-gds.github.io/ggds/contribute.html">Contribute</a></b>
 </p>
 
 ---
@@ -28,6 +29,13 @@ everyone, including disabled people.
 
 Use it with plain HTML or any framework. Give it your institution's colour. Spend your time on your service, not
 on rebuilding a header for the hundredth time.
+
+## Start here
+
+| | |
+|---|---|
+| **[Build with code →](https://ghana-gds.github.io/ggds/get-started/developers.html)**<br>From a CDN link, the download or npm. | **[Make a website →](https://ghana-gds.github.io/ggds/make-a-website.html)**<br>A complete website in about five minutes. |
+| **[Find a component →](https://ghana-gds.github.io/ggds/components/index.html)**<br>45 tested parts, each with an example, code and guidance. | **[Follow a pattern →](https://ghana-gds.github.io/ggds/patterns/index.html)**<br>13 whole tasks, such as asking for an address. |
 
 <p align="center"><img src=".github/assets/stats.svg" alt="45 components, 13 patterns, 143 icons, 12 institution themes, WCAG 2.2 AA on every change, 11.3 KB of CSS and 6.5 KB of optional JavaScript, gzipped" width="100%"></p>
 
@@ -190,7 +198,7 @@ Every claim here is checked automatically on every change:
 
 ## Status
 
-**Draft, version 0.6.0.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
+**Draft, version 0.6.0.** The documentation's new design, shown in the pictures here, arrives with 0.6.1. GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
 be NITA guidance, recommended for every government website, after the independent accessibility audit. Until then
 names may change; every change is in [`CHANGELOG.md`](CHANGELOG.md), and
 [Versions and support](https://ghana-gds.github.io/ggds/versions.html) says how long each version is supported.
@@ -256,5 +264,11 @@ The code is free to use, change and share under [Apache-2.0](LICENSE). The natio
 institutions' logos are not part of the licence: see [`LICENSE.md`](LICENSE.md). Framework logos in this README are
 trademarks of their owners, shown to say GGDS works with them; their shapes are from
 [Simple Icons](https://simpleicons.org/) (Angular's logo CC BY 4.0, Vue's CC BY-NC-SA 4.0).
+
+The map in the banner: region boundaries from [geoBoundaries](https://www.geoboundaries.org/) (gbOpen), from
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)).
+It is a picture of the 16 regions, not an official boundary map. The pictures use
+[Noto Sans](https://notofonts.github.io/), under the SIL Open Font License 1.1. Both are described in
+[`.github/assets/src`](.github/assets/src/README.md).
 
 <p align="center"><img src=".github/assets/made-in-ghana.svg" alt="Made in Ghana"></p>
