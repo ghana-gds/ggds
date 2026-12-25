@@ -170,29 +170,6 @@ test.describe('documentation features', () => {
     expect(box.width).toBe('2px');
   });
 
-  test('the homepage loom: decoration only, its threads meet the loom\'s without a seam, and the cloth flows only as people scroll', async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the hero shows the loom from 64rem');
-    await page.goto('/index.html');
-    await expect(page.locator('.ggds-hero__art')).toHaveAttribute('aria-hidden', 'true');
-    // The hero's parallel threads end at the hero's bottom edge, exactly where the loom's begin.
-    const [hero, loom, heroWarp, loomWarp] = await Promise.all(['.ggds-hero', '.woven-loom', '.woven-hero-loom .woven-warp', '.woven-warp--loom']
-      .map((s) => page.locator(s).evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, width: r.width }; })));
-    expect(Math.abs(heroWarp.bottom - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loom.top - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loomWarp.top - loom.top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.left - loomWarp.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.width - loomWarp.width)).toBeLessThanOrEqual(1);
-    // The cloth moves with the scroll, and only with it; where the browser cannot follow the scroll, it stays still.
-    const weave = page.locator('.woven-cloth__weave');
-    const y = () => weave.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-    const before = await y();
-    await page.waitForTimeout(400);
-    expect(await y()).toBe(before);
-    await page.evaluate(() => window.scrollBy(0, 400));
-    if (await scrollTimelines(page)) await expect.poll(y).toBeGreaterThan(before);
-    else { await page.waitForTimeout(400); expect(await y()).toBe(before); }
-  });
-
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
     await page.goto('/examples/tutorial/sign-in.html');
     const summary = page.locator('.ggds-error-summary');
@@ -301,7 +278,7 @@ test.describe('documentation features', () => {
 
   test('"What you can build": pointing at an example scrolls through its page and says what it is built from', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 768, 'hover is for wide screens; phones tap straight through');
-    await page.goto('/index.html');
+    await page.goto('/make-a-website.html');
     const tile = page.locator('.docs-showcase__link').nth(5);
     const img = tile.locator('.docs-showcase__img');
     await expect(img).toHaveCSS('object-position', /^50% 0(%|px)$/);
@@ -351,8 +328,8 @@ test.describe('documentation features', () => {
 
   test('the homepage search goes to results', async ({ page }) => {
     await page.goto('/index.html');
-    await page.getByLabel('Search the GGDS documentation').fill('theme');
-    await page.getByLabel('Search the GGDS documentation').press('Enter');
+    await page.getByLabel('Search GGDS', { exact: true }).fill('theme');
+    await page.getByLabel('Search GGDS', { exact: true }).press('Enter');
     await expect(page).toHaveURL(/search\.html\?q=theme/);
     await expect(page.locator('.docs-search__result').first()).toBeVisible();
   });
@@ -741,21 +718,6 @@ test('scroll effects: still and fully visible for people who ask for less motion
   await expect.poll(() => opacity(last)).toBe(1);
 });
 
-test.describe('the homepage story', () => {
-  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
-    test(`every scene's heading and words are there (${reducedMotion} motion)`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion });
-      await page.goto('/index.html');
-      for (const h of ['Made the way Ghana makes cloth', 'It starts with a few good threads', 'Threads become parts', 'Parts become services', 'One design system, every institution', 'Made to be worn', 'Proof, not promises']) {
-        await expect(page.getByRole('heading', { level: 2, name: h })).toHaveCount(1);
-      }
-      // Scrolled all the way through, every scene's drawing is finished.
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      for (const part of await page.locator('.ggds-scene__part').all()) await expect.poll(() => part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-    });
-  }
-});
-
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
@@ -772,51 +734,10 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
-  test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/index.html');
-    if (!await scrollTimelines(page)) {
-      // A browser without scroll-driven animations: nothing is pinned, every drawing is finished, nothing scrolls sideways.
-      for (const art of await page.locator('.ggds-scene--pinned .woven-art').all()) expect(await art.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      for (const part of await page.locator('.ggds-scene__part').all()) expect(await part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-      return;
-    }
-    for (const stage of await page.locator('.ggds-scene--pinned .ggds-scene__stage').all()) {
-      expect(await stage.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-stage__text').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-art').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    }
-    // The first scene's labels (its last step) arrive as people read, not before.
-    const label = page.locator('section:has(#woven-1) .ggds-scene__part--6').first();
-    const opacity = () => label.evaluate((el) => Number(getComputedStyle(el).opacity));
-    await page.evaluate(() => window.scrollTo(0, document.getElementById('woven-1')!.closest('section')!.getBoundingClientRect().top + window.scrollY - 72));
-    await expect.poll(opacity).toBeLessThan(0.5);
-    // Once the words have been read (their end above the middle of the screen), every step is drawn. How far that is
-    // depends on the fonts: Linux's are wider than macOS's, so the words are longer.
-    await page.evaluate(() => {
-      const words = document.getElementById('woven-1')!.closest('section')!.querySelector('.ggds-scene__stage > :not(:has(.ggds-scene__part))')!;
-      window.scrollTo(0, words.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.3);
-    });
-    await expect.poll(opacity).toBe(1);
+  test('the showcase\'s swipe rows scroll sideways on Make a website, and never make the page scroll', async ({ page }) => {
+    await page.goto('/make-a-website.html');
     const row = page.locator('.docs-showcase.ggds-scroll-row').first();
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
-});
-
-test('a card\'s edge is kente until someone chooses an institution, then its colour, until a reload', async ({ page }) => {
-  const edge = async () => {
-    const card = page.locator('.ggds-main .ggds-card', { hasText: 'Next.js' }).first();
-    await card.scrollIntoViewIfNeeded();
-    return card.evaluate((el) => getComputedStyle(el, '::before').backgroundImage);
-  };
-  await page.goto('/get-started/developers.html');
-  expect(await edge()).toContain('repeating-linear-gradient');
-  await page.goto('/index.html');
-  await page.locator('label[for="home-theme-pcsrc"]').click();
-  await page.goto('/get-started/developers.html');
-  expect(await edge()).toBe('none');
-  await page.reload();
-  expect(await edge()).toContain('repeating-linear-gradient');
 });

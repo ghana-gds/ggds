@@ -13,9 +13,7 @@
 // page's own frame.
 //
 // Left out: the docs-reset layer, whose one rule gives GGDS elements GGDS's own font at the lowest priority (the
-// font check covers it); rules that only say a [hidden] element is not displayed, which is what the attribute means;
-// and woven-site.css and woven.css (the kente decoration), which stages 2 and 3 of the 0.6.1
-// redesign remove.
+// font check covers it); and rules that only say a [hidden] element is not displayed, which is what the attribute means.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

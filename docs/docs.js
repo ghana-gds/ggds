@@ -1,5 +1,17 @@
-// Documentation site only: a "Copy code" button above every code block. Without JavaScript the code is still
-// there to select and copy. Loaded as a module file, so it runs under the strict Content Security Policy.
+// Documentation site only: "Wrap lines" and "Copy code" buttons above every code block. Without JavaScript the code
+// is still there to select and copy, and scrolls sideways. Loaded as a module file, so it runs under the strict
+// Content Security Policy.
+
+// Wrap lines (0.6.2): long lines wrap instead of scrolling sideways, which helps most on a phone. One choice for every
+// code block on the page, remembered on the next page.
+const WRAP = 'ggds-docs-wrap';
+const remembered = () => { try { return localStorage.getItem(WRAP) === '1'; } catch { return false; } };
+const wrapButtons = [];
+const setWrap = (on) => {
+  document.documentElement.classList.toggle('docs-wrap', on);
+  for (const b of wrapButtons) b.setAttribute('aria-pressed', String(on));
+};
+
 for (const pre of document.querySelectorAll('pre.docs-code')) {
   // The bar naming the language comes with the page (docs/highlight.mjs); the button goes in it.
   let bar = pre.previousElementSibling;
@@ -27,8 +39,20 @@ for (const pre of document.querySelectorAll('pre.docs-code')) {
     clearTimeout(timer);
     timer = setTimeout(() => { button.textContent = 'Copy code'; status.textContent = ''; }, 2500);
   });
-  bar.append(button, status);
+  const wrap = document.createElement('button');
+  wrap.type = 'button';
+  wrap.className = 'docs-copy docs-wrapbtn';
+  wrap.setAttribute('aria-pressed', 'false');
+  wrap.innerHTML = 'Wrap lines<span class="ggds-visually-hidden"> in all code examples</span>';
+  wrap.addEventListener('click', () => {
+    const on = wrap.getAttribute('aria-pressed') !== 'true';
+    setWrap(on);
+    try { localStorage.setItem(WRAP, on ? '1' : '0'); } catch { /* private browsing: the choice lasts this page */ }
+  });
+  wrapButtons.push(wrap);
+  bar.append(wrap, button, status);
 }
+setWrap(remembered());
 
 // "On this page" is a disclosure, closed on phones so the page's content comes first. On wide screens it sits
 // beside the content, so open it there. Without JavaScript it stays closed and opens with a tap or click.
@@ -73,3 +97,39 @@ for (const block of switches) {
   }
 }
 if (switches.length) show(readPref());
+
+// Phone or desktop: each example's width. The switch is in the page from the start, in a row whose height is
+// already kept (the row waits, invisible, until this script is ready), so nothing moves when it arrives. "Phone"
+// shows the example 390 px wide; the frame keeps its height and the example scrolls inside it.
+for (const group of document.querySelectorAll('.docs-viewsw')) {
+  const frame = group.parentElement?.querySelector('.docs-frame');
+  if (!frame) continue;
+  for (const button of group.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
+      frame.classList.toggle('docs-frame--phone', button.dataset.width === 'phone');
+    });
+  }
+  group.removeAttribute('data-pending');
+}
+
+// Long sections fold on phones (docs/build.mjs, phoneFold): each is open in the HTML, so without JavaScript and on
+// wider screens everything shows. Below 48rem they close, so the page is shorter; a link to the section, or to
+// something inside it (the contents list, "0 of 8 done"), opens it again.
+const phone = matchMedia('(max-width: 47.99rem)');
+const folds = [...document.querySelectorAll('.docs-fold[data-phone-fold]')];
+const foldFor = (target) => target && (target.closest('.docs-fold') ?? (target.nextElementSibling?.matches('.docs-fold') ? target.nextElementSibling : null));
+const target = () => { try { return location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return null; } };
+const setFolds = () => {
+  const t = target();
+  const keep = foldFor(t);
+  const changed = folds.some((f) => f.open !== (!phone.matches || f === keep));
+  for (const f of folds) f.open = !phone.matches || f === keep;
+  // Folds above the section the address points to have just closed, so the browser's jump to it is out of date.
+  if (changed && t) t.scrollIntoView();
+};
+if (folds.length) {
+  setFolds();
+  phone.addEventListener('change', setFolds);
+  addEventListener('hashchange', () => { const f = foldFor(target()); if (f) f.open = true; });
+}

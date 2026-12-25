@@ -1,0 +1,935 @@
+/* The homepage (0.6.1, Direction A): the statement and the routes, the map of the 16 regions, the list of regions,
+   then three short sections divided by hairlines. Docs classes only. Joined after base.css by docs/build.mjs. */
+
+/* Type: one family, regular weight, hierarchy by size; tight tracking on the large sizes. */
+.docs-hero,
+.docs-band {
+  font-family: var(--docs-font-text);
+}
+.docs-display {
+  max-width: 15ch;
+  margin: 0 0 1.75rem;
+  color: var(--docs-ink);
+  font-size: var(--docs-size-display);
+  font-weight: var(--docs-weight-display);
+  line-height: var(--docs-leading-display);
+  letter-spacing: var(--docs-tracking-display);
+  text-wrap: balance;
+}
+.docs-h2 {
+  margin: 0 0 1.25rem;
+  color: var(--docs-ink);
+  font-size: var(--docs-size-h2);
+  font-weight: var(--docs-weight-heading);
+  line-height: var(--docs-leading-heading);
+  letter-spacing: var(--docs-tracking-heading);
+  text-wrap: balance;
+}
+.docs-h2:focus {
+  outline: none;
+}
+.docs-lead {
+  max-width: 34em;
+  margin: 0 0 1.5rem;
+  color: var(--docs-ink-2);
+  font-size: var(--docs-size-lead);
+  line-height: 1.5;
+}
+.docs-label {
+  margin: 0 0 0.5rem;
+  color: var(--docs-ink);
+  font-size: 1rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-small {
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+.docs-measure {
+  max-width: var(--docs-measure);
+}
+.docs-caption {
+  max-width: 44ch;
+  margin: 0.75rem 0 0;
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* The statement and the routes. */
+.docs-hero {
+  padding-block: clamp(1.25rem, 0.75rem + 2.25vw, 3rem) var(--docs-space-section);
+}
+.docs-hero__grid {
+  display: grid;
+  gap: 1.5rem var(--docs-gap);
+}
+.docs-hero__purpose {
+  margin: 0 0 1.25rem;
+  color: var(--docs-blue);
+  font-size: 1.0625rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-routes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-routes > li {
+  padding: 1rem 0 1.125rem;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-routes > li:last-child {
+  border-bottom: 1px solid var(--docs-rule);
+}
+.docs-routes__link,
+.docs-routes__link:visited {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 32px;
+  color: var(--docs-blue);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: var(--docs-weight-sub);
+  letter-spacing: var(--docs-tracking-sub);
+  text-decoration: none;
+}
+.docs-routes__link:hover {
+  color: var(--docs-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.docs-routes p {
+  max-width: 60ch;
+  margin: 0.25rem 0 0;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+.docs-arrow {
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .docs-arrow {
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .docs-routes__link:hover .docs-arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* Sections: a heading column and a content column, divided by hairlines rather than boxes. */
+.docs-band {
+  padding-block: var(--docs-space-section);
+  border-top: 1px solid var(--docs-rule);
+  color: var(--docs-ink);
+}
+.docs-band--deadline {
+  background: var(--docs-paper-2);
+}
+.docs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem var(--docs-gap);
+}
+.docs-split__head p {
+  color: var(--docs-muted);
+}
+.docs-split__head > :last-child,
+.docs-split__body > :last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 64rem) {
+  .docs-split {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  .docs-split__head {
+    max-width: 26rem;
+  }
+}
+.docs-figures,
+.docs-qa {
+  margin: 0;
+}
+.docs-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.docs-figures > div {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--docs-ink);
+}
+.docs-figures dt {
+  font-weight: var(--docs-weight-strong);
+  line-height: 1.35;
+}
+.docs-figures__value {
+  order: -1;
+  margin: 0 0 0.25rem;
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
+  font-weight: var(--docs-weight-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  letter-spacing: var(--docs-tracking-display);
+}
+.docs-figures__sub {
+  margin: 0.125rem 0 0;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+@media (min-width: 64rem) {
+  .docs-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.docs-count {
+  margin: 0;
+  color: var(--docs-blue);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 0.9;
+}
+.docs-count__n {
+  font-size: clamp(4.5rem, 3rem + 5.5vw, 8.5rem);
+  font-weight: var(--docs-weight-display);
+  letter-spacing: -0.05em;
+}
+.docs-count__unit {
+  font-size: 1.5rem;
+}
+.docs-split__head .docs-count__note {
+  max-width: 22rem;
+  margin: 0.75rem 0 0;
+  color: var(--docs-ink-2);
+}
+.docs-qa > div {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-qa dt {
+  font-size: 1.125rem;
+  font-weight: var(--docs-weight-sub);
+}
+.docs-qa dd {
+  max-width: 64ch;
+  margin: 0.25rem 0 0;
+}
+.docs-qa--cols {
+  margin-top: 1.5rem;
+}
+@media (min-width: 64rem) {
+  .docs-split--what {
+    align-items: end;
+  }
+  .docs-split--what .docs-figures {
+    margin-bottom: 0;
+  }
+  .docs-qa--cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--docs-gap);
+  }
+  .docs-qa--cols > div {
+    padding-top: 1rem;
+  }
+}
+/* A next step at the end of a section: one or two plain links with an arrow, each at least 44 px tall. */
+.docs-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-next a::after {
+  content: "\00a0\2192";
+  font-weight: 400;
+}
+
+/* The map: the 16 regions, every one drawn the same. A region is a link to its row in the list. */
+.docs-hero__map {
+  position: relative;
+}
+.docs-map {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.docs-map__hint {
+  display: none;
+}
+.docs-map__svg {
+  display: none;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* Below 64rem: a picture of the map (the same shapes through <use>); the list under it is the control. */
+.docs-map__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: #e3ebf1;
+  stroke: var(--docs-deep);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.docs-map__pic {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.docs-map__region {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.docs-map__region:focus {
+  outline: none;
+}
+.docs-map__region use {
+  fill: #e3ebf1;
+  stroke: var(--docs-deep);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  transition: fill 0.12s;
+}
+/* Hovered, focused or chosen: navy with a gold outline (navy on the pale fill is 11:1, so the change meets 3:1). */
+.docs-map__region:hover use,
+.docs-map__region:focus-visible use,
+.docs-map__region[aria-current] use,
+.docs-map__region.is-listed use,
+.docs-map__pic.is-on {
+  fill: var(--docs-deep);
+  stroke: var(--ggds-color-focus-ring);
+  stroke-width: 2;
+}
+.docs-map__region:focus-visible use {
+  stroke-width: 4;
+}
+.docs-map__ring {
+  fill: none;
+  stroke: var(--ggds-color-focus-ring);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.docs-map__ring.is-focus {
+  stroke-width: 4;
+}
+.docs-map__labels {
+  font-family: var(--docs-font-text);
+  fill: var(--docs-ink);
+  pointer-events: none;
+}
+.docs-map__label.is-selected:not(.docs-map__label--outside),
+.docs-map__picture .docs-map__label.is-on:not(.docs-map__label--outside) {
+  fill: var(--ggds-color-text-inverse);
+}
+.docs-map__label--outside.is-selected {
+  text-decoration: underline;
+}
+.docs-map__leader {
+  fill: none;
+  stroke: var(--docs-ink);
+  stroke-width: 0.8;
+}
+/* Three label sets, each at 11 px or more: the full names from 440 px wide; under that, names where they fit and the
+   region's number in the list where they don't. */
+.docs-map__frame {
+  container-type: inline-size;
+}
+.docs-map__labels--compact,
+.docs-map__labels--tiny {
+  display: none;
+}
+@container (max-width: 439px) {
+  .docs-map__labels--full {
+    display: none;
+  }
+  .docs-map__labels--compact {
+    display: inline;
+  }
+}
+@container (max-width: 339px) {
+  .docs-map__labels--compact {
+    display: none;
+  }
+  .docs-map__labels--tiny {
+    display: inline;
+  }
+}
+.docs-map__label--num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.docs-map__picture .docs-map__labels {
+  fill: var(--docs-ink);
+  stroke: none;
+}
+.docs-map__picture .docs-map__leader {
+  stroke: var(--docs-ink);
+}
+/* On phones, the numbered regions are named under the picture. */
+.docs-map__key {
+  display: none;
+  margin: 0.375rem 0 0;
+  color: var(--docs-ink-2);
+  font-size: 0.875rem;
+}
+.docs-map__key span {
+  display: inline-block;
+  margin-right: 0.75rem;
+  white-space: nowrap;
+}
+.docs-map__key b {
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+@container (max-width: 439px) {
+  .docs-map__key--compact {
+    display: block;
+  }
+}
+@container (max-width: 339px) {
+  .docs-map__key--compact {
+    display: none;
+  }
+  .docs-map__key--tiny {
+    display: block;
+  }
+}
+.docs-map__credit {
+  max-width: none;
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+/* The credit's links are inline, so each gets padding that makes its target at least 24 px tall. */
+.docs-map__credit a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+.docs-map__tip {
+  position: absolute;
+  z-index: 45;
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.docs-map__tip[hidden] {
+  display: none;
+}
+.docs-map__tip strong {
+  font-weight: var(--docs-weight-strong);
+}
+/* The map's skip link: shown when it has focus. */
+.docs-map__skip {
+  margin: 0;
+}
+.docs-map__skip a {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.docs-map__skip a:focus {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  overflow: visible;
+  clip-path: none;
+}
+.docs-map__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The facts card: from 64rem only, opened beside the chosen region by regions.js. Only when the facts are published. */
+.docs-regionpanel {
+  display: none;
+}
+.docs-regionpanel__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.docs-regionpanel__h {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: var(--docs-weight-heading);
+  line-height: 1.2;
+  letter-spacing: var(--docs-tracking-heading);
+}
+.docs-regionpanel__h:focus {
+  outline: none;
+}
+.docs-regionpanel__h:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+}
+.docs-regionpanel__close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -0.5rem -0.5rem 0 0;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--docs-blue);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: var(--docs-weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.docs-regionpanel__close:hover {
+  background: #eef3f7;
+  color: var(--docs-deep);
+}
+.docs-regionpanel .docs-regionlist__facts {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.docs-regionpanel .docs-regionlist__facts > div {
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-regionpanel .docs-regionlist__facts dt {
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-regionpanel .docs-regionlist__facts dd {
+  margin: 0;
+}
+.docs-regionpanel .docs-regionlist__sources {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+.docs-regionpanel .docs-regionlist__sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.docs-regionpanel .docs-regionnote {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.docs-regionnote {
+  margin: 0.75rem 0 0;
+}
+
+/* The list of regions: the control on phones, and the no-JavaScript target of every map link. Every row is the
+   same. With the facts published, one row opens at a time (details name), and the map shows it. */
+.docs-regionband__head {
+  display: grid;
+  gap: 0.5rem var(--docs-gap);
+  margin-bottom: 1.5rem;
+}
+.docs-regionband__head .docs-h2 {
+  margin: 0;
+}
+.docs-regionband__intro {
+  max-width: var(--docs-measure);
+  margin: 0;
+  color: var(--docs-ink-2);
+}
+.docs-regionband__wide {
+  display: none;
+}
+.docs-regionlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--docs-gap);
+  margin: 0 0 1rem;
+}
+.docs-regionlist__col {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-regionlist__item {
+  border-top: 1px solid var(--docs-rule);
+  line-height: 1.35;
+  scroll-margin-top: 1rem;
+}
+.docs-regionlist__col:last-child > .docs-regionlist__item:last-child {
+  border-bottom: 1px solid var(--docs-rule);
+}
+.docs-regionlist__summary,
+.docs-regionlist__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.375rem 0;
+}
+.docs-regionlist__summary {
+  cursor: pointer;
+  list-style: none;
+}
+.docs-regionlist__summary::-webkit-details-marker {
+  display: none;
+}
+.docs-regionlist__num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--docs-deep);
+  border-radius: 50%;
+  color: var(--docs-deep);
+  font-size: 0.8125rem;
+  font-weight: var(--docs-weight-strong);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.docs-regionlist__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.docs-regionlist__name {
+  font-size: 1.0625rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-regionlist__capital {
+  color: var(--docs-muted);
+  font-size: 0.9375rem;
+}
+.docs-regionlist__summary:hover .docs-regionlist__name {
+  color: var(--docs-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.docs-regionlist__summary:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--docs-ink);
+}
+.docs-regionlist__more[open] > .docs-regionlist__summary .docs-regionlist__num {
+  background: var(--docs-deep);
+  color: var(--ggds-color-text-inverse);
+}
+.docs-regionlist__item:target {
+  background: #fdeea0;
+  box-shadow: -0.375rem 0 0 #fdeea0, 0.375rem 0 0 #fdeea0;
+}
+.docs-regionlist__body {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 1rem 2.5rem;
+}
+.docs-regionlist__art {
+  margin: 0;
+}
+.docs-regionlist__draw {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--docs-rule);
+  border-radius: 4px;
+  background: var(--ggds-color-surface);
+}
+.docs-regionlist__draw img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.docs-regionlist__caption {
+  margin-top: 0.5rem;
+  color: var(--docs-ink-2);
+  font-size: 0.9375rem;
+}
+.docs-regionlist__kind {
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+.docs-regionlist .docs-regionlist__facts {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.docs-regionlist .docs-regionlist__facts > div {
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-regionlist .docs-regionlist__facts > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.docs-regionlist .docs-regionlist__facts dt {
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-regionlist .docs-regionlist__facts dd {
+  margin: 0;
+}
+.docs-regionlist .docs-regionlist__craft {
+  display: none;
+}
+.docs-regionlist .docs-regionlist__sources {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+.docs-regionlist .docs-regionlist__sources a,
+.docs-regionlist .docs-regionlist__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.docs-regionlist .docs-regionlist__back {
+  display: none;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+/* A row reached from the map shows the way back to it. */
+.docs-regionlist .docs-regionlist__item:target .docs-regionlist__back {
+  display: block;
+}
+.docs-regionlist__row + .docs-regionlist__back {
+  padding: 0 0 0.375rem 2.5rem;
+}
+@media (max-width: 47.99rem) {
+  .docs-regionlist__body {
+    padding-left: 0;
+  }
+}
+@media (min-width: 48rem) {
+  .docs-regionband__head {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: baseline;
+  }
+  .docs-regionlist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .docs-regionlist__col > .docs-regionlist__item:last-child {
+    border-bottom: 1px solid var(--docs-rule);
+  }
+  .docs-regionlist__body {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .docs-regionlist__body--text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-regionlist__draw {
+    width: 10rem;
+  }
+}
+/* Signs on disclosures are drawn, never read: they sit in an aria-hidden span. */
+.docs-sign {
+  flex: none;
+  width: 1.5rem;
+  margin-left: auto;
+  color: var(--docs-blue);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+.docs-sign::after {
+  content: "+";
+}
+[open] > summary .docs-sign::after {
+  content: "\2212";
+}
+/* Words for screen readers inside a line of text: hidden, but still inline, so the accessible name has no stray
+   space before them. */
+.docs-sr-inline {
+  display: inline;
+  font-size: 0;
+  clip-path: inset(50%);
+}
+
+/* From 64rem: words and routes on the left; the map, sized from the screen's height, on the right. */
+@media (min-width: 64rem) {
+  .docs-home {
+    --docs-hero-chrome: 13.375rem;
+    --docs-map-w: clamp(21.5rem, calc((100svh - var(--docs-hero-chrome)) * 0.6873), 30rem);
+  }
+  .docs-home .docs-hero {
+    padding-block: 0.75rem var(--docs-space-section);
+  }
+  .docs-hero__grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+    row-gap: 0.25rem;
+  }
+  .docs-hero__text {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 1rem;
+  }
+  .docs-hero__routes {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .docs-hero__map {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .docs-map {
+    width: max(27.5rem, var(--docs-map-w));
+    max-width: none;
+    margin: 0;
+  }
+  .docs-map__frame {
+    width: var(--docs-map-w);
+    margin-left: auto;
+  }
+  .docs-map__hint {
+    display: block;
+    margin: 0 0 0.25rem;
+    color: var(--docs-ink-2);
+    font-size: 0.875rem;
+    font-weight: var(--docs-weight-strong);
+    text-align: right;
+  }
+  .docs-map__hint::before {
+    content: "\2197";
+    display: inline-block;
+    margin-right: 0.375rem;
+    color: var(--docs-blue);
+  }
+  .docs-map__svg {
+    display: block;
+  }
+  .docs-map__picture,
+  .docs-map__key.docs-map__key {
+    display: none;
+  }
+  .docs-map__credit {
+    display: flex;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .docs-regionpanel.is-active {
+    position: absolute;
+    z-index: 50;
+    display: block;
+    width: 19rem;
+    max-height: calc(100svh - 1.5rem);
+    overflow-y: auto;
+    padding: 1rem 1.125rem 0.75rem;
+    border: 1px solid var(--docs-frame);
+    border-top: 3px solid var(--docs-deep);
+    border-radius: 4px;
+    background: var(--ggds-color-surface);
+    box-shadow: 0 12px 32px #14213d33;
+  }
+  .docs-regionband__wide {
+    display: inline;
+  }
+  .docs-regionband__narrow {
+    display: none;
+  }
+  .docs-hero__routes .docs-routes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+  .docs-hero__routes .docs-routes > li {
+    padding: 0.5rem 0 0.625rem;
+  }
+  .docs-hero__routes .docs-routes > li:nth-last-child(2) {
+    border-bottom: 1px solid var(--docs-rule);
+  }
+  .docs-hero__routes .docs-routes__link {
+    font-size: 1.25rem;
+  }
+  .docs-hero__routes .docs-routes p {
+    margin-top: 0;
+  }
+  .docs-home .docs-display {
+    font-size: clamp(2.75rem, 1rem + 3.4vw, 4.25rem);
+  }
+  .docs-home .docs-hero__purpose {
+    margin-bottom: 1rem;
+  }
+  .docs-home .docs-lead {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* The map draws itself once on first load: borders first, then the fills, then the labels. Only paint properties
+   change, so nothing moves and the map can be used from the start. regions.js removes the class when it has
+   finished. Off under reduced motion and in forced colours. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .docs-map--draw .docs-map__region use {
+    stroke-dasharray: 1;
+    animation: docs-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both, docs-fill 0.6s ease-out both;
+  }
+  .docs-map--draw .docs-map__labels,
+  .docs-map--draw .docs-map__leader {
+    animation: docs-fade 0.5s ease-out 1.25s both;
+  }
+}
+@keyframes docs-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes docs-fill {
+  from { fill-opacity: 0; }
+  to { fill-opacity: 1; }
+}
+@keyframes docs-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (forced-colors: active) {
+  .docs-map__region use,
+  .docs-map__picture .docs-map__pic {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .docs-map__region:hover use,
+  .docs-map__region:focus-visible use,
+  .docs-map__region[aria-current] use,
+  .docs-map__region.is-listed use,
+  .docs-map__pic.is-on {
+    fill: Highlight;
+    stroke: CanvasText;
+  }
+  .docs-map__labels {
+    fill: CanvasText;
+  }
+  .docs-map__label.is-selected,
+  .docs-map__label.is-on {
+    fill: HighlightText;
+  }
+  .docs-map__ring {
+    stroke: CanvasText;
+  }
+  .docs-figures > div {
+    border-top-color: CanvasText;
+  }
+}

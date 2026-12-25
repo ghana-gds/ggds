@@ -60,10 +60,11 @@
   --docs-space-doc: clamp(3rem, 2rem + 3vw, 5rem);
 }
 
-/* The docs font, on the documentation's own chrome: the draft strip, the side menu, "On this page", previous and
-   next, Back to top, the report-a-problem line, and the labels and facts around an example. The masthead, footer,
-   headings and text follow as their pages are redesigned. */
-.docs-draft,
+/* The docs font, on the documentation's own chrome: the masthead, the footer, the side menu, "On this page",
+   previous and next, Back to top, the report-a-problem line, and the labels and facts around an example. Headings
+   and text follow as their pages are redesigned. */
+.docs-masthead,
+.docs-footer,
 .docs-sidenav,
 .docs-contents,
 .docs-pager,
@@ -71,28 +72,368 @@
 .docs-feedback,
 .docs-kicker,
 .docs-section-head,
-.docs-badges,
 .docs-facts {
   font-family: var(--docs-font-text);
 }
 
-/* Draft status: a slim strip above the header, like the identification banner. */
-.docs-draft {
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
-  background: var(--ggds-color-status-warning-subtle);
-  font-size: 0.875rem;
+/* The documentation sits on warm paper; every GGDS component keeps its own surface. Only the background: nothing
+   that GGDS components inherit (colour, size, font) is set on the page. */
+body.docs {
+  background: var(--docs-paper);
 }
 
-/* On phones, one line: the status and a link to what it means. */
-@media (max-width: 47.99rem) {
-  .docs-draft__more {
-    display: none;
+/* Masthead: the flag's colours as one thin line, as on every government website; nothing else carries them. */
+.docs-masthead {
+  position: relative;
+  border-bottom: 1px solid var(--docs-rule);
+  background: var(--docs-paper);
+  color: var(--docs-ink);
+}
+.docs-masthead::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ggds-color-flag-red) 0 33.33%, var(--ggds-color-flag-gold) 33.33% 66.66%, var(--ggds-color-flag-green) 66.66%);
+}
+.docs-masthead__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.875rem;
+}
+.docs-id {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+}
+.docs-brand,
+.docs-brand:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+.docs-brand:hover .docs-brand__name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.docs-brand__mark {
+  padding-right: 0.75rem;
+  border-right: 1px solid var(--docs-frame);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.docs-brand__name {
+  font-size: 1rem;
+  font-weight: var(--docs-weight-sub);
+  line-height: 1.25;
+}
+/* The draft status: a small tag that links to what it means. The ring around it makes the target 44 px tall. */
+.docs-draft,
+.docs-draft:visited {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--ggds-color-status-warning-strong);
+  border-radius: 3px;
+  color: var(--ggds-color-status-warning-strong);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+  text-decoration: none;
+}
+.docs-draft::before {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
+}
+.docs-draft:hover {
+  color: #5a3700;
+  text-decoration: underline;
+}
+@media (max-width: 29.99rem) {
+  .docs-masthead__row {
+    gap: 0.625rem 0.75rem;
+    padding-block: 0.625rem;
+  }
+  .docs-id {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+  .docs-brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .docs-brand__mark {
+    padding-right: 0;
+    border-right: 0;
   }
 }
 
-.docs-draft p {
+/* Search: a plain form that goes to the search page, so it works without JavaScript. */
+.docs-sitesearch {
+  position: relative;
+  display: flex;
+  flex: 1 1 100%;
+  order: 3;
+  min-width: 0;
+  max-width: 100%;
+}
+.docs-sitesearch__input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ggds-color-border-control);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: var(--ggds-color-surface);
+  color: var(--docs-ink);
+  font: inherit;
+}
+.docs-sitesearch__input::placeholder {
+  color: #5f6b7d;
+}
+.docs-sitesearch__button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--docs-ink);
+  border-radius: 0 4px 4px 0;
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+  font: inherit;
+  font-weight: var(--docs-weight-strong);
+  cursor: pointer;
+}
+.docs-sitesearch__button:hover {
+  background: var(--docs-deep);
+}
+
+/* The menu: a disclosure on phones and tablets, so it opens without JavaScript; a row of links from 64rem. */
+.docs-menu {
+  order: 2;
+}
+.docs-menu__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--docs-ink);
+  border-radius: 4px;
+  font-weight: var(--docs-weight-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.docs-menu__button::-webkit-details-marker {
+  display: none;
+}
+.docs-menu[open] .docs-menu__button {
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+}
+.docs-nav--phone {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 70;
+  padding: 0.5rem var(--ggds-size-gutter) 1rem;
+  border-bottom: 1px solid var(--docs-rule);
+  background: var(--docs-paper);
+  box-shadow: 0 16px 24px #14213d1f;
+}
+.docs-nav__list {
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding-block: var(--ggds-space-2);
+  padding: 0;
+  list-style: none;
+}
+.docs-nav__link,
+.docs-nav__link:visited {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.25rem;
+  border-bottom: 1px solid var(--docs-rule);
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-sub);
+  text-decoration: none;
+}
+.docs-nav__link:hover {
+  color: var(--docs-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.docs-nav__link[aria-current] {
+  padding-inline-start: 0.875rem;
+  color: var(--docs-blue);
+  box-shadow: inset 4px 0 0 var(--docs-blue);
+}
+.docs-nav--wide {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .docs-sitesearch {
+    flex: 0 1 24rem;
+    order: 2;
+    margin-left: auto;
+  }
+  .docs-menu {
+    order: 3;
+  }
+}
+@media (min-width: 64rem) {
+  .docs-masthead__row {
+    flex-wrap: nowrap;
+  }
+  .docs-menu {
+    display: none;
+  }
+  .docs-nav--wide {
+    display: block;
+  }
+  .docs-nav--wide .docs-nav__list {
+    flex-direction: row;
+    gap: 0.25rem;
+    margin-inline: -0.75rem;
+  }
+  .docs-nav--wide .docs-nav__link {
+    padding-inline: 0.75rem;
+    border-bottom: 0;
+  }
+  .docs-nav--wide .docs-nav__link[aria-current] {
+    padding-inline: 0.75rem;
+    box-shadow: inset 0 -3px 0 var(--docs-blue);
+  }
+}
+
+/* Footer: plain, with the 16 regions and the languages named equally, and every group of links. */
+.docs-footer {
+  margin-top: 2rem;
+  border-top: 4px solid var(--docs-blue);
+  background: var(--docs-deep);
+  color: var(--ggds-color-text-inverse);
+}
+.docs-footer a,
+.docs-footer a:visited {
+  color: var(--ggds-color-text-inverse);
+  text-decoration-color: #ffffff80;
+}
+.docs-footer a:hover {
+  text-decoration-color: var(--ggds-color-text-inverse);
+}
+.docs-footer__main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  padding-block: clamp(2.25rem, 1.5rem + 2vw, 3rem) 2rem;
+}
+.docs-footer__about {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+}
+.docs-footer__about p {
+  color: #dce7ef;
+}
+.docs-footer__about .docs-footer__name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ggds-color-text-inverse);
+  font-size: 1.125rem;
+  font-weight: var(--docs-weight-sub);
+}
+.docs-footer__name .docs-brand__mark {
+  border-color: #ffffff59;
+}
+.docs-footer__place,
+.docs-footer__langs {
+  font-size: var(--docs-size-small);
+}
+/* The homepage names every region itself, so its footer does not repeat them. */
+.docs-home .docs-footer__place {
+  display: none;
+}
+.docs-footer__nav {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+.docs-footer__heading {
+  margin: 0 0 0.5rem;
+  color: var(--ggds-color-text-inverse);
+  font-size: 1rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-footer__col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--docs-size-small);
+}
+.docs-footer__col li {
+  margin-bottom: 0.375rem;
+}
+/* Every link in the footer is at least 44 px tall to tap. */
+.docs-footer__heading a,
+.docs-footer li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.docs-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem 2rem;
+  border-top: 1px solid #ffffff33;
+  color: #dce7ef;
+  font-size: 0.875rem;
+}
+.docs-footer__bar p {
+  margin: 0;
+}
+@media (min-width: 64rem) {
+  .docs-footer__nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* The institution chosen on the Themes page (decision D19): the docs pages' lines, never an example. */
+:root[data-ggds-theme] .docs-masthead {
+  box-shadow: inset 0 -4px 0 var(--ggds-color-institution);
+}
+:root[data-ggds-theme] .docs-footer {
+  border-top-color: var(--ggds-color-institution);
+}
+
+@media (forced-colors: active) {
+  .docs-masthead::before {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .docs-sitesearch,
+  .docs-menu {
+    display: none;
+  }
 }
 
 /* Homepage-style sections: a heading, an optional "All …" link, then cards. */
@@ -164,9 +505,10 @@
   .docs-sidenav .docs-sidenav__link,
   .docs-sidenav .docs-sidenav__link:visited {
     padding: var(--ggds-space-1) var(--ggds-space-3);
-    border: 1px solid var(--ggds-color-border-subtle);
-    border-radius: var(--ggds-radius-lg);
-    background: var(--ggds-color-surface);
+    border: 1px solid var(--docs-frame);
+    border-radius: 4px;
+    background: var(--docs-paper);
+    color: var(--docs-ink);
     text-decoration: none;
   }
 
@@ -176,15 +518,43 @@
   }
 
   .docs-sidenav .docs-sidenav__link[aria-current="page"] {
-    border-color: var(--ggds-color-brand-700);
-    background: var(--ggds-color-brand-50);
-    box-shadow: inset 0 -3px 0 var(--ggds-color-flag-gold);
+    border-color: var(--docs-ink);
+    background: var(--docs-ink);
+    color: var(--ggds-color-text-inverse);
+    box-shadow: none;
   }
 }
 
 @media (min-width: 64rem) {
   .docs-layout {
     grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--ggds-space-8) clamp(2rem, 1rem + 2vw, 3.5rem);
+  }
+
+  .docs-layout > .docs-sidenav {
+    padding: 0 1.25rem 4rem 0;
+    border-right: 1px solid var(--docs-rule);
+    font-size: var(--docs-size-small);
+  }
+
+  .docs-sidenav .docs-sidenav__link,
+  .docs-sidenav .docs-sidenav__link:visited {
+    min-height: 32px;
+    padding-block: 0.3125rem;
+    color: var(--docs-ink-2);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .docs-sidenav .docs-sidenav__link:hover {
+    color: var(--docs-blue);
+    text-decoration: underline;
+  }
+
+  .docs-sidenav .docs-sidenav__link[aria-current="page"] {
+    color: var(--docs-ink);
+    font-weight: var(--docs-weight-strong);
+    box-shadow: inset 2px 0 0 var(--docs-ink);
   }
 }
 
@@ -219,9 +589,61 @@
   max-width: var(--ggds-measure);
 }
 
-.docs-guidance h2 {
-  margin-top: var(--ggds-space-8);
-  font-size: var(--ggds-font-size-xl);
+/* The redesign's type (0.6.2), on every documentation page: the docs typeface for the page's own text, a light display
+   size for the title and each section, and a larger lead. Only headings that are the documentation's own, direct
+   children of its own containers: a heading inside a GGDS part (a card's title, a notice's) keeps GGDS's look. */
+/* The docs typeface on the documentation's own text: a component or pattern page's content, its prose and the lead
+   (headings take the display face from their own rules below). Not on the page as a whole: GGDS's controls take their
+   font from what is around them (font: inherit), so a GGDS button or field inside a docs wrapper (the website
+   builder) would inherit it. A GGDS part inside this text keeps GGDS's font (docs-reset, above). */
+.docs-content,
+.docs-prose,
+.docs-lead {
+  font-family: var(--docs-font-text);
+}
+
+.docs-main > h1,
+.docs-content > h1 {
+  margin: 0 0 1rem;
+  font-family: var(--docs-font-display);
+  font-size: var(--docs-size-page);
+  font-weight: var(--docs-weight-display);
+  line-height: var(--docs-leading-display);
+  letter-spacing: var(--docs-tracking-display);
+  text-wrap: balance;
+}
+
+.docs-lead {
+  font-size: var(--docs-size-lead);
+  line-height: 1.45;
+}
+
+.docs-main > h2,
+.docs-prose > h2,
+.docs-guidance > h2,
+.docs-example > h2,
+.docs-icons__group > h2,
+.docs-with-contents__body > h2 {
+  margin: var(--docs-space-section) 0 1.25rem;
+  font-family: var(--docs-font-display);
+  font-size: var(--docs-size-h2);
+  font-weight: var(--docs-weight-heading);
+  line-height: var(--docs-leading-heading);
+  letter-spacing: var(--docs-tracking-heading);
+  text-wrap: balance;
+}
+
+.docs-main > h3,
+.docs-prose > h3,
+.docs-guidance > h3,
+.docs-fold > h3,
+.docs-with-contents__body > h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--docs-font-display);
+  font-size: var(--docs-size-h3);
+  font-weight: var(--docs-weight-sub);
+  line-height: 1.25;
+  letter-spacing: var(--docs-tracking-sub);
 }
 
 .docs-example {
@@ -273,16 +695,19 @@
 
 .docs-codeblock__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ggds-space-3);
+  gap: var(--ggds-space-2) var(--ggds-space-3);
   min-height: 2.75rem;
-  padding: 0 var(--ggds-space-2) 0 var(--ggds-space-4);
+  padding: var(--ggds-space-1) var(--ggds-space-2) var(--ggds-space-1) var(--ggds-space-4);
   border-bottom: 1px solid #22364b;
   border-radius: var(--ggds-radius-md) var(--ggds-radius-md) 0 0;
-  background:
-    linear-gradient(90deg, var(--ggds-color-flag-red) 0 33.33%, var(--ggds-color-flag-gold) 0 66.66%, var(--ggds-color-flag-green) 0) top / 100% 2px no-repeat,
-    var(--docs-code-bar);
+  background: var(--docs-code-bar);
+}
+
+/* The language's name on the left; the switches and Copy together on the right. */
+.docs-codeblock__bar > .docs-codeblock__lang {
+  margin-inline-end: auto;
 }
 
 .docs-codeblock__lang {
@@ -433,12 +858,11 @@
   color: inherit;
 }
 
-/* "On this page": a box above the content, beside it on wide screens */
+/* "On this page": a disclosure between two thin rules above the content; on wide screens a plain list beside it,
+   behind one rule, that stays in view. No box: the page's content is what stands out. */
 .docs-contents {
   margin-bottom: var(--ggds-space-6);
-  padding: var(--ggds-space-2) var(--ggds-space-4);
-  border-left: 3px solid var(--ggds-color-brand-700);
-  background: var(--ggds-color-surface-sunken);
+  border-block: 1px solid var(--docs-rule);
 }
 
 .docs-contents__title {
@@ -486,10 +910,22 @@
   font-size: var(--ggds-font-size-sm);
 }
 
-.docs-contents__list a {
-  display: inline-flex;
+.docs-contents__list {
+  padding-bottom: var(--ggds-space-3);
+}
+
+.docs-contents__list a,
+.docs-contents__list a:visited {
+  display: flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: var(--ggds-size-target);
+  color: var(--docs-ink-2);
+  text-decoration: none;
+}
+
+.docs-contents__list a:hover {
+  color: var(--docs-blue);
+  text-decoration: underline;
 }
 
 @media (min-width: 80rem) {
@@ -502,10 +938,18 @@
 
   .docs-contents {
     position: sticky;
-    top: 6.5rem;
+    top: 1.5rem;
     grid-column: 2;
     grid-row: 1;
     margin: 0;
+    padding-left: 1.25rem;
+    border-block: 0;
+    border-left: 1px solid var(--docs-rule);
+  }
+
+  .docs-contents__list a,
+  .docs-contents__list a:visited {
+    min-height: 32px;
   }
 
   .docs-with-contents__body {
@@ -555,6 +999,17 @@
 }
 
 /* Copy button, in the code bar */
+/* Wrap lines (docs.js): long lines wrap instead of scrolling sideways, in every code block of the page. */
+.docs-wrap pre.docs-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-wrapbtn[aria-pressed="true"] {
+  background: var(--docs-code-text);
+  color: var(--docs-code-bar);
+}
+
 .docs-copy {
   display: inline-flex;
   align-items: center;

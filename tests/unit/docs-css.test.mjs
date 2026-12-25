@@ -98,8 +98,8 @@ async function docsSources() {
   const { BUILDER_CSS } = await import('../../docs/builder.mjs');
   const { themes } = await import('../../packages/themes/index.mjs');
   const dir = join(root, 'docs', 'css');
-  // The one exception, until stage 3 moves it to themes.html: the homepage's institution picker sets GGDS's
-  // institution colours (and registers them, to animate them), as a theme does. Those declarations are left out
+  // The one exception, until stage 9 restyles it: the institution picker (on themes.html since stage 3, D19) sets
+  // GGDS's institution colours (and registers them, to animate them), as a theme does. Those declarations are left out
   // here, with each institution's dot in its own colour; everything else in home.css is held to the same rules.
   const picker = (css) => css.replace(/@property --ggds-color-institution(?:-deep)? \{[^}]*\}/g, '')
     .replace(/:root:not\(\[data-ggds-theme\]\):has\([^)]*\) \{[^}]*\}/g, '')
@@ -154,6 +154,8 @@ const BUDGET = 30 * 1024;
 const OVER_ON_MAIN = {
   'get-started/developers.html': { ceiling: 32_000, until: 'stage 9 (get started)' },
 };
+// The owner's own target for the homepage (stage 3): 24 KB, leaving room for 0.6.2 inside the 30 KB budget.
+const TIGHTER = { 'index.html': 24 * 1024 };
 test('every documentation page, HTML and stylesheets, stays within its budget', (t) => {
   const docs = pages.filter((p) => readFileSync(join(site, p), 'utf8').includes('assets/docs.js"'));
   assert.ok(docs.length > 50);
@@ -163,7 +165,7 @@ test('every documentation page, HTML and stylesheets, stays within its budget', 
     const css = sheets(page).filter((h) => h !== 'assets/ggds.css').reduce((n, h) => n + gz(join(site, h)), 0);
     const total = gz(join(site, page)) + css;
     if (total > heaviest[1]) heaviest = [page, total];
-    const ceiling = OVER_ON_MAIN[page]?.ceiling ?? BUDGET;
+    const ceiling = OVER_ON_MAIN[page]?.ceiling ?? TIGHTER[page] ?? BUDGET;
     if (total > ceiling) over.push(`${page}: ${total} bytes, over ${ceiling}`);
   }
   t.diagnostic(`heaviest: ${heaviest[0]}, ${heaviest[1]} bytes; ggds.css ${gz(join(site, 'assets', 'ggds.css'))} bytes, counted separately`);
@@ -181,6 +183,10 @@ test('the font, the documentation\'s scripts and the search index stay within th
   // stage 7 splits it, with a small titles file for every page and its own ceiling.
   assert.ok(js <= 8_000, `docs scripts: ${js} bytes gzip`);
   assert.ok(search <= 115_000, `search index: ${search} bytes gzip`);
+  // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
+  const map = gz(join(site, 'assets', 'regions.js'));
+  t.diagnostic(`homepage map script ${map} bytes gzip`);
+  assert.ok(map <= 5_000, `regions.js: ${map} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at
@@ -203,10 +209,13 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
     ['--docs-code-text', '--docs-code-bg'],
     // Inline code chips: GGDS's brand-900 on brand-50.
     ['--ggds-color-brand-900', '--ggds-color-brand-50'],
+    // The masthead and footer (stage 2): the draft tag, its hover, the search placeholder, the footer's text.
+    ['--ggds-color-status-warning-strong', '--docs-paper'], ['#5a3700', '--docs-paper'], ['#5f6b7d', white],
+    [white, '--docs-deep'], ['#dce7ef', '--docs-deep'],
   ];
   const low = [];
   for (const [fg, bg] of pairs) {
-    const ratio = contrast(tok(fg), bg.startsWith('#') ? bg : tok(bg));
+    const ratio = contrast(fg.startsWith('#') ? fg : tok(fg), bg.startsWith('#') ? bg : tok(bg));
     if (ratio < 4.5) low.push(`${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
   }
   // Code colours on the code panel, and the language label on its bar.
@@ -216,5 +225,11 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
   }
   const lang = base.match(/\.docs-codeblock__lang \{[^}]*color: (#[0-9a-f]{6})/i)[1];
   if (contrast(lang, tok('--docs-code-bar')) < 4.5) low.push(`code language label: ${contrast(lang, tok('--docs-code-bar')).toFixed(2)}:1`);
+  // Parts of the interface (3:1): the search field's border on the paper, the menu button's border, the current
+  // section's line, the draft tag's border.
+  for (const [fg, bg] of [['--ggds-color-border-control', '--docs-paper'], ['--docs-ink', '--docs-paper'], ['--docs-blue', '--docs-paper'], ['--ggds-color-status-warning-strong', '--docs-paper']]) {
+    const ratio = contrast(tok(fg), tok(bg));
+    if (ratio < 3) low.push(`interface ${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+  }
   assert.deepEqual(low, []);
 });

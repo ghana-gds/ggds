@@ -67,10 +67,9 @@ test('the layout file is in the utilities layer and core.css declares every laye
 // WCAG 2.2.2 (Pause, Stop, Hide): anything that moves on its own must stop within 5 seconds, or have a pause
 // button. GGDS has no pause buttons, so nothing may repeat for ever. (The browser tests also time it.)
 test('no animation repeats for ever', async () => {
-  const { wovenCss, wovenSiteCss } = await import('../../docs/woven.mjs');
   const { homeCss } = await import('../../docs/home.mjs');
   const docs = [...readdirSync(new URL('../../docs/css/', import.meta.url)).map((f) => [`docs/css/${f}`, readFileSync(new URL(`../../docs/css/${f}`, import.meta.url), 'utf8')]),
     ...['examples.css', 'exit-bar.css', 'example-sites.css'].map((f) => [`docs/${f}`, readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8')]),
-    ['docs/woven.mjs', wovenCss()], ['docs/woven.mjs (site)', wovenSiteCss()], ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
+    ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
   for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(strip(css), /\binfinite\b/, name);
 });

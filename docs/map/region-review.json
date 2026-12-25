@@ -1,0 +1,5 @@
+{
+ "details": false,
+ "why": "Region facts beyond the name and capital, and the region drawings, ship only after review by people from the regions (owner, 24 December 2026). Set details to true when that review signs off, or build once with REGION_DETAILS=1 to see them.",
+ "reviewed": null
+}
