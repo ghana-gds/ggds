@@ -116,3 +116,41 @@ test('in Windows contrast themes, the pressed width and code switches still look
     expect(bg).not.toBe(fg);
   }
 });
+
+// Each example frame is as tall as its example (0.6.2): the build measures every example on a phone and on a computer
+// (docs/measure-frames.mjs), so the whole example shows, with nothing cut off, and the page does not move as it loads.
+for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(`at ${width} px`, () => {
+test.use({ viewport: { width, height } });
+for (const name of ['button', 'field', 'summary-list', 'table']) {
+  test(`${name}: every example frame shows all of its example`, async ({ page }) => {
+    await page.goto(`/components/${name}.html`);
+    const frames = page.locator('iframe.docs-frame');
+    const count = await frames.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const frame = frames.nth(i);
+      await frame.scrollIntoViewIfNeeded();
+      await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.readyState === 'complete' && f.contentDocument.URL !== 'about:blank')).toBe(true);
+      await page.waitForTimeout(100);
+      const { src, content, frameHeight, grown } = await frame.evaluate((f: HTMLIFrameElement) => ({
+        src: f.getAttribute('src'), content: f.contentDocument!.documentElement.scrollHeight, frameHeight: f.clientHeight, grown: f.style.height,
+      }));
+      // The measured height was enough: docs.js did not have to grow the frame (if it did, run docs/measure-frames.mjs).
+      expect(grown, `${src} needed growing to ${grown}`).toBe('');
+      expect(content, `${src}: ${content}px of example in a ${frameHeight}px frame`).toBeLessThanOrEqual(frameHeight + 1);
+    }
+  });
+
+  test(`${name}: the page does not move as the examples load`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'layout-shift entries are Chromium only');
+    await page.route(/\.(js|json)$/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+    await page.addInitScript(() => {
+      (window as unknown as { cls: number }).cls = 0;
+      new PerformanceObserver((list) => { for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(`/components/${name}.html`);
+    await page.waitForTimeout(4000);
+    expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
+  });
+}
+});

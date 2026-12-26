@@ -98,9 +98,34 @@ for (const block of switches) {
 }
 if (switches.length) show(readPref());
 
+// Each example frame shows the whole example. The build gives every frame the example's measured height on a phone
+// and on a computer (docs/measure-frames.mjs), so nothing moves as it loads. At another width an example can be
+// taller: then the frame grows to fit it, and never shrinks on its own, so the page does not jump. The examples are
+// pages of this site (same origin), and the example pages themselves are not changed.
+const fit = (frame) => {
+  try {
+    const doc = frame.contentDocument;
+    const html = doc?.documentElement;
+    if (!html || doc.URL === 'about:blank') return;
+    const over = html.scrollHeight - html.clientHeight;
+    if (over > 0) frame.style.height = `${frame.offsetHeight + over}px`;
+  } catch { /* not readable: the frame keeps its height and the example scrolls inside it */ }
+};
+const watch = (frame) => {
+  fit(frame);
+  try {
+    const win = frame.contentWindow;
+    if (win?.ResizeObserver && frame.contentDocument?.body) new win.ResizeObserver(() => fit(frame)).observe(frame.contentDocument.body);
+  } catch { /* as above */ }
+};
+for (const frame of document.querySelectorAll('iframe.docs-frame')) {
+  frame.addEventListener('load', () => watch(frame));
+  if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') watch(frame);
+}
+
 // Phone or desktop: each example's width. The switch is in the page from the start, in a row whose height is
 // already kept (the row waits, invisible, until this script is ready), so nothing moves when it arrives. "Phone"
-// shows the example 390 px wide; the frame keeps its height and the example scrolls inside it.
+// shows the example 390 px wide, at its measured phone height; the frame then fits the example again.
 for (const group of document.querySelectorAll('.docs-viewsw')) {
   const frame = group.parentElement?.querySelector('.docs-frame');
   if (!frame) continue;
@@ -108,6 +133,8 @@ for (const group of document.querySelectorAll('.docs-viewsw')) {
     button.addEventListener('click', () => {
       for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
       frame.classList.toggle('docs-frame--phone', button.dataset.width === 'phone');
+      frame.style.height = '';
+      requestAnimationFrame(() => fit(frame));
     });
   }
   group.removeAttribute('data-pending');

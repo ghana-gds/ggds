@@ -576,6 +576,14 @@ ${c.ref.states.length ? table(`states-${c.slug}`, `States of ${esc(c.name.toLowe
 }
 
 const heights = new Set();
+// Each example's height in its frame, measured on a phone (390 px screen) and a computer (1440 px) by
+// docs/measure-frames.mjs, so each frame is as tall as its example from the start: nothing is cut off, and nothing
+// moves when the example loads. 8 px to spare, for fonts that differ a little between devices. Without a measurement,
+// the example's own height meta. docs.js grows a frame whose example is taller at another width.
+const MEASURED = existsSync(join(root, 'docs', 'example-heights.json')) ? JSON.parse(readFileSync(join(root, 'docs', 'example-heights.json'), 'utf8')) : {};
+const phoneHeights = new Set();
+// The tutorial's themed page (docs/tutorial.mjs) keeps its own fixed height.
+heights.add(640);
 const sidenav = (current) => `<nav class="docs-sidenav" aria-label="Components">
   <p class="docs-sidenav__all"><a href="index.html">All components</a></p>
   ${GROUPS.map((g) => `<p class="docs-sidenav__group">${g}</p>
@@ -588,7 +596,11 @@ const sidenav = (current) => `<nav class="docs-sidenav" aria-label="Components">
 function examplePages(owner, dir, depthPrefix) {
   mkdirSync(join(site, 'examples', dir), { recursive: true });
   return owner.examples.map((e) => {
-    heights.add(e.height);
+    const measured = MEASURED[`examples/${dir}/${e.file}`];
+    const desktop = measured?.desktop ? measured.desktop + 8 : e.height;
+    const phone = measured?.phone ? measured.phone + 8 : null;
+    heights.add(desktop);
+    if (phone) phoneHeights.add(phone);
     const linked = exampleLinks({ slug: dir }, e);
     const body = e.layout === 'bare' ? linked : `<main class="ggds-main ggds-container" id="main" tabindex="-1">\n${linked}\n</main>`;
     const depth = dir.split('/').length + 1;
@@ -599,7 +611,7 @@ function examplePages(owner, dir, depthPrefix) {
 <section class="docs-example" aria-labelledby="ex-${e.slug}">
   <h2 class="docs-example__title" id="ex-${e.slug}">Example: ${esc(e.title)}</h2>
   <div class="docs-viewsw" role="group" aria-label="Width of “${esc(e.title)}”" data-pending><button class="docs-viewsw__button" type="button" data-width="desktop" aria-pressed="true">Desktop</button><button class="docs-viewsw__button" type="button" data-width="phone" aria-pressed="false">Phone, 390 px</button></div>
-  <iframe class="docs-frame docs-frame--h${e.height}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"></iframe>
+  <iframe class="docs-frame docs-frame--h${desktop}${phone ? ` docs-frame--p${phone}` : ''}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"></iframe>
   <p class="docs-example__actions"><a href="${depthPrefix}examples/${dir}/${e.file}">${withIcon('external', 'Open this example on its own page')}</a></p>
   <details class="ggds-disclosure docs-example__code">
     <summary class="ggds-disclosure__summary">${withIcon('code', `HTML code for “${esc(e.title)}”`)}</summary>
@@ -973,7 +985,12 @@ ${tokenTable('layer-caption', 'Layer tokens', ['layer'])}
 </ul>
 ${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Colour', href: 'colour.html' })}` }));
 
-docsGenerated.component = () => [...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n');
+docsGenerated.component = () => [
+  ...[...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`),
+  // A phone's height on a phone, and in the "Phone, 390 px" view on a computer.
+  `@media (max-width: 47.99rem) {\n${[...phoneHeights].sort((a, b) => a - b).map((h) => `  .docs-frame--p${h} { height: ${h}px; }`).join('\n')}\n}`,
+  ...[...phoneHeights].sort((a, b) => a - b).map((h) => `.docs-frame--phone.docs-frame--p${h} { height: ${h}px; }`),
+].join('\n');
 docsGenerated.foundations = () => [...swatchCss, ...typeCss, ...pairCss, ...tokenCss].join('\n');
 
 // Themes: one default, and a ready-made theme per institution. Each preview is real markup inside an element
