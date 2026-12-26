@@ -122,8 +122,19 @@ const fit = (frame) => {
   } catch { /* not readable: the frame keeps its height and the example scrolls inside it */ }
 };
 const watch = (frame) => {
-  fit(frame);
   try {
+    // An example's own scripts start just after it loads (they add ggds-js-enabled), and can change its height: until
+    // then a header's menu is open.
+    const html = frame.contentDocument.documentElement;
+    if (!html.classList.contains('ggds-js-enabled')) {
+      new MutationObserver((_, seen) => {
+        if (!html.classList.contains('ggds-js-enabled')) return;
+        seen.disconnect();
+        watch(frame);
+      }).observe(html, { attributeFilter: ['class'] });
+      return;
+    }
+    fit(frame);
     const win = frame.contentWindow;
     if (win?.ResizeObserver && frame.contentDocument?.body) new win.ResizeObserver(() => fit(frame)).observe(frame.contentDocument.body);
   } catch { /* as above */ }

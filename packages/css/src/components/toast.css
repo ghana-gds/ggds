@@ -55,7 +55,7 @@
   flex: none;
   inline-size: var(--ggds-size-icon-md);
   block-size: var(--ggds-size-icon-md);
-  background-color: var(--ggds-toast-tone);
+  background-color: var(--ggds-icon-paint, var(--ggds-toast-tone));
   mask: var(--ggds-toast-icon) center / contain no-repeat;
   forced-color-adjust: none;
 }
@@ -97,7 +97,7 @@
   display: block;
   inline-size: var(--ggds-size-icon-md);
   block-size: var(--ggds-size-icon-md);
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-close) center / contain no-repeat;
   forced-color-adjust: none;
 }

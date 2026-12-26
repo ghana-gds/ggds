@@ -274,7 +274,7 @@ table {
   flex: none;
   inline-size: 1.25em;
   block-size: 1.25em;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-mask) center / contain no-repeat;
   forced-color-adjust: none;
 }
@@ -295,9 +295,18 @@ table {
     outline-color: Highlight;
   }
 
-  /* The mask keeps painting: its alpha is the shape, currentColor is the forced text colour. */
-  .ggds-icon-mask {
-    forced-color-adjust: none;
-    background-color: currentColor;
+  /* A contrast theme recolours words, but not an icon, which is a drawing filled with a colour. So icons are painted
+     with --ggds-icon-paint, set here to the theme's colour for the words beside them. */
+  :root {
+    --ggds-icon-paint: CanvasText;
+  }
+
+  a,
+  summary {
+    --ggds-icon-paint: LinkText;
+  }
+
+  button {
+    --ggds-icon-paint: ButtonText;
   }
 }

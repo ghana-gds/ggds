@@ -32,6 +32,24 @@ test('links have no underline at rest', async ({ page }) => {
   }
 });
 
+test('a link among other words can be told from them without its colour', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the same rules at every width: measured once');
+  test.slow();
+  const unclear: string[] = [];
+  let links = 0;
+  for (const example of EXAMPLES) {
+    await page.goto(example);
+    const found = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]
+      .filter((a) => a.checkVisibility() && !a.matches('.ggds-button'))
+      .filter((a) => [...a.parentElement!.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && /[\p{L}\p{N}]/u.test(n.data)))
+      .map((a) => ({ text: a.textContent!.trim(), clear: getComputedStyle(a).textDecorationLine.includes('underline') || getComputedStyle(a).fontWeight !== getComputedStyle(a.parentElement!).fontWeight })));
+    links += found.length;
+    unclear.push(...found.filter((l) => !l.clear).map((l) => `${example}: ${l.text}`));
+  }
+  expect(links).toBeGreaterThan(10);
+  expect(unclear).toEqual([]);
+});
+
 test('a prose link is underlined on hover', async ({ page }) => {
   for (const path of TEXT_PATHS) {
     await page.goto(path);

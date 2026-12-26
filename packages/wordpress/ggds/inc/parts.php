@@ -456,7 +456,7 @@ function ggds_page_title(): string {
 	return wp_strip_all_tags( get_the_archive_title() );
 }
 
-/** Pagination for archives and search: page numbers with the first, last and neighbours, keeping the search. */
+/** Pagination for archives and search: page numbers with the first, last and neighbours, keeping the search. Phones show "Page 2 of 9" instead. */
 function ggds_pagination( string $label = 'Pages' ): string {
 	global $wp_query;
 	$total = (int) $wp_query->max_num_pages;
@@ -467,7 +467,7 @@ function ggds_pagination( string $label = 'Pages' ): string {
 	$link  = static fn( int $n ): string => esc_url( get_pagenum_link( $n ) );
 	$items = array();
 	if ( $page > 1 ) {
-		$items[] = '<li><a class="ggds-pagination__link" href="' . $link( $page - 1 ) . '" rel="prev">Previous<span class="ggds-visually-hidden"> page</span></a></li>';
+		$items[] = '<li><a class="ggds-pagination__link ggds-pagination__link--prev" href="' . $link( $page - 1 ) . '" rel="prev">Previous<span class="ggds-visually-hidden"> page</span></a></li>';
 	}
 	$last = 0;
 	for ( $n = 1; $n <= $total; $n++ ) {
@@ -479,8 +479,9 @@ function ggds_pagination( string $label = 'Pages' ): string {
 			$last    = $n;
 		}
 	}
+	$items[] = '<li class="ggds-pagination__summary">Page ' . $page . ' of ' . $total . '</li>';
 	if ( $page < $total ) {
-		$items[] = '<li><a class="ggds-pagination__link" href="' . $link( $page + 1 ) . '" rel="next">Next<span class="ggds-visually-hidden"> page</span></a></li>';
+		$items[] = '<li><a class="ggds-pagination__link ggds-pagination__link--next" href="' . $link( $page + 1 ) . '" rel="next">Next<span class="ggds-visually-hidden"> page</span></a></li>';
 	}
 	return '<nav class="ggds-pagination" aria-label="' . esc_attr( $label ) . '">
   <ul class="ggds-pagination__list">

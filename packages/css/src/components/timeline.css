@@ -30,7 +30,7 @@
   height: 12px;
   border: 2px solid var(--ggds-color-border-strong);
   border-radius: 50%;
-  background: var(--ggds-color-surface-default);
+  background: var(--ggds-color-surface);
 }
 
 /* The 1 px line to the next dot. */
@@ -51,7 +51,7 @@
 /* The stage it has reached: a ring, not a filled dot, so done and now differ in shape as well as colour. */
 .ggds-timeline__item--current::before {
   border-color: var(--ggds-color-action-primary-bg);
-  background: var(--ggds-color-surface-default);
+  background: var(--ggds-color-surface);
 }
 
 .ggds-timeline__title {

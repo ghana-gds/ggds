@@ -26,7 +26,7 @@
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-arrow-left) 0/contain;
   forced-color-adjust: none;
   transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
@@ -78,7 +78,7 @@
   width: 1rem;
   height: 1rem;
   margin-inline: var(--ggds-space-2);
-  background-color: var(--ggds-color-text-muted);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-text-muted));
   mask: var(--ggds-icon-chevron-right) 0/contain;
   forced-color-adjust: none;
 }
@@ -126,7 +126,7 @@
     width: 1rem;
     height: 1rem;
     margin-inline: 0 var(--ggds-space-1);
-    background-color: var(--ggds-color-action-quiet-text, var(--ggds-color-link));
+    background-color: var(--ggds-icon-paint, var(--ggds-color-action-quiet-text, var(--ggds-color-link)));
     mask: var(--ggds-icon-arrow-left) 0/contain;
     forced-color-adjust: none;
   }
@@ -187,7 +187,7 @@
   flex: none;
   width: 1rem;
   height: 1rem;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   forced-color-adjust: none;
 }
 
@@ -219,14 +219,15 @@
 
 /* "Page 2 of 9": only where the numbers hide (below). */
 .ggds-pagination__summary {
+  display: none;
   font-size: var(--ggds-font-size-sm);
   color: var(--ggds-color-text-muted);
 }
 
-/* Under 400 px of its own width (not the screen's), the numbers give way to "Page 2 of 9". */
+/* Under 400 px of its own width (not the screen's), the numbers give way to "Page 2 of 9". HTML without that line keeps
+   its numbers, or people would have no pages to choose. */
 @container ggds-pagination (max-width: 24.99rem) {
-  .ggds-pagination__link:not(.ggds-pagination__link--prev):not(.ggds-pagination__link--next),
-  .ggds-pagination__ellipsis {
+  .ggds-pagination__list:has(.ggds-pagination__summary) > li:not(.ggds-pagination__summary):not(:has(.ggds-pagination__link--prev, .ggds-pagination__link--next)) {
     display: none;
   }
 
@@ -345,7 +346,7 @@
 
 .ggds-contents__list {
   margin: 0;
-  padding-top: var(--ggds-space-2);
+  padding: var(--ggds-space-2) 0 0;
   border-top: 1px solid var(--ggds-color-border-subtle);
   list-style: none;
 }

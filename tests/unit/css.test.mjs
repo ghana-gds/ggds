@@ -22,6 +22,14 @@ test('no raw colours in component CSS: tokens only', () => {
   }
 });
 
+// A wrong name is silent: the browser drops the whole declaration. var() with a fallback is a setting a page may give.
+test('every token the CSS uses has a value', () => {
+  const css = strip(readFileSync(new URL('../../packages/css/dist/ggds.css', import.meta.url), 'utf8'));
+  const given = new Set([...css.matchAll(/(--ggds-[\w-]+)\s*:/g)].map((m) => m[1]));
+  const missing = [...css.matchAll(/var\(\s*(--ggds-[\w-]+)\s*\)/g)].map((m) => m[1]).filter((name) => !given.has(name));
+  assert.deepEqual([...new Set(missing)], []);
+});
+
 test('media queries use only the breakpoint tokens (48rem, 64rem, 80rem; 36rem tall, and 35.99rem below it), user preferences or touch (hover: none)', () => {
   const allowed = /^\((min-width: (48|64|80)rem|max-width: (47|63|79)\.99rem|min-height: 36rem|max-height: 35\.99rem|prefers-reduced-motion: (reduce|no-preference)|prefers-color-scheme: dark|forced-colors: active|hover: none)\)$|^print$/;
   for (const [name, css] of sources) {

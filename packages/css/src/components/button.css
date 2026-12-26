@@ -217,7 +217,8 @@
 }
 
 /* Busy and done (DESIGN.md section 8): every label sits in one grid cell, so the widest one in the page's
-   language sets the width. Only the current label is visible; the others are hidden but still measured. */
+   language sets the width. Only the current label is visible; the others are hidden but still measured, with the
+   spinner or tick in front of them, so the button never changes size. */
 .ggds-button[data-ggds-states] {
   display: inline-grid;
   place-items: center;
@@ -269,14 +270,20 @@
   color: var(--ggds-color-text-inverse);
 }
 
-.ggds-button[data-ggds-states][data-state="busy"] .ggds-button__label[data-state="busy"]::before {
+.ggds-button[data-ggds-states] .ggds-button__label[data-state]::before {
   content: "";
   flex: none;
   inline-size: 1rem;
   block-size: 1rem;
+}
+
+.ggds-button[data-ggds-states] .ggds-button__label[data-state="busy"]::before {
   border-radius: var(--ggds-radius-round);
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
+}
+
+.ggds-button[data-ggds-states][data-state="busy"] .ggds-button__label[data-state="busy"]::before {
   animation: ggds-button-spin 900ms linear infinite;
 }
 
@@ -285,12 +292,8 @@
 }
 
 /* Done: the tick, a mask because it cannot be stroke-drawn. It appears with the label's opacity cross-fade. */
-.ggds-button[data-ggds-states][data-state="done"] .ggds-button__label[data-state="done"]::before {
-  content: "";
-  flex: none;
-  inline-size: 1rem;
-  block-size: 1rem;
-  background-color: currentColor;
+.ggds-button[data-ggds-states] .ggds-button__label[data-state="done"]::before {
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-check) center / contain no-repeat;
   forced-color-adjust: none;
 }

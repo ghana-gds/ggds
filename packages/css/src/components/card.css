@@ -333,7 +333,7 @@
   flex: none;
   inline-size: 1rem;
   block-size: 1rem;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-arrow-right) center / contain no-repeat;
   forced-color-adjust: none;
 }

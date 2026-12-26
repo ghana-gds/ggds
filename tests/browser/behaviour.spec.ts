@@ -553,6 +553,31 @@ test.describe('ggds-django example site', () => {
   });
 });
 
+test('where the page numbers do not fit, the pagination says which page this is', async ({ page }) => {
+  await page.goto('/examples/pagination/1-default.html');
+  const pages = page.getByRole('navigation', { name: 'Pages of results' });
+  const summary = pages.getByText('Page 3 of 12');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(summary).toBeVisible();
+  await expect(pages.getByRole('link')).toHaveText([/^Previous/, /^Next/]);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(summary).toBeHidden();
+  await expect(pages.getByRole('link', { name: 'Page 12' })).toBeVisible();
+});
+
+test('a unit sits right beside a short answer', async ({ page }) => {
+  await page.goto('/examples/field/7-prefix-suffix.html');
+  const boxes = page.locator('.ggds-input-wrapper');
+  await expect(boxes).toHaveCount(2);
+  for (const box of await boxes.all()) {
+    const { spare, unit } = await box.evaluate((el) => {
+      const parts = [...el.children].map((c) => c.getBoundingClientRect());
+      return { spare: el.clientWidth - parts.reduce((sum, r) => sum + r.width, 0), unit: el.textContent!.trim() };
+    });
+    expect(Math.abs(spare), unit).toBeLessThanOrEqual(1);
+  }
+});
+
 // WCAG 2.2.2 (Pause, Stop, Hide): anything that moves on its own stops within 5 seconds, so it needs no pause
 // button. Scroll effects are not counted: they move only while people scroll, and only as far as they scroll.
 // The hero drawing shows only on wide screens (it is hidden on phones), so this runs at desktop width.
@@ -1095,6 +1120,14 @@ test.describe('search suggestions', () => {
     expect(icon.x).toBeGreaterThan(button.x + button.width - 1);
   });
 
+  test('the focus ring goes round the whole search box, not the field inside it as well', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await page.getByLabel('Search services').focus();
+    await expect(page.locator('.ggds-search')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('.ggds-search')).not.toHaveCSS('box-shadow', 'none');
+    await expect(page.getByLabel('Search services')).toHaveCSS('outline-width', '0px');
+    await expect(page.getByLabel('Search services')).toHaveCSS('box-shadow', 'none');
+  });
 });
 
 test.describe('search without JavaScript', () => {
@@ -1199,6 +1232,33 @@ test.describe('disclosure', () => {
     await expect(singles.nth(1)).toHaveAttribute('open', '');
     await expect(singles.nth(1).locator('.ggds-disclosure__content')).toBeVisible();
   });
+});
+
+test('a button keeps its width as it turns busy, then done', async ({ page }) => {
+  await page.goto('/examples/button/3-states.html');
+  const widths = await page.locator('[data-ggds-states]').first().evaluate((button: HTMLElement) => ['', 'busy', 'done'].map((state) => {
+    button.dataset['state'] = state;
+    if (!state) delete button.dataset['state'];
+    return button.getBoundingClientRect().width;
+  }));
+  expect(new Set(widths).size, `widths: ${widths.join(', ')}`).toBe(1);
+});
+
+test('with less motion, the arrows still show which sections are open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const arrow = (el: Element, part: string) => getComputedStyle(el, part).transform;
+  for (const [example, part] of [['1-accordion', '::after'], ['2-states', '::before']] as const) {
+    await page.goto(`/examples/disclosure/${example}.html`);
+    const open = await page.locator('.ggds-disclosure[open] > .ggds-disclosure__summary').first().evaluate(arrow, part);
+    const closed = await page.locator('.ggds-disclosure:not([open]) > .ggds-disclosure__summary').first().evaluate(arrow, part);
+    expect(open, example).not.toBe(closed);
+  }
+  await page.goto('/examples/disclosure/1-accordion.html');
+  const showAll = page.locator('.ggds-accordion__show-all');
+  const before = await showAll.evaluate(arrow, '::after');
+  await showAll.click();
+  await expect(showAll).toHaveAttribute('aria-expanded', 'true');
+  expect(await showAll.evaluate(arrow, '::after'), 'Show all sections').not.toBe(before);
 });
 
 test.describe('accordion without JavaScript', () => {

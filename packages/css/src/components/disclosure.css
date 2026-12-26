@@ -33,7 +33,7 @@
   flex: none;
   inline-size: var(--ggds-size-icon-md);
   block-size: var(--ggds-size-icon-md);
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-chevron-right) center / contain no-repeat;
   transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
   forced-color-adjust: none;
@@ -94,7 +94,7 @@
   flex: none;
   inline-size: var(--ggds-size-icon-sm);
   block-size: var(--ggds-size-icon-sm);
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
   transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
   forced-color-adjust: none;
@@ -152,7 +152,7 @@
   flex: none;
   inline-size: var(--ggds-size-icon-md);
   block-size: var(--ggds-size-icon-md);
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
   transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
   forced-color-adjust: none;
@@ -185,19 +185,12 @@
     content-visibility var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter) allow-discrete;
 }
 
+/* Less motion: the chevron still turns, because it shows what is open. It just turns at once. */
 @media (prefers-reduced-motion: reduce) {
   .ggds-disclosure__summary::before,
   .ggds-accordion__show-all::after,
   .ggds-accordion .ggds-disclosure__summary::after {
     transition: none;
-  }
-
-  .ggds-disclosure[open] > .ggds-disclosure__summary::before,
-  :dir(rtl) .ggds-disclosure__summary::before,
-  :dir(rtl) .ggds-disclosure[open] > .ggds-disclosure__summary::before,
-  .ggds-accordion__show-all[aria-expanded="true"]::after,
-  .ggds-accordion .ggds-disclosure[open] > .ggds-disclosure__summary::after {
-    transform: none;
   }
 
   .ggds-disclosure__content,

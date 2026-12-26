@@ -351,7 +351,7 @@ function exampleLinks(c, e) {
 // Components
 const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.endsWith('.html')).sort().map((f) => {
   const e = meta(readFileSync(join(dir, 'examples', f), 'utf8'));
-  return { file: f, slug: f.replace(/\.html$/, ''), title: e.data.title ?? f, layout: e.data.layout ?? 'main', height: Number(e.data.height ?? 300), themes: e.data.themes === 'true', states: e.data.states === 'true', body: e.body.trim() };
+  return { file: f, slug: f.replace(/\.html$/, ''), title: e.data.title ?? f, layout: e.data.layout ?? 'main', height: Number(e.data.height ?? 300), themes: e.data.themes === 'true', states: e.data.states === 'true', overlay: e.data.overlay === 'true', body: e.body.trim() };
 });
 // A bare <pre><code> in a component's guidance (icon's) becomes a documentation code block, like every other one: it
 // scrolls inside itself, so the page never scrolls sideways at 320 px, and gets Copy and Wrap lines.
@@ -584,7 +584,8 @@ const heights = new Set();
 // Each example's height in its frame, measured on a phone (390 px screen) and a computer (1440 px) by
 // docs/measure-frames.mjs, so each frame is as tall as its example from the start: nothing is cut off, and nothing
 // moves when the example loads. 8 px to spare, for fonts that differ a little between devices. Without a measurement,
-// the example's own height meta. docs.js grows a frame whose example is taller at another width.
+// the example's own height meta: an example that opens something over the page (overlay: true, for a menu or a dialog)
+// always keeps that one, which leaves room for it. docs.js grows a frame whose example is taller at another width.
 const MEASURED = existsSync(join(root, 'docs', 'example-heights.json')) ? JSON.parse(readFileSync(join(root, 'docs', 'example-heights.json'), 'utf8')) : {};
 const phoneHeights = new Set();
 // The tutorial's themed page (docs/tutorial.mjs) keeps its own fixed height.
@@ -616,7 +617,7 @@ function examplePages(owner, dir, depthPrefix) {
 <section class="docs-example" aria-labelledby="ex-${e.slug}">
   <h2 class="docs-example__title" id="ex-${e.slug}">Example: ${esc(e.title)}</h2>
   <div class="docs-viewsw" role="group" aria-label="Width of “${esc(e.title)}”" data-pending><button class="docs-viewsw__button" type="button" data-width="desktop" aria-pressed="true">Desktop</button><button class="docs-viewsw__button" type="button" data-width="phone" aria-pressed="false">Phone, 390 px</button></div>
-  <iframe class="docs-frame docs-frame--h${desktop}${phone ? ` docs-frame--p${phone}` : ''}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"></iframe>
+  <iframe class="docs-frame docs-frame--h${desktop}${phone ? ` docs-frame--p${phone}` : ''}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"${e.overlay ? ' data-overlay' : ''}></iframe>
   <p class="docs-example__actions"><a href="${depthPrefix}examples/${dir}/${e.file}">${withIcon('external', 'Open this example on its own page')}</a></p>
   <details class="ggds-disclosure docs-example__code">
     <summary class="ggds-disclosure__summary">${withIcon('code', `HTML code for “${esc(e.title)}”`)}</summary>

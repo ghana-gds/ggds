@@ -20,7 +20,7 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin-block-start: 0.125rem;
-  background-color: var(--ggds-color-status-info-strong);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-status-info-strong));
   mask: var(--ggds-icon-info) center / contain no-repeat;
   forced-color-adjust: none;
 }
@@ -43,7 +43,7 @@
 }
 
 .ggds-notice--success::before {
-  background-color: var(--ggds-color-status-success-strong);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-status-success-strong));
   mask-image: var(--ggds-icon-success);
 }
 
@@ -52,7 +52,7 @@
 }
 
 .ggds-notice--warning::before {
-  background-color: var(--ggds-color-status-warning-strong);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-status-warning-strong));
   mask-image: var(--ggds-icon-warning);
 }
 
@@ -61,7 +61,7 @@
 }
 
 .ggds-notice--danger::before {
-  background-color: var(--ggds-color-status-danger-strong);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-status-danger-strong));
   mask-image: var(--ggds-icon-danger);
 }
 
@@ -70,7 +70,7 @@
 }
 
 .ggds-notice--neutral::before {
-  background-color: var(--ggds-color-status-neutral-strong);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-status-neutral-strong));
 }
 
 /* Site-wide urgent notice under the header (e.g. an emergency). */
@@ -82,13 +82,15 @@
 }
 
 .ggds-notice--urgent::before {
-  background-color: var(--ggds-color-text-inverse);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-text-inverse));
   mask-image: var(--ggds-icon-warning);
 }
 
+/* Underlined at rest: the words around the link have the same colour and weight. */
 .ggds-notice--urgent a,
 .ggds-notice--urgent a:visited {
   color: var(--ggds-color-text-inverse);
+  text-decoration-line: underline;
 }
 
 @media (forced-colors: active) {

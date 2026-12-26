@@ -11,8 +11,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   column-gap: 0;
   row-gap: var(--ggds-space-6);
-  margin: 0 0 var(--ggds-space-8);
+  /* Every step has a hairline and the same space before it. The list starts that space early and cuts off its own edge,
+     so the first step of each row lines up with the page and shows no hairline. */
+  margin-block: 0 var(--ggds-space-8);
+  margin-inline: calc(var(--ggds-space-6) * -1) 0;
   padding: 0;
+  overflow-x: clip;
   list-style: none;
   counter-reset: ggds-step;
 }
@@ -20,14 +24,10 @@
 .ggds-steps__item {
   position: relative;
   min-width: 0;
+  margin-inline-start: -1px;
   padding-inline: var(--ggds-space-6);
   border-inline-start: 1px solid var(--ggds-color-border-subtle);
   counter-increment: ggds-step;
-}
-
-.ggds-steps__item:first-child {
-  padding-inline-start: 0;
-  border-inline-start: 0;
 }
 
 .ggds-steps__item > p {
@@ -35,7 +35,7 @@
   color: var(--ggds-color-text-muted);
 }
 
-/* The number, small and quiet, at the inline end of the step's first line. */
+/* The number, small and quiet, at the inline end of the icon's line, and as tall as the icon so the two line up. */
 .ggds-steps__item::after {
   content: counter(ggds-step);
   position: absolute;
@@ -44,12 +44,8 @@
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
-  line-height: 1;
+  line-height: 32px;
   font-variant-numeric: tabular-nums;
-}
-
-.ggds-steps__item:first-child::after {
-  inset-inline-end: 0;
 }
 
 .ggds-steps__icon {
@@ -61,7 +57,7 @@
   margin-bottom: var(--ggds-space-3);
   border: 1px solid var(--ggds-color-border-subtle);
   border-radius: var(--ggds-radius-round);
-  color: var(--ggds-color-text-default);
+  color: var(--ggds-color-text);
 }
 
 .ggds-steps__title {
@@ -93,11 +89,13 @@
   isolation: isolate;
   display: block;
   margin: 0;
+  overflow-x: visible;
   counter-reset: ggds-guide;
 }
 
 .ggds-steps--guide .ggds-steps__item {
   position: relative;
+  margin: 0;
   padding: 0;
   border: 0;
   counter-increment: ggds-guide;
@@ -133,7 +131,7 @@
   min-block-size: 44px;
   margin: 0;
   padding: 0;
-  color: var(--ggds-color-text-default);
+  color: var(--ggds-color-text);
   font-size: var(--ggds-font-size-lg);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-h4);
@@ -158,9 +156,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--ggds-color-text-default);
+  border: 1px solid var(--ggds-color-text);
   border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-surface-default);
+  background: var(--ggds-color-surface);
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
   font-variant-numeric: tabular-nums;
@@ -172,9 +170,10 @@
   margin-inline-start: auto;
   width: 20px;
   height: 20px;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   -webkit-mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
   mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
+  forced-color-adjust: none;
   transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
 }
 
@@ -214,11 +213,13 @@
   position: relative;
   z-index: var(--ggds-layer-raised);
   padding-inline: var(--ggds-space-1);
-  background: var(--ggds-color-surface-default);
+  background: var(--ggds-color-surface);
 }
 
+/* Its words line up with the steps' titles, and it keeps clear of what comes after the guide. */
 .ggds-steps__all {
-  margin-block-start: var(--ggds-space-4);
+  margin-block: var(--ggds-space-2) var(--ggds-space-6);
+  margin-inline-start: var(--ggds-space-8);
 }
 
 /* Below the 48rem breakpoint the steps stack in one column, divided by hairlines. */
@@ -226,10 +227,12 @@
   .ggds-steps {
     grid-template-columns: 1fr;
     row-gap: 0;
+    margin-inline-start: 0;
+    overflow-x: visible;
   }
 
-  .ggds-steps__item,
-  .ggds-steps__item:first-child {
+  .ggds-steps__item {
+    margin: 0;
     padding: var(--ggds-space-4) 0;
     border-inline-start: 0;
     border-block-start: 1px solid var(--ggds-color-border-subtle);
@@ -240,9 +243,13 @@
     border-block-start: 0;
   }
 
-  .ggds-steps--guide .ggds-steps__item {
-    padding: 0;
-    border: 0;
+  .ggds-steps__item::after {
+    inset-block-start: var(--ggds-space-4);
+    inset-inline-end: 0;
+  }
+
+  .ggds-steps__item:first-child::after {
+    inset-block-start: 0;
   }
 }
 

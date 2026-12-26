@@ -8,20 +8,20 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   column-gap: 0;
   row-gap: var(--ggds-space-6);
-  margin: 0 0 var(--ggds-space-8);
+  /* Every figure has a hairline and the same space before it. The list starts that space early and cuts off its own
+     edge, so the first figure of each row lines up with the page and shows no hairline. */
+  margin-block: 0 var(--ggds-space-8);
+  margin-inline: calc(var(--ggds-space-6) * -1) 0;
   padding: 0;
+  overflow-x: clip;
   list-style: none;
 }
 
 .ggds-key-figure {
   min-width: 0;
+  margin-inline-start: -1px;
   padding-inline: var(--ggds-space-6);
   border-inline-start: 1px solid var(--ggds-color-border-subtle);
-}
-
-.ggds-key-figure:first-child {
-  padding-inline-start: 0;
-  border-inline-start: 0;
 }
 
 .ggds-key-figure > * {
@@ -73,10 +73,12 @@
   .ggds-key-figures {
     grid-template-columns: 1fr;
     row-gap: 0;
+    margin-inline-start: 0;
+    overflow-x: visible;
   }
 
-  .ggds-key-figure,
-  .ggds-key-figure:first-child {
+  .ggds-key-figure {
+    margin: 0;
     padding: var(--ggds-space-4) 0;
     border-inline-start: 0;
     border-block-start: 1px solid var(--ggds-color-border-subtle);

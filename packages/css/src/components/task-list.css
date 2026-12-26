@@ -51,7 +51,7 @@
 }
 
 .ggds-task-list__link {
-  color: var(--ggds-color-link-default);
+  color: var(--ggds-color-link);
   font-size: var(--ggds-font-size-base);
   font-weight: var(--ggds-font-weight-regular);
   text-underline-offset: 0.18em;

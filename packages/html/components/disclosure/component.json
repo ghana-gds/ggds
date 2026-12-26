@@ -49,6 +49,7 @@
   "django": null,
   "tests": [
     "the accordion's sections open on their own, and Show all sections opens every one and flips its label",
-    "native details keeps working without JavaScript"
+    "native details keeps working without JavaScript",
+    "with less motion, the arrows still show which sections are open"
   ]
 }

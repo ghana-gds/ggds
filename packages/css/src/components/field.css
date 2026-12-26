@@ -76,7 +76,7 @@
   flex: none;
   inline-size: 20px;
   block-size: 20px;
-  background-color: currentColor;
+  background-color: var(--ggds-icon-paint, currentColor);
   -webkit-mask: var(--ggds-icon-danger) center / contain no-repeat;
   mask: var(--ggds-icon-danger) center / contain no-repeat;
   forced-color-adjust: none;
@@ -193,7 +193,7 @@
   translate: 0 -50%;
   inline-size: 20px;
   block-size: 20px;
-  background-color: var(--ggds-color-text);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-text));
   -webkit-mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
   mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
   forced-color-adjust: none;
@@ -552,6 +552,11 @@ input.ggds-file-upload::file-selector-button:hover {
   border-radius: var(--ggds-radius-control);
   background: var(--ggds-color-surface);
   transition: border-color var(--ggds-motion-duration-fast) var(--ggds-motion-easing-enter);
+}
+
+/* A short answer gets a short box, so the unit stays beside it. */
+.ggds-input-wrapper:has(> [class*="ggds-input--width-"]) {
+  inline-size: fit-content;
 }
 
 .ggds-input-wrapper:hover,

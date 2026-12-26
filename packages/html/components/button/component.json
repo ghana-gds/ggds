@@ -87,5 +87,5 @@
   ],
   "astro": null,
   "django": null,
-  "tests": []
+  "tests": ["a button keeps its width as it turns busy, then done"]
 }

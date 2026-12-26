@@ -36,9 +36,7 @@
   margin-block-start: var(--ggds-space-2);
 }
 
-/* These links keep their underline at rest, unlike every other link: they are a list of problems to fix, and
-   GOV.UK practice (and the decided design, DESIGN-FIDELITY.md section 5) keeps them underlined so each one reads as
-   a jump target. */
+/* These links keep their underline at rest: they are a list of problems to fix, so each one reads as a jump target. */
 .ggds-error-summary__list a,
 .ggds-error-summary__list a:visited {
   color: var(--ggds-color-status-danger-strong);

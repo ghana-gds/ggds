@@ -45,7 +45,7 @@ export function Pagination({ page, total, href, label, strings }: PaginationProp
       <ul className="ggds-pagination__list">
         {page > 1 && <li><a className="ggds-pagination__link ggds-pagination__link--prev" href={href(page - 1)} rel="prev">{t(strings, 'pagination.previous')}<span className="ggds-visually-hidden">{hidden}</span></a></li>}
         {items}
-        <li className="ggds-pagination__summary" hidden>{t(strings, 'pagination.summary', { page, total })}</li>
+        <li className="ggds-pagination__summary">{t(strings, 'pagination.summary', { page, total })}</li>
         {page < total && <li><a className="ggds-pagination__link ggds-pagination__link--next" href={href(page + 1)} rel="next">{t(strings, 'pagination.next')}<span className="ggds-visually-hidden">{hidden}</span></a></li>}
       </ul>
     </nav>

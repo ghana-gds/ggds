@@ -28,7 +28,7 @@
   inline-size: 20px;
   block-size: 20px;
   margin-inline-start: var(--ggds-space-4);
-  background-color: var(--ggds-color-text-muted);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-text-muted));
   mask: var(--ggds-icon-search) center / contain no-repeat;
   forced-color-adjust: none;
 }
@@ -41,6 +41,7 @@
   padding-inline: var(--ggds-space-3);
   border: 0;
   outline: 0;
+  box-shadow: none; /* the whole box shows the focus ring */
   background: transparent;
   color: var(--ggds-color-text);
   font: inherit;
@@ -145,7 +146,7 @@
   flex: none;
   inline-size: var(--ggds-size-icon-sm);
   block-size: var(--ggds-size-icon-sm);
-  background-color: var(--ggds-color-text-muted);
+  background-color: var(--ggds-icon-paint, var(--ggds-color-text-muted));
   mask: url("ggds-icon:clock") center / contain no-repeat;
   forced-color-adjust: none;
 }
@@ -159,5 +160,6 @@
   .ggds-search__option[aria-selected="true"] {
     background: Highlight;
     color: HighlightText;
+    --ggds-icon-paint: HighlightText;
   }
 }

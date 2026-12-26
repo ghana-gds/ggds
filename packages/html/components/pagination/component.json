@@ -40,6 +40,7 @@
   "astro": "<Pagination page={3} total={12} href={(n) => `?page=${n}`} />",
   "django": "{% ggds_pagination page_obj %}",
   "tests": [
-    "pagination keeps the search"
+    "pagination keeps the search",
+    "where the page numbers do not fit, the pagination says which page this is"
   ]
 }
