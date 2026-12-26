@@ -1,26 +1,5 @@
-/* Component and pattern pages, and the tutorial (assets/docs-component.css): the side menu, do and don't, badges.
+/* Component and pattern pages, and the tutorial (assets/docs-component.css): the side menu, do and don’t, the facts, the width switch.
    docs/build.mjs adds the example frames' heights. */
-
-/* Component side menu: grouped */
-.docs-sidenav__all {
-  margin: 0 0 var(--ggds-space-2);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.docs-sidenav__group {
-  margin: var(--ggds-space-4) 0 var(--ggds-space-1);
-  padding-inline: var(--ggds-space-3);
-  color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.docs-kicker {
-  margin: 0 0 var(--ggds-space-1);
-  color: var(--ggds-color-text-muted);
-  font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
-}
 
 /* Do and don't */
 .docs-dodont {
@@ -57,19 +36,384 @@
   padding-left: 1.25rem;
 }
 
-/* Component pages: status and accessibility badges under the title. */
-.docs-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ggds-space-2);
-  margin: 0 0 var(--ggds-space-6);
-  padding: 0;
-  list-style: none;
+/* The component page (0.6.2): its facts in words, in place of the badges. */
+.docs-compfacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+  max-width: 48rem;
+  margin: 1.25rem 0 1.5rem;
+  font-family: var(--docs-font-text);
 }
-
-.docs-badges a {
+.docs-compfacts > div {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-compfacts dt {
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-compfacts dd {
+  margin: 0;
+}
+.docs-compfacts a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  text-decoration: none;
+}
+/* On wide screens the summary and the facts sit side by side, as in the prototype: the facts a ruled list, the name
+   of each fact on the left and its value on the right. */
+@media (min-width: 64rem) {
+  .docs-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    column-gap: var(--docs-gap);
+    align-items: start;
+  }
+
+  .docs-content > * {
+    grid-column: 1 / -1;
+  }
+
+  .docs-content > .docs-lead {
+    grid-column: 1;
+    grid-row: 3;
+    margin-bottom: var(--ggds-space-8);
+  }
+
+  .docs-content > .docs-compfacts {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 0.25rem 0 var(--ggds-space-8);
+    border-bottom: 1px solid var(--docs-rule);
+  }
+
+  .docs-compfacts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .docs-compfacts dt {
+    font-size: var(--docs-size-small);
+    font-weight: 400;
+  }
+
+  .docs-compfacts dd {
+    font-weight: var(--docs-weight-strong);
+    text-align: right;
+  }
+}
+
+.docs-content > .docs-lead {
+  max-width: 40rem;
+}
+
+/* The first example comes straight after the facts, without a section's space above it. */
+.docs-with-contents__body > .docs-example:first-child > h2 {
+  margin-top: 0;
+}
+
+/* A long section that folds on phones (docs/build.mjs, phoneFold). On wider screens, and without JavaScript, it is
+   open and its summary is hidden there, so the section reads as before. */
+.docs-fold {
+  margin: 0 0 1rem;
+}
+
+.docs-fold__summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-block: 1px solid var(--docs-rule);
+  color: var(--docs-blue);
+  font-weight: var(--docs-weight-strong);
+  cursor: pointer;
+  list-style: none;
+}
+
+.docs-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.docs-fold__summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0.375rem 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.docs-fold[open] > .docs-fold__summary {
+  margin-bottom: 1rem;
+}
+
+.docs-fold[open] > .docs-fold__summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+.docs-fold__hide,
+.docs-fold[open] .docs-fold__show {
+  display: none;
+}
+
+.docs-fold[open] .docs-fold__hide {
+  display: inline;
+}
+
+@media (min-width: 48rem) {
+  .docs-fold__summary {
+    display: none;
+  }
+}
+
+/* Phone or desktop: the switch above each example, from 48rem (on a phone the example is already a phone's width).
+   Its row is kept from the start, invisible until docs.js is ready, so nothing moves when it arrives. */
+.docs-viewsw {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .docs-viewsw {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 44px;
+    margin: 0 0 0.5rem;
+  }
+  .docs-viewsw[data-pending] {
+    visibility: hidden;
+  }
+}
+.docs-viewsw__button {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--docs-frame);
+  background: var(--ggds-color-surface);
+  color: var(--docs-ink);
+  font: inherit;
+  font-family: var(--docs-font-text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.docs-viewsw__button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.docs-viewsw__button:last-child {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+.docs-viewsw__button[aria-pressed="true"] {
+  border-color: var(--docs-ink);
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+  font-weight: var(--docs-weight-strong);
+}
+@media (forced-colors: active) {
+  .docs-viewsw__button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+.docs-frame--phone {
+  width: 390px;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* ---- "What people see" on pattern pages: every step as a small screen, side by side (docs/catalogue.mjs,
+   journeyStrip; behaviour in docs/previews.js). The screens are GGDS's markup at half size, inert and hidden from
+   assistive technology; each step's link carries its name. Without JavaScript the screens are not drawn, and the
+   steps are a list of links. ---- */
+.docs-journey {
+  margin: 2rem 0 1rem;
+}
+.docs-journey__h {
+  margin: 0 0 0.75rem;
+  font-family: var(--docs-font-text);
+  font-size: var(--docs-size-h3);
+  font-weight: var(--docs-weight-sub);
+  line-height: 1.25;
+  letter-spacing: var(--docs-tracking-sub);
+}
+.docs-journey__scroller {
+  min-width: 0;
+  margin: 0 -0.25rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+}
+.docs-journey__scroller:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--ggds-color-focus-halo);
+}
+.docs-journey__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--docs-font-text);
+}
+.docs-journey__item {
+  position: relative;
+  min-width: 0;
+}
+.docs-journey__screen {
+  display: none;
+}
+.docs-journey__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--docs-weight-strong);
+  text-underline-offset: 0.18em;
+}
+@media (scripting: enabled) {
+  .docs-journey__list {
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+  .docs-journey__item {
+    flex: 0 0 12.5rem;
+    scroll-snap-align: start;
+  }
+  .docs-journey__screen {
+    position: relative;
+    display: block;
+    height: 16rem;
+    overflow: hidden;
+    border: 1px solid var(--docs-frame);
+    border-radius: 8px;
+    background: var(--ggds-color-surface);
+  }
+  .docs-journey__item:hover .docs-journey__screen {
+    border-color: var(--docs-ink);
+  }
+  .docs-journey__link {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 0.5rem;
+    text-decoration: none;
+  }
+  .docs-journey__link:hover {
+    text-decoration: underline;
+  }
+  /* The link covers the screen above it too, and the screen shows its focus. */
+  .docs-journey__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+  .docs-journey__link:focus-visible {
+    outline: 0;
+    box-shadow: none;
+  }
+  .docs-journey__link:focus-visible::after {
+    outline: 3px solid var(--ggds-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--ggds-color-focus-halo);
+  }
+}
+.docs-journey__name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  color: var(--docs-muted);
+  font-family: var(--docs-font-text);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.docs-has-preview > .docs-journey__name {
+  display: none;
+}
+.docs-journey__page {
+  width: 200%;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+  color: var(--ggds-color-text);
+  font-family: var(--ggds-font-family-sans);
+  pointer-events: none;
+}
+/* Previous and Next: in the page from the start, invisible until the script is ready (and when every screen fits),
+   so nothing moves; not shown without JavaScript. */
+.docs-journey__nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.docs-journey__nav[data-pending],
+.docs-journey__nav--fits {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .docs-journey__nav {
+    display: none;
+  }
+}
+.docs-journey__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--docs-ink);
+  border-radius: 4px;
+  background: var(--docs-paper);
+  color: var(--docs-ink);
+  font: inherit;
+  font-family: var(--docs-font-text);
+  font-weight: var(--docs-weight-strong);
+  cursor: pointer;
+}
+.docs-journey__button:disabled {
+  border-color: var(--docs-frame);
+  color: var(--docs-muted);
+  cursor: default;
+}
+.docs-journey__button:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+.docs-journey__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .docs-journey__scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+/* "Where it's used" on component pages: the same strip, each screen the step of a pattern that shows the component,
+   outlined, with the step's name under the link. */
+.docs-journey__note {
+  display: block;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+
+.docs-outline {
+  outline: 4px solid var(--ggds-color-focus-ring);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px var(--docs-ink);
 }

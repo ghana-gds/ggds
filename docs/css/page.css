@@ -1,35 +1,6 @@
 /* Guides and other pages (assets/docs.css): the role tabs, the showcase page, the framework logos. */
 
-/* Get started: the guide for each role, as links that look like tabs. */
-.docs-roles {
-  margin-bottom: var(--ggds-space-6);
-  border-bottom: 1px solid var(--ggds-color-border-strong);
-}
-
-.docs-roles__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--ggds-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.docs-roles__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--ggds-size-target);
-  padding-inline: var(--ggds-space-4);
-  white-space: nowrap;
-}
-
-.docs-roles__link[aria-current="page"] {
-  color: var(--ggds-color-text);
-  font-weight: var(--ggds-font-weight-bold);
-  text-decoration: none;
-  box-shadow: inset 0 -4px 0 var(--ggds-color-brand-700);
-}
-
+/* Get started: the cards for each role. */
 .docs-roles-grid {
   margin-bottom: var(--ggds-space-12);
 }
@@ -75,14 +46,14 @@
   background: var(--ggds-color-surface);
 }
 
-.docs-stack-logo > svg {
+.docs-stack-logo > img {
+  display: block;
   inline-size: 1.5rem;
   block-size: 1.5rem;
-  stroke: none;
 }
 
 @media (min-width: 48rem) {
-  .docs-stack-logo > svg {
+  .docs-stack-logo > img {
     inline-size: 2rem;
     block-size: 2rem;
   }
@@ -105,6 +76,21 @@
   font-size: var(--ggds-font-size-sm);
 }
 
-@media (forced-colors: active) {
-  .docs-stack-logo path { fill: CanvasText; }
+/* Page not found (404.html): a search form that goes to the search page, then the main sections. The field and
+   button are the masthead's (base.css). */
+.docs-notfound__search {
+  max-width: 32rem;
+  margin: var(--ggds-space-6) 0 var(--ggds-space-8);
+  font-family: var(--docs-font-text);
+}
+
+.docs-notfound__label {
+  display: block;
+  margin-bottom: var(--ggds-space-2);
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-notfound__row {
+  display: flex;
 }

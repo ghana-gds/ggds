@@ -13,7 +13,8 @@ const site = join(root, 'site');
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : []);
 const pages = walk(site).filter((f) => f.endsWith('.html')).map((f) => f.slice(site.length + 1).split('\\').join('/'));
 /** The stylesheets a built page links, as paths from site/. */
-const sheets = (page) => [...readFileSync(join(site, page), 'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => posix.normalize(posix.join(posix.dirname(page), m[1])));
+// 404.html links from the site's root, /ggds/ (GitHub Pages serves it at any missing address); every other page is relative.
+const sheets = (page) => [...readFileSync(join(site, page), 'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => (m[1].startsWith('/ggds/') ? m[1].slice('/ggds/'.length) : posix.normalize(posix.join(posix.dirname(page), m[1]))));
 
 /** The example's source file (packages/html/…/examples/), for a page under site/examples/, or null. */
 function exampleSource(page) {
@@ -91,15 +92,15 @@ test('examples.css and the exit bar are written exactly from their sources, with
 // The documentation's own CSS: docs/css/*.css (joined per page type into assets/docs*.css), the homepage's
 // (docs/home.mjs) and the website builder's (docs/builder.mjs). Not here: examples.css, exit-bar.css and
 // example-sites.css, which hold the few rules the bare pages had from docs.css, copied unchanged, and the woven
-// stylesheets (docs/woven.mjs), which stages 2 and 3 of the 0.6.1 redesign remove.
+// stylesheets (docs/woven.mjs), which stages 2 and 3 of the docs redesign (0.6.2) remove.
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 async function docsSources() {
   const { homeCss } = await import('../../docs/home.mjs');
   const { BUILDER_CSS } = await import('../../docs/builder.mjs');
   const { themes } = await import('../../packages/themes/index.mjs');
   const dir = join(root, 'docs', 'css');
-  // The one exception, until stage 3 moves it to themes.html: the homepage's institution picker sets GGDS's
-  // institution colours (and registers them, to animate them), as a theme does. Those declarations are left out
+  // The one exception (D19, kept as it is in stage 9): the institution picker (on themes.html since stage 3) sets
+  // GGDS's institution colours (and registers them, to animate them), as a theme does. Those declarations are left out
   // here, with each institution's dot in its own colour; everything else in home.css is held to the same rules.
   const picker = (css) => css.replace(/@property --ggds-color-institution(?:-deep)? \{[^}]*\}/g, '')
     .replace(/:root:not\(\[data-ggds-theme\]\):has\([^)]*\) \{[^}]*\}/g, '')
@@ -149,11 +150,12 @@ test('the docs font is set on the documentation\'s own chrome, never on body, ht
 const gz = (file) => gzipSync(readFileSync(file), { level: 9 }).length;
 const BUDGET = 30 * 1024;
 // Pages already over 30 KB on main (0.6.0): developers.html 35,292, index.html 33,957 and changelog.html 33,110.
-// Splitting the docs CSS by page type brought the last two within 30 KB. developers.html, whose HTML alone is
-// 24 KB, is held at its weight after stage 1 until stage 9 (get started) brings it within the budget.
-const OVER_ON_MAIN = {
-  'get-started/developers.html': { ceiling: 32_000, until: 'stage 9 (get started)' },
-};
+// Splitting the docs CSS by page type brought the last two within 30 KB; stage 9 brought developers.html within it
+// (its framework logos are files, 0.6.2), so no page has an exception. What's new has its own stylesheet
+// (docs-changelog.css) and grows with every release: when it nears 30 KB, split it by version.
+const OVER_ON_MAIN = {};
+// The owner's own target for the homepage (stage 3): 24 KB, leaving room for 0.6.2 inside the 30 KB budget.
+const TIGHTER = { 'index.html': 24 * 1024 };
 test('every documentation page, HTML and stylesheets, stays within its budget', (t) => {
   const docs = pages.filter((p) => readFileSync(join(site, p), 'utf8').includes('assets/docs.js"'));
   assert.ok(docs.length > 50);
@@ -163,7 +165,7 @@ test('every documentation page, HTML and stylesheets, stays within its budget', 
     const css = sheets(page).filter((h) => h !== 'assets/ggds.css').reduce((n, h) => n + gz(join(site, h)), 0);
     const total = gz(join(site, page)) + css;
     if (total > heaviest[1]) heaviest = [page, total];
-    const ceiling = OVER_ON_MAIN[page]?.ceiling ?? BUDGET;
+    const ceiling = OVER_ON_MAIN[page]?.ceiling ?? TIGHTER[page] ?? BUDGET;
     if (total > ceiling) over.push(`${page}: ${total} bytes, over ${ceiling}`);
   }
   t.diagnostic(`heaviest: ${heaviest[0]}, ${heaviest[1]} bytes; ggds.css ${gz(join(site, 'assets', 'ggds.css'))} bytes, counted separately`);
@@ -173,14 +175,53 @@ test('every documentation page, HTML and stylesheets, stays within its budget', 
 test('the font, the documentation\'s scripts and the search index stay within their ceilings', (t) => {
   const size = (f) => statSync(join(site, f)).size;
   const font = size('assets/fonts/noto-sans-ggds-docs.woff2');
-  const js = ['assets/docs.js', 'assets/theme-pref.js', 'assets/search.js', 'assets/home.js'].reduce((n, f) => n + gz(join(site, f)), 0);
-  const search = gz(join(site, 'assets', 'search-index.json'));
-  t.diagnostic(`font ${font} bytes; docs scripts ${js} bytes gzip; search index ${search} bytes gzip`);
+  const js = ['assets/docs.js', 'assets/theme-pref.js', 'assets/home.js'].reduce((n, f) => n + gz(join(site, f)), 0);
+  t.diagnostic(`font ${font} bytes; docs scripts ${js} bytes gzip`);
   assert.ok(font <= 50_000, `font: ${font} bytes`);
-  // The docs scripts are 5,962 bytes gzip on main. The search index (111,788 on main) loads only on the search page;
-  // stage 7 splits it, with a small titles file for every page and its own ceiling.
+  // The docs scripts are 5,962 bytes gzip on main.
   assert.ok(js <= 8_000, `docs scripts: ${js} bytes gzip`);
-  assert.ok(search <= 115_000, `search index: ${search} bytes gzip`);
+  // Search (stage 7) loads only when it is used: search.js and the first level of the index the first time the
+  // masthead's field gets focus, the whole text on the search page or when the titles are not enough. The whole
+  // text was one file of 111,788 bytes gzip on main, loaded by the search page only.
+  const search = gz(join(site, 'assets', 'search.js'));
+  const titles = [size('assets/search-titles.json'), gz(join(site, 'assets', 'search-titles.json'))];
+  const full = gz(join(site, 'assets', 'search-index.json'));
+  t.diagnostic(`search.js ${search} bytes gzip; search-titles.json ${titles[0]} bytes, ${titles[1]} gzip; search-index.json ${full} bytes gzip`);
+  assert.ok(search <= 7_000, `search.js: ${search} bytes gzip`);
+  assert.ok(titles[0] <= 70_000, `search-titles.json: ${titles[0]} bytes`);
+  assert.ok(titles[1] <= 16_000, `search-titles.json: ${titles[1]} bytes gzip`);
+  // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography) and
+  // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth.
+  assert.ok(full <= 125_000, `search-index.json: ${full} bytes gzip`);
+  // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
+  const map = gz(join(site, 'assets', 'regions.js'));
+  t.diagnostic(`homepage map script ${map} bytes gzip`);
+  assert.ok(map <= 5_000, `regions.js: ${map} bytes gzip`);
+  // The index pages' name box, chips and previews (catalogue.js, stage 5) load on those pages only, with their own ceiling, and
+  // each index page's previews come in one bundle, fetched when the first card is near the screen.
+  const catalogue = gz(join(site, 'assets', 'catalogue.js'));
+  const previews = gz(join(site, 'assets', 'previews', 'components.json'));
+  t.diagnostic(`index pages' script ${catalogue} bytes gzip; components preview bundle ${previews} bytes gzip`);
+  assert.ok(catalogue <= 3_500, `catalogue.js: ${catalogue} bytes gzip`);
+  assert.ok(previews <= 12_000, `previews/components.json: ${previews} bytes gzip`);
+  // The previews and the journey strips (previews.js, stage 6) load on the components index and the pattern pages, and
+  // each pattern page's strip comes in one small bundle.
+  const strips = gz(join(site, 'assets', 'previews.js'));
+  const bundles = readdirSync(join(site, 'assets', 'previews', 'patterns')).map((f) => [f, gz(join(site, 'assets', 'previews', 'patterns', f))]);
+  t.diagnostic(`previews.js ${strips} bytes gzip; pattern bundles ${bundles.map(([f, n]) => `${f} ${n}`).join(', ')}`);
+  assert.ok(strips <= 2_500, `previews.js: ${strips} bytes gzip`);
+  assert.equal(bundles.length, 13);
+  for (const [f, n] of bundles) assert.ok(n <= 4_000, `previews/patterns/${f}: ${n} bytes gzip`);
+  // "Where it's used" on component pages (stage 9): one small bundle for each component that a pattern uses.
+  const used = readdirSync(join(site, 'assets', 'previews', 'components')).map((f) => [f, gz(join(site, 'assets', 'previews', 'components', f))]);
+  t.diagnostic(`"Where it's used" bundles: ${used.length}, the largest ${Math.max(...used.map(([, n]) => n))} bytes gzip`);
+  for (const [f, n] of used) assert.ok(n <= 5_000, `previews/components/${f}: ${n} bytes gzip`);
+  // The website builder's own script loads on builder.html only, with the starter's modules it imports (the code that
+  // makes the website, the same as @ggds/create's). It was 12,081 bytes gzip in 0.6.1; 0.6.2 adds Check your answers,
+  // Remove your answers and the phone folds (14,950).
+  const builder = gz(join(site, 'assets', 'builder', 'builder.js'));
+  t.diagnostic(`builder.js ${builder} bytes gzip`);
+  assert.ok(builder <= 16_000, `builder.js: ${builder} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at
@@ -203,10 +244,15 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
     ['--docs-code-text', '--docs-code-bg'],
     // Inline code chips: GGDS's brand-900 on brand-50.
     ['--ggds-color-brand-900', '--ggds-color-brand-50'],
+    // The masthead and footer (stage 2): the draft tag, its hover, the search placeholder, the footer's text.
+    ['--ggds-color-status-warning-strong', '--docs-paper'], ['#5a3700', '--docs-paper'], ['#5f6b7d', white],
+    [white, '--docs-deep'], ['#dce7ef', '--docs-deep'],
+    // Search results (stage 7): a matching word is marked in the muted line under each result.
+    ['--docs-muted', '#fdeea0'], ['--docs-ink', '#fdeea0'],
   ];
   const low = [];
   for (const [fg, bg] of pairs) {
-    const ratio = contrast(tok(fg), bg.startsWith('#') ? bg : tok(bg));
+    const ratio = contrast(fg.startsWith('#') ? fg : tok(fg), bg.startsWith('#') ? bg : tok(bg));
     if (ratio < 4.5) low.push(`${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
   }
   // Code colours on the code panel, and the language label on its bar.
@@ -216,5 +262,11 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
   }
   const lang = base.match(/\.docs-codeblock__lang \{[^}]*color: (#[0-9a-f]{6})/i)[1];
   if (contrast(lang, tok('--docs-code-bar')) < 4.5) low.push(`code language label: ${contrast(lang, tok('--docs-code-bar')).toFixed(2)}:1`);
+  // Parts of the interface (3:1): the search field's border on the paper, the menu button's border, the current
+  // section's line, the draft tag's border.
+  for (const [fg, bg] of [['--ggds-color-border-control', '--docs-paper'], ['--docs-ink', '--docs-paper'], ['--docs-blue', '--docs-paper'], ['--ggds-color-status-warning-strong', '--docs-paper']]) {
+    const ratio = contrast(tok(fg), tok(bg));
+    if (ratio < 3) low.push(`interface ${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+  }
   assert.deepEqual(low, []);
 });

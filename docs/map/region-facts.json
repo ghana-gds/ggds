@@ -1,0 +1,3546 @@
+[
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Ahafo",
+  "capital": {
+   "value": "Goaso",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+    "https://visitghana.com/ahafo-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Ahafo RCC plan: Goaso was announced as capital of the new region."
+    },
+    {
+     "url": "https://visitghana.com/ahafo-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Goaso as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Brong-Ahafo",
+   "sources": [
+    "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+    "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html"
+   ],
+   "confidence": "high",
+   "notes": "Created on 13 February 2019 by C.I. 114 (Ahafo RCC plan and Graphic).",
+   "evidence": [
+    {
+     "url": "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Ahafo RCC plan: approved by the 27 December 2018 referendum and created on 13 February 2019 by C.I. 114."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Reports C.I. 114 creating Ahafo presented at the Jubilee House in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Asante Twi",
+    "Bono Twi",
+    "Mole-Dagbani languages"
+   ],
+   "sources": [
+    "https://visitghana.com/ahafo-region/",
+    "https://ghanaculture.gov.gh/ahafo-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Asante Twi and Bono Twi from GTA (NCC says Ahafo Twi). The census shows 19.5% of residents in the Mole-Dagbani group; no official source names which languages, so the group name is used (medium).",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 562437,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 60.2
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 19.5
+     },
+     {
+      "group": "Gurma",
+      "percent": 5.9
+     },
+     {
+      "group": "Ewe",
+      "percent": 5.0
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://visitghana.com/ahafo-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Bono Twi and Asante Twi as the languages spoken."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/ahafo-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Ahafo Twi, a dialect of Akan, as the main language."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Apomasu",
+    "community": "Chiefs and people of Ntotroso",
+    "place": "Ntotroso, Asutifi North",
+    "timing": "February, every two years",
+    "sources": [
+     "https://www.graphic.com.gh/news/general-news/ghana-news-apomasu-yam-festival-celebrated-at-ntotroso.html"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/ghana-news-apomasu-yam-festival-celebrated-at-ntotroso.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "24 Feb 2026: Ntotroso, Asutifi North, climaxed the 2026 Apomasu Yam Festival; it is held every two years by the chiefs and people of Ntotroso."
+     }
+    ]
+   },
+   {
+    "name": "Adekyem",
+    "community": "People of Bechem",
+    "place": "Bechem",
+    "timing": "November or December",
+    "sources": [
+     "https://ghanaculture.gov.gh/sample-december-festival-december/",
+     "https://visitghana.com/ahafo-region/"
+    ],
+    "confidence": "high",
+    "notes": "NCC gives November/December; GTA gives November.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/sample-december-festival-december/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "NCC festival page for Adekyem at Bechem: November/December."
+     },
+     {
+      "url": "https://visitghana.com/ahafo-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Adekyem is celebrated in November by the people of Bechem."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Asumura white-necked rockfowl conservation site, near Akrodie (a place)",
+   "sources": [
+    "https://visitghana.com/ahafo-region/",
+    "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf"
+   ],
+   "confidence": "high",
+   "notes": "No Ahafo craft was found in an official source; NCC describes Ahafo cloth only as similar to Ashanti and Bono.",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/ahafo-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Lists the Asumura White-Necked Rock Fowl Conservation site near Akrodie."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/Ahafo_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Ahafo RCC plan lists the Asumura white-necked rockfowl site in the forests of Asumura near Akrodie as a tourist site."
+    }
+   ]
+  },
+  "display_text": "Ahafo. Capital: Goaso. Created in 2019 from Brong-Ahafo. Languages include Asante Twi, Bono Twi and Mole-Dagbani languages. Festivals: Apomasu at Ntotroso (February, every two years) and Adekyem at Bechem (November or December). Place: the Asumura rockfowl conservation site near Akrodie.",
+  "display_word_count": 40,
+  "official_page": "https://visitghana.com/ahafo-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Ashanti",
+  "capital": {
+   "value": "Kumasi",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/ashanti-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/ashanti-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Kumasi as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "notes": "Boundaries unchanged by the 2018-19 splits.",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Asante Twi",
+    "Mole-Dagbani languages",
+    "Gurma languages"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/ashanti-region/",
+    "https://visitghana.com/ashanti-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Asante Twi from NCC. Census groups: Akan 71.7%, Mole-Dagbani 12.4%, Gurma 3.8%, Ewe 3.5%. The second and third items are census group names (medium); reviewers may prefer another third item.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 5412625,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 71.7
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 12.4
+     },
+     {
+      "group": "Gurma",
+      "percent": 3.8
+     },
+     {
+      "group": "Ewe",
+      "percent": 3.5
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/ashanti-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Twi (Asante Twi) as the language of the region."
+    },
+    {
+     "url": "https://visitghana.com/ashanti-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Describes Ashanti as the historical territory of the Asante people."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Akwasidae",
+    "community": "Asantehene and Asante chiefs",
+    "place": "Manhyia Palace, Kumasi",
+    "timing": "Every sixth Sunday (a 42-day cycle)",
+    "sources": [
+     "https://visitghana.com/ashanti-region/"
+    ],
+    "confidence": "high",
+    "notes": "NCC Ashanti page says \"every Sunday\", which conflicts with GTA; GTA used. Also kept by other Akan stools.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/ashanti-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "The Asante king sits in session at Manhyia Palace every sixth Sunday; lists Akwasidae among the festivals."
+     }
+    ]
+   },
+   {
+    "name": "Papa Nantwi",
+    "community": "Kumawu Traditional Area",
+    "place": "Kumawu",
+    "timing": "March",
+    "sources": [
+     "https://gna.org.gh/2026/02/kumawu-traditional-council-launches-2026-papa-nantwie-festival/",
+     "https://visitghana.com/ashanti-region/"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Papa Nantwi / Papa Nantwie (GNA). See the spelling table.",
+    "evidence": [
+     {
+      "url": "https://gna.org.gh/2026/02/kumawu-traditional-council-launches-2026-papa-nantwie-festival/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "3 Feb 2026: Kumawu Traditional Council launched the 2026 Papa Nantwie festival, to run from 3 to 22 March."
+     },
+     {
+      "url": "https://visitghana.com/ashanti-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Lists \"Papa\" among Ashanti festivals."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Adinkra cloth printing at Ntonso",
+   "sources": [
+    "https://visitghana.com/ntonso-adinkra-cloth-village/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/AR/Kwabre_East.pdf",
+    "https://ghanaculture.gov.gh/ashanti-region/"
+   ],
+   "confidence": "high",
+   "notes": "Kente is also woven in Ashanti (GTA names Bonwire).",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/ntonso-adinkra-cloth-village/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Ntonso is the home of adinkra cloth, where it is still made locally by hand."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/AR/Kwabre_East.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Kwabre East budget: Ntonso is a craft village known for adinkra printing."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/ashanti-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Describes adinkra symbols printed onto cloth."
+    }
+   ]
+  },
+  "display_text": "Ashanti. Capital: Kumasi. A region before 2018. Languages include Asante Twi, Mole-Dagbani languages and Gurma languages. Festivals: Akwasidae at Manhyia Palace, Kumasi (every sixth Sunday) and Papa Nantwi at Kumawu (March). Craft: Adinkra cloth printing at Ntonso, where cloth is dyed and stamped by hand.",
+  "display_word_count": 45,
+  "official_page": "https://visitghana.com/ashanti-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Bono",
+  "capital": {
+   "value": "Sunyani",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://www.graphic.com.gh/news/general-news/ghananews-brong-ahafo-to-be-known-as-bono-region.html",
+    "https://visitghana.com/bono-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/ghananews-brong-ahafo-to-be-known-as-bono-region.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Reports that the remaining Brong-Ahafo becomes the Bono Region, capital Sunyani."
+    },
+    {
+     "url": "https://visitghana.com/bono-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Sunyani as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019 as Bono. The part of Brong-Ahafo left after Ahafo and Bono East were created; before 2018 as Brong-Ahafo.",
+   "split_from": "Brong-Ahafo (renamed)",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/ghananews-brong-ahafo-to-be-known-as-bono-region.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/bono-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/ghananews-brong-ahafo-to-be-known-as-bono-region.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Reports Brong-Ahafo renamed Bono after Ahafo and Bono East were created."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "The former Brong Ahafo Region now becomes the Bono Region with Sunyani as capital."
+    },
+    {
+     "url": "https://visitghana.com/bono-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Bono was created from the former Brong Ahafo Region."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Bono Twi",
+    "Nafaanra",
+    "Mole-Dagbani languages"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/bono-region/",
+    "https://brcc.gov.gh/major-settlements/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Bono from NCC. Nafaanra: the Bono RCC names the Nafana people of Sampa; no official source found names the language itself (medium; reviewers to confirm the spelling). Census groups: Akan 73.3%, Mole-Dagbani 14.6%, Mande 5.2%.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 1200769,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 73.3
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 14.6
+     },
+     {
+      "group": "Mande",
+      "percent": 5.2
+     },
+     {
+      "group": "Grusi",
+      "percent": 2.2
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/bono-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Bono language is dominant."
+    },
+    {
+     "url": "https://brcc.gov.gh/major-settlements/",
+     "publisher": "Bono Regional Coordinating Council",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Bono RCC: besides the Bono (Akan) majority, minority groups include the Nafana of Sampa, Libby (Banda), Koulongo (Tain) and others."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Kwafie",
+    "community": "Dormaa, Berekum and Nsoatre",
+    "place": "Dormaa Ahenkro, Berekum, Nsoatre",
+    "timing": "November, December or January",
+    "sources": [
+     "https://visitghana.com/bono-region/",
+     "https://bema.gov.gh/uploads/documents/Read%20About%20the%20Kwafie%20Festival_388983.pdf"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/bono-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Kwafie is celebrated by the Dormaa, Berekum and Nsoatre communities in November, December or January."
+     },
+     {
+      "url": "https://bema.gov.gh/uploads/documents/Read%20About%20the%20Kwafie%20Festival_388983.pdf",
+      "publisher": "Berekum East Municipal Assembly site (document)",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Kwafie is celebrated at Dormaa Ahenkro, Berekum and Nsoatre in November, December or January."
+     }
+    ]
+   },
+   {
+    "name": "Munufie",
+    "community": "Suma Traditional Area and other Jaman towns",
+    "place": "Suma Ahenkro",
+    "timing": "Early November in 2025 (no fixed month found)",
+    "sources": [
+     "https://www.graphic.com.gh/news/general-news/ghana-news-suma-munufie-yam-festival-celebrated-in-bono-region.html"
+    ],
+    "confidence": "medium",
+    "notes": "One state-media report; no fixed month found in an official source. GTA lists a March festival (Akwantukese) for the people of Suma, a possible alternative.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/ghana-news-suma-munufie-yam-festival-celebrated-in-bono-region.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "5 Nov 2025: Suma-Ahenkro, Jaman North, climaxed the 2025 Suma Munufie Yam Festival \"last Saturday\" (early November 2025)."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "The Hani archaeological site, with remains of the old settlement of Begho",
+   "sources": [
+    "https://visitghana.com/bono-region/",
+    "https://gmmb.gov.gh/archaeological-sites-and-other-sites-of-historical-cultural-relevance-to-ghana/"
+   ],
+   "confidence": "medium",
+   "notes": "Reworded: official sources do not call Begho a trading town. GTA places Hani \"in Wenchi\"; the district is for reviewers to confirm.",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/bono-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Lists the Hani Archaeological Site \"in Wenchi\", with relics of the Begho civilisation."
+    },
+    {
+     "url": "https://gmmb.gov.gh/archaeological-sites-and-other-sites-of-historical-cultural-relevance-to-ghana/",
+     "publisher": "Ghana Museums and Monuments Board",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Begho among excavated settlements that lasted from the Stone Age into the 17th and 18th centuries."
+    }
+   ]
+  },
+  "display_text": "Bono. Capital: Sunyani. Named Bono in 2019; formerly part of Brong-Ahafo. Languages include Bono Twi, Nafaanra and Mole-Dagbani languages. Festivals: Kwafie at Dormaa Ahenkro, Berekum and Nsoatre (November to January) and Munufie at Suma Ahenkro (early November in 2025). Place: the Hani archaeological site, with remains of the old settlement of Begho.",
+  "display_word_count": 52,
+  "official_page": "https://visitghana.com/bono-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Bono East",
+  "capital": {
+   "value": "Techiman",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+    "https://visitghana.com/bono-east-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Techiman was named capital of Bono East (14 Feb 2019)."
+    },
+    {
+     "url": "https://visitghana.com/bono-east-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Techiman as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Brong-Ahafo",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+    "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "notes": "Constitutional instrument presented on 13 February 2019 (C.I. 113, Graphic). The Presidency article used before no longer exists (404) and was removed.",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/ghana-news-ahafo-bono-east-regions-receive-legal-backing.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Reports C.I. 113 creating Bono East presented in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Schedule for the President to present the constitutional instruments creating the new regions in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Says the six new regions were created and names the region each was carved from."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Bono Twi",
+    "Mole-Dagbani languages",
+    "Gurma languages"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/bono-east-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Bono from NCC. Census groups: Akan 34.5%, Mole-Dagbani 21.5%, Gurma 15.6%, Guan 9.4%, Grusi 6.4%. Second and third items are census group names.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 1193388,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 34.5
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 21.5
+     },
+     {
+      "group": "Gurma",
+      "percent": 15.6
+     },
+     {
+      "group": "Guan",
+      "percent": 9.4
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/bono-east-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The primary language is Bono."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Apoo",
+    "community": "Techiman Traditional Area",
+    "place": "Techiman",
+    "timing": "March to April",
+    "sources": [
+     "https://visitghana.com/bono-east-region/",
+     "https://www.graphic.com.gh/news/general-news/ghana-news-2026-apoo-festival-launched-in-techiman.html",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/BE/Techiman.pdf"
+    ],
+    "confidence": "high",
+    "notes": "GTA gives March and April. NCC lists October on its calendar page. Also held at Wenchi (Bono).",
+    "spelling_variants": "Apoo / Apour (Techiman assembly).",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/bono-east-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Apoo Festival is celebrated in March and April."
+     },
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/ghana-news-2026-apoo-festival-launched-in-techiman.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "26 Jan 2026: Techiman Traditional Council launched the 2026 Apoo Festival."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/BE/Techiman.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Techiman budget names the Apour and yam festivals of the chiefs and people."
+     }
+    ]
+   },
+   {
+    "name": "Kurubi (Benkadi Kurubi)",
+    "community": "Wangara community",
+    "place": "Kintampo",
+    "timing": "Late November in 2026 (durbar)",
+    "sources": [
+     "https://visitghana.com/benkadi-kurubi-festival/",
+     "https://www.graphic.com.gh/news/general-news/kintampo-set-for-27th-benkadi-kurubi-festival.html"
+    ],
+    "confidence": "medium",
+    "notes": "Timing reworded: the festival commemorates an event of Ramadan, but the 2026 durbar was in late November, so \"set by the Islamic calendar\" was not supported as a date.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/benkadi-kurubi-festival/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Benkadi Kurubi is the annual festival of the Wangara community at Kintampo; it commemorates the first verse of the Quran (27th night of Ramadan)."
+     },
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/kintampo-set-for-27th-benkadi-kurubi-festival.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "26 Nov 2026: the 27th Benkadi Kurubi grand durbar is set for Saturday 28 November 2026."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Boabeng-Fiema Monkey Sanctuary, north of Nkoranza (a place)",
+   "sources": [
+    "https://visitghana.com/bono-east-region/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/BE/Nkoranza_North.pdf"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/bono-east-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Boabeng-Fiema Monkey Sanctuary is 22 km north of Nkoranza."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/BE/Nkoranza_North.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Nkoranza North budget names the Boabeng-Fiema Monkey Sanctuary as a prominent attraction."
+    }
+   ]
+  },
+  "display_text": "Bono East. Capital: Techiman. Created in 2019 from Brong-Ahafo. Languages include Bono Twi, Mole-Dagbani languages and Gurma languages. Festivals: Apoo at Techiman (March to April) and Kurubi of the Wangara community at Kintampo (late November in 2026). Place: Boabeng-Fiema Monkey Sanctuary.",
+  "display_word_count": 41,
+  "official_page": "https://visitghana.com/bono-east-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Central",
+  "capital": {
+   "value": "Cape Coast",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/central-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/central-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Cape Coast as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Fante",
+    "Effutu",
+    "Ewe"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/central-region-n/",
+    "https://visitghana.com/central-region/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Effutu.pdf",
+    "https://ghanaculture.gov.gh/aboakyer-festival/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Fante from NCC and GTA. Effutu: official sources name the Effutu people of Winneba (of Guan stock) but not the language itself (medium). Ewe is a census group (Akan 78.5%, Ewe 7.0%, Guan 5.1%).",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 2833042,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 78.5
+     },
+     {
+      "group": "Ewe",
+      "percent": 7.0
+     },
+     {
+      "group": "Guan",
+      "percent": 5.1
+     },
+     {
+      "group": "Ga-Dangme",
+      "percent": 2.9
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/central-region-n/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Fante language is dominant."
+    },
+    {
+     "url": "https://visitghana.com/central-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Primary languages are Fante and Agona."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Effutu.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Effutu Municipal budget: the Effutu of Winneba are of Guan ethnic stock."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/aboakyer-festival/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Aboakyer is celebrated by the Effutu of the Winneba Traditional Area."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Aboakyer",
+    "community": "Effutu people",
+    "place": "Winneba",
+    "timing": "First Saturday in May",
+    "sources": [
+     "https://ghanaculture.gov.gh/aboakyer-festival/",
+     "https://visitghana.com/central-region/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Effutu.pdf"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Aboakyer (NCC, GTA, Effutu assembly) / Aboakyir (NCC region page).",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/aboakyer-festival/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Aboakyer is celebrated on the first Saturday in May by the Effutu of Winneba."
+     },
+     {
+      "url": "https://visitghana.com/central-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Aboakyer at Winneba, on the first Saturday in May."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Effutu.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Effutu budget names the Aboakyer festival as a tourism resource."
+     }
+    ]
+   },
+   {
+    "name": "Fetu Afahye",
+    "community": "People of Cape Coast (Oguaa)",
+    "place": "Cape Coast",
+    "timing": "First Saturday in September",
+    "sources": [
+     "https://ghanaculture.gov.gh/fetu-afahye-festival-september/",
+     "https://visitghana.com/central-region/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Cape_Coast.pdf"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/fetu-afahye-festival-september/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Fetu Afahye: September."
+     },
+     {
+      "url": "https://visitghana.com/central-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Fetu Afahye is held in Cape Coast on the first Saturday of September."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/CR/Cape_Coast.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Cape Coast budget names the annual Fetu Afahye."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Asafo company flags, shown at festivals such as Aboakyer",
+   "sources": [
+    "https://visitghana.com/aboakyer-festival/"
+   ],
+   "confidence": "medium",
+   "notes": "Reworded. The museum records abroad that supported \"made with appliqué\" and Mankessim are not official sources and were removed. Asafo companies also exist in other coastal areas.",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/aboakyer-festival/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "At Aboakyer the Asafo companies of the traditional area display colourful flags."
+    }
+   ]
+  },
+  "display_text": "Central. Capital: Cape Coast. A region before 2018. Languages include Fante, Effutu and Ewe. Festivals: Aboakyer of the Effutu at Winneba (first Saturday in May) and Fetu Afahye at Cape Coast (first Saturday in September). Craft: Asafo company flags, shown at festivals such as Aboakyer.",
+  "display_word_count": 45,
+  "official_page": "https://visitghana.com/central-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Eastern",
+  "capital": {
+   "value": "Koforidua",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/eastern-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/eastern-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Koforidua as the regional capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Akuapem and Akyem Twi",
+    "Krobo (Dangme)",
+    "Ewe"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/eastern-regionn/",
+    "https://visitghana.com/eastern-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Census groups: Akan 53.4%, Ga-Dangme 18.2%, Ewe 17.1%, Guan 3.5%. Ewe is a census group (medium). GTA also names Anum (a Guan language), a candidate for reviewers.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 2906017,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 53.4
+     },
+     {
+      "group": "Ga-Dangme",
+      "percent": 18.2
+     },
+     {
+      "group": "Ewe",
+      "percent": 17.1
+     },
+     {
+      "group": "Guan",
+      "percent": 3.5
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/eastern-regionn/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Primary languages are Akuapem Twi and Akyem Twi."
+    },
+    {
+     "url": "https://visitghana.com/eastern-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Languages widely spoken are Twi, Krobo and Anum."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Odwira",
+    "community": "Akuapem towns",
+    "place": "Akropong-Akuapem and other Akuapem towns",
+    "timing": "September",
+    "sources": [
+     "https://ghanaculture.gov.gh/odwira-festival-september/",
+     "https://ghanaculture.gov.gh/eastern-regionn/"
+    ],
+    "confidence": "high",
+    "notes": "Timing changed to September (NCC). The old \"September to October\" range came from Ghana Commons.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/odwira-festival-september/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Odwira: September."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/eastern-regionn/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Describes the Akuapem Odwira festival."
+     }
+    ]
+   },
+   {
+    "name": "Ngmayem",
+    "community": "Manya Krobo",
+    "place": "Odumase-Krobo",
+    "timing": "Last week of October",
+    "sources": [
+     "https://graphic.com.gh/news/general-news/manya-krobo-launches-2023-ngmayem-festival.html",
+     "https://gna.org.gh/2026/08/ngmayem-festival-rallies-unity-krobo-cultural-revival-and-development/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/ER/Lower_Manya_Krobo.pdf"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Ngmayem / Ngmayemi (assembly).",
+    "evidence": [
+     {
+      "url": "https://graphic.com.gh/news/general-news/manya-krobo-launches-2023-ngmayem-festival.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "Ngmayem is celebrated annually in October; the 2023 edition ran 21 to 29 October at Odumase-Krobo."
+     },
+     {
+      "url": "https://gna.org.gh/2026/08/ngmayem-festival-rallies-unity-krobo-cultural-revival-and-development/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "29 Aug 2026: Manya Krobo Traditional Council launched the 133rd Ngmayem at Odumase-Krobo."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/ER/Lower_Manya_Krobo.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Lower Manya Krobo budget names the Ngmayemi festival."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Krobo glass bead making",
+   "sources": [
+    "https://ghanaculture.gov.gh/beads-symbols-and-accessories-the-language-of-ornamentation/",
+    "https://ghanaculture.gov.gh/dipo-puberty-rites-festival-february/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/ER/Lower_Manya_Krobo.pdf"
+   ],
+   "confidence": "high",
+   "notes": "NCC mentions hand-made beads at Odumase Krobo; craft detail from Commons (which cites Wikipedia and a crafts website).",
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/beads-symbols-and-accessories-the-language-of-ornamentation/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Krobo of the Eastern Region make beads from recycled glass in clay moulds fired in kilns."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/dipo-puberty-rites-festival-february/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Dipo is a time to show hand-made beads."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/ER/Lower_Manya_Krobo.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Lower Manya Krobo budget lists the bead industry as a tourism asset."
+    }
+   ]
+  },
+  "display_text": "Eastern. Capital: Koforidua. A region before 2018. Languages include Akuapem and Akyem Twi, Krobo (Dangme) and Ewe. Festivals: Odwira in Akuapem towns such as Akropong (September) and Ngmayem of Manya Krobo at Odumase (late October). Craft: Krobo glass bead making.",
+  "display_word_count": 40,
+  "official_page": "https://visitghana.com/eastern-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Greater Accra",
+  "capital": {
+   "value": "Accra",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/greater-accra-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/greater-accra-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Accra is the regional and national capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Ga and Dangme",
+    "Twi (Akan)",
+    "Ewe"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/greater-accra-region/",
+    "https://visitghana.com/greater-accra-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Census groups: Akan 41.1%, Ga-Dangme 24.6%, Ewe 20.2%. 'Ga and Dangme' is one census group, counted as one item. Ewe is a census group (medium).",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 5354374,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 41.1
+     },
+     {
+      "group": "Ga-Dangme",
+      "percent": 24.6
+     },
+     {
+      "group": "Ewe",
+      "percent": 20.2
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 5.8
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/greater-accra-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Ga language is dominant; Asafotufiami is a festival of the Ga-Adangbe."
+    },
+    {
+     "url": "https://visitghana.com/greater-accra-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Primary languages are Ga and Twi."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Homowo",
+    "community": "Ga towns",
+    "place": "Accra, including Ga Mashie, Osu, La, Teshie, Nungua and Tema",
+    "timing": "August to September",
+    "sources": [
+     "https://ghanaculture.gov.gh/homowo-festival-august-september/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2025/GR/Ledzokuku.pdf",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/GR/Krowor.pdf"
+    ],
+    "confidence": "high",
+    "notes": "Each Ga town holds its own Homowo on its own dates.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/homowo-festival-august-september/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "The Ga celebrate Homowo in August/September."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2025/GR/Ledzokuku.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Ledzokuku budget: the people of Teshie celebrate Homowo in August."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/GR/Krowor.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Krowor budget: supported the Nungua Traditional Council for the 2025 Homowo."
+     }
+    ]
+   },
+   {
+    "name": "Asafotufiam",
+    "community": "Ada (Dangme)",
+    "place": "Big Ada and Ada Foah",
+    "timing": "First week of August",
+    "sources": [
+     "https://www.graphic.com.gh/news/general-news/88th-ada-asafotufiami-festival-slated-for-august-1-8.html",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/GR/Ada_East.pdf",
+     "https://ghanaculture.gov.gh/greater-accra-region/"
+    ],
+    "confidence": "high",
+    "notes": "NCC's festival page gives both 'July-August' and 'May'; Graphic reports 1-8 August.",
+    "spelling_variants": "Asafotufiam / Asafotufiami (NCC, Graphic, Ada East assembly). See the spelling table.",
+    "evidence": [
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/88th-ada-asafotufiami-festival-slated-for-august-1-8.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "17 Jun 2025: the 88th Ada Asafotufiami Festival was set for 1 to 8 August."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/GR/Ada_East.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Ada East budget supports the Asafotufiami festival."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/greater-accra-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Describes Asafotufiami as a warrior festival."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Figurative coffins, made at Teshie and Nungua",
+   "sources": [
+    "https://visitghana.com/greater-accra-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/greater-accra-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "At Teshie-Nungua craftsmen make coffins in the shapes of objects."
+    }
+   ]
+  },
+  "display_text": "Greater Accra. Capital: Accra. A region before 2018. Languages include Ga and Dangme, Twi and Ewe. Festivals: Homowo in Ga towns (August to September) and Asafotufiam at Ada (first week of August). Craft: figurative coffins made at Teshie and Nungua.",
+  "display_word_count": 40,
+  "official_page": "https://visitghana.com/greater-accra-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "North East",
+  "capital": {
+   "value": "Nalerigu",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://ndpc.gov.gh/media/North_East_Regional_Coordinating_Council_2026-2029_MTDP.pdf"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/North_East_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "North East RCC plan: Nalerigu is the administrative capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Northern",
+   "sources": [
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+    "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "notes": "Constitutional instrument presented on 12 February 2019 (reported as C.I. 116).",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Schedule for the President to present the constitutional instruments creating the new regions in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Says the six new regions were created and names the region each was carved from."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Mampruli",
+    "Bimoba",
+    "Konkomba (Likpakpaanl)"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/north-east-region/",
+    "https://gna.org.gh/2024/10/ncce-engages-youth-for-peace-social-cohesion-at-yunyoo-nasuan-district/",
+    "https://gna.org.gh/2025/12/restore-peace-in-bimobaland-for-accelerated-development-denugo-chief/",
+    "https://www.motcca.gov.gh/?p=7271",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Mampruli from NCC. Bimoba and Konkomba: state media place Bimoba and Konkomba communities in the region and the census shows Gurma 29.2% (the group that includes both); no official source names the languages for the region (medium). Census: Mole-Dagbani 53.0%, Gurma 29.2%, Akan 9.5%.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 652418,
+    "top_groups": [
+     {
+      "group": "Mole-Dagbani",
+      "percent": 53.0
+     },
+     {
+      "group": "Gurma",
+      "percent": 29.2
+     },
+     {
+      "group": "Akan",
+      "percent": 9.5
+     },
+     {
+      "group": "Mande",
+      "percent": 4.2
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/north-east-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Mampruli language is dominant."
+    },
+    {
+     "url": "https://gna.org.gh/2024/10/ncce-engages-youth-for-peace-social-cohesion-at-yunyoo-nasuan-district/",
+     "publisher": "Ghana News Agency",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "NCCE youth meeting in Yunyoo-Nasuan District (North East) included Konkomba, Mamprugu and Bimoba youth associations."
+    },
+    {
+     "url": "https://gna.org.gh/2025/12/restore-peace-in-bimobaland-for-accelerated-development-denugo-chief/",
+     "publisher": "Ghana News Agency",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Bimoba festival at Bunkpurugu, North East."
+    },
+    {
+     "url": "https://www.motcca.gov.gh/?p=7271",
+     "publisher": "Ministry of Tourism, Culture and Creative Arts (Bureau of Ghana Languages)",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Bureau of Ghana Languages orthographies launched for Likpakpaanl, spoken by the Konkomba people."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Fire festival (Bugum)",
+    "community": "Mamprugu Kingdom",
+    "place": "East Mamprusi",
+    "timing": "Set by the lunar month of Bugum; it changes from year to year",
+    "sources": [
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NE/East_Mamprusi.pdf",
+     "https://www.graphic.com.gh/features/features/bugum-festival-fire-celebration-with-varied-origins.html"
+    ],
+    "confidence": "medium",
+    "notes": "Place reworded to East Mamprusi: official sources place it there but do not name Nalerigu. Also kept in Dagbon, Gonja and Nanung.",
+    "spelling_variants": "Bugum / Buguum (East Mamprusi assembly) / Bugum Chugu (Dagbani) / Bugum Kyuu (Mampruli).",
+    "evidence": [
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NE/East_Mamprusi.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "East Mamprusi budget lists the Damba festival and the Fire (Buguum) festival as tourism potentials."
+     },
+     {
+      "url": "https://www.graphic.com.gh/features/features/bugum-festival-fire-celebration-with-varied-origins.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "The overlord of the Mamprugu Traditional Area lights the first fire; the festival follows the Mole-Dagbani lunar calendar."
+     }
+    ]
+   },
+   {
+    "name": "Tintaandinaliib",
+    "community": "Bimoba",
+    "place": "Bunkpurugu",
+    "timing": "Late December in 2025 (no fixed date found)",
+    "notes": "Replaces Danjuar, whose main durbar is at Kpikpira in Upper East and which no official source places in North East. One state-media report; spelling and month need a local check.",
+    "spelling_variants": "",
+    "sources": [
+     "https://gna.org.gh/2025/12/restore-peace-in-bimobaland-for-accelerated-development-denugo-chief/"
+    ],
+    "evidence": [
+     {
+      "url": "https://gna.org.gh/2025/12/restore-peace-in-bimobaland-for-accelerated-development-denugo-chief/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "28 Dec 2025: the 17th Tintaandinaliib Festival was held on Saturday at Bunkpurugu; it is an annual festival of the Bimoba people."
+     }
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Nalerigu Defence Wall (a historic site)",
+   "sources": [
+    "https://gmmb.gov.gh/other-monuments/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NE/East_Mamprusi.pdf"
+   ],
+   "confidence": "high",
+   "notes": "GMMB spells it 'Nareligu'; the assembly calls it the Naa Jaringa Wall. Its date is disputed, so no date is given.",
+   "evidence": [
+    {
+     "url": "https://gmmb.gov.gh/other-monuments/",
+     "publisher": "Ghana Museums and Monuments Board",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "GMMB lists the 'Nareligu Defence Wall' among monuments."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NE/East_Mamprusi.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "East Mamprusi budget lists the Naa Jaringa Wall as a tourism potential."
+    }
+   ]
+  },
+  "display_text": "North East. Capital: Nalerigu. Created in 2019 from Northern. Languages include Mampruli, Bimoba and Konkomba. Festivals: the fire festival (Bugum) of Mamprugu in East Mamprusi (date set by the lunar calendar) and Tintaandinaliib of the Bimoba at Bunkpurugu (late December in 2025). Place: the Nalerigu Defence Wall.",
+  "display_word_count": 47,
+  "official_page": "https://ghanaculture.gov.gh/north-east-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Northern",
+  "capital": {
+   "value": "Tamale",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/northern-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/northern-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Tamale as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018. Gave up land to North East and Savannah in 2019.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists Northern among the ten earlier regions; North East and Savannah were carved out of it."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Dagbani",
+    "Konkomba (Likpakpaanl)",
+    "Languages of smaller Guan, Mande and Akan communities"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/northern-region/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NR/Saboba.pdf",
+    "https://www.motcca.gov.gh/?p=7271",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Census groups: Mole-Dagbani 62.5%, Gurma 29.7%, then Mande 1.8%, Akan 1.7%, Guan 1.7%. Third item uses census groups. GTA lists Gonja and Anufo, now mostly in Savannah and North East.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 2291718,
+    "top_groups": [
+     {
+      "group": "Mole-Dagbani",
+      "percent": 62.5
+     },
+     {
+      "group": "Gurma",
+      "percent": 29.7
+     },
+     {
+      "group": "Mande",
+      "percent": 1.8
+     },
+     {
+      "group": "Guan",
+      "percent": 1.7
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/northern-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Dagbani language is dominant."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NR/Saboba.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Saboba budget: the major ethnic group is Konkomba."
+    },
+    {
+     "url": "https://www.motcca.gov.gh/?p=7271",
+     "publisher": "Ministry of Tourism, Culture and Creative Arts (Bureau of Ghana Languages)",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Likpakpaanl, spoken by the Konkomba people, gets a standard orthography (Bureau of Ghana Languages, 23 June 2026)."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Damba",
+    "community": "Dagbon",
+    "place": "Tamale and Yendi",
+    "timing": "Set by the lunar month of Damba; it changes from year to year",
+    "sources": [
+     "https://ghanaculture.gov.gh/sample-august-festival-august/",
+     "https://ghanaculture.gov.gh/northern-region/",
+     "https://visitghana.com/northern-region/"
+    ],
+    "confidence": "high",
+    "notes": "The date follows the lunar calendar. Damba is also kept by Mamprugu, Gonja and Wa.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/sample-august-festival-august/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Damba is held in the Dagomba lunar month of Damba (listed as July-August)."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/northern-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Describes the Damba Festival."
+     },
+     {
+      "url": "https://visitghana.com/northern-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Names the Damba festival."
+     }
+    ]
+   },
+   {
+    "name": "Ndipoandan",
+    "community": "Konkomba (Sambultiib clan)",
+    "place": "Sambuli, near Saboba",
+    "timing": "When guinea corn is harvested (early March in 2026)",
+    "sources": [
+     "https://gna.org.gh/2026/03/konkombas-showcase-culture-tradition-at-ndipoandan-festival-at-sambuli/"
+    ],
+    "confidence": "medium",
+    "notes": "One state-media report; each community sets its own date.",
+    "spelling_variants": "Ndipoandan / Ndipoadaam (Daily Guide).",
+    "evidence": [
+     {
+      "url": "https://gna.org.gh/2026/03/konkombas-showcase-culture-tradition-at-ndipoandan-festival-at-sambuli/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "2 Mar 2026: the Sambultiib clan of the Konkomba in Saboba District held the 27th Ndipoandan at Sambuli; it marks the guinea corn harvest."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Smock (fugu or batakari) weaving",
+   "sources": [
+    "https://ghanaculture.gov.gh/northern-region/",
+    "https://ghanaculture.gov.gh/fashion-as-living-heritage-2/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NR/Tamale.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Shared across the northern regions (NCC also names it for North East and Savannah). Listed once, here.",
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/northern-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Smock (fugu) cloth, handwoven, is a hallmark of the region."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/fashion-as-living-heritage-2/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "NCC article on fugu as living heritage."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/NR/Tamale.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Tamale budget lists the smock and art craft centre."
+    }
+   ]
+  },
+  "display_text": "Northern. Capital: Tamale. A region before 2018. Languages include Dagbani, Konkomba and the languages of smaller Guan, Mande and Akan communities. Festivals: Damba in Dagbon, at Tamale and Yendi (date set by the lunar calendar) and Ndipoandan of the Konkomba at Sambuli (when guinea corn is harvested). Craft: smock (fugu) weaving, shared across the north.",
+  "display_word_count": 55,
+  "official_page": "https://visitghana.com/northern-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Oti",
+  "capital": {
+   "value": "Dambai",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://ndpc.gov.gh/media/Oti_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+    "https://visitghana.com/oti-region/",
+    "https://www.graphic.com.gh/news/general-news/dambai-becomes-oti-regional-capital.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/Oti_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Oti RCC plan: region inaugurated on 14 May 2019 with its capital at Dambai."
+    },
+    {
+     "url": "https://visitghana.com/oti-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Dambai as the capital."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/dambai-becomes-oti-regional-capital.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Reports Dambai named Oti regional capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Volta",
+   "sources": [
+    "https://ndpc.gov.gh/media/Oti_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+    "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "notes": "Created on 15 February 2019 by C.I. 112 (Oti RCC plan).",
+   "evidence": [
+    {
+     "url": "https://ndpc.gov.gh/media/Oti_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Oti RCC plan: carved out of Volta by C.I. 112 on 15 February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Schedule for the President to present the constitutional instruments creating the new regions in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Says the six new regions were created and names the region each was carved from."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Konkomba (Likpakpaanl)",
+    "Guan languages such as Krachi, Nchumburu and Akyode",
+    "Ewe"
+   ],
+   "sources": [
+    "https://orcc.gov.gh/tourism-and-culture",
+    "https://visitghana.com/oti-region/",
+    "https://ghanaculture.gov.gh/oti-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Census groups: Gurma 45.4%, Guan 20.4%, Ewe 20.1%. The RCC calls Konkomba and Ewe 'settler' groups; that framing is not used here. Konkomba is named as a group, not as a language, for Oti (medium).",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 732377,
+    "top_groups": [
+     {
+      "group": "Gurma",
+      "percent": 45.4
+     },
+     {
+      "group": "Guan",
+      "percent": 20.4
+     },
+     {
+      "group": "Ewe",
+      "percent": 20.1
+     },
+     {
+      "group": "Akan",
+      "percent": 6.5
+     }
+    ]
+   },
+   "items_confidence": [
+    "medium",
+    "high",
+    "high"
+   ],
+   "evidence": [
+    {
+     "url": "https://orcc.gov.gh/tourism-and-culture",
+     "publisher": "Oti Regional Coordinating Council",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Oti RCC: major groups are Guan-speaking, including Krachi, Nchumuru/Chonke and Akyode; Konkomba and Ewe are also named."
+    },
+    {
+     "url": "https://visitghana.com/oti-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Major languages are Guan, Twi and Ewe."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/oti-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Akyode are Guans and their language is Gikyode; Konkomba live in Nkwanta North."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Gyogyi",
+    "community": "Akyode",
+    "place": "Shiare, Keri and other Akyode towns near Nkwanta",
+    "timing": "After the yam harvest (August to October)",
+    "sources": [
+     "https://ghanaculture.gov.gh/oti-region/",
+     "https://orcc.gov.gh/tourism-and-culture",
+     "https://gna.org.gh/2023/09/let-us-protect-the-cultural-heritage-and-values-of-akyode-regent-of-keri/"
+    ],
+    "confidence": "high",
+    "notes": "August to October from NCC.",
+    "spelling_variants": "Gyogyi / Gyogyibele / Gyogi (NCC, Oti RCC).",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/oti-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Gyogyibele, the Akyode yam festival, is celebrated every year from August to October."
+     },
+     {
+      "url": "https://orcc.gov.gh/tourism-and-culture",
+      "publisher": "Oti Regional Coordinating Council",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Gyogyi is the annual yam festival of the Akyode."
+     },
+     {
+      "url": "https://gna.org.gh/2023/09/let-us-protect-the-cultural-heritage-and-values-of-akyode-regent-of-keri/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "21 Sep 2023: Keri held its annual yam festival (Gyogyi), Nkwanta South."
+     }
+    ]
+   },
+   {
+    "name": "Linujil",
+    "community": "Konkomba",
+    "place": "Kpassa, Nkwanta North",
+    "timing": "November",
+    "sources": [
+     "https://www.graphic.com.gh/news/general-news/ghana-news-at-2026-linujil-kpassa-chief-calls-for-modern-yam-market.html",
+     "https://ghanaculture.gov.gh/oti-region/"
+    ],
+    "confidence": "medium",
+    "notes": "NCC gives August; Graphic reports the 2026 durbar in November. Konkomba in Yendi (Northern) also hold a Linujil.",
+    "spelling_variants": "Linujil / Linuljil (NCC).",
+    "evidence": [
+     {
+      "url": "https://www.graphic.com.gh/news/general-news/ghana-news-at-2026-linujil-kpassa-chief-calls-for-modern-yam-market.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "14 Nov 2026: Konkomba gathered at Kpassa, Nkwanta North, \"last Saturday\" for Linujil, their yam festival."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/oti-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Lists Linujil (spelled Linuljil) as the Konkomba festival of Nkwanta North, held in August after the new yam harvest."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Shiare, a hill village with terraced houses of stone and clay",
+   "sources": [
+    "https://orcc.gov.gh/tourism-and-culture",
+    "https://visitghana.com/oti-region/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/OR/Nkwanta_South.pdf"
+   ],
+   "confidence": "high",
+   "notes": "The RCC also gives oral-history claims about age and origin; these are not used.",
+   "evidence": [
+    {
+     "url": "https://orcc.gov.gh/tourism-and-culture",
+     "publisher": "Oti Regional Coordinating Council",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Shiare is a mountain village in the Breast Mountains whose houses of rock and clay are built on terraces; its people are Guans who speak Akyode."
+    },
+    {
+     "url": "https://visitghana.com/oti-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Lists the Hanging Village, Shiare."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/OR/Nkwanta_South.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Nkwanta South budget: the Hanging Village at Shiare, 10 km from Nkwanta."
+    }
+   ]
+  },
+  "display_text": "Oti. Capital: Dambai. Created in 2019 from Volta. Languages include Konkomba, Guan languages such as Krachi, Nchumburu and Akyode, and Ewe. Festivals: Gyogyi of the Akyode (after the yam harvest) and Linujil of the Konkomba at Kpassa (November). Tradition: Shiare, a hill village of terraced stone and clay houses.",
+  "display_word_count": 49,
+  "official_page": "https://visitghana.com/oti-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Savannah",
+  "capital": {
+   "value": "Damongo",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/savannah-region/",
+    "https://www.ndpc.gov.gh/media/Savannah_Region_APR_2020.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Graphic spells it Damango; GTA and Commons use Damongo.",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/savannah-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Damongo as the capital."
+    },
+    {
+     "url": "https://www.ndpc.gov.gh/media/Savannah_Region_APR_2020.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Savannah RCC report (2020) refers to Damongo throughout as the regional seat."
+    }
+   ]
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Northern",
+   "sources": [
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+    "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "notes": "Constitutional instrument presented on 12 February 2019 (reported as C.I. 115).",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Schedule for the President to present the constitutional instruments creating the new regions in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Says the six new regions were created and names the region each was carved from."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Gonja",
+    "Vagla",
+    "Dagbani"
+   ],
+   "sources": [
+    "https://www.ndpc.gov.gh/media/Savannah_Region_APR_2020.pdf",
+    "https://visitghana.com/savannah-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Census groups: Guan 38.6%, Mole-Dagbani 32.3%, Grusi 7.7%, Mande 5.7%.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 635114,
+    "top_groups": [
+     {
+      "group": "Guan",
+      "percent": 38.6
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 32.3
+     },
+     {
+      "group": "Grusi",
+      "percent": 7.7
+     },
+     {
+      "group": "Mande",
+      "percent": 5.7
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "high"
+   ],
+   "evidence": [
+    {
+     "url": "https://www.ndpc.gov.gh/media/Savannah_Region_APR_2020.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Savannah RCC report: local languages include Gonja, Tapulima, Mara, Zabaraba, Mosi, Lobi/Brifo, Haga, Vagla and Dagbani."
+    },
+    {
+     "url": "https://visitghana.com/savannah-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gonja is the main language; others include Vagla, Dagbani and Mamprusi."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Gbandawu",
+    "community": "Gonja",
+    "place": "Jakpa Palace, Damongo, then each paramountcy",
+    "timing": "About July (new yam)",
+    "sources": [
+     "https://web.archive.org/web/20260519150752/https://wgda.gov.gh/yagbonwura-successfully-performs-gbandawu-new-yam-festival-at-damongo/",
+     "https://wgda.gov.gh/yagbonwura-successfully-performs-gbandawu-new-yam-festival-at-damongo/"
+    ],
+    "confidence": "medium",
+    "notes": "The live assembly page returns a server error (500); read from the Internet Archive copy: https://web.archive.org/web/20260519150752/https://wgda.gov.gh/yagbonwura-successfully-performs-gbandawu-new-yam-festival-at-damongo/ . One year only.",
+    "spelling_variants": "Gbandawu (West Gonja assembly).",
+    "evidence": [
+     {
+      "url": "https://web.archive.org/web/20260519150752/https://wgda.gov.gh/yagbonwura-successfully-performs-gbandawu-new-yam-festival-at-damongo/",
+      "publisher": "West Gonja Municipal Assembly page, Internet Archive copy of 19 May 2026",
+      "type": "official (archived copy)",
+      "read": "2026-12-24",
+      "says": "Archived copy of the assembly page below (same text)."
+     },
+     {
+      "url": "https://wgda.gov.gh/yagbonwura-successfully-performs-gbandawu-new-yam-festival-at-damongo/",
+      "publisher": "West Gonja Municipal Assembly (live page returns 500; read from the Internet Archive copy of 19 May 2026)",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "The Yagbonwura performed the 2022 Gbandawu (Gonja new yam festival) at the Jakpa Palace, Damongo, on 22 July 2022; paramount chiefs then perform it in their own areas."
+     }
+    ]
+   },
+   {
+    "name": "Heukwaara",
+    "community": "Vagla",
+    "place": "Tuna and Sawla",
+    "timing": "Late August to early October",
+    "sources": [
+     "https://www.graphic.com.gh/lifestyle/life/rituals-of-the-heukwaara-festival-in-tuna-and-sawla.html"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Heukwaara / Heu festival.",
+    "evidence": [
+     {
+      "url": "https://www.graphic.com.gh/lifestyle/life/rituals-of-the-heukwaara-festival-in-tuna-and-sawla.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "30 Sep 2023: Heukwaara is celebrated every year between late August and early October, before the guinea corn harvest, at Tuna and Sawla."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Larabanga Mosque, one of the old mosques of northern Ghana",
+   "sources": [
+    "https://visitghana.com/savannah-region/",
+    "https://visitghana.com/northern-region/",
+    "https://gmmb.gov.gh/other-monuments/"
+   ],
+   "confidence": "high",
+   "notes": "Reworded: 'Sudanic mud style' rested on the UNESCO page, which refuses automated access (403). The age is disputed, so none is given.",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/savannah-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Lists Larabanga Mosque among attractions."
+    },
+    {
+     "url": "https://visitghana.com/northern-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Calls Larabanga an ancient mosque (dated there to the 13th century)."
+    },
+    {
+     "url": "https://gmmb.gov.gh/other-monuments/",
+     "publisher": "Ghana Museums and Monuments Board",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "GMMB lists the ancient mosques of the three northern regions among monuments."
+    }
+   ]
+  },
+  "display_text": "Savannah. Capital: Damongo. Created in 2019 from Northern. Languages include Gonja, Vagla and Dagbani. Festivals: Gbandawu of the Gonja at Damongo (about July) and Heukwaara of the Vagla at Tuna and Sawla (late August to early October). Place: Larabanga Mosque, one of the old mosques of northern Ghana.",
+  "display_word_count": 48,
+  "official_page": "https://visitghana.com/savannah-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Upper East",
+  "capital": {
+   "value": "Bolgatanga",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/upper-east-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/upper-east-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Bolgatanga as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Gurene (Frafra)",
+    "Kusaal",
+    "Kasem"
+   ],
+   "sources": [
+    "https://visitghana.com/upper-east-region/",
+    "https://www.motcca.gov.gh/?p=7271",
+    "https://ghanaculture.gov.gh/upper-east-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Census groups: Mole-Dagbani 72.6%, Grusi 14.8%, Mande 6.6%.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 1294792,
+    "top_groups": [
+     {
+      "group": "Mole-Dagbani",
+      "percent": 72.6
+     },
+     {
+      "group": "Grusi",
+      "percent": 14.8
+     },
+     {
+      "group": "Mande",
+      "percent": 6.6
+     },
+     {
+      "group": "Gurma",
+      "percent": 3.5
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "high"
+   ],
+   "evidence": [
+    {
+     "url": "https://visitghana.com/upper-east-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Languages are Gurene/Frafra, Kusaal and Kasem; others include Buli and Nankam."
+    },
+    {
+     "url": "https://www.motcca.gov.gh/?p=7271",
+     "publisher": "Ministry of Tourism, Culture and Creative Arts (Bureau of Ghana Languages)",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Kusaal, spoken by the Kusasi people in the Upper East Region, gets a standard orthography."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/upper-east-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Gurune language is dominant."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Feok",
+    "community": "Builsa",
+    "place": "Sandema",
+    "timing": "December",
+    "sources": [
+     "https://visitghana.com/feok-festival/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UE/Builsa_North.pdf",
+     "https://visitghana.com/upper-east-region/"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Feok (GTA, Commons) / Fiok (Wikipedia).",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/feok-festival/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Feok is celebrated by the chiefs and people of Sandema every December."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UE/Builsa_North.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Builsa North budget: the Feok Festival is celebrated by the people of Buluk every year."
+     },
+     {
+      "url": "https://visitghana.com/upper-east-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Names Feok among Upper East festivals."
+     }
+    ]
+   },
+   {
+    "name": "Fao",
+    "community": "Kassena-Nankana Traditional Area",
+    "place": "Navrongo",
+    "timing": "January",
+    "sources": [
+     "https://ghanaculture.gov.gh/sample-january-festival-february/"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/sample-january-festival-february/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Fao is celebrated by communities of the Kassena Nankana Traditional Area; month: January."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Bolga basket weaving",
+   "sources": [
+    "https://visitghana.com/upper-east-region/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UE/Bolgatanga.pdf"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/upper-east-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Bolgatanga is known for handicrafts such as straw hats and baskets."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UE/Bolgatanga.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Bolgatanga budget: handicrafts are mostly straw baskets and hats, made mostly by women."
+    }
+   ]
+  },
+  "display_text": "Upper East. Capital: Bolgatanga. A region before 2018. Languages include Gurene (Frafra), Kusaal and Kasem. Festivals: Feok of the Builsa at Sandema (December) and Fao of the Kassena-Nankana Traditional Area at Navrongo (January). Craft: Bolga basket weaving, centred on Bolgatanga.",
+  "display_word_count": 40,
+  "official_page": "https://visitghana.com/upper-east-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Upper West",
+  "capital": {
+   "value": "Wa",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/upper-west-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/upper-west-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Names Wa as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the ten regions that existed before the six new ones were created in 2019."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Dagaare",
+    "Wali",
+    "Sisaala"
+   ],
+   "sources": [
+    "https://visitghana.com/upper-west-region/",
+    "https://ghanaculture.gov.gh/upper-west-region/",
+    "https://www.motcca.gov.gh/?p=7271",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Census groups: Mole-Dagbani 77.7%, Grusi 18.3%.",
+   "spelling_variants": "Wali (GTA) / Waale (Commons); Sisaala (GTA) / Sissali (Commons).",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 882053,
+    "top_groups": [
+     {
+      "group": "Mole-Dagbani",
+      "percent": 77.7
+     },
+     {
+      "group": "Grusi",
+      "percent": 18.3
+     },
+     {
+      "group": "Akan",
+      "percent": 1.4
+     },
+     {
+      "group": "Mande",
+      "percent": 1.3
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "high"
+   ],
+   "evidence": [
+    {
+     "url": "https://visitghana.com/upper-west-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Languages include Dagaare, Birifor, Sisaala, Wali, Lobi and Vagla."
+    },
+    {
+     "url": "https://ghanaculture.gov.gh/upper-west-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Dagaare language is dominant."
+    },
+    {
+     "url": "https://www.motcca.gov.gh/?p=7271",
+     "publisher": "Ministry of Tourism, Culture and Creative Arts (Bureau of Ghana Languages)",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Sisaali, spoken by the Sisaala people, gets a standard orthography."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Kobine",
+    "community": "Lawra Traditional Area (Dagaaba)",
+    "place": "Lawra",
+    "timing": "September to November",
+    "sources": [
+     "https://ghanaculture.gov.gh/kobine-festival-september/",
+     "https://www.graphic.com.gh/entertainment/features/ghana-news-tis-the-season-to-be-thankful-drums-xylophones-dances-herald-festivals-in-upper-west.html"
+    ],
+    "confidence": "medium",
+    "notes": "NCC gives September-October; Graphic (2021) gives November. Range shown.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/kobine-festival-september/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Kobine is unique to the Lawra area and is celebrated in September and October."
+     },
+     {
+      "url": "https://www.graphic.com.gh/entertainment/features/ghana-news-tis-the-season-to-be-thankful-drums-xylophones-dances-herald-festivals-in-upper-west.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "30 Oct 2021: lists Kobine in November at Lawra."
+     }
+    ]
+   },
+   {
+    "name": "Paragbiele",
+    "community": "Sissala",
+    "place": "Tumu",
+    "timing": "January",
+    "sources": [
+     "https://visitghana.com/upper-west-region/",
+     "https://www.graphic.com.gh/entertainment/features/ghana-news-tis-the-season-to-be-thankful-drums-xylophones-dances-herald-festivals-in-upper-west.html"
+    ],
+    "confidence": "high",
+    "notes": "Timing changed to January (Graphic); \"late January to early February\" came from Ghana Commons.",
+    "spelling_variants": "Paragbiele (GTA, Graphic).",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/upper-west-region/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "The Paragbiele Festival is celebrated by the Tumu people."
+     },
+     {
+      "url": "https://www.graphic.com.gh/entertainment/features/ghana-news-tis-the-season-to-be-thankful-drums-xylophones-dances-herald-festivals-in-upper-west.html",
+      "publisher": "Graphic Communications Group (Daily Graphic)",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "Lists Paragbiele in January at Tumu."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Wa Naa's Palace, built in the Sudanic style",
+   "sources": [
+    "https://visitghana.com/upper-west-region/",
+    "https://gmmb.gov.gh/other-monuments/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UW/Wa.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Reworded: GTA says Sudanese (Sudanic) architecture but does not say mud. Dumba of the Wala at Wa is a candidate if reviewers want a Wala festival (GTA, Graphic).",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/upper-west-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Wa Naa's Palace shows impressive Sudanese architecture."
+    },
+    {
+     "url": "https://gmmb.gov.gh/other-monuments/",
+     "publisher": "Ghana Museums and Monuments Board",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "GMMB lists Wa Naa's Palace among monuments."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/UW/Wa.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Wa budget names the Wa-Naa Palace as a cultural facility."
+    }
+   ]
+  },
+  "display_text": "Upper West. Capital: Wa. A region before 2018. Languages include Dagaare, Wali and Sisaala. Festivals: Kobine at Lawra (September to November) and Paragbiele of the Sissala at Tumu (January). Place: Wa Naa's Palace in Wa, built in the Sudanic style.",
+  "display_word_count": 40,
+  "official_page": "https://visitghana.com/upper-west-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Volta",
+  "capital": {
+   "value": "Ho",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/volta-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/volta-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Ho as the capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018. Gave up land to Oti in 2019.",
+   "split_from": null,
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists Volta among the ten earlier regions; Oti was carved out of it."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Ewe",
+    "Guan languages",
+    "Akan languages"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/volta-region/",
+    "https://visitghana.com/volta-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Changed: Avatime and Logba rested on Ghana Commons and Wikipedia only; official sources name Avatime and Logba as places but not as languages. Replaced with the Guan and Akan groups named by GTA and counted by the census (Ewe 90.3%, Akan 2.5%, Guan 1.9%). Reviewers may restore named languages such as Avatime, Logba or Nyangbo-Tafi if an official source names them.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 1614919,
+    "top_groups": [
+     {
+      "group": "Ewe",
+      "percent": 90.3
+     },
+     {
+      "group": "Akan",
+      "percent": 2.5
+     },
+     {
+      "group": "Others",
+      "percent": 2.0
+     },
+     {
+      "group": "Guan",
+      "percent": 1.9
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "medium",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/volta-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Describes Ewe-speaking traditional areas across the region."
+    },
+    {
+     "url": "https://visitghana.com/volta-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The primary language is Ewe; the region is home to Ewe, Guan and Akan groups."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Hogbetsotso",
+    "community": "Anlo",
+    "place": "Anloga",
+    "timing": "First Saturday in November",
+    "sources": [
+     "https://ghanaculture.gov.gh/volta-region/",
+     "https://ghanaculture.gov.gh/sample-november-festival-november/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2025/VR/Anloga.pdf"
+    ],
+    "confidence": "high",
+    "notes": "First Saturday now from NCC (it rested on Ghana Commons before).",
+    "spelling_variants": "Hogbetsotso (NCC, GTA, Anloga assembly) / Hogbetsotsoza.",
+    "evidence": [
+     {
+      "url": "https://ghanaculture.gov.gh/volta-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Hogbetsotso is celebrated on the first Saturday of November every year at Anloga."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/sample-november-festival-november/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Hogbetsotso: November."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2025/VR/Anloga.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Anloga budget: Hogbetsotso of the Anlo is celebrated yearly in the first week of November at Anloga."
+     }
+    ]
+   },
+   {
+    "name": "Asogli Te Za",
+    "community": "Asogli State",
+    "place": "Ho and nearby towns",
+    "timing": "September",
+    "sources": [
+     "https://visitghana.com/asogli-te-za-asogli-yam-festival/",
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/VR/Ho.pdf"
+    ],
+    "confidence": "high",
+    "notes": "",
+    "spelling_variants": "Te Za / Asogli Yam Festival.",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/asogli-te-za-asogli-yam-festival/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Asogli Te Za is celebrated every September by the chiefs and people of Asogli State (Ho)."
+     },
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/VR/Ho.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Ho budget names the yam festival of the chiefs and people of Asogli State."
+     }
+    ]
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Wli Falls (Agumatsa Falls), at Wli in the Hohoe Municipality, listed as Ghana's highest waterfall",
+   "sources": [
+    "https://visitghana.com/wli-waterfalls/",
+    "https://visitghana.com/volta-region/",
+    "https://fc.gov.gh/agmatsa-wildlife-sanctuary/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/VR/Hohoe.pdf"
+   ],
+   "evidence": [
+    {
+     "url": "https://visitghana.com/wli-waterfalls/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Wli Waterfalls, also called Agumatsa Falls, is near the village of Wli in the Hohoe municipality, Volta Region."
+    },
+    {
+     "url": "https://visitghana.com/volta-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Calls Wli Falls the highest waterfall in Ghana."
+    },
+    {
+     "url": "https://fc.gov.gh/agmatsa-wildlife-sanctuary/",
+     "publisher": "Forestry Commission (Wildlife Division)",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Forestry Commission: the Agumatsa wildlife sanctuary, in the Hohoe district, leads to Ghana's highest waterfalls."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/VR/Hohoe.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Hohoe budget lists Wli Waterfalls, situated at Wli."
+    }
+   ],
+   "confidence": "high",
+   "notes": "Replaced by owner decision (was kente weaving at Agotime Kpetoe). Location from GTA, the Forestry Commission and the Hohoe assembly. 'Ghana's highest' is stated by GTA and the Forestry Commission; GTA's own Wli page and the Hohoe budget go further ('highest/tallest in West Africa'), which we do not repeat. Heights conflict between sources, so none is given."
+  },
+  "display_text": "Volta. Capital: Ho. A region before 2018. Languages include Ewe, Guan languages and Akan languages. Festivals: Hogbetsotso of the Anlo at Anloga (first Saturday in November) and Asogli Te Za at Ho (September). Place: Wli Falls at Wli, in the Hohoe Municipality, listed as Ghana's highest waterfall.",
+  "display_word_count": 47,
+  "official_page": "https://visitghana.com/volta-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Western",
+  "capital": {
+   "value": "Sekondi-Takoradi",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/western-region/",
+    "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Graphic and the Western RCC write 'Sekondi'; GTA writes 'Sekondi-Takoradi' (and 'Takoradi'). The twin-city name is used.",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/western-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Sekondi-Takoradi, the capital, is an industrial hub."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Western RCC plan: Sekondi is the administrative capital."
+    }
+   ]
+  },
+  "created": {
+   "value": "Before 2018. Gave up land to Western North in 2019.",
+   "split_from": null,
+   "sources": [
+    "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Western RCC plan: carved out of the Central Region in July 1960; Western North was carved out after the 2018 referendum."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists Western among the ten earlier regions."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Nzema",
+    "Ahanta",
+    "Wassa"
+   ],
+   "sources": [
+    "https://visitghana.com/western-region/",
+    "https://wrcc.gov.gh/regional-profile/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WR/Ahanta_West.pdf",
+    "https://www.isd.gov.gh/?p=20184",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Wassa: the Western RCC names the Wassa as a people; no official source found names the language (medium). Census: Akan 78.0% (includes Nzema, Ahanta and Wassa), Mole-Dagbani 8.3%, Ewe 6.4%.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 2043621,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 78.0
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 8.3
+     },
+     {
+      "group": "Ewe",
+      "percent": 6.4
+     },
+     {
+      "group": "Ga-Dangme",
+      "percent": 2.5
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://visitghana.com/western-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Languages spoken include Akan, Nzema and Ahanta."
+    },
+    {
+     "url": "https://wrcc.gov.gh/regional-profile/",
+     "publisher": "Western Regional Coordinating Council",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Western RCC: the dominant Akan group is made up of Ahanta, Nzema, Wassa, Pepesa and Fante."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WR/Ahanta_West.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Ahanta West budget: trained teachers to teach Ahanta."
+    },
+    {
+     "url": "https://www.isd.gov.gh/?p=20184",
+     "publisher": "Information Services Department",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Bureau of Ghana Languages launched an Ahanta orthography."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Kundum",
+    "community": "Nzema and Ahanta",
+    "place": "Coastal towns such as Axim, Busua and Dixcove",
+    "timing": "Moves from town to town, about July to November",
+    "sources": [
+     "https://visitghana.com/kundum/",
+     "https://ghanaculture.gov.gh/western-region/"
+    ],
+    "confidence": "high",
+    "notes": "Timing changed from \"about August to November\" to \"July to November\" to match GTA and NCC.",
+    "spelling_variants": "",
+    "evidence": [
+     {
+      "url": "https://visitghana.com/kundum/",
+      "publisher": "Ghana Tourism Authority",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Kundum, of the Ahanta and Nzema, moves from town to town: Lower Dixcove July-August, Axim September, Busua October-November (2019)."
+     },
+     {
+      "url": "https://ghanaculture.gov.gh/western-region/",
+      "publisher": "National Commission on Culture",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Kundum starts in July to August each year and is mainly celebrated by the Ahanta and Nzema."
+     }
+    ]
+   },
+   {
+    "name": "Ankos (masquerade carnival)",
+    "community": "People of Sekondi-Takoradi",
+    "place": "Sekondi-Takoradi",
+    "timing": "25 and 26 December and 1 January",
+    "notes": "Replaces Akwantukese of Wassa Amenfi, which rested on ghanadistricts.com (not government-run) and Ghana Commons. No official source for a Wassa festival was found.",
+    "spelling_variants": "Ankos / Fancy Dress Carnival / 'Taadi Bronya'.",
+    "sources": [
+     "https://gna.org.gh/2025/12/taadi-bronya-annual-ankos-festival-shakes-principal-streets-of-takoradi/",
+     "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "https://stma.gov.gh/Sekondi-Takoradi-Christmas-Festival-Takes-Off.php"
+    ],
+    "evidence": [
+     {
+      "url": "https://gna.org.gh/2025/12/taadi-bronya-annual-ankos-festival-shakes-principal-streets-of-takoradi/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "26 Dec 2025: the Ankos masquerade carnival is marked every year on 25 and 26 December and 1 January in Takoradi."
+     },
+     {
+      "url": "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+      "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Western RCC plan: coordinate and promote the Fancy Festival (Ankos) in Sekondi-Takoradi."
+     },
+     {
+      "url": "https://stma.gov.gh/Sekondi-Takoradi-Christmas-Festival-Takes-Off.php",
+      "publisher": "Sekondi-Takoradi Metropolitan Assembly",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Sekondi-Takoradi assembly: a three-day carnival on 25 and 26 December and 1 January."
+     }
+    ],
+    "confidence": "high"
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Nzulezu, a village built on stilts over a lake",
+   "sources": [
+    "https://gmmb.gov.gh/other-monuments/",
+    "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WR/Jomoro.pdf",
+    "https://visitghana.com/western-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://gmmb.gov.gh/other-monuments/",
+     "publisher": "Ghana Museums and Monuments Board",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "GMMB lists the Nzulezu Stilt Settlement among monuments."
+    },
+    {
+     "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WR/Jomoro.pdf",
+     "publisher": "Ministry of Finance: district assembly composite budget",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Jomoro budget lists Nzulezu (the Village on Stilts) as a tourist site."
+    },
+    {
+     "url": "https://visitghana.com/western-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Nzulezu is a stilted village in a lake setting."
+    }
+   ],
+   "notes": "Spelling changed to Nzulezu (GMMB, GTA, Jomoro assembly). 'Lake Tadane' was dropped: no official source read names the lake. GTA calls it a World Heritage Site; it is on the Tentative List only, so that is not repeated."
+  },
+  "display_text": "Western. Capital: Sekondi-Takoradi. A region before 2018. Languages include Nzema, Ahanta and Wassa. Festivals: Kundum in Nzema and Ahanta towns (moves from town to town, July to November) and Ankos, the masquerade carnival of Sekondi-Takoradi (25 and 26 December and 1 January). Place: Nzulezu, a village built on stilts over a lake.",
+  "display_word_count": 52,
+  "official_page": "https://visitghana.com/western-region/",
+  "reviewed": false
+ },
+ {
+  "licence": "Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.",
+  "name": "Western North",
+  "capital": {
+   "value": "Sefwi Wiawso",
+   "sources": [
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://visitghana.com/western-north-region/"
+   ],
+   "confidence": "high",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Lists the 16 regional capitals after the 2019 changes."
+    },
+    {
+     "url": "https://visitghana.com/western-north-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Gives Wiawso as the capital."
+    }
+   ],
+   "notes": "GTA writes 'Wiawso'; Graphic writes 'Sefwi Wiawso'."
+  },
+  "created": {
+   "value": "2019. Created by constitutional instrument in February 2019, after the referendum of 27 December 2018.",
+   "split_from": "Western",
+   "sources": [
+    "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+    "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+    "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+    "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf"
+   ],
+   "confidence": "high",
+   "notes": "Constitutional instrument presented on 15 February 2019. The Western RCC plan gives C.I. 117 (in a sentence about the present Western Region); not checked against the Gazette.",
+   "evidence": [
+    {
+     "url": "https://www.graphic.com.gh/news/politics/confirmed-results-of-the-2018-referendum-on-new-regions.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Electoral Commission results of the 27 December 2018 referendum: yes votes for all six proposed regions."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/politics/president-akufo-addo-to-give-constitutional-instruments-to-new-region-tuesday.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Schedule for the President to present the constitutional instruments creating the new regions in February 2019."
+    },
+    {
+     "url": "https://www.graphic.com.gh/news/general-news/new-ghana-map-with-16-regional-capitals.html",
+     "publisher": "Graphic Communications Group (Daily Graphic)",
+     "type": "state media",
+     "read": "2026-12-24",
+     "says": "Says the six new regions were created and names the region each was carved from."
+    },
+    {
+     "url": "https://ndpc.gov.gh/media/Western_Regional_Coordinating_Council_2026-2029_MTDP.pdf",
+     "publisher": "Regional Coordinating Council plan or report, published by the National Development Planning Commission",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Western RCC plan: Western North was carved out of Western after the 2018 referendum; it names C.I. 117."
+    }
+   ]
+  },
+  "languages": {
+   "items": [
+    "Sefwi",
+    "Twi (Akan)",
+    "Mole-Dagbani languages"
+   ],
+   "sources": [
+    "https://ghanaculture.gov.gh/western-north-region/",
+    "https://visitghana.com/western-north-region/",
+    "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf"
+   ],
+   "confidence": "medium",
+   "notes": "Census groups: Akan 68.6%, Mole-Dagbani 17.8%. Aowin (Anyin) is a gap: no official source names the language.",
+   "census_context": {
+    "source": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+    "table": "Table 5.5: Ghanaians by major ethnic group, sex and region (2021 PHC Vol 3C)",
+    "note": "GSS 'major ethnic group' is defined by common language, culture and history or mother tongue. Shown as context only.",
+    "population_2021": 874872,
+    "top_groups": [
+     {
+      "group": "Akan",
+      "percent": 68.6
+     },
+     {
+      "group": "Mole-Dagbani",
+      "percent": 17.8
+     },
+     {
+      "group": "Ewe",
+      "percent": 4.4
+     },
+     {
+      "group": "Ga-Dangme",
+      "percent": 2.9
+     }
+    ]
+   },
+   "items_confidence": [
+    "high",
+    "high",
+    "medium"
+   ],
+   "evidence": [
+    {
+     "url": "https://ghanaculture.gov.gh/western-north-region/",
+     "publisher": "National Commission on Culture",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The Sefwi language is dominant."
+    },
+    {
+     "url": "https://visitghana.com/western-north-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Languages spoken are Sefwi and Akan."
+    },
+    {
+     "url": "https://census2021.statsghana.gov.gh/gssmain/fileUpload/reportthemesub/2021%20PHC%20General%20Report%20Vol%203C_Background%20Characteristics_181121.pdf",
+     "publisher": "Ghana Statistical Service, 2021 census",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "Table 5.5 gives each region's population by major ethnic group (a group sharing a language, culture and history)."
+    }
+   ]
+  },
+  "festivals": [
+   {
+    "name": "Eluo",
+    "community": "Sefwi-Wiawso Traditional Area",
+    "place": "Sefwi Wiawso",
+    "timing": "Around October",
+    "sources": [
+     "https://gna.org.gh/2023/08/wiawso-traditional-council-launches-2023-eluo-festival/"
+    ],
+    "confidence": "medium",
+    "notes": "Timing changed to \"around October\": the November end date came from a private news site. One state-media report.",
+    "spelling_variants": "Eluo / Elluo (GNA) / Alluolue.",
+    "evidence": [
+     {
+      "url": "https://gna.org.gh/2023/08/wiawso-traditional-council-launches-2023-eluo-festival/",
+      "publisher": "Ghana News Agency",
+      "type": "state media",
+      "read": "2026-12-24",
+      "says": "6 Aug 2023: the Sefwi-Wiawso Traditional Council launched the 2023 Eluo festival for October."
+     }
+    ]
+   },
+   {
+    "name": "Allue (yam festival)",
+    "community": "Aowin",
+    "place": "Aowin Municipality (capital Enchi)",
+    "timing": "For regional review: no official source gives the month",
+    "notes": "Replaces Eluelie of Aowin and Suaman (March to April), which rested on ghanadistricts.com and Ghana Commons. The month is for regional review.",
+    "spelling_variants": "Allue (Aowin assembly). It may be the festival other sources call Eluelie; reviewers to confirm.",
+    "sources": [
+     "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WN/Aowin.pdf"
+    ],
+    "evidence": [
+     {
+      "url": "https://mofep.gov.gh/sites/default/files/composite-budget/2026/WN/Aowin.pdf",
+      "publisher": "Ministry of Finance: district assembly composite budget",
+      "type": "official",
+      "read": "2026-12-24",
+      "says": "Aowin Municipal budget: the municipality's cultural heritage is displayed during the Allue (yam festival)."
+     }
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "craft_or_tradition": {
+   "value": "Bia National Park, part of a UNESCO biosphere reserve (a place)",
+   "sources": [
+    "https://visitghana.com/western-north-region/"
+   ],
+   "confidence": "high",
+   "notes": "Designation year disputed (1983 or 1985), so not given. The BirdLife page was removed (not official).",
+   "evidence": [
+    {
+     "url": "https://visitghana.com/western-north-region/",
+     "publisher": "Ghana Tourism Authority",
+     "type": "official",
+     "read": "2026-12-24",
+     "says": "The region is home to the Bia National Park, a UNESCO biosphere reserve."
+    }
+   ]
+  },
+  "display_text": "Western North. Capital: Sefwi Wiawso. Created in 2019 from Western. Languages include Sefwi, Twi and Mole-Dagbani languages. Festivals: Eluo of the Sefwi at Sefwi Wiawso (around October) and Allue, the yam festival of Aowin. Place: Bia National Park, part of a UNESCO biosphere reserve.",
+  "display_word_count": 44,
+  "official_page": "https://visitghana.com/western-north-region/",
+  "reviewed": false
+ }
+]

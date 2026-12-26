@@ -12,19 +12,20 @@
 // component, and the documentation must leave it exactly as GGDS draws it. Elements with neither above them are the
 // page's own frame.
 //
+// On the index pages, every card's live preview (docs/previews.mjs) is loaded first, so its GGDS markup is measured too.
+//
 // Left out: the docs-reset layer, whose one rule gives GGDS elements GGDS's own font at the lowest priority (the
-// font check covers it); rules that only say a [hidden] element is not displayed, which is what the attribute means;
-// and woven-site.css and woven.css (the kente decoration), which stages 2 and 3 of the 0.6.1
-// redesign remove.
+// font check covers it); and rules that only say a [hidden] element is not displayed, which is what the attribute means.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PAGES } from './pages.ts';
+import { loadAllPreviews } from './previews.ts';
 
 const site = fileURLToPath(new URL('../../site/', import.meta.url));
 const DOCS_PAGES = PAGES.filter((p) => readFileSync(`${site}${p.slice(1)}`, 'utf8').includes('assets/docs.js"'));
 // The documentation's own stylesheets.
-const DOCS_SHEET = /\/assets\/(docs[a-z-]*\.css|home\.css|showcase-tiles\.css|builder\/builder\.css)$/;
+const DOCS_SHEET = /\/assets\/(docs[a-z-]*\.css|home\.css|showcase-tiles\.css|spots\.css|builder\/builder\.css)$/;
 
 test.describe('the documentation leaves GGDS components alone', () => {
   test.beforeEach(({ browserName }, info) => {
@@ -38,6 +39,8 @@ test.describe('the documentation leaves GGDS components alone', () => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
+        // The index pages' live previews are GGDS markup too: measured with every one of them in.
+        await loadAllPreviews(page);
         await page.waitForTimeout(100);
         const report = await page.evaluate((docsSheet) => {
           const re = new RegExp(docsSheet);

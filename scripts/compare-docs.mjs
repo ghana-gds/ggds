@@ -5,10 +5,14 @@
 //   node scripts/compare-docs.mjs                     reference: ../ggds-main, base: origin/main
 //   node scripts/compare-docs.mjs --ref <dir> --base <git ref> --no-styles
 //
+// A release raises the version number in package files and in a few built files (the banner of ggds.min.css, the
+// icons' header, the starter zip's name). That is the one difference allowed: this checkout's version is read as the
+// reference's before comparing, so a file that differs in anything else still fails.
+//
 // Checks:
 //   1. packages/css/dist/ggds.min.css has the same sha256;
 //   2. packages/create/lib/ and packages/create/ggds/ are the same, file by file;
-//   3. git diff --stat <base> -- packages/ is empty, and packages/ has no untracked files;
+//   3. git diff <base> -- packages/ changes nothing but the version number, and packages/ has no untracked files;
 //   4. every file the reference site has is still there, and every in-site #fragment it links to still exists;
 //   5. bare pages (examples, showcase, starter preview, example sites): each stylesheet they load is byte-identical
 //      to the reference's, or is one of the files that replaced docs.css and holds only rules copied from it;
@@ -37,6 +41,12 @@ const check = (name, problems) => {
   if (problems.length) failures.push(name);
 };
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const versionOf = (dir) => JSON.parse(readFileSync(join(dir, 'packages', 'css', 'package.json'), 'utf8')).version;
+const esc = (v) => v.replace(/[.]/g, '\\.');
+/** This checkout's version, read as the reference's: the one difference a release may make. */
+let asRef = (text) => text;
+/** A file's sha256 once this checkout's version is read as the reference's (files of the reference: as they are). */
+const shaAs = (file) => createHash('sha256').update(asRef(readFileSync(file, 'latin1')), 'latin1').digest('hex');
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : []);
 const rel = (dir, f) => relative(dir, f).split(sep).join('/');
 
@@ -44,14 +54,20 @@ if (!existsSync(join(ref, 'site', 'index.html'))) {
   console.error(`compare-docs: no reference build at ${ref}/site. Make one: git worktree add --detach ${ref} ${base}, then pnpm install and pnpm run build there.`);
   process.exit(2);
 }
+const [version, refVersion] = [versionOf(root), versionOf(ref)];
+if (version !== refVersion) {
+  const re = new RegExp(`(?<![0-9.])${esc(version)}(?![0-9])`, 'g');
+  asRef = (text) => text.replace(re, refVersion);
+}
 console.log(`compare-docs: ${root}\n          against ${ref} (git base ${base})\n`);
+if (version !== refVersion) console.log(`      version ${version}, reference ${refVersion}: that difference is allowed, and nothing else\n`);
 
 // 1. The stylesheet every government website loads.
 {
   const a = join(root, 'packages', 'css', 'dist', 'ggds.min.css');
   const b = join(ref, 'packages', 'css', 'dist', 'ggds.min.css');
-  const [ha, hb] = [sha(a), sha(b)];
-  console.log(`      ggds.min.css sha256 ${ha}`);
+  const [ha, hb] = [shaAs(a), sha(b)];
+  console.log(`      ggds.min.css sha256 ${sha(a)}${version !== refVersion ? ` (${ha} with the reference's version)` : ''}`);
   check('ggds.min.css is byte-identical', ha === hb ? [] : [`this ${ha}, reference ${hb}`]);
 }
 
@@ -59,7 +75,7 @@ console.log(`compare-docs: ${root}\n          against ${ref} (git base ${base})\
 for (const part of ['lib', 'ggds']) {
   const a = join(root, 'packages', 'create', part);
   const b = join(ref, 'packages', 'create', part);
-  const fa = new Map(walk(a).map((f) => [rel(a, f), sha(f)]));
+  const fa = new Map(walk(a).map((f) => [rel(a, f), shaAs(f)]));
   const fb = new Map(walk(b).map((f) => [rel(b, f), sha(f)]));
   const problems = [];
   if (!fa.size) problems.push(`packages/create/${part} is empty or missing: build first`);
@@ -70,9 +86,16 @@ for (const part of ['lib', 'ggds']) {
 
 // 3. No source change under packages/.
 {
-  const diff = execFileSync('git', ['diff', '--stat', base, '--', 'packages/'], { cwd: root, encoding: 'utf8' }).trim();
+  // Only lines whose one change is the version number may differ.
+  const lines = execFileSync('git', ['diff', '-U0', base, '--', 'packages/'], { cwd: root, encoding: 'utf8' }).split('\n');
+  const removed = lines.filter((l) => l.startsWith('-') && !l.startsWith('---')).map((l) => l.slice(1));
+  const added = lines.filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => asRef(l.slice(1)));
+  const sorted = (x) => JSON.stringify([...x].sort());
+  const versionOnly = sorted(removed) === sorted(added);
+  const diff = versionOnly ? '' : execFileSync('git', ['diff', '--stat', base, '--', 'packages/'], { cwd: root, encoding: 'utf8' }).trim();
+  if (versionOnly && removed.length) console.log(`      packages/: ${removed.length} lines differ, each only in the version number`);
   const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '--', 'packages/'], { cwd: root, encoding: 'utf8' }).trim();
-  check(`git diff --stat ${base} -- packages/ is empty`, [...(diff ? diff.split('\n') : []), ...(untracked ? untracked.split('\n').map((f) => `untracked: ${f}`) : [])]);
+  check(`git diff ${base} -- packages/ changes only the version number`, [...(diff ? diff.split('\n') : []), ...(untracked ? untracked.split('\n').map((f) => `untracked: ${f}`) : [])]);
 }
 
 // 4. Every old URL, and every in-site #fragment that a reference page links to.
@@ -80,7 +103,9 @@ const siteA = join(root, 'site');
 const siteB = join(ref, 'site');
 const filesB = walk(siteB).map((f) => rel(siteB, f));
 {
-  const problems = filesB.filter((f) => !existsSync(join(siteA, f))).map((f) => `missing: ${f}`);
+  // A file named with the version (the starter zip) is there under this version's name.
+  const named = (f) => (version === refVersion ? f : f.split(refVersion).join(version));
+  const problems = filesB.filter((f) => !existsSync(join(siteA, f)) && !(f.includes(refVersion) && existsSync(join(siteA, named(f))))).map((f) => `missing: ${f}`);
   check(`every URL of the reference site still exists (${filesB.length} files)`, problems);
 }
 const idsCache = new Map();
@@ -101,10 +126,14 @@ const idsOf = (file) => {
       if (!targets.has(key)) targets.set(key, page);
     }
   }
+  // Links a page made to its own sections that the 0.6.2 homepage no longer has (the woven story and the "try it"
+  // card). Only the old homepage linked to them, so no address anyone was given stops working.
+  const REMOVED_ON_PURPOSE = new Set(['index.html#woven-1', 'index.html#home-try-card']);
   const problems = [];
   for (const [key, from] of targets) {
     const [target, frag] = [key.slice(0, key.indexOf('#')), key.slice(key.indexOf('#') + 1)];
     if (!idsOf(join(siteB, target))?.has(frag)) continue; // already broken in the reference: not ours
+    if (REMOVED_ON_PURPOSE.has(key) && from === target) continue;
     if (!idsOf(join(siteA, target))?.has(frag)) problems.push(`${key} (linked from ${from})`);
   }
   check(`every in-site #fragment the reference links to still exists (${targets.size})`, problems);
@@ -136,7 +165,7 @@ function rules(css) {
   return out;
 }
 {
-  const refDocs = new Set(rules(readFileSync(join(siteB, 'assets', 'docs.css'), 'utf8')));
+  const refDocs = new Set(existsSync(join(siteB, 'assets', 'docs.css')) ? rules(readFileSync(join(siteB, 'assets', 'docs.css'), 'utf8')) : []);
   const problems = [];
   const checkedSheets = new Set();
   const counts = { pages: 0, same: 0, replaced: 0 };
@@ -153,7 +182,12 @@ function rules(css) {
     for (const h of a) {
       if (checkedSheets.has(h)) continue;
       checkedSheets.add(h);
-      if (REPLACES_DOCS.includes(h)) {
+      if (REPLACES_DOCS.includes(h) && existsSync(join(siteB, h))) {
+        // The reference already has this file (0.6.1 onwards): it must be the same, byte for byte.
+        counts.same++;
+        if (!readFileSync(join(siteA, h)).equals(readFileSync(join(siteB, h)))) problems.push(`${h}: differs from the reference`);
+      } else if (REPLACES_DOCS.includes(h)) {
+        // The reference still loaded docs.css on bare pages (0.6.0): the new file must be made of docs.css's rules.
         counts.replaced++;
         let css = readFileSync(join(siteA, h), 'utf8');
         for (const [now, was] of EXIT_HOST) css = css.split(now).join(was);
@@ -161,7 +195,7 @@ function rules(css) {
         for (const r of missing) problems.push(`${h}: a rule that is not in the reference docs.css: ${r.slice(0, 90)}`);
       } else if (existsSync(join(siteB, h))) {
         counts.same++;
-        if (sha(join(siteA, h)) !== sha(join(siteB, h))) problems.push(`${h}: differs from the reference (loaded by ${page})`);
+        if (shaAs(join(siteA, h)) !== sha(join(siteB, h))) problems.push(`${h}: differs from the reference (loaded by ${page})`);
       } else problems.push(`${h}: new stylesheet on ${page}`);
     }
   }

@@ -25,15 +25,15 @@ export function themeSection(themes) {
 <section class="docs-home-section home-theme" aria-labelledby="home-theme-h">
 <div class="home-theme__grid">
 <div class="home-theme__text">
-<h2 id="home-theme-h">One design system, every institution</h2>
-<p class="ggds-measure">Choose an institution and watch this page take on its colour: the line under the header, the top of the page, the loom, the cloth and the footer. Buttons, links and boxes to fill in stay exactly the same, so people know how to use every government website.</p>
+<h2 id="home-theme-h">See the documentation in an institution’s colour</h2>
+<p class="ggds-measure">Choose an institution and these documentation pages take on its colour, on every page you open: the line under the masthead and the line above the footer. Only the documentation changes. The component examples always show GGDS’s default, and buttons, links and boxes to fill in never change colour, so people know how to use every government website.</p>
 <fieldset class="home-theme__picker">
-<legend class="home-theme__legend">See this page in an institution's theme</legend>
+<legend class="home-theme__legend">Show the documentation in an institution’s theme</legend>
 <div class="home-theme__options">${options}
 </div>
 </fieldset>
 <p class="home-theme__now" aria-hidden="true">${names}</p>
-<p><a class="ggds-with-icon" href="themes.html#make-a-theme">Make a theme from your own colour<span aria-hidden="true"> →</span></a></p>
+<p><a class="ggds-with-icon" href="#make-a-theme">Make a theme from your own colour<span aria-hidden="true"> →</span></a></p>
 </div>
 <div class="home-theme__demo" aria-hidden="true">
 <div class="home-theme__compare">

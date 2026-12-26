@@ -1,5 +1,26 @@
 # What's new
 
+## Version 0.6.2 (draft, 26 December 2026)
+
+A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
+`@ggds/js`, the tokens, themes, templates, the WordPress theme and plugin, and `@ggds/create` are the same as in 0.6.1
+apart from the version number. `scripts/compare-docs.mjs` checks this against 0.6.1, and the website builder's zip is
+byte for byte the same as 0.6.1's for the same answers. There is nothing to do to update.
+
+### Documentation
+
+- Every page of the documentation website has a new, calmer design: paper, ink, thin lines and the Noto Sans subset that came in 0.6.1. The words on each page are unchanged. GGDS components on the pages keep the system font that government websites get, so they look as they do on your website.
+- The homepage says what GGDS is and where to start in its first screen: Build with code, Make a website, Find a component, Follow a pattern. The woven story, the loom and the kente strips are gone.
+- A map of Ghana's 16 regions, each drawn the same, opens each region by tap, click or keyboard: its capital, languages, festivals and a craft, tradition or place, gathered from official Government of Ghana sources and state media, with the sources listed. The facts are a draft, to be checked by people from each region, and say so. A plain list under the map gives the same without the map or JavaScript. Region boundaries: geoBoundaries (gbOpen), from © OpenStreetMap contributors (ODbL); simplified, and not an official map.
+- Small drawings, at most one in a place: on "Page not found", the homepage's framework countdown, Make a website, Contribute, the Field component and the Addresses pattern, and a drawing for 14 of the regions. Savannah's and Upper West's drawings will come once their custodians agree. Illustrations by Gemini-DNA, CC BY 4.0.
+- Contribute is in the menu. On a phone the menu opens without JavaScript, and closes with Escape, a tap outside it, or when focus leaves it.
+- Search is on every page and shows a short list as you type. It matches Ghanaian letters to plain ones, so Eʋegbe is found when typed with a plain v, forgives a small misspelling, such as a missing letter, and loads its full text only when you use it. Without JavaScript the search page lists every page from A to Z.
+- Component pages put the live example first, then the code with Copy, then Accessibility, split into what GGDS does and what you need to do. "Where it's used" shows the component in real pattern steps. Each example's frame is as tall as the example, on a phone too. The components index has a "Filter by name" box, and a short list on phones.
+- Each pattern shows its pages as a strip of small pictures, "What people see".
+- The website builder has six steps, with "Check your answers" before the download and "Remove your answers from this device" after it. It makes exactly the same website as before.
+- New pages: Colour, Typography and "Page not found". What's new is split in two: this page has the latest versions, and "Earlier versions" has the rest, with every version listed on both.
+- Fixes from an independent accessibility review: focus is never hidden under the phone menu, the builder's step links are named with their numbers, pressed switches show in Windows contrast themes, and no documentation page scrolls sideways at 320 px.
+
 ## Version 0.6.1 (draft, 25 December 2026)
 
 A documentation release. Nothing that government websites receive has changed: `ggds.min.css`, `@ggds/js`, the
@@ -16,7 +37,6 @@ templates and `@ggds/create` are the same as in 0.6.0 apart from the version num
 - The docs stylesheet is split into a base and one part for each kind of page, so a component page loads 7.2 KB of docs CSS instead of 10.9 KB, and the homepage and changelog are back under the 30 KB page budget.
 - The docs site's menus, contents and headings use a subset of Noto Sans (48 KB, with every Ghanaian letter, the tones and the cedi sign, under the SIL Open Font License), shown only once it has arrived. GGDS components on docs pages keep the system font that government websites get.
 - New tests keep the docs and GGDS apart: no docs rule may select or change a GGDS component, no docs colour may copy a GGDS token, docs text meets 4.5:1 contrast, and every docs page stays within its weight budget. The build now stops with an error instead of writing a broken page.
-- The new look for the documentation site (homepage, a map of the 16 regions and the component pages) is still being built and will come in 0.6.2.
 
 ## Version 0.6.0 (draft, 16 December 2026)
 

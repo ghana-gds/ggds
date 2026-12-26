@@ -1,54 +1,61 @@
 /* The search page (assets/docs-search.css). */
 
-/* The search page's field and button in one row (also on the example sites' search pages, example-sites.css). */
-.docs-example-search {
-  max-width: var(--ggds-measure);
-}
-
-.docs-example-search__row {
-  display: flex;
-  gap: var(--ggds-space-2);
-}
-
-.docs-example-search__input {
-  flex: 1;
-  min-width: 0;
-}
-
-.docs-example-search__button {
-  margin: 0;
-}
-
-/* Search */
+/* The search page: its form, the results (docs/search.js) and every page, A to Z */
 .docs-search {
   max-width: var(--ggds-measure);
+  margin-bottom: 1.5rem;
+}
+
+.docs-search__label {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: var(--docs-weight-sub);
+}
+
+.docs-search__hint {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+
+.docs-search__row {
+  display: flex;
+}
+
+.docs-search__found {
+  max-width: 48rem;
 }
 
 .docs-search__status {
+  min-height: 1.5em;
   margin: var(--ggds-space-4) 0;
-  font-weight: var(--ggds-font-weight-bold);
+  color: var(--docs-muted);
 }
 
-.docs-search__results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--ggds-color-border-subtle);
+.docs-results--page li {
+  padding: 0.25rem 0 1rem;
 }
 
-.docs-search__result {
-  padding-block: var(--ggds-space-4);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+.docs-results--page a {
+  font-size: 1.1875rem;
+  font-weight: var(--docs-weight-sub);
 }
 
-.docs-search__result p {
-  margin: var(--ggds-space-1) 0 0;
-  color: var(--ggds-color-text-muted);
+.docs-results--page .docs-results__text {
+  font-size: var(--docs-size-small);
 }
 
-.docs-search__title {
-  margin: 0;
-  font-size: var(--ggds-font-size-lg);
+/* With JavaScript, every page waits, in its place, until the results are in, so nothing moves under the reader.
+   If the script never finishes, it shows after 3 seconds anyway. */
+.docs-js:not(.docs-searched) .docs-search__browse {
+  visibility: hidden;
+  animation: docs-search-reveal 0s 3s forwards;
+}
+
+@keyframes docs-search-reveal {
+  to {
+    visibility: visible;
+  }
 }
 
 .docs-search__section {

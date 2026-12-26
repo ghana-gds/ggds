@@ -11,19 +11,26 @@ import { contrast, cssName, flatten, loadTokens, resolveAll } from '../packages/
 import { DEFAULT_THEME, getTheme, themes } from '../packages/themes/index.mjs';
 import { institutionCss, institutionTokens } from '../packages/tokens/institution.mjs';
 import { drift } from '../packages/themes/sync.mjs';
-import { esc, footer, header, hero, icon } from './parts.mjs';
+import { esc, icon } from './parts.mjs';
+import { docsFooter, docsMasthead } from './chrome.mjs';
+import { guideLayout } from './guide.mjs';
+import { indexedPages, searchIndex } from './search-index.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
-import { heroLoom, woven, wovenCss, wovenLead, wovenSiteCss } from './woven.mjs';
+import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
+import { notFoundBody, rootRelative } from './not-found.mjs';
+import { illustrationsOn, placeSpots } from './spots.mjs';
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
 import { STARTER, starterFiles } from './starter.mjs';
 import { starterModules } from './starter-bundle.mjs';
 import { SITE_SCHEMA } from './starter-site.mjs';
 import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
+import { catalogueCard, filterPanel, journeyStrip } from './catalogue.mjs';
+import { componentPreviews, patternPreviews, usedInPreviews } from './previews.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
-import { STACKS, stackLogo, stacksSection } from './stacks.mjs';
-import { wordpressBody, wordpressHome } from './wordpress.mjs';
+import { STACKS, stackLogo, stackLogoFile, stacksSection } from './stacks.mjs';
+import { wordpressBody } from './wordpress.mjs';
 import { LANGUAGES as GGDS_LANGUAGES, STRINGS as GGDS_STRINGS, TRANSLATIONS as GGDS_TRANSLATIONS } from '../packages/html/strings/build.mjs';
 
 /** The developers' guide on languages: how GGDS's own text is translated in each package, and how far each language is. */
@@ -105,6 +112,10 @@ const repo = 'https://github.com/ghana-gds/ggds';
 // and so is every link to them.
 const { agencies, dir } = await loadAgencies(root);
 const EXAMPLES = process.env.GGDS_AGENCY_SITES === '1' && agencies.length > 0;
+// The regions' facts beyond the name and capital, and the region drawings, are published only once people from the
+// regions have reviewed them (docs/map/region-review.json: "details"). REGION_DETAILS=1 shows them for one build.
+// Off: the map and the list show each region's name and capital, and nothing else. Withheld drawings never ship.
+const REGION_DETAILS = process.env.REGION_DETAILS === '1' || JSON.parse(readFileSync(join(root, 'docs', 'map', 'region-review.json'), 'utf8')).details === true;
 /** html when the example sites are built, nothing otherwise. */
 const ifExamples = (html) => (EXAMPLES ? html : '');
 /** Guidance text: keeps or removes the parts marked <!-- examples -->…<!-- /examples -->. */
@@ -113,7 +124,8 @@ const forExamples = (html) => html.replace(/<!-- examples -->([\s\S]*?)<!-- \/ex
 rmSync(site, { recursive: true, force: true });
 mkdirSync(join(site, 'assets', 'js'), { recursive: true });
 mkdirSync(join(site, 'assets', 'themes'), { recursive: true });
-writeFileSync(join(site, 'assets', 'woven-site.css'), wovenSiteCss());
+// Retired in 0.6.2: no page links these any more. They stay as empty sheets so an old cached page or bookmark gets no 404.
+for (const f of ['woven-site.css', 'woven.css']) writeFileSync(join(site, 'assets', f), '/* Retired in GGDS 0.6.2. No page uses this file. */\n');
 
 /** A source file under docs/, read as text. The build stops if it is missing, so no page is written without it. */
 function docsSource(name) {
@@ -140,15 +152,16 @@ if (EXAMPLES) writeFileSync(join(site, 'assets', 'example-sites.css'), docsSourc
 // one file per type, so a page loads only what its type uses. Written at the end of the build (writeDocsCss), when
 // the generated rules are complete. Every documentation page links assets/docs.css first; the end of the build points
 // it at its type's file.
-const DOCS_CSS = { page: 'docs.css', home: 'docs-base.css', index: 'docs-base.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css' };
-const DOCS_PARTS = { page: ['base', 'page'], home: ['base'], index: ['base'], component: ['base', 'component'], foundations: ['base', 'foundations'], search: ['base', 'search'] };
+const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-index.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css', changelog: 'docs-changelog.css' };
+const DOCS_PARTS = { page: ['base', 'guide', 'page'], home: ['base', 'home'], index: ['base', 'index'], component: ['base', 'guide', 'component'], foundations: ['base', 'guide', 'foundations'], search: ['base', 'search'], changelog: ['base', 'guide', 'changelog'] };
 /** A documentation page's type, from its path under site/. */
 function docsType(url) {
   if (url === 'index.html') return 'home';
   if (url === 'search.html') return 'search';
+  if (url === 'changelog.html' || url === 'changelog-earlier.html') return 'changelog';
   if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
   if (/^(components|patterns)\/[^/]+\.html$/.test(url) || url === 'get-started/tutorial.html') return 'component';
-  if (/^(foundations|themes|icons)\.html$/.test(url)) return 'foundations';
+  if (/^(foundations|colour|typography|themes|icons)\.html$/.test(url)) return 'foundations';
   return 'page';
 }
 const stripCss = (css) => `${css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.trimEnd()).filter(Boolean).join('\n')}\n`;
@@ -258,54 +271,39 @@ function breadcrumbs(crumbs, title, base) {
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
  * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
-function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null }) {
+function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '' }) {
   const base = '../'.repeat(depth);
+  // A guide page (docs/guide.mjs): page is its path from site/. Its section's side menu, title, lead and pager.
+  const guide = !bare && page ? guideLayout({ url: page, base, pager }) : null;
+  if (guide) crumbs ??= guide.crumbs;
   // Documentation pages follow the institution chosen on the homepage: themes.css and theme-pref.js (docs/theme-pref.js).
   const siteTheme = bare ? [] : [`${base}assets/themes/themes.css`];
-  // The woven thread through the documentation site (docs/woven.mjs); never on an example or a service, which stay still.
-  const woven = bare ? [] : [`${base}assets/woven-site.css`];
   const docsCss = bare ? bareCss.map((h) => `${base}${h}`) : [`${base}assets/docs.css`];
   // Documentation pages load their docs stylesheet first: it names the docs-reset layer before GGDS's layers, so
   // that layer is the lowest of all, and GGDS's own rules always win over it. Docs rules outside it are unlayered,
   // so they still come after GGDS's (layered) rules, wherever the file sits. Bare pages keep their order.
-  const css = [...new Set(bare ? [`${base}assets/ggds.css`, ...siteTheme, ...docsCss, ...woven, ...extraCss] : [...docsCss, `${base}assets/ggds.css`, ...siteTheme, ...woven, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
-  // The menu: one item for each reason people come, each a section with its own page. Every page marks its section
-  // (current), so people always know where they are. Themes and icons are part of Foundations; the builder,
-  // WordPress, the showcase and the example sites are part of Make a website; the framework leads Standards.
-  const docsNav = [
-    { label: 'Get started', href: `${base}get-started.html` },
-    { label: 'Make a website', href: `${base}make-a-website.html` },
-    { label: 'Components', href: `${base}components/index.html` },
-    { label: 'Patterns', href: `${base}patterns/index.html` },
-    { label: 'Foundations', href: `${base}foundations.html` },
-    { label: 'Standards', href: `${base}standards.html` },
-  ];
+  const css = [...new Set(bare ? [`${base}assets/ggds.css`, ...siteTheme, ...docsCss, ...extraCss] : [...docsCss, `${base}assets/ggds.css`, ...siteTheme, ...extraCss])].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n  ');
+  // The menu (docs/chrome.mjs): one item for each reason people come, each a section with its own page. Every page
+  // marks its section (current), so people always know where they are.
   const content = bare ? body : markDocsText(`<a class="ggds-skip-link" href="#main">Skip to main content</a>
-<div class="docs-draft"><p class="ggds-container docs-draft__text"><strong>This is a draft (version ${version}).</strong> <span class="docs-draft__more">The National Information Technology Agency (NITA) plans to make GGDS official guidance for government websites after independent accessibility testing.</span> <a href="${base}versions.html">What this means</a></p></div>
-${header({ name: 'Ghana Government Design System', country: 'Design system for Government of Ghana websites', logo: '<span class="ggds-header__monogram" aria-hidden="true">GGDS</span>', nav: docsNav, current: docsNav.find((n) => n.label === current)?.href, navId: 'docs-nav', home: `${base}index.html`, search: `${base}search.html` })}
+${docsMasthead({ base, version, current, title, search: title !== 'Search' })}
 <main id="main" tabindex="-1">
-${lead ?? ''}<div class="ggds-main ggds-container">
-${crumbs ? breadcrumbs(crumbs, title, base) : ''}${toc ? withContents(body) : body}
-</div>
+${lead ?? ''}${body || crumbs ? `<div class="ggds-main ggds-container">
+${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
+</div>` : ''}
 <p class="ggds-container docs-top"><a href="#main">Back to top</a></p>
 <div class="ggds-container docs-feedback">
 <p>Something wrong, unclear or missing? <a href="${repo}/issues/new?title=${encodeURIComponent(feedback.title ?? `${title}: `)}">${withIcon('comment', 'Report a problem with this page')}</a>${feedback.source ? ` or <a href="${repo}/edit/main/${feedback.source}">suggest a change to it on GitHub</a>` : ''}. You need a GitHub account.</p>
 </div>
 </main>
-${footer({
-  name: 'Ghana Government Design System',
-  logo: '<span class="ggds-header__monogram" aria-hidden="true">GGDS</span>',
-  purpose: 'Ready-made styles and page parts for Government of Ghana websites, maintained by the National Information Technology Agency (NITA).',
-  sections: [
+${docsFooter({ base, version, groups: [
     { label: 'Get started', href: `${base}get-started.html`, links: [{ label: 'Get started', href: `${base}get-started.html` }, { label: 'For developers', href: `${base}get-started/developers.html` }, { label: 'For designers', href: `${base}get-started/designers.html` }, { label: 'Tutorial', href: `${base}get-started/tutorial.html` }] },
     { label: 'Make a website', href: `${base}make-a-website.html`, links: [{ label: 'Make your website', href: `${base}builder.html` }, { label: 'WordPress', href: `${base}wordpress.html` }, EXAMPLES ? { label: 'Example sites', href: `${base}agencies/index.html` } : { label: 'Showcase: what you can build', href: `${base}showcase/index.html` }, { label: 'Register of government websites', href: `${base}register.html` }] },
     { label: 'Components and patterns', href: `${base}components/index.html`, links: [...GROUPS.map((g) => ({ label: g, href: `${base}components/index.html#${slugify(g)}` })), { label: 'Patterns', href: `${base}patterns/index.html` }] },
     { label: 'Foundations', href: `${base}foundations.html`, links: [{ label: 'Foundations', href: `${base}foundations.html` }, { label: 'Themes', href: `${base}themes.html` }, { label: 'Icons', href: `${base}icons.html` }] },
     { label: 'Standards', href: `${base}standards.html`, links: [{ label: 'Government Digital Presence Framework', href: `${base}framework.html` }, { label: 'Service Standard', href: `${base}service-standard.html` }, { label: 'Social media and digital presence', href: `${base}digital-presence.html` }, { label: 'Maturity model', href: `${base}maturity-model.html` }, { label: 'Buying a website or service', href: `${base}buying.html` }, { label: 'Accessibility conformance', href: `${base}conformance.html` }, { label: 'Testing with people', href: `${base}research-plan.html` }] },
     { label: 'About GGDS', href: `${base}changelog.html`, links: [{ label: 'What\u2019s new', href: `${base}changelog.html` }, { label: 'Contribute', href: `${base}contribute.html` }, { label: 'Versions and support', href: `${base}versions.html` }, { label: 'Fast pages', href: `${base}performance.html` }, { label: 'Accessibility statement', href: `${base}accessibility.html` }, { label: 'Search', href: `${base}search.html` }] },
-  ],
-  bar: [['Code licence: Apache-2.0', `${base}index.html#licence`]],
-})}`);
+  ] })}`);
   return highlightCode(`<!doctype html>
 <html lang="en-GB">
 <head>
@@ -315,7 +313,7 @@ ${footer({
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
-<body>
+<body${bare ? '' : ` class="docs${title === 'Home' ? ' docs-home' : ''}"`}>
 ${content}
 </body>
 </html>
@@ -350,6 +348,9 @@ const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.en
   const e = meta(readFileSync(join(dir, 'examples', f), 'utf8'));
   return { file: f, slug: f.replace(/\.html$/, ''), title: e.data.title ?? f, layout: e.data.layout ?? 'main', height: Number(e.data.height ?? 300), themes: e.data.themes === 'true', states: e.data.states === 'true', body: e.body.trim() };
 });
+// A bare <pre><code> in a component's guidance (icon's) becomes a documentation code block, like every other one: it
+// scrolls inside itself, so the page never scrolls sideways at 320 px, and gets Copy and Wrap lines.
+const docsPre = (html, name) => html.replace(/<pre><code>/g, `<pre class="docs-code" tabindex="0" aria-label="Code for ${esc(name)}"><code>`);
 const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
   const dir = join(componentsDir, d.name);
   const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
@@ -359,7 +360,7 @@ const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d
   if (!GROUPS.includes(group)) throw new Error(`${d.name}: unknown group "${group}"`);
   if (!g.data.icon) throw new Error(`component ${d.name}: add "icon: <name>" (from @ggds/icons) to its guidance.html meta`);
   return { slug: d.name, name: g.data.name ?? d.name, icon: g.data.icon, status: g.data.status ?? 'beta', order: Number(g.data.order ?? 99), group, summary: g.data.summary ?? '',
-    related: (g.data.related ?? '').split(',').map((r) => r.trim()).filter(Boolean), guidance: g.body, examples: loadParts(dir), ref: JSON.parse(readFileSync(refFile, 'utf8')) };
+    related: (g.data.related ?? '').split(',').map((r) => r.trim()).filter(Boolean), guidance: docsPre(g.body, g.data.name ?? d.name), examples: loadParts(dir), ref: JSON.parse(readFileSync(refFile, 'utf8')) };
 }).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order);
 for (const c of components) for (const r of c.related) if (!components.some((x) => x.slug === r)) throw new Error(`${c.slug}: related component "${r}" does not exist`);
 
@@ -409,6 +410,14 @@ const MANUAL = [
 ];
 const RESULTS = { pass: ['ggds-tag--success', 'Passed'], issues: ['ggds-tag--warning', 'Passed with issues'], fail: ['ggds-tag--danger', 'Failed'] };
 
+// A long section that folds on phones (0.6.2): the heading stays outside, so it is still a heading and a link target,
+// and what follows is a disclosure, open in the HTML. Without JavaScript and on wider screens everything shows;
+// on phones docs.js closes it, and a link to the section opens it again. The summary says what is inside.
+const phoneFold = (what, html) => `<details class="docs-fold" open data-phone-fold>
+<summary class="docs-fold__summary"><span class="docs-fold__show">Show ${what}</span><span class="docs-fold__hide">Hide ${what}</span></summary>
+${html}
+</details>`;
+
 function accessibilityTests(c) {
   // A test run in groups is named `<name> (pages 1 to 10)`, and so on: the name alone still counts.
   for (const t of c.ref.tests) if (![`test('${t}'`, `test(\`${t}\``, `test(\`${t} (`].some((s) => behaviourSpec.includes(s))) throw new Error(`${c.slug}: component.json names a test that does not exist: "${t}"`);
@@ -420,7 +429,7 @@ function accessibilityTests(c) {
   }).join('\n');
   const done = MANUAL.filter(([key]) => c.ref.manual?.[key]).length;
   return { done, html: `<h2 id="accessibility-tests">Accessibility tests</h2>
-<h3>Automated, on every change</h3>
+${phoneFold(`the ${auto.length} automated tests and the ${MANUAL.length} checks by people`, `<h3>Automated, on every change</h3>
 <p>These run each time GGDS changes. A change that fails one is not accepted.</p>
 <ul>${auto.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <h3>By people, with assistive technology</h3>
@@ -433,7 +442,7 @@ function accessibilityTests(c) {
 ${manual}
 </tbody>
 </table>
-</div>` };
+</div>`)}` };
 }
 
 // Sizes of the stylesheets a site can load one by one.
@@ -559,12 +568,22 @@ ${rows(list)}
 </tbody>
 </table>
 </div>`;
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const what = `the ${count(c.ref.classes.length, 'class', 'classes')}${c.ref.states.length ? ` and ${count(c.ref.states.length, 'state', 'states')}` : ''}`;
   return `<h2 id="classes">Classes and states</h2>
-${table(`classes-${c.slug}`, `Classes for ${esc(c.name.toLowerCase())}`, 'Class', c.ref.classes)}
-${c.ref.states.length ? table(`states-${c.slug}`, `States of ${esc(c.name.toLowerCase())}`, 'State', c.ref.states) : ''}`;
+${phoneFold(what, `${table(`classes-${c.slug}`, `Classes for ${esc(c.name.toLowerCase())}`, 'Class', c.ref.classes)}
+${c.ref.states.length ? table(`states-${c.slug}`, `States of ${esc(c.name.toLowerCase())}`, 'State', c.ref.states) : ''}`)}`;
 }
 
 const heights = new Set();
+// Each example's height in its frame, measured on a phone (390 px screen) and a computer (1440 px) by
+// docs/measure-frames.mjs, so each frame is as tall as its example from the start: nothing is cut off, and nothing
+// moves when the example loads. 8 px to spare, for fonts that differ a little between devices. Without a measurement,
+// the example's own height meta. docs.js grows a frame whose example is taller at another width.
+const MEASURED = existsSync(join(root, 'docs', 'example-heights.json')) ? JSON.parse(readFileSync(join(root, 'docs', 'example-heights.json'), 'utf8')) : {};
+const phoneHeights = new Set();
+// The tutorial's themed page (docs/tutorial.mjs) keeps its own fixed height.
+heights.add(640);
 const sidenav = (current) => `<nav class="docs-sidenav" aria-label="Components">
   <p class="docs-sidenav__all"><a href="index.html">All components</a></p>
   ${GROUPS.map((g) => `<p class="docs-sidenav__group">${g}</p>
@@ -577,7 +596,11 @@ const sidenav = (current) => `<nav class="docs-sidenav" aria-label="Components">
 function examplePages(owner, dir, depthPrefix) {
   mkdirSync(join(site, 'examples', dir), { recursive: true });
   return owner.examples.map((e) => {
-    heights.add(e.height);
+    const measured = MEASURED[`examples/${dir}/${e.file}`];
+    const desktop = measured?.desktop ? measured.desktop + 8 : e.height;
+    const phone = measured?.phone ? measured.phone + 8 : null;
+    heights.add(desktop);
+    if (phone) phoneHeights.add(phone);
     const linked = exampleLinks({ slug: dir }, e);
     const body = e.layout === 'bare' ? linked : `<main class="ggds-main ggds-container" id="main" tabindex="-1">\n${linked}\n</main>`;
     const depth = dir.split('/').length + 1;
@@ -587,7 +610,8 @@ function examplePages(owner, dir, depthPrefix) {
     return `
 <section class="docs-example" aria-labelledby="ex-${e.slug}">
   <h2 class="docs-example__title" id="ex-${e.slug}">Example: ${esc(e.title)}</h2>
-  <iframe class="docs-frame docs-frame--h${e.height}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"></iframe>
+  <div class="docs-viewsw" role="group" aria-label="Width of “${esc(e.title)}”" data-pending><button class="docs-viewsw__button" type="button" data-width="desktop" aria-pressed="true">Desktop</button><button class="docs-viewsw__button" type="button" data-width="phone" aria-pressed="false">Phone, 390 px</button></div>
+  <iframe class="docs-frame docs-frame--h${desktop}${phone ? ` docs-frame--p${phone}` : ''}" src="${depthPrefix}examples/${dir}/${e.file}" title="Example: ${esc(e.title)}" loading="lazy"></iframe>
   <p class="docs-example__actions"><a href="${depthPrefix}examples/${dir}/${e.file}">${withIcon('external', 'Open this example on its own page')}</a></p>
   <details class="ggds-disclosure docs-example__code">
     <summary class="ggds-disclosure__summary">${withIcon('code', `HTML code for “${esc(e.title)}”`)}</summary>
@@ -601,30 +625,70 @@ const cards = (list, href) => `<ul class="ggds-card-grid">${list.map((r) => `
     <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h3><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
   </ul>`;
 
+// Patterns: whole tasks, put together from components, with live examples.
+const patternsDir = join(root, 'packages', 'html', 'patterns');
+const patterns = readdirSync(patternsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
+  const dir = join(patternsDir, d.name);
+  const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
+  const uses = (g.data.components ?? '').split(',').map((r) => r.trim()).filter(Boolean);
+  for (const u of uses) if (!components.some((x) => x.slug === u)) throw new Error(`pattern ${d.name}: component "${u}" does not exist`);
+  if (!g.data.icon) throw new Error(`pattern ${d.name}: add "icon: <name>" (from @ggds/icons) to its guidance.html meta`);
+  return { slug: d.name, name: g.data.name ?? d.name, icon: g.data.icon, order: Number(g.data.order ?? 99), summary: g.data.summary ?? '', uses, guidance: g.body, examples: loadParts(dir) };
+}).sort((a, b) => a.order - b.order);
+
 for (const x of changelog) for (const slug of x.components) if (!components.some((c) => c.slug === slug)) throw new Error(`CHANGELOG.md tags an unknown component: "${slug}"`);
 for (const c of components) {
-  const [tag] = STATUS[c.status] ?? [''];
   const examples = examplePages(c, c.slug, '../');
   const tests = accessibilityTests(c);
   const changes = changesFor(c.slug);
   const i = components.indexOf(c);
   const near = (x) => x && { label: x.name, href: `${x.slug}.html` };
   const related = c.related.map((r) => components.find((x) => x.slug === r));
+  // The page (0.6.2, Direction A): the name, what it is for and its facts; then the first example and its code; then
+  // Accessibility; then the rest of the guidance, the other examples, how to use it, its classes, its tests, the
+  // patterns that use it, and its changes. No badges: the facts say the same in words.
+  const intro = c.guidance.match(/^[\s\S]*?(?=<h2)/)?.[0] ?? '';
+  const afterIntro = c.guidance.slice(intro.length);
+  const access = afterIntro.match(/<h2>Accessibility<\/h2>[\s\S]*?(?=<h2|$)/)?.[0] ?? '';
+  const guidance = afterIntro.replace(access, '');
+  const [first = '', ...rest] = examples.split(/(?=\n<section class="docs-example")/).filter((x) => x.trim());
+  const firstExample = first.replace('<details class="ggds-disclosure docs-example__code">', '<details class="ggds-disclosure docs-example__code" open>');
+  // Where it's used: each pattern that names it, at the first step whose markup has its block class.
+  const block = c.ref.classes?.[0]?.[0]?.replace(/^\./, '');
+  // As a strip (0.6.2, as the prototype's button.html): each step a small screen with the component outlined, in one
+  // bundle for the page (assets/previews/components/<slug>.json). Without JavaScript, a list of links.
+  const usedIn = patterns.filter((p) => p.uses.includes(c.slug)).sort((x, y) => x.name.localeCompare(y.name)).map((p) => {
+    const step = block && p.examples.find((e) => new RegExp(`class="(?:[^"]*\\s)?${block}(?=[\\s"])`).test(e.body));
+    return { p, step };
+  });
+  if (usedIn.length) {
+    mkdirSync(join(site, 'assets', 'previews', 'components'), { recursive: true });
+    writeFileSync(join(site, 'assets', 'previews', 'components', `${c.slug}.json`), `${JSON.stringify(usedInPreviews(c.slug, block, usedIn.map(({ p, step }) => {
+      const e = step ?? p.examples[0];
+      return { key: p.slug, body: e.body, bare: e.layout === 'bare' };
+    })))}\n`);
+  }
   const body = `<div class="docs-layout">
 ${sidenav(c.slug)}
 <div class="docs-content">
   <p class="docs-kicker">${esc(c.group)}</p>
-  <h1>${esc(c.name)}</h1>
-  <ul class="docs-badges">
-    <li><a href="index.html#status"><strong class="ggds-tag ${tag}">${esc(c.status)}</strong></a></li>
-    <li><a href="#accessibility-tests"><strong class="ggds-tag ggds-tag--success">Automated accessibility tests: on every change</strong></a></li>
-    <li><a href="#accessibility-tests"><strong class="ggds-tag ${tests.done === MANUAL.length ? 'ggds-tag--success' : 'ggds-tag--warning'}">Checks by people: ${tests.done} of ${MANUAL.length} done</strong></a></li>
-  </ul>
-  ${withContents(`<div class="docs-guidance">${c.guidance}</div>
-  ${examples}
+  <h1 class="docs-title">${esc(c.name)}</h1>
+  ${intro.trim()}
+  <dl class="docs-compfacts" aria-label="About this component">
+    <div><dt>Status</dt><dd><a href="index.html#status">${esc(c.status[0].toUpperCase() + c.status.slice(1))}<span class="ggds-visually-hidden">: what this means</span></a></dd></div>
+    <div><dt>Group</dt><dd>${esc(c.group)}</dd></div>
+    <div><dt>Automated tests</dt><dd><a href="#accessibility-tests">On every change</a></dd></div>
+    <div><dt>Checks by people</dt><dd><a href="#accessibility-tests">${tests.done} of ${MANUAL.length} done</a></dd></div>
+  </dl>
+  ${withContents(`${firstExample}
+  <div class="docs-guidance">${access}${guidance}</div>
+  ${rest.join('')}
   ${useIt(c)}
   ${reference(c)}
   ${tests.html}
+  ${usedIn.length ? `<h2 id="used-in">Where it’s used</h2>
+  <p>${usedIn.length} of GGDS’s ${patterns.length} patterns use ${esc(c.name.toLowerCase())}. Each link goes to the step where it appears.</p>
+  <div class="docs-journey">${journeyStrip({ label: `The ${usedIn.length === 1 ? 'pattern' : `${usedIn.length} patterns`} that use ${c.name.toLowerCase()}, side by side`, bundle: `../assets/previews/components/${c.slug}.json`, items: usedIn.map(({ p, step }) => ({ key: p.slug, title: p.name, note: step ? `Step: ${step.title}` : '', href: `../patterns/${p.slug}.html${step ? `#ex-${step.slug}` : ''}` })) })}</div>` : ''}
   <h2 id="changes">Changes</h2>
   ${changes.length ? `<div class="ggds-table-wrap" role="region" tabindex="0" aria-labelledby="changes-caption">
 <table class="ggds-table ggds-table--stack">
@@ -642,36 +706,59 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 </div>
 </div>`;
   mkdirSync(join(site, 'components'), { recursive: true });
-  writeFileSync(join(site, 'components', `${c.slug}.html`), shell({ title: c.name, depth: 1, body, current: 'Components', crumbs: [{ label: 'Components', href: 'index.html' }],
+  writeFileSync(join(site, 'components', `${c.slug}.html`), shell({ title: c.name, depth: 1, body, current: 'Components', crumbs: [{ label: 'Components', href: 'index.html' }], scripts: usedIn.length ? ['assets/previews.js'] : [],
     feedback: { title: `${c.name}: `, source: `packages/html/components/${c.slug}/guidance.html` } }));
 }
 
-// Components overview, by group, and what each status means.
+// Components overview (0.6.2): every component in its GGDS group and order, each card with a small live preview of
+// its first example (docs/previews.mjs, one JSON bundle; from 48rem only), a "Filter by name" box, and filter chips
+// made from GGDS's own metadata only: the status in each guidance.html, and "No JavaScript needed" from each
+// component.json, whose javascript field is null, or free text that starts "Optional" (works without it) or "Needed".
+// A component needs JavaScript when its component.json says so: javascript is null, or free text that starts
+// "Optional" (works without it) or "Needed" (does not). A pattern needs it when one of its components does.
+const needsJs = (c) => c.ref.javascript != null && !/^Optional/.test(c.ref.javascript);
 {
-  const groups = GROUPS.map((g) => `<h2 id="${slugify(g)}">${g}</h2>
-${cards(components.filter((c) => c.group === g), (c) => `${c.slug}.html`)}`).join('\n');
-  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', body: `
+  const STATUS_NAMES = { stable: 'Stable', beta: 'Beta', alpha: 'Alpha' };
+  const tags = (c) => [c.status, ...(needsJs(c) ? [] : ['no-javascript'])];
+  const count = (f) => components.filter(f).length;
+  // No Group row: the jump links above show the groups and their counts, and #forms is the Forms heading (the
+  // prototype's UX review, S2). The chips are what the groups do not already show.
+  const rows = [
+    ['Status', Object.keys(STATUS).map((s) => [s, STATUS_NAMES[s], count((c) => c.status === s)])],
+    ['JavaScript', [['no-javascript', 'No JavaScript needed', count((c) => !needsJs(c))]]],
+  ];
+  const names = rows.flatMap(([, chips]) => chips.map(([n]) => n));
+  if (new Set(names).size !== names.length) throw new Error(`components index: two chips share a name (${names.join(', ')})`);
+  for (const c of components) if (!STATUS_NAMES[c.status]) throw new Error(`${c.slug}: unknown status "${c.status}"`);
+  mkdirSync(join(site, 'assets', 'previews'), { recursive: true });
+  writeFileSync(join(site, 'assets', 'previews', 'components.json'), `${JSON.stringify(componentPreviews(componentsDir, components.map((c) => c.slug)))}\n`);
+  const groups = GROUPS.map((g) => {
+    const list = components.filter((c) => c.group === g);
+    return `<section class="docs-catalogue__group" data-filter-section="${slugify(g)}">
+<h2 class="docs-catalogue__h" id="${slugify(g)}">${g} <span class="docs-catalogue__n">${list.length}</span></h2>
+<ul class="docs-cards docs-cards--shots">
+${list.map((c) => catalogueCard({ name: c.name, href: `${c.slug}.html`, summary: c.summary, status: STATUS_NAMES[c.status], filters: tags(c), preview: c.slug })).join('\n')}
+</ul>
+</section>`;
+  }).join('\n');
+  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', scripts: ['assets/catalogue.js', 'assets/previews.js'], body: `
 <h1>Components</h1>
-<p class="ggds-lead ggds-measure">The parts you build pages from. Each page says when to use it, when not to, and how, with live examples, the HTML to copy, the Astro and Django versions, its classes, its accessibility tests and its changes.</p>
+<p class="ggds-lead ggds-measure">The ${components.length} parts you build pages from. Each page says when to use it, when not to, and how, with live examples, the HTML to copy, the Astro and Django versions, its classes, its accessibility tests and its changes.</p>
+<ul class="docs-jump" aria-label="Groups">
+${GROUPS.map((g) => `<li class="docs-jump__item"><a class="docs-jump__link" href="#${slugify(g)}">${g} <span class="docs-jump__n">${count((c) => c.group === g)}</span></a></li>`).join('\n')}
+</ul>
+${filterPanel({ id: 'cf', heading: 'Filter components', noun: ['component', 'components'], total: components.length, rows, byName: { example: 'buton', finds: 'Button' } })}
+<div class="docs-catalogue" data-previews="../assets/previews/components.json">
 ${groups}
+</div>
 <h2 id="status">What the status means</h2>
 <dl class="docs-facts">
 ${Object.entries(STATUS).map(([s, [cls, text]]) => `  <dt><strong class="ggds-tag ${cls}">${s}</strong></dt><dd>${esc(text)}</dd>`).join('\n')}
 </dl>
-<p>Every component is tested automatically on every change. None has had its checks by people yet: they come with the external accessibility audit before version 1.0.</p>
+<p>${count((c) => c.status === 'stable')} stable, ${count((c) => c.status === 'beta')} beta and ${count((c) => c.status === 'alpha')} alpha. Every component is tested automatically on every change. None has had its checks by people yet: they come with the external accessibility audit before version 1.0.</p>
 ${pager({ label: 'Themes', href: '../themes.html' }, { label: 'Patterns', href: '../patterns/index.html' })}` }));
 }
 
-// Patterns: whole tasks, put together from components, with live examples.
-const patternsDir = join(root, 'packages', 'html', 'patterns');
-const patterns = readdirSync(patternsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
-  const dir = join(patternsDir, d.name);
-  const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
-  const uses = (g.data.components ?? '').split(',').map((r) => r.trim()).filter(Boolean);
-  for (const u of uses) if (!components.some((x) => x.slug === u)) throw new Error(`pattern ${d.name}: component "${u}" does not exist`);
-  if (!g.data.icon) throw new Error(`pattern ${d.name}: add "icon: <name>" (from @ggds/icons) to its guidance.html meta`);
-  return { slug: d.name, name: g.data.name ?? d.name, icon: g.data.icon, order: Number(g.data.order ?? 99), summary: g.data.summary ?? '', uses, guidance: g.body, examples: loadParts(dir) };
-}).sort((a, b) => a.order - b.order);
 mkdirSync(join(site, 'patterns'), { recursive: true });
 for (const p of patterns) {
   const i = patterns.indexOf(p);
@@ -683,27 +770,66 @@ for (const p of patterns) {
     ${patterns.map((x) => `<li><a class="docs-sidenav__link" href="${x.slug}.html"${x.slug === p.slug ? ' aria-current="page"' : ''}>${esc(x.name)}</a></li>`).join('\n    ')}
   </ul>
 </nav>`;
+  // The page (0.6.2, as the prototype's addresses.html): the name, what it is for and its facts; then "What people see",
+  // every step as a small screen that links to its example; then the guidance, the examples and the components used.
+  const intro = p.guidance.match(/^[\s\S]*?(?=<h2)/)?.[0] ?? '';
+  const js = p.uses.map((u) => components.find((x) => x.slug === u)).filter(needsJs);
+  mkdirSync(join(site, 'assets', 'previews', 'patterns'), { recursive: true });
+  writeFileSync(join(site, 'assets', 'previews', 'patterns', `${p.slug}.json`), `${JSON.stringify(patternPreviews(patternsDir, p.slug))}\n`);
   const body = `<div class="docs-layout">
 ${nav}
 <div class="docs-content">
 <p class="docs-kicker">Pattern</p>
-<h1>${esc(p.name)}</h1>
-${withContents(`<div class="docs-guidance">${p.guidance}</div>
+<h1 class="docs-title">${esc(p.name)}</h1>
+${intro.trim()}
+<dl class="docs-compfacts" aria-label="About this pattern">
+  <div><dt>Components</dt><dd><a href="#components-used">${p.uses.length}<span class="ggds-visually-hidden"> components used</span></a></dd></div>
+  <div><dt>Examples</dt><dd><a href="#ex-${p.examples[0].slug}">${p.examples.length}<span class="ggds-visually-hidden"> ${p.examples.length === 1 ? 'example' : 'examples'}, from the first</span></a></dd></div>
+  <div><dt>JavaScript</dt><dd>${js.length ? `Needed for ${js.map((c) => `<a href="../components/${c.slug}.html">${esc(c.name.toLowerCase())}</a>`).join(' and ')}` : 'Not needed'}</dd></div>
+</dl>
+<section class="docs-journey" aria-labelledby="what-people-see">
+<h2 class="docs-journey__h" id="what-people-see">What people see</h2>
+${journeyStrip({ label: `The ${p.examples.length === 1 ? 'page' : `${p.examples.length} pages`} of “${p.name}”, side by side`, bundle: `../assets/previews/patterns/${p.slug}.json`, items: p.examples.map((e) => ({ key: e.slug, title: e.title, href: `#ex-${e.slug}` })) })}
+</section>
+${withContents(`<div class="docs-guidance">${p.guidance.slice(intro.length)}</div>
 ${examples}
-<h2>Components used</h2>
+<h2 id="components-used">Components used</h2>
 ${cards(p.uses.map((u) => components.find((x) => x.slug === u)), (r) => `../components/${r.slug}.html`)}`)}
 ${pager(near(patterns[i - 1]) ?? { label: 'All patterns', href: 'index.html' }, near(patterns[i + 1]) ?? (EXAMPLES ? { label: 'Example sites', href: '../agencies/index.html' } : { label: 'Showcase', href: '../showcase/index.html' }))}
 </div>
 </div>`;
-  writeFileSync(join(site, 'patterns', `${p.slug}.html`), shell({ title: p.name, depth: 1, body, current: 'Patterns', crumbs: [{ label: 'Patterns', href: 'index.html' }],
+  writeFileSync(join(site, 'patterns', `${p.slug}.html`), shell({ title: p.name, depth: 1, body, current: 'Patterns', scripts: ['assets/previews.js'], crumbs: [{ label: 'Patterns', href: 'index.html' }],
     feedback: { title: `Pattern, ${p.name}: `, source: `packages/html/patterns/${p.slug}/guidance.html` } }));
 }
-writeFileSync(join(site, 'patterns', 'index.html'), shell({ title: 'Patterns', depth: 1, current: 'Patterns', body: `
+// Patterns overview (0.6.2): every pattern, with the components it uses, a "Filter by name" box and chips from the
+// patterns' own metadata: "Uses", a chip for each component that two or more patterns list (by its name up to the
+// first comma), and "No JavaScript needed", every pattern none of whose components needs it.
+{
+  const shortName = (c) => c.name.split(',')[0];
+  const used = components.map((c) => [c, patterns.filter((p) => p.uses.includes(c.slug)).length]).filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1] || shortName(a[0]).localeCompare(shortName(b[0])));
+  const patternJs = (p) => p.uses.some((u) => needsJs(components.find((x) => x.slug === u)));
+  const rows = [
+    ['Uses', used.map(([c, n]) => [slugify(shortName(c)), shortName(c), n])],
+    ['JavaScript', [['no-javascript', 'No JavaScript needed', patterns.filter((p) => !patternJs(p)).length]]],
+  ];
+  const names = rows.flatMap(([, chips]) => chips.map(([n]) => n));
+  if (new Set(names).size !== names.length) throw new Error(`patterns index: two chips share a name (${names.join(', ')})`);
+  const tags = (p) => [...used.filter(([c]) => p.uses.includes(c.slug)).map(([c]) => slugify(shortName(c))), ...(patternJs(p) ? [] : ['no-javascript'])];
+  const uses = (p) => `Uses: ${p.uses.map((u) => components.find((x) => x.slug === u)).map((c) => `<a href="../components/${c.slug}.html">${esc(c.name)}</a>`).join(', ')}.`;
+  writeFileSync(join(site, 'patterns', 'index.html'), shell({ title: 'Patterns', depth: 1, current: 'Patterns', scripts: ['assets/catalogue.js'], body: `
 <h1>Patterns</h1>
-<p class="ggds-lead ggds-measure">Whole tasks people do on government websites, put together from GGDS components: what to do on each page, and why.</p>
-${cards(patterns, (p) => `${p.slug}.html`)}
+<p class="ggds-lead ggds-measure">${patterns.length} whole tasks people do on government websites, put together from GGDS components: what to do on each page, and why.</p>
+${filterPanel({ id: 'pf', heading: 'Filter patterns', noun: ['pattern', 'patterns'], total: patterns.length, rows, byName: { example: 'complant', finds: 'Let people make a complaint' } })}
+<section class="docs-catalogue__group" aria-labelledby="all-patterns">
+<h2 class="docs-card__sr" id="all-patterns">All patterns</h2>
+<ul class="docs-cards docs-cards--text">
+${patterns.map((p) => catalogueCard({ name: p.name, href: `${p.slug}.html`, summary: p.summary, filters: tags(p), uses: uses(p) })).join('\n')}
+</ul>
+</section>
 ${ifExamples('<p class="ggds-measure">The <a href="../agencies/index.html">example sites</a> show these patterns in complete websites.</p>')}
 ${pager({ label: 'Components', href: '../components/index.html' }, EXAMPLES ? { label: 'Example sites', href: '../agencies/index.html' } : { label: 'Showcase', href: '../showcase/index.html' })}` }));
+}
 
 // Foundations: colours with measured contrast, type scale, spacing.
 const tokens = resolveAll(flatten(loadTokens(join(root, 'packages', 'tokens', 'tokens.json'))));
@@ -742,38 +868,75 @@ const tokenTable = (id, caption, prefixes, sample) => `<div class="ggds-table-wr
 const iconCount = Object.keys(ICONS).length;
 const typeRows = ['3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'].map((s) => `<p class="docs-type-sample docs-type--${s}">Font size ${s}: Apply for a licence</p>`).join('\n');
 const typeCss = ['3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'].map((s) => `.docs-type--${s} { font-size: var(--ggds-font-size-${s}); }`);
-writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', depth: 0, current: 'Foundations', toc: true, body: `
-<h1>Foundations</h1>
-<p class="ggds-lead ggds-measure">The colours, text, spacing, layout, sizes, motion and icons that every GGDS component uses. They are called design tokens: named values such as <code>--ggds-color-link</code>, so a website never has to repeat a colour code.</p>
-<h2>Colour</h2>
+// Colour and Typography (0.6.2): the colour and text sections of Foundations, each a page of its own. Foundations keeps
+// a section for each, with the same ids, that says what it is and links to it.
+const fontStack = (tokens.get('font.family.sans')?.resolved ?? []).map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(', ');
+// The letters of Ghana's languages that are not in English, small and capital, with their Unicode names.
+const LETTERS = [['ɛ', 'Ɛ', 'open e'], ['ɔ', 'Ɔ', 'open o'], ['ŋ', 'Ŋ', 'eng'], ['ɖ', 'Ɖ', 'd with tail (African d)'], ['ƒ', 'Ƒ', 'f with hook'], ['ɣ', 'Ɣ', 'gamma'], ['ʋ', 'Ʋ', 'v with hook'], ['ʒ', 'Ʒ', 'ezh'], ['ɓ', 'Ɓ', 'b with hook'], ['ɗ', 'Ɗ', 'd with hook'], ['ƙ', 'Ƙ', 'k with hook'], ['ƴ', 'Ƴ', 'y with hook']];
+const codePoint = (ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+const letterLine = `${LETTERS.map(([s]) => s).join(' ')} ${LETTERS.slice(0, 8).map(([, c]) => c).join(' ')} ã GH₵ 1,250.50`;
+const letterRows = ['3xl', 'xl', 'base', 'xs'].map((s) => `<p class="docs-type-sample docs-type--${s}"><span class="docs-type-sample__size">${s}</span> ${letterLine}</p>`).join('\n');
+writeFileSync(join(site, 'colour.html'), shell({ title: 'Colour', depth: 0, page: 'colour.html', current: 'Foundations', toc: true, feedback: { title: 'Colour: ' }, body: `
+<h1>Colour</h1>
+<p class="ggds-lead ggds-measure">One government blue for links, buttons and focus, your institution’s colour on a few parts, and every colour pair measured for contrast.</p>
+<h2 id="how-ggds-uses-colour">How GGDS uses colour</h2>
 <div class="ggds-prose">
 <p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts: the line under the header, its name, the homepage hero, the footer and its card in a list.</p>
 <p>The red, gold and green are the flag colours. They appear only as thin lines and bands, and as gold text on dark backgrounds. Their exact values will be updated when an official specification is published.</p>
 </div>
-<h3 id="contrast">Can people read it?</h3>
+<h2 id="contrast">Can people read it?</h2>
 <p class="ggds-measure"><strong>Contrast</strong> is how much a colour stands out from what is behind it, written as a ratio: 1 to 1 is invisible, 21 to 1 is black on white. People with low vision, old screens or bright sunlight need enough of it.</p>
 <ul class="ggds-measure">
 <li>Text needs at least <strong>4.5 to 1</strong> (WCAG 2.2 level AA).</li>
 <li>Borders of form fields and the focus outline need at least <strong>3 to 1</strong>, so people can see where to type and where they are.</li>
 <li>White text on the hero and footer needs <strong>7 to 1</strong>, because it carries your institution\u2019s colour on every page.</li>
 </ul>
+<h2 id="pairs">Every pair, measured</h2>
 <p class="ggds-measure">These are all the colour combinations GGDS uses, measured when this page was built. If a change made any of them too faint, the build would stop.</p>
 ${pairGroups}
-<h3>All colours</h3>
+<h2 id="all-colours">All colour tokens</h2>
 <div class="ggds-table-wrap" role="region" aria-labelledby="colours-caption" tabindex="0"><table class="ggds-table ggds-table--stack">
 <caption class="ggds-table__caption" id="colours-caption">Colour tokens</caption>
 <thead><tr><th scope="col">Swatch</th><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th></tr></thead>
 <tbody>${colourRows}</tbody></table></div>
-<h2>Text</h2>
-<p class="ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections.</p>
+${pager({ label: 'Foundations', href: 'foundations.html' }, { label: 'Typography', href: 'typography.html' })}` }));
+writeFileSync(join(site, 'typography.html'), shell({ title: 'Typography', depth: 0, page: 'typography.html', current: 'Foundations', toc: true, feedback: { title: 'Typography: ' }, body: `
+<h1>Typography</h1>
+<p class="ggds-lead ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections.</p>
+<h2 id="fonts">The fonts</h2>
+<p class="ggds-measure">Each device uses the first font in this list that it has: San Francisco on Apple devices, Segoe UI on Windows, Roboto or Noto Sans on Android.</p>
+<p class="docs-fontstack"><code>${esc(fontStack)}</code></p>
+<h2 id="sizes">Sizes</h2>
+<p class="ggds-measure">Seven sizes, shown here in the fonts above, as a government website shows them.</p>
 ${typeRows}
+<h2 id="how-to-use-them">How to use them</h2>
 <ul class="ggds-measure">
 <li>Body text is 17px (<code>--ggds-font-size-base</code>), larger than most websites, because many people read on small phones in bright light. Do not set body text smaller.</li>
 <li>The two largest sizes grow with the screen, so headings fit a 320px phone without breaking words.</li>
 <li>Use two weights only: regular for text, bold for headings and emphasis. Lines of text are at most 68 characters wide (<code>--ggds-measure</code>, the class <code>ggds-measure</code>).</li>
 <li>Sizes are in <code>rem</code>, so they follow the text size people choose on their device.</li>
 </ul>
+<h2 id="ghanaian-letters">Ghanaian letters and the cedi</h2>
+<p class="ggds-measure">People’s names, towns and languages use letters that some fonts do not have. Then a word switches font halfway through. Before you launch, check that your pages show every one of these in one font, at every size you use, on the phones and computers people use.</p>
+${letterRows}
+<div class="ggds-table-wrap" role="region" aria-labelledby="letters-caption" tabindex="0"><table class="ggds-table">
+<caption class="ggds-table__caption" id="letters-caption">Letters to check, with their Unicode names</caption>
+<thead><tr><th scope="col">Small</th><th scope="col">Capital</th><th scope="col">Code points</th><th scope="col">Unicode name</th></tr></thead>
+<tbody>${LETTERS.map(([small, cap, name]) => `<tr><td class="docs-glyph">${small}</td><td class="docs-glyph">${cap}</td><td><code>${codePoint(small)}</code>, <code>${codePoint(cap)}</code></td><td>${name}</td></tr>`).join('')}</tbody></table></div>
+<p class="ggds-measure">A linguist should confirm this set is complete. Tone marks and the tilde (as in ã) are combining marks, and need the same check.</p>
+<h2 id="text-tokens">Text tokens</h2>
 ${tokenTable('type-caption', 'Text tokens', ['font', 'line-height', 'measure'])}
+<h2 id="docs-type">This documentation’s own type</h2>
+<p class="ggds-measure">The words of this documentation are set in Noto Sans, under the SIL Open Font License, served from this website. It is not part of GGDS: GGDS’s components on these pages, and every example, use the fonts above.</p>
+${pager({ label: 'Colour', href: 'colour.html' }, { label: 'Themes', href: 'themes.html' })}` }));
+writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', depth: 0, page: 'foundations.html', current: 'Foundations', toc: true, body: `
+<h1>Foundations</h1>
+<p class="ggds-lead ggds-measure">The colours, text, spacing, layout, sizes, motion and icons that every GGDS component uses. They are called design tokens: named values such as <code>--ggds-color-link</code>, so a website never has to repeat a colour code.</p>
+<h2>Colour</h2>
+<p class="ggds-measure">GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts.</p>
+<p class="ggds-measure" id="contrast">Every colour pair GGDS uses is measured for contrast when this website is built. <a href="colour.html">Colour: how GGDS uses it, every pair measured, and all colour tokens</a>.</p>
+<h2>Text</h2>
+<p class="ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections. <a href="typography.html">Typography: the fonts, sizes, Ghanaian letters and text tokens</a>.</p>
 <h2>Spacing</h2>
 <p class="ggds-measure">One spacing scale for padding, margins and gaps, in steps of 4px. Use the scale, not values in between, so pages line up and keep the same rhythm on every government website.</p>
 <ul class="ggds-measure">
@@ -820,9 +983,14 @@ ${tokenTable('layer-caption', 'Layer tokens', ['layer'])}
 <li>Hide icons from screen readers (<code>aria-hidden="true"</code> and <code>focusable="false"</code>), because the words already say it.</li>
 <li>Use the icon size tokens, and the text colour (<code>currentColor</code>), so icons keep their contrast in every theme.</li>
 </ul>
-${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Themes', href: 'themes.html' })}` }));
+${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Colour', href: 'colour.html' })}` }));
 
-docsGenerated.component = () => [...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n');
+docsGenerated.component = () => [
+  ...[...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`),
+  // A phone's height on a phone, and in the "Phone, 390 px" view on a computer.
+  `@media (max-width: 47.99rem) {\n${[...phoneHeights].sort((a, b) => a - b).map((h) => `  .docs-frame--p${h} { height: ${h}px; }`).join('\n')}\n}`,
+  ...[...phoneHeights].sort((a, b) => a - b).map((h) => `.docs-frame--phone.docs-frame--p${h} { height: ${h}px; }`),
+].join('\n');
 docsGenerated.foundations = () => [...swatchCss, ...typeCss, ...pairCss, ...tokenCss].join('\n');
 
 // Themes: one default, and a ready-made theme per institution. Each preview is real markup inside an element
@@ -909,7 +1077,7 @@ ${themeCode('Command', `npx @ggds/themes '${builderStart.accent}' --out theme.cs
 <h2 id="icons-${slugify(c.name)}">${esc(c.name)}</h2>
 <ul class="docs-icons">${Object.entries(c.icons).map(([n, tags]) => item(n, tags)).join('')}</ul>
 </section>`).join('\n');
-  writeFileSync(join(site, 'icons.html'), shell({ title: 'Icons', depth: 0, current: 'Foundations', crumbs: [{ label: 'Foundations', href: 'foundations.html' }], scripts: ['assets/icons.js'], feedback: { title: 'Icons: ' }, body: `
+  writeFileSync(join(site, 'icons.html'), shell({ title: 'Icons', depth: 0, page: 'icons.html', current: 'Foundations', scripts: ['assets/icons.js'], feedback: { title: 'Icons: ' }, body: `
 <h1>Icons</h1>
 <p class="ggds-lead ggds-measure">${iconCount} icons for Government of Ghana websites, drawn for GGDS so they look like one set: the same grid, the same line, the same corners. Free to use under the Apache-2.0 licence.</p>
 <ul class="ggds-measure">
@@ -941,7 +1109,7 @@ ${sections}
 ${pager({ label: 'Foundations', href: 'foundations.html' }, { label: 'Themes', href: 'themes.html' })}` }));
 }
 
-writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, current: 'Foundations', toc: true, extraCss: ['assets/themes/themes.css'], scripts: ['assets/theme-builder.js'], feedback: { title: 'Themes: ' }, body: `
+writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, page: 'themes.html', current: 'Foundations', toc: true, extraCss: ['assets/themes/themes.css', 'assets/home.css'], scripts: ['assets/theme-builder.js', 'assets/home.js'], feedback: { title: 'Themes: ' }, body: `
 <h1>Themes</h1>
 <p class="ggds-lead ggds-measure">A theme gives a website its institution's colour. Everything else stays the same on every government website.</p>
 <div class="ggds-prose">
@@ -949,6 +1117,7 @@ writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, curr
 <p>A theme is one colour. GGDS works out a deeper shade of it and uses the two in five places only: the line under the header, the institution's name, the homepage <a href="components/hero.html">hero</a>, the footer, and the institution's card in a list.</p>
 <p>Links, buttons, form fields and messages never change colour. Someone who has used one government website can then use any other. In the previews below, the button and the link look the same in every theme.</p>
 </div>
+${themeSection(themes)}
 <h2 id="make-a-theme">Make a theme</h2>
 <p class="ggds-measure">Type or pick your institution's colour. The builder checks that it can be read, shows it on a page, and gives you the theme to copy or download: a stylesheet for developers and design tokens for designers. If the colour is too light, it suggests the nearest shade that passes.</p>
 ${themeBuilder}
@@ -1012,10 +1181,10 @@ institutionTokens('#006e35');        // design tokens (W3C format)`)}
 ${pager({ label: 'Foundations', href: 'foundations.html' }, { label: 'Components', href: 'components/index.html' })}` }));
 
 // GGDS for WordPress (docs/wordpress.mjs): the theme for a new website, GGDS Switch for an existing one.
-writeFileSync(join(site, 'wordpress.html'), shell({ title: 'GGDS for WordPress', depth: 0, current: 'Make a website', toc: true, feedback: { source: 'docs/wordpress.mjs' },
+writeFileSync(join(site, 'wordpress.html'), shell({ title: 'GGDS for WordPress', depth: 0, page: 'wordpress.html', current: 'Make a website', toc: true, feedback: { source: 'docs/wordpress.mjs' },
   body: wordpressBody({ version, repo, icon, cardIcon, withIcon, code: (label, text) => `<pre class="docs-code" tabindex="0" aria-label="${esc(label)}"><code>${esc(text)}</code></pre>` }) }));
 
-writeFileSync(join(site, 'register.html'), shell({ title: 'Register of government websites', depth: 0, current: 'Make a website', body: `
+writeFileSync(join(site, 'register.html'), shell({ title: 'Register of government websites', depth: 0, page: 'register.html', current: 'Make a website', body: `
 <h1>Register of official government websites</h1>
 <div class="ggds-prose">
 <p>The <a href="components/banner.html">government website banner</a> asks people to check a website's address against an official list of government websites.</p>
@@ -1032,7 +1201,7 @@ for (const f of readdirSync(join(root, 'docs', 'pages')).filter((f) => f.endsWit
   const g = meta(readFileSync(join(root, 'docs', 'pages', f), 'utf8'));
   // {{FRAMEWORK_TABLE}}: the clause tables of the Government Digital Presence Framework (docs/framework.mjs).
   const body = forExamples(g.body).replace('{{FRAMEWORK_TABLE}}', () => frameworkTables(esc)).replaceAll('${version}', version).replaceAll('${repo}', repo);
-  writeFileSync(join(site, f), shell({ title: g.data.title, depth: 0, current: STANDARDS.includes(slug) ? 'Standards' : '', feedback: { source: `docs/pages/${f}` }, body: `
+  writeFileSync(join(site, f), shell({ title: g.data.title, depth: 0, page: f, current: STANDARDS.includes(slug) ? 'Standards' : slug === 'contribute' ? 'Contribute' : '', feedback: { source: `docs/pages/${f}` }, body: `
 <h1>${esc(g.data.title)}</h1>
 ${g.data.lead ? `<p class="ggds-lead ggds-measure">${esc(g.data.lead)}</p>\n` : ''}${withContents(`<div class="ggds-prose">\n${body}\n</div>`)}` }));
 }
@@ -1046,7 +1215,7 @@ ${g.data.lead ? `<p class="ggds-lead ggds-measure">${esc(g.data.lead)}</p>\n` : 
     return `<tr><th scope="row"><a href="components/${c.slug}.html#accessibility-tests">${esc(c.name)}</a></th><td><strong class="ggds-tag ${tag}">${esc(c.status)}</strong></td><td class="ggds-table__numeric">${AUTOMATED.length + c.ref.tests.length}</td><td class="ggds-table__numeric">${done} of ${MANUAL.length}</td></tr>`;
   }).join('\n');
   const tested = components.filter((c) => MANUAL.every(([key]) => c.ref.manual?.[key])).length;
-  writeFileSync(join(site, 'conformance.html'), shell({ title: 'Accessibility conformance', depth: 0, current: 'Standards', toc: true, body: `
+  writeFileSync(join(site, 'conformance.html'), shell({ title: 'Accessibility conformance', depth: 0, page: 'conformance.html', current: 'Standards', toc: true, body: `
 <h1>Accessibility conformance</h1>
 <p class="ggds-lead ggds-measure">What has been tested for every GGDS component: automatically on every change, and by people. GGDS aims for WCAG 2.2 level AA.</p>
 <div class="ggds-notice ggds-notice--warning"><p class="ggds-notice__title"><span class="ggds-visually-hidden">Warning:</span> GGDS does not yet claim conformance</p>
@@ -1099,11 +1268,6 @@ function whereToGetIt(level = 2) {
 </ul>
 </section>`;
 }
-function roles(current, base = '') {
-  return `<nav class="docs-roles" aria-label="Get started by role">
-  <ul class="docs-roles__list">${ROLES.map(([slug, label]) => `<li><a class="docs-roles__link" href="${base}${slug}.html"${slug === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>
-</nav>`;
-}
 // Get started: how to use GGDS on a website, from a local build.
 {
   // People save this page on its own, so the banner's link to the register goes to the published documentation.
@@ -1125,8 +1289,9 @@ ${page}
 </html>`;
   const cdnBase = 'https://cdn.jsdelivr.net/npm';
   mkdirSync(join(site, 'get-started'), { recursive: true });
-  writeFileSync(join(site, 'get-started', 'developers.html'), shell({ title: 'Get started as a developer', depth: 1, current: 'Get started', crumbs: [{ label: 'Get started', href: '../get-started.html' }], body: `
-${roles('developers')}
+  mkdirSync(join(site, 'assets', 'stack-logos'), { recursive: true });
+  for (const key of Object.keys(STACK_LOGOS)) writeFileSync(join(site, 'assets', 'stack-logos', `${key}.svg`), stackLogoFile(key, STACK_LOGOS));
+  writeFileSync(join(site, 'get-started', 'developers.html'), shell({ title: 'Get started as a developer', depth: 1, page: 'get-started/developers.html', current: 'Get started', body: `
 <h1>Get started as a developer</h1>
 <p class="ggds-lead ggds-measure">GGDS is plain HTML and CSS, so it works with whatever you build with: plain HTML, React and Next.js, Vue, Svelte, Angular, Astro, Django, WordPress, Laravel, or anything else that makes web pages. Try it in one minute below, then find your setup. New to GGDS? <a href=\"tutorial.html\">Start with the tutorial</a>.</p>
 ${withContents(`<div class="ggds-prose">
@@ -1142,7 +1307,7 @@ ${whereToGetIt()}
 <p>Choose what your website is built with. Plain HTML websites follow steps 2 to 4 below; every framework has its own short section, with the same steps in its own words.</p>
 </div>
 <ul class="ggds-card-grid docs-stack-grid">${STACKS.map(([id, name, logo, text]) => `
-  <li class="ggds-card ggds-card--icon docs-stack-card">${stackLogo(logo, STACK_LOGOS)}<h3 class="ggds-card__title"><a class="ggds-card__link docs-stack-card__link" href="#${id}">${name}</a></h3><p class="ggds-card__body">${text}</p></li>`).join('')}
+  <li class="ggds-card ggds-card--icon docs-stack-card">${stackLogo(logo, '../')}<h3 class="ggds-card__title"><a class="ggds-card__link docs-stack-card__link" href="#${id}">${name}</a></h3><p class="ggds-card__body">${text}</p></li>`).join('')}
 </ul>
 <p class="docs-logo-credit">Framework logos are trademarks of their owners, shown to say GGDS works with them; they are not part of GGDS. Shapes from <a href="https://simpleicons.org/">Simple Icons</a>. Angular logo: <a href="https://angular.dev/press-kit">Google</a>, CC BY 4.0. Vue logo: <a href="https://github.com/vuejs/art">Evan You</a>, CC BY-NC-SA 4.0.</p>
 <div class="ggds-prose">
@@ -1238,11 +1403,11 @@ ${pager({ label: 'Get started', href: '../get-started.html' }, { label: 'Get sta
     const i = order.indexOf(slug);
     const [prevSlug, nextSlug] = [order[i - 1], order[i + 1]];
     const label = (x) => ({ label: `Get started as ${x === 'service-owners' ? 'a service owner' : x === 'content' ? 'a content designer' : `a ${x.slice(0, -1)}`}`, href: `${x}.html` });
-    writeFileSync(join(site, 'get-started', `${slug}.html`), shell({ title: g.data.title, depth: 1, current: 'Get started', crumbs: [{ label: 'Get started', href: '../get-started.html' }],
+    writeFileSync(join(site, 'get-started', `${slug}.html`), shell({ title: g.data.title, depth: 1, page: `get-started/${slug}.html`, current: 'Get started',
       feedback: { source: `docs/guides/${slug}.html` },
-      body: `${roles(slug)}\n<h1>${esc(g.data.title)}</h1>\n${withContents(`<div class="ggds-prose">\n${forExamples(g.body).replaceAll('${version}', version)}\n</div>`)}\n${pager(prevSlug ? label(prevSlug) : null, nextSlug ? label(nextSlug) : { label: 'Foundations', href: '../foundations.html' })}` }));
+      body: `<h1>${esc(g.data.title)}</h1>\n${forExamples(g.body).replaceAll('${version}', version).replace(/^\s*(<p class="ggds-lead[^"]*">[\s\S]*?<\/p>)?([\s\S]*)$/, (_, lead = '', rest) => `${lead}\n${withContents(`<div class="ggds-prose">\n${rest}\n</div>`)}`)}\n${pager(prevSlug ? label(prevSlug) : null, nextSlug ? label(nextSlug) : { label: 'Foundations', href: '../foundations.html' })}` }));
   }
-  writeFileSync(join(site, 'get-started.html'), shell({ title: 'Get started', depth: 0, current: 'Get started', body: `
+  writeFileSync(join(site, 'get-started.html'), shell({ title: 'Get started', depth: 0, page: 'get-started.html', current: 'Get started', body: `
 <h1>Get started</h1>
 <p class="ggds-lead ggds-measure">GGDS is the shared way to build Government of Ghana websites: the styles, page parts and guidance that make every one look familiar, work on low-cost phones and slow networks, and be usable by everyone. Start with the guide for your role.</p>
 <ul class="ggds-card-grid ggds-card-grid--4 docs-roles-grid">${ROLES.map(([slug, label, text]) => `
@@ -1273,7 +1438,7 @@ ${ifExamples('<li><a href="agencies/index.html">Example sites</a>: complete gove
 ${pager(null, { label: 'Get started as a developer', href: 'get-started/developers.html' })}` }));
 
   // The tutorial, and its pages as live demos (examples/tutorial/), from the same templates (docs/tutorial.mjs).
-  writeFileSync(join(site, 'get-started', 'tutorial.html'), shell({ title: 'Tutorial: build a page and a sign-in form', depth: 1, current: 'Get started', toc: true, extraCss: ['../assets/themes/themes.css'], crumbs: [{ label: 'Get started', href: '../get-started.html' }],
+  writeFileSync(join(site, 'get-started', 'tutorial.html'), shell({ title: 'Tutorial: build a page and a sign-in form', depth: 1, page: 'get-started/tutorial.html', current: 'Get started', toc: true, extraCss: ['../assets/themes/themes.css'],
     feedback: { source: 'docs/tutorial.mjs' },
     body: `${tutorialBody({ esc, version, repo, themes, defaultName: themes.find((t) => t.slug === DEFAULT_THEME).name })}\n${pager({ label: 'Get started as a developer', href: 'developers.html' }, { label: 'Foundations', href: '../foundations.html' })}` }));
   const demoDir = join(site, 'examples', 'tutorial');
@@ -1290,21 +1455,43 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   }
 }
 
-// What's new: CHANGELOG.md, as a page.
+// What's new: CHANGELOG.md, as a page. The newest two minor versions (and Unreleased) are on changelog.html; older
+// ones are on changelog-earlier.html, so the page stays inside its weight budget as releases are added. The
+// Versions list at the top of both names every version and links to wherever it is.
 {
   const md = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const inline = mdInline;
-  const html = [];
-  let list = false;
+  const versionId = (h) => (/^Version (\S+)/.test(h) ? `v${h.match(/^Version (\S+)/)[1].replace(/\./g, '-')}` : slugify(h));
+  const minorOf = (h) => { const m = /^Version (\d+)\.(\d+)/.exec(h); return m ? Number(m[1]) * 1000 + Number(m[2]) : Infinity; };
+  const sections = []; // { id, title, minor, html: [] }
+  let list = false, cur = null, para = [];
+  const push = (x) => cur?.html.push(x);
+  // Lines next to each other make one paragraph, as in Markdown (CHANGELOG.md wraps its long paragraphs).
+  const endPara = () => { if (para.length) { push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
   for (const line of md.split('\n').slice(1)) {
-    if (/^- /.test(line)) { if (!list) { html.push('<ul>'); list = true; } html.push(`<li>${inline(line.slice(2).replace(/\s*<!--[\s\S]*?-->\s*$/, ''))}</li>`); continue; }
-    if (list) { html.push('</ul>'); list = false; }
-    if (/^## /.test(line)) html.push(`<h2>${inline(line.slice(3))}</h2>`);
-    else if (/^### /.test(line)) html.push(`<h3>${inline(line.slice(4))}</h3>`);
-    else if (line.trim()) html.push(`<p>${inline(line)}</p>`);
+    if (!/^\S/.test(line) || /^(- |#)/.test(line)) endPara();
+    if (/^- /.test(line)) { if (!list) { push('<ul>'); list = true; } push(`<li>${inline(line.slice(2).replace(/\s*<!--[\s\S]*?-->\s*$/, ''))}</li>`); continue; }
+    if (list) { push('</ul>'); list = false; }
+    if (/^## /.test(line)) { const t = line.slice(3); cur = { id: versionId(t), title: t, minor: minorOf(t), html: [`<h2 id="${versionId(t)}">${inline(t)}</h2>`] }; sections.push(cur); }
+    else if (/^### /.test(line)) push(`<h3>${inline(line.slice(4))}</h3>`);
+    else if (line.trim()) para.push(line.trim());
   }
-  if (list) html.push('</ul>');
-  writeFileSync(join(site, 'changelog.html'), shell({ title: 'What\u2019s new', depth: 0, body: `<h1>What\u2019s new</h1>\n<div class="ggds-prose">\n${html.join('\n')}\n</div>` }));
+  endPara();
+  if (list) push('</ul>');
+  const minors = [...new Set(sections.map((x) => x.minor).filter(Number.isFinite))].sort((a, b) => b - a);
+  const keepFrom = minors[1] ?? minors[0] ?? 0;
+  const recent = sections.filter((x) => x.minor >= keepFrom), earlier = sections.filter((x) => x.minor < keepFrom);
+  const where = (x) => (earlier.includes(x) ? 'changelog-earlier.html' : 'changelog.html');
+  const versionsNav = (here) => `<nav class="docs-versions" aria-labelledby="docs-versions-h"><h2 class="docs-versions__h" id="docs-versions-h">Versions</h2>
+<ul class="docs-versions__list">${sections.map((x) => `<li><a href="${where(x) === here ? '' : where(x)}#${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></nav>`;
+  const body = (list) => list.flatMap((x) => x.html).join('\n');
+  writeFileSync(join(site, 'changelog.html'), shell({ title: 'What’s new', depth: 0, page: 'changelog.html', body: `<h1>What’s new</h1>
+${versionsNav('changelog.html')}
+${withContents(`<div class="ggds-prose">\n${body(recent)}\n${earlier.length ? `<p><a href="changelog-earlier.html">Earlier versions, ${esc(earlier.at(-1).title.replace(/ \(.*$/, ''))} to ${esc(earlier[0].title.replace(/ \(.*$/, ''))}</a></p>` : ''}\n</div>`)}` }));
+  if (earlier.length) writeFileSync(join(site, 'changelog-earlier.html'), shell({ title: 'What’s new: earlier versions', depth: 0, page: 'changelog.html', body: `<h1>What’s new: earlier versions</h1>
+<p class="docs-lead">The changes in each version before ${esc(recent.filter((x) => Number.isFinite(x.minor)).at(-1)?.title.replace(/ \(.*$/, '') ?? 'these')}. The newer ones are in <a href="changelog.html">What’s new</a>.</p>
+${versionsNav('changelog-earlier.html')}
+${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
 }
 
 // Homepage, written last so it can report what the build produced.
@@ -1316,16 +1503,6 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   const kb = (f) => Math.round(readFileSync(f).length / 1024);
   const jsKb = Math.round(readdirSync(join(site, 'assets', 'js')).filter((f) => f.endsWith('.js')).reduce((n, f) => n + readFileSync(join(site, 'assets', 'js', f)).length, 0) / 1024 * 10) / 10;
   writeFileSync(join(site, 'assets', 'home.css'), homeCss(themes));
-  // "Woven for everyone" (docs/woven.mjs): the homepage's story, with the proof counted from this build. Sizes are
-  // what a website loads, compressed: measured as scripts/readme-art.mjs measures them, so the two always agree.
-  writeFileSync(join(site, 'assets', 'woven.css'), wovenCss());
-  const gzKb = (buf) => (gzipSync(buf).length / 1024).toFixed(1);
-  const jsDist = join(root, 'packages', 'js', 'dist');
-  const wovenCounts = {
-    components: components.length, patterns: patterns.length, icons: iconCount, clauses: FRAMEWORK.length, institutions: themes.length,
-    cssKb: gzKb(readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'))),
-    jsKb: gzKb(Buffer.concat(readdirSync(jsDist).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(jsDist, f))))),
-  };
   // What GGDS has built: the ministry's website and its agencies' (the example sites show each one).
   const hubSite = agencies.find((a) => a.profile.modules.hub);
   const hubName = hubSite ? `${hubSite.profile.identity.legalName} (${hubSite.profile.identity.shortName})` : '';
@@ -1349,30 +1526,7 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
     return `<picture>${sources}<img class="${cls}" src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async"></picture>`;
   };
   for (const s of shots) copyShot(s.file);
-  const homeHero = hero({
-    art: heroLoom(),
-    artDecorative: true,
-    purpose: 'The design system for Government of Ghana websites',
-    title: 'Build government websites people can trust',
-    lede: 'Tested components, patterns and guidance for Government of Ghana websites. Build services people recognise and everyone can use, on any phone and any connection.',
-    search: { action: 'search.html', label: 'Search the GGDS documentation', placeholder: 'Search, for example: header, form errors, theme' },
-    tasksLabel: 'Start here:',
-    tasks: [
-      { label: 'Get started', href: 'get-started.html' },
-      { label: 'Get ready for the framework', href: 'framework.html' },
-      { label: 'Switch your WordPress website', href: 'wordpress.html#switch' },
-      { label: 'Browse components', href: 'components/index.html' },
-      { label: 'Choose your theme', href: 'themes.html' },
-      { label: 'See what you can build', href: 'showcase/index.html' },
-    ],
-  });
-  const cards = [
-    ['Get started', 'get-started.html', 'book', 'Guides for developers, designers, content designers and service owners.'],
-    ['Components', 'components/index.html', 'grid', `${components.length} page parts, such as headers, forms and menus, each with guidance, a live example and the code.`],
-    ['Patterns', 'patterns/index.html', 'clipboard', `${patterns.length} whole tasks, such as asking for information or helping people contact you.`],
-    ['Themes', 'themes.html', 'building', 'Give your website your institution’s colour, in the same places on every website.'],
-  ].map(([t, h, ic, b]) => `
-  <li class="ggds-card ggds-card--icon">${cardIcon(ic)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${h}">${t}</a></h3><p class="ggds-card__body">${b}</p></li>`).join('');
+
   // The agency website starter (docs/starter.mjs): a whole website to download. Written to site/starter/ as the
   // live preview, with the GGDS files in ggds/, then zipped as one folder for the download.
   const starterZip = `ggds-agency-starter-${version}.zip`;
@@ -1437,7 +1591,7 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
     writeFileSync(join(dir, 'files.json'), `${JSON.stringify({ base: '../../starter/', files: ggdsFiles })}\n`);
     writeFileSync(join(site, 'ggds-site.schema.json'), `${JSON.stringify(SITE_SCHEMA, null, 2)}\n`);
     writeFileSync(join(site, 'builder.html'), shell({ title: 'Make your website', depth: 0, current: 'Make a website', extraCss: ['assets/builder/builder.css'], scripts: ['assets/builder/builder.js'], feedback: { source: 'docs/builder.mjs' },
-      body: builderBody({ themes, defaultTheme: DEFAULT_THEME, starterZip, version }).replace('<div class="wb" data-wb hidden>', `<div class="wb" data-wb data-version="${esc(version)}" data-files="assets/builder/files.json" hidden>`) }));
+      body: builderBody({ themes, defaultTheme: DEFAULT_THEME, starterZip, version }) }));
   }
   const starterKb = Math.round(readFileSync(join(site, 'downloads', starterZip)).length / 1024);
   const starterSection = (base) => `<section class="docs-starter" aria-labelledby="starter-h">
@@ -1481,7 +1635,6 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
 <div class="docs-section-head"><h2 id="built-h">What you can build</h2><a href="showcase/index.html">${withIcon('arrow-right', 'See the showcase', true)}</a></div>
 <p class="ggds-lead ggds-measure">The things government institutions build again and again, made with GGDS: online services, payments, tracking, bookings, registers, accounts, staff tools, and jobs and tenders. Point at one to see the whole page.</p>
 <p class="ggds-measure">Each template works in any institution’s theme, including MoCDTI’s and each of its agencies’: open one and choose the theme at the top.</p>
-${starterSection('')}
 <h3 class="docs-showcase__group">Built most often</h3>
 <ul class="docs-showcase ggds-scroll-row docs-scroll-row">${common.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
 </ul>
@@ -1553,7 +1706,7 @@ ${list.map((sc) => `<section class="docs-scx" aria-labelledby="sc-${sc.slug}">
   const hubCards = (list) => `<ul class="ggds-card-grid">${list.map(([t, h, ic, b]) => `
   <li class="ggds-card ggds-card--icon">${cardIcon(ic)}<h2 class="ggds-card__title"><a class="ggds-card__link" href="${h}">${t}</a></h2><p class="ggds-card__body">${b}</p></li>`).join('')}
 </ul>`;
-  writeFileSync(join(site, 'standards.html'), shell({ title: 'Standards', depth: 0, current: 'Standards', body: `
+  writeFileSync(join(site, 'standards.html'), shell({ title: 'Standards', depth: 0, page: 'standards.html', current: 'Standards', body: `
 <h1>Standards</h1>
 <p class="ggds-lead ggds-measure">What a government website and service must do, and how GGDS helps you do it: the Office of the President’s framework, the Service Standard, and how to buy, run and test what you build.</p>
 ${frameworkHome(icon).replace('docs-home-section docs-starter', 'docs-starter docs-standards__lead').replace('<h2 id="framework-h">Ready for the framework’s first progress return</h2>', '<h2 id="framework-h"><a href="framework.html">Government Digital Presence Framework</a></h2>').replace(/(<p class="docs-starter__kicker">.*?<\/svg>) The Government Digital Presence Framework/, '$1 Start here')}
@@ -1565,7 +1718,7 @@ ${hubCards([
     ['Accessibility conformance', 'conformance.html', 'accessibility', 'What has been tested for every component, automatically and by people.'],
     ['Testing with people', 'research-plan.html', 'users', 'How GGDS is tested with disabled people, and how to test your own service.'],
   ])}` }));
-  writeFileSync(join(site, 'make-a-website.html'), shell({ title: 'Make a website', depth: 0, current: 'Make a website', body: `
+  writeFileSync(join(site, 'make-a-website.html'), shell({ title: 'Make a website', depth: 0, page: 'make-a-website.html', current: 'Make a website', extraCss: ['assets/showcase-tiles.css', 'assets/home.css'], scripts: ['assets/home.js'], body: `
 <h1>Make a website</h1>
 <p class="ggds-lead ggds-measure">Make a new government website in minutes, switch the WordPress website you have, start from one of the examples, or build your own with the code.</p>
 ${starterSection('')}
@@ -1573,66 +1726,121 @@ ${hubCards([
     ['Switch your WordPress website', 'wordpress.html', 'refresh', 'GGDS Switch turns the WordPress website you have into a GGDS website, with a security check, and undo.'],
     [EXAMPLES ? 'Example sites' : 'See what you can build', EXAMPLES ? 'agencies/index.html' : 'showcase/index.html', 'monitor', 'Services, payments, tracking, bookings, registers, accounts and staff tools, made with GGDS, in every institution’s theme.'],
     ['Build it with code', 'get-started/developers.html', 'code', 'HTML, React, Next.js, Astro, Django and more: install GGDS and use its components in your own website.'],
-  ])}` }));
-  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, lead: `${homeHero}${wovenLead()}`, extraCss: ['assets/showcase-tiles.css', 'assets/home.css', 'assets/woven.css'], scripts: ['assets/home.js'], body: `${woven({ themes, themeSection: themeSection(themes), icon, counts: wovenCounts })}
-${frameworkHome(icon)}
-${wordpressHome({ version, repo, icon })}
+  ])}
 ${inUse}
-${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing licence: an example GGDS service page' })}
-<section class="docs-home-section" aria-labelledby="what-h">
-<h2 id="what-h">What is GGDS?</h2>
-<p class="ggds-lead ggds-measure">The Ghana Government Design System (GGDS) is a free, shared set of building blocks for government websites: page parts such as headers, forms and menus, the code for each, and guidance on using them. Websites built with it look and work the same way, so someone who has used one government website can use them all.</p>
-<dl class="docs-facts">
-  <dt>Who is it for?</dt><dd>Ministries, departments and agencies, and the suppliers who build and run their websites. There is a <a href="get-started.html">guide for each role</a>: developers, designers, content designers and service owners.</dd>
-  <dt>Do I have to use it?</dt><dd>Not yet. GGDS is a draft. NITA plans to make it official guidance for government websites at version 1.0, after independent accessibility testing with disabled people.</dd>
-  <dt>What does it cost?</dt><dd>Nothing. Any institution or supplier can use it, change it and share it, free of charge.</dd>
-  <dt>Who maintains it?</dt><dd>The National Information Technology Agency (NITA). Anyone can <a href="contribute.html">report a problem or suggest a change</a>.</dd>
-</dl>
+${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing licence: an example GGDS service page' })}` }));
+  // The homepage (0.6.2, decision D16): the statement and four routes beside the map of the 16 regions, the list of
+  // regions, then three short sections. What the old homepage showed lives on: the theme picker on the Themes page
+  // (D19), the showcase, the form to try and the page to resize on Make a website, WordPress on its own page.
+  const days = Math.ceil((Date.parse('2027-03-31T23:59:59Z') - Date.now()) / 86400000);
+  const R = loadRegions(join(root, 'docs', 'map'), { details: REGION_DETAILS });
+  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, scripts: ['assets/home.js', 'assets/regions.js'], lead: `<section class="docs-hero" aria-labelledby="home-h1">
+<div class="ggds-container docs-hero__grid">
+<div class="docs-hero__text">
+<p class="docs-hero__purpose">The design system for Government of Ghana websites</p>
+<h1 class="docs-display" id="home-h1">Build government websites people can trust</h1>
+<p class="docs-lead">Tested page parts, their code, and guidance on using them, for ministries, departments, agencies and their suppliers. Free, and made for any phone and any connection.</p>
+</div>
+<nav class="docs-hero__routes" aria-labelledby="home-routes">
+<h2 class="docs-label" id="home-routes">Start here</h2>
+<ul class="docs-routes">${[
+    ['Build with code', 'get-started/developers.html', 'From a CDN link, the download or npm.'],
+    ['Make a website', 'make-a-website.html', 'A complete website in about five minutes.'],
+    ['Find a component', 'components/index.html', `${components.length}, each with an example, code and tests.`],
+    ['Follow a pattern', 'patterns/index.html', `${patterns.length} tasks, such as asking for an address.`],
+  ].map(([t, h, d]) => `<li><a class="docs-routes__link" href="${h}">${t}<span class="docs-arrow" aria-hidden="true">→</span></a><p>${d}</p></li>`).join('')}</ul>
+</nav>
+${mapBlock(R, { skipTo: 'home-dev' })}
+</div>
 </section>
-<section class="docs-home-section" aria-labelledby="licence">
-<h2 id="licence">Free to use</h2>
-<p class="ggds-measure">GGDS code is free to use, change and share under the Apache-2.0 licence. The national flag, the coat of arms and institutions’ logos are not part of the licence: use them only as their owners allow.</p>
-</section>` }));
+${regionList(R)}
+<section class="docs-band" aria-labelledby="home-dev">
+<div class="ggds-container docs-split">
+<div class="docs-split__head">
+<h2 class="docs-h2" id="home-dev" tabindex="-1">Try it in two lines</h2>
+<p>GGDS is plain HTML and CSS, so it works with whatever you build with. Put these two lines in the <code>&lt;head&gt;</code> of a page, then copy any component’s HTML.</p>
+</div>
+<div class="docs-split__body">
+<pre class="docs-code" tabindex="0" aria-label="Add GGDS from a CDN"><code>${esc(`<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ggds/css@${version}/dist/ggds.min.css">\n<script type="module" src="https://cdn.jsdelivr.net/npm/@ggds/js@${version}/dist/auto.js"></script>`)}</code></pre>
+<p class="docs-measure">Then copy a <a href="components/button.html">button</a> or a <a href="components/field.html">text input</a>. For a live government website, use the download or npm instead.</p>
+<ul class="docs-next"><li><a href="get-started/developers.html">All the ways to add GGDS</a></li></ul>
+</div>
+</div>
+</section>
+<section class="docs-band" aria-labelledby="home-what">
+<div class="ggds-container">
+<div class="docs-split docs-split--what">
+<div class="docs-split__head">
+<h2 class="docs-h2" id="home-what">What is GGDS?</h2>
+<p>A free, shared set of building blocks, so someone who has used one government website can use them all.</p>
+</div>
+<div class="docs-split__body">
+<dl class="docs-figures"><div><dt>Components, ready-made parts</dt><dd class="docs-figures__value">${components.length}</dd></div><div><dt>Patterns, whole tasks</dt><dd class="docs-figures__value">${patterns.length}</dd></div><div><dt>Icons</dt><dd class="docs-figures__value">${iconCount}</dd><dd class="docs-figures__sub">on a 24 px grid</dd></div><div><dt>Framework clauses</dt><dd class="docs-figures__value">${FRAMEWORK.length}</dd><dd class="docs-figures__sub">what GGDS gives for each</dd></div></dl>
+</div>
+</div>
+<dl class="docs-qa docs-qa--cols">
+<div><dt>Do I have to use it?</dt><dd>Not yet: GGDS is a draft. NITA plans to make it official guidance at version 1.0, after independent testing with disabled people. Websites for ${themes.length} institutions, MoCDTI and its agencies, are being built with it.</dd></div>
+<div id="licence"><dt>What does it cost?</dt><dd>Nothing. GGDS code is free to use, change and share under the Apache-2.0 licence. The national flag, the coat of arms and institutions’ logos are not part of the licence: use them only as their owners allow.</dd></div>
+<div><dt>Who maintains it, and how can I help?</dt><dd>The National Information Technology Agency (NITA). Anyone can contribute: report a problem, share evidence or propose a component.</dd></div>
+</dl>
+<ul class="docs-next"><li><a href="get-started.html">Get started with GGDS</a></li><li><a href="contribute.html">Contribute to GGDS</a></li></ul>
+</div>
+</section>
+<section class="docs-band docs-band--deadline" aria-labelledby="home-framework">
+<div class="ggds-container docs-split">
+<div class="docs-split__head">
+<h2 class="docs-h2" id="home-framework">Ready for the framework’s first progress return</h2>
+${days > 0 ? `<div data-days-until="2027-03-31"><p class="docs-count"><span class="docs-count__n" data-days>${days}</span><span class="docs-count__unit"> ${days === 1 ? 'day' : 'days'}</span></p>
+<p class="docs-count__note">until each institution’s first progress return is due, on <strong>31 March 2027</strong> (H2.2 E).</p></div>` : ''}
+</div>
+<div class="docs-split__body">
+<p class="docs-measure">The Office of the President’s Government Digital Presence Framework sets what every government website and official account must do. From January 2027 each institution assesses itself against it. GGDS gives you the pages, evidence and forms it asks of a website.</p>
+<p class="docs-small docs-measure">GGDS cannot make an institution compliant on its own: naming officers, training and reporting are its own work.</p>
+<ul class="docs-next"><li><a href="framework.html">The framework, and what GGDS gives for each of its ${FRAMEWORK.length} clauses</a></li></ul>
+</div>
+</div>
+</section>`, body: '' }));
+  docsGenerated.home = () => mapCss(R);
+  // The sources of what the homepage says about the regions: only what is published.
+  writeFileSync(join(site, 'region-sources.html'), shell({ title: 'Sources for the regions', depth: 0, page: 'region-sources.html', crumbs: [], body: regionSourcesBody(R) }));
+  if (R.details) {
+    mkdirSync(join(site, 'regions'), { recursive: true });
+    for (const r of R.regions) if (r.drawing) copyFileSync(join(root, 'docs', 'map', 'drawings', r.drawing), join(site, 'regions', r.drawing));
+  }
 }
 
-// Search: an index of the documentation, a page that searches it with a small script, and an A to Z of every
-// page for browsers without JavaScript. The example sites' own pages are left out: they are placeholders.
+// Search (0.6.2): the index in two levels, read from the built pages (docs/search-index.mjs), a page that searches it
+// with docs/search.js, and an A to Z of every page for browsers without JavaScript. The example sites' own pages and
+// the showcase's made-up service screens are left out.
 {
-  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
-  const text = (h) => h.replace(/<(script|style|nav|header|footer)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, '\u2019').replace(/\s+/g, ' ').trim();
-  const docs = walk(site).filter((f) => f.endsWith('.html') && !/[\\/](examples|starter|agencies[\\/][a-z0-9-]+[\\/])[\\/]?/.test(f) && !/[\\/]agencies[\\/](?!index)[a-z0-9-]+\.html$/.test(f))
-    .map((f) => {
-      const html = readFileSync(f, 'utf8');
-      const url = f.slice(site.length + 1).split('\\').join('/');
-      const main = html.match(/<main[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '';
-      const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? url).replace(/ \| GGDS$/, '').replace(/&amp;/g, '&');
-      const section = url.startsWith('components/') ? 'Components' : url.startsWith('patterns/') ? 'Patterns' : url.startsWith('agencies/') ? 'Example sites' : 'Guidance';
-      return { url, title: title === 'Home' ? 'Home' : title, section, headings: [...main.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])), text: text(main).slice(0, 4000) };
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
-  docs.push({ url: 'search.html', title: 'Search', section: 'Guidance', headings: [], text: 'Search the GGDS documentation.' });
-  writeFileSync(join(site, 'assets', 'search-index.json'), JSON.stringify(docs));
-  const az = docs.filter((d) => d.url !== 'search.html').map((d) => `<li><a href="${d.url}">${esc(d.title)}</a> <span class="docs-search__section">${d.section}</span></li>`).join('\n');
+  const { titles, body, list } = searchIndex(site, indexedPages(site), JSON.parse(readFileSync(join(root, 'docs', 'search-synonyms.json'), 'utf8')));
+  writeFileSync(join(site, 'assets', 'search-titles.json'), titles);
+  writeFileSync(join(site, 'assets', 'search-index.json'), body);
+  const az = list.sort((a, b) => a.title.localeCompare(b.title)).map((d) => `<li><a href="${d.url}">${esc(d.title)}</a> <span class="docs-search__section">${d.c}</span></li>`).join('\n');
   writeFileSync(join(site, 'search.html'), shell({ title: 'Search', depth: 0, scripts: ['assets/search.js'], body: `
 <h1>Search</h1>
 <form class="docs-search" action="search.html" method="get" role="search">
-  <label class="ggds-label" for="search-q">Search the GGDS documentation</label>
-  <div class="docs-example-search__row">
-    <input class="ggds-input docs-example-search__input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off">
-    <button class="ggds-button docs-example-search__button" type="submit">Search</button>
+  <label class="docs-search__label" for="search-q">Search the GGDS documentation</label>
+  <p class="docs-search__hint" id="search-q-hint">Ghanaian letters work with or without their marks: ɔ, ɛ and ŋ, or o, e and n.</p>
+  <div class="docs-search__row">
+    <input class="docs-sitesearch__input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-describedby="search-q-hint">
+    <button class="docs-sitesearch__button" type="submit">Search</button>
   </div>
 </form>
+<div class="docs-search__found">
+<h2 id="results" hidden>Results</h2>
 <p class="docs-search__status" id="search-status" role="status"></p>
-<ol class="docs-search__results" id="search-results" hidden></ol>
-<div id="search-all">
-<h2>Every page, A to Z</h2>
+<ol class="docs-results docs-results--page" id="search-results" hidden></ol>
+</div>
+<div class="docs-search__browse" id="search-all">
+<h2 id="every-page">Every page, A to Z</h2>
 <ul class="docs-search__az">
 ${az}
 </ul>
 </div>` }));
 }
 
-for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js', 'previews.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
 
 // The documentation's stylesheets (see DOCS_CSS), and each documentation page pointed at its type's file.
 {
@@ -1640,6 +1848,9 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
     const css = stripCss(DOCS_PARTS[type].map((part) => docsSource(`css/${part}.css`)).join('\n'));
     writeFileSync(join(site, 'assets', file), `${css}${docsGenerated[type] ? `${docsGenerated[type]()}\n` : ''}`);
   }
+  // The index pages loaded docs-base.css (base.css alone) until they had their own part (0.6.2): kept, so the old
+  // address still works.
+  writeFileSync(join(site, 'assets', 'docs-base.css'), stripCss(docsSource('css/base.css')));
   const walkHtml = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkHtml(join(d, f.name)) : f.name.endsWith('.html') ? [join(d, f.name)] : []));
   for (const file of walkHtml(site)) {
     const html = readFileSync(file, 'utf8');
@@ -1651,3 +1862,11 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
     if (type !== 'page') writeFileSync(file, html.replace(links[0], links[0].replace('assets/docs.css', `assets/${DOCS_CSS[type]}`)));
   }
 }
+
+// Page not found: GitHub Pages serves site/404.html for any address it does not have. Written after the search index,
+// so it is not a search result. Then the spot drawings, which go into finished pages, only when they are switched on
+// (docs/illustrations/sign-off.json, or ILLUSTRATIONS=1 for one build): docs/spots.mjs.
+writeFileSync(join(site, '404.html'), shell({ title: 'Page not found', depth: 0, noindex: true, body: notFoundBody() }));
+placeSpots({ root, site, on: illustrationsOn(root) });
+// 404.html is served at any missing address, at any depth, so its links start from the site's root (/ggds/).
+writeFileSync(join(site, '404.html'), rootRelative(readFileSync(join(site, '404.html'), 'utf8')));

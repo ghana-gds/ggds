@@ -1,0 +1,403 @@
+/* The index pages (components, and patterns from stage 6): jump links to the groups, filter chips, and cards with a
+   small live preview. Markup: docs/catalogue.mjs; behaviour: docs/catalogue.js. Docs classes only: a preview is GGDS's
+   own markup, and no rule here reaches inside it. */
+
+.docs-jump,
+.docs-filters,
+.docs-filters__foot,
+.docs-catalogue__h,
+.docs-card__title,
+.docs-card__summary,
+.docs-card__status,
+.docs-card__name {
+  font-family: var(--docs-font-text);
+}
+
+/* Jump links to the groups, each with its count. A group with nothing shown hides, with its link. */
+.docs-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-jump__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  font-weight: var(--docs-weight-sub);
+}
+.docs-jump__n,
+.docs-catalogue__n,
+.docs-chip__n {
+  color: var(--docs-muted);
+  font-variant-numeric: tabular-nums;
+}
+.docs-jump__item[hidden],
+.docs-catalogue__group[hidden],
+.docs-card[hidden] {
+  display: none;
+}
+
+/* ---- Filter chips. In the page from the start, invisible until docs/catalogue.js is ready, so nothing moves when it
+   arrives; not shown at all without JavaScript. ---- */
+.docs-filters {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem 0.5rem;
+  border: 1px solid var(--docs-rule);
+  border-radius: 8px;
+  background: var(--docs-paper-2);
+  color: var(--docs-ink);
+}
+.docs-filters[data-pending],
+.docs-filters__foot[data-pending] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .docs-filters,
+  .docs-filters__foot {
+    display: none;
+  }
+}
+.docs-filters__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 44px;
+  margin-bottom: 0.5rem;
+}
+.docs-filters__h {
+  margin: 0;
+  color: var(--docs-ink);
+  font-size: 1.1875rem;
+  font-weight: var(--docs-weight-sub);
+  line-height: 1.3;
+  letter-spacing: var(--docs-tracking-sub);
+}
+/* Filter by name: close spellings count (docs/catalogue.js). */
+.docs-filters__name {
+  margin-bottom: 1rem;
+}
+.docs-filters__namelabel {
+  display: block;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-filters__hint {
+  margin: 0.125rem 0 0.375rem;
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+}
+.docs-filters__input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ggds-color-border-control);
+  border-radius: 4px;
+  background: var(--ggds-color-surface);
+  color: var(--docs-ink);
+  font: inherit;
+}
+.docs-filters__input:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+.docs-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.docs-filters__label {
+  min-width: 6.5rem;
+  margin: 0;
+  color: var(--docs-ink-2);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.docs-chip,
+.docs-filters__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--docs-ink-2);
+  border-radius: 22px;
+  background: var(--ggds-color-surface);
+  color: var(--docs-ink);
+  font: inherit;
+  font-size: var(--docs-size-small);
+  cursor: pointer;
+}
+.docs-chip:hover,
+.docs-filters__toggle:hover {
+  border-color: var(--docs-ink);
+  box-shadow: inset 0 0 0 1px var(--docs-ink);
+}
+/* On: filled, and a tick, so the state is not shown by colour alone. */
+.docs-chip[aria-pressed="true"] {
+  border-color: var(--docs-ink);
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+}
+.docs-chip[aria-pressed="true"] .docs-chip__n {
+  color: var(--ggds-color-text-inverse);
+}
+.docs-chip[aria-pressed="true"]::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.75rem;
+  margin: -0.25rem 0.125rem 0 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.docs-chip:focus-visible,
+.docs-filters__toggle:focus-visible,
+.docs-filters__clear:focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+@media (forced-colors: active) {
+  .docs-chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .docs-chip[aria-pressed="true"] .docs-chip__n {
+    color: HighlightText;
+  }
+}
+
+/* The count of what is shown, right above the results, and Clear filters beside it. */
+.docs-filters__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  min-height: 44px;
+  margin: 0 0 0.5rem;
+}
+.docs-filters__count {
+  margin: 0;
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+.docs-filters__clear {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--docs-blue);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.docs-filters__clear:hover {
+  text-decoration-thickness: 2px;
+}
+.docs-filters__clear[hidden] {
+  display: none;
+}
+
+/* Phones: the chip rows fold behind "Show filters" (the name box stays), so the list comes first; until the script
+   is ready they are folded already, so nothing moves. Wider screens always show them, and no button. */
+@media (max-width: 47.99rem) {
+  .docs-filters {
+    padding-block: 0.75rem;
+  }
+  .docs-filters__head,
+  .docs-filters__name {
+    margin-bottom: 0.5rem;
+  }
+  .docs-filters.docs-is-open .docs-filters__name {
+    margin-bottom: 1rem;
+  }
+  .docs-filters:not(.docs-is-open) .docs-filters__rows {
+    display: none;
+  }
+}
+/* "Show filters, 1 on" reads as one phrase: no gap before the count. */
+.docs-filters__toggle {
+  gap: 0;
+}
+@media (min-width: 48rem) {
+  .docs-filters__toggle {
+    display: none;
+  }
+}
+
+/* ---- The groups and their cards ---- */
+.docs-catalogue__group {
+  margin-top: var(--docs-space-section);
+}
+.docs-catalogue__h {
+  margin: 0 0 1.25rem;
+  font-size: var(--docs-size-h2);
+  font-weight: var(--docs-weight-heading);
+  line-height: var(--docs-leading-heading);
+  letter-spacing: var(--docs-tracking-heading);
+}
+.docs-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "shot" "status" "title" "summary" "uses";
+  align-content: start;
+  padding: 0.875rem 0 1rem;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-card__title {
+  grid-area: title;
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: var(--docs-weight-sub);
+  line-height: 1.3;
+  letter-spacing: var(--docs-tracking-sub);
+}
+.docs-card__link {
+  text-underline-offset: 0.18em;
+}
+.docs-card__summary {
+  grid-area: summary;
+  max-width: 60ch;
+  margin: 0.25rem 0 0;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+  line-height: 1.5;
+}
+.docs-card__status {
+  grid-area: status;
+  margin: 0 0 0.125rem;
+  color: var(--docs-ink-2);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-card__uses {
+  grid-area: uses;
+  max-width: 60ch;
+  margin: 0.375rem 0 0;
+  color: var(--docs-ink-2);
+  font-family: var(--docs-font-text);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.docs-card__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The preview box: drawn only from 48rem and when scripts run (on phones, and without scripts, the card is a compact
+   text entry, and no preview is fetched), at a fixed height, so nothing moves as previews arrive; off-screen boxes
+   cost nothing to draw. It shows the name until its preview is in. The preview inside is GGDS's markup, laid out
+   wide and scaled down, in GGDS's own font and colours. */
+.docs-card__shot {
+  display: none;
+}
+@media (scripting: enabled) and (min-width: 48rem) {
+  .docs-card__shot {
+    position: relative;
+    display: block;
+    grid-area: shot;
+    height: 9.5rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--docs-frame);
+    border-radius: 8px;
+    background: var(--ggds-color-surface);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 9.5rem;
+  }
+  .docs-card:hover .docs-card__shot {
+    border-color: var(--docs-ink);
+  }
+  /* A card with a picture: the link covers the whole card, and the card shows its focus. */
+  .docs-card--shot .docs-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+  .docs-card--shot .docs-card__link:focus-visible {
+    outline: 0;
+    box-shadow: none;
+  }
+  .docs-card--shot .docs-card__link:focus-visible::after {
+    outline: 3px solid var(--ggds-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--ggds-color-focus-halo);
+  }
+}
+.docs-card__name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  color: var(--docs-muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.docs-has-preview > .docs-card__name {
+  display: none;
+}
+.docs-card__page {
+  width: 250%;
+  padding: 1.5rem;
+  transform: scale(0.4);
+  transform-origin: 0 0;
+  color: var(--ggds-color-text);
+  font-family: var(--ggds-font-family-sans);
+  pointer-events: none;
+}
+
+/* Wider screens: a grid of cards, each led by its picture. */
+@media (min-width: 48rem) {
+  .docs-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+@media (scripting: enabled) and (min-width: 48rem) {
+  .docs-cards--shots {
+    row-gap: 1.75rem;
+  }
+  .docs-card--shot {
+    padding: 0;
+    border-top: 0;
+  }
+}
+@media (min-width: 80rem) {
+  .docs-cards--shots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

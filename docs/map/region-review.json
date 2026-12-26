@@ -1,0 +1,5 @@
+{
+ "details": true,
+ "why": "Region facts beyond the name and capital, and the region drawings, are shown. The owner approved them for release on 26 December 2026; they come from the official sources listed in region-facts.json. They have not yet been checked by people from each region, and corrections are welcome. Savannah's and Upper West's drawings stay withheld until their custodians agree (regions.json: withheld). Set details to false to show names and capitals only.",
+ "reviewed": "Kwaku Ofori Boateng, GGDS owner, 26 December 2026"
+}
