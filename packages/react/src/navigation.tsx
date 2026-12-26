@@ -1,17 +1,75 @@
 import type { ReactNode } from 'react';
+import { Icon } from './Icon.js';
 import { LANGUAGES } from './strings.js';
-import { fill, t, type StringsProp } from './util.js';
+import { cx, fill, t, type StringsProp } from './util.js';
 
 export interface BackLinkProps {
   href: string;
   /** Only if "Back" would be unclear, such as "Back to your applications". */
   label?: string;
+  /** Smaller, for header chrome: 15px with a 16px arrow. */
+  small?: boolean;
   strings?: StringsProp;
 }
 
-/** A link to the previous page of a task, above the content. */
-export function BackLink({ href, label, strings }: BackLinkProps) {
-  return <a className="ggds-back-link" href={href}>{label ?? t(strings, 'backLink.label')}</a>;
+/** A link to the previous page of a task, above the content. The arrow comes from the CSS. */
+export function BackLink({ href, label, small, strings }: BackLinkProps) {
+  return <a className={cx('ggds-back-link', small && 'ggds-back-link--small')} href={href}>{label ?? t(strings, 'backLink.label')}</a>;
+}
+
+export interface PaginationProps {
+  /** The current page, from 1. */
+  page: number;
+  /** How many pages there are. */
+  total: number;
+  /** The address of a page number. */
+  href: (page: number) => string;
+  /** Default: "Pages". Name what is being paged, such as "Pages of results". */
+  label?: string;
+  strings?: StringsProp;
+}
+
+/** Links to move between pages of a long list. On phones the numbers hide and "Page 2 of 9" shows instead. */
+export function Pagination({ page, total, href, label, strings }: PaginationProps) {
+  if (total < 2) return null;
+  const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, total])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const hidden = t(strings, 'pagination.hiddenPage');
+  const items: ReactNode[] = [];
+  shown.forEach((n, i) => {
+    const prev = shown[i - 1];
+    if (prev !== undefined && n - prev > 1) items.push(<li key={`gap-${n}`} className="ggds-pagination__ellipsis" aria-hidden="true">…</li>);
+    items.push(<li key={n}><a className="ggds-pagination__link" href={href(n)} aria-label={t(strings, 'pagination.page', { number: n })} aria-current={n === page ? 'page' : undefined}>{n}</a></li>);
+  });
+  return (
+    <nav className="ggds-pagination" aria-label={label ?? t(strings, 'pagination.label')}>
+      <ul className="ggds-pagination__list">
+        {page > 1 && <li><a className="ggds-pagination__link ggds-pagination__link--prev" href={href(page - 1)} rel="prev">{t(strings, 'pagination.previous')}<span className="ggds-visually-hidden">{hidden}</span></a></li>}
+        {items}
+        <li className="ggds-pagination__summary" hidden>{t(strings, 'pagination.summary', { page, total })}</li>
+        {page < total && <li><a className="ggds-pagination__link ggds-pagination__link--next" href={href(page + 1)} rel="next">{t(strings, 'pagination.next')}<span className="ggds-visually-hidden">{hidden}</span></a></li>}
+      </ul>
+    </nav>
+  );
+}
+
+export interface TabLinksProps {
+  /** Each tab: its label and its own address. */
+  items: { label: string; href: string }[];
+  /** The current tab's address. */
+  current?: string;
+  /** Names the navigation, such as "Kinds of news". */
+  label?: string;
+}
+
+/** Links that look like tabs, for moving between views of the same section. */
+export function TabLinks({ items, current, label }: TabLinksProps) {
+  return (
+    <nav className="ggds-tab-links" aria-label={label}>
+      <ul className="ggds-tab-links__list">
+        {items.map((i) => <li key={i.href}><a className="ggds-tab-links__link" href={i.href} aria-current={i.href === current ? 'page' : undefined}>{i.label}</a></li>)}
+      </ul>
+    </nav>
+  );
 }
 
 export interface PhaseBannerProps {
@@ -72,6 +130,8 @@ export function SideNav({ items, current, label, strings }: SideNavProps) {
 export interface ContentsProps {
   /** The page's sections: their headings' words, and "#id". */
   items: { label: string; href: string }[];
+  /** The section on screen: its "#id". */
+  current?: string;
   /** Default: "On this page". */
   title?: string;
   /** The title's id. Default: "contents-title". */
@@ -80,12 +140,12 @@ export interface ContentsProps {
 }
 
 /** "On this page": links to the page's own sections. */
-export function Contents({ items, title, id = 'contents-title', strings }: ContentsProps) {
+export function Contents({ items, current, title, id = 'contents-title', strings }: ContentsProps) {
   return (
     <nav className="ggds-contents" aria-labelledby={id}>
       <h2 className="ggds-contents__title" id={id}>{title ?? t(strings, 'contents.title')}</h2>
       <ol className="ggds-contents__list">
-        {items.map((i) => <li key={i.href}><a className="ggds-contents__link" href={i.href}>{i.label}</a></li>)}
+        {items.map((i) => <li key={i.href}><a className="ggds-contents__link" href={i.href} aria-current={i.href === current ? 'location' : undefined}>{i.label}</a></li>)}
       </ol>
     </nav>
   );
@@ -98,16 +158,26 @@ export interface LanguageSwitcherProps {
   current: string;
   /** Default: "Choose a language". */
   label?: string;
+  /** The list's id. Default: "ggds-language-list". Give each switcher its own when a page has two. */
+  id?: string;
   strings?: StringsProp;
 }
 
-/** The same page in other languages, each named in its own language. Renders nothing for one language. */
-export function LanguageSwitcher({ languages, current, label, strings }: LanguageSwitcherProps) {
+/** The same page in other languages, each named in its own language. Renders nothing for one language. Without
+ * JavaScript the list shows; @ggds/js turns it into a disclosure under a button with the current language. */
+export function LanguageSwitcher({ languages, current, label, id = 'ggds-language-list', strings }: LanguageSwitcherProps) {
   if (languages.length < 2) return null;
   const own = (code: string) => LANGUAGES.find((l) => l.code === code)?.own ?? code;
+  const here = languages.find((l) => l.code === current) ?? languages[0];
+  if (!here) return null;
   return (
     <nav className="ggds-language-switcher" aria-label={label ?? t(strings, 'languageSwitcher.label')}>
-      <ul className="ggds-language-switcher__list">
+      <button className="ggds-language-switcher__button" type="button" aria-expanded="false" aria-controls={id} hidden>
+        <Icon name="globe" className="ggds-language-switcher__icon" />
+        <span>{here.own ?? own(here.code)}</span>
+        <Icon name="chevron-down" className="ggds-language-switcher__icon" />
+      </button>
+      <ul className="ggds-language-switcher__list" id={id}>
         {languages.map((l) => (
           <li key={l.code}><a className="ggds-language-switcher__link" href={l.href} lang={l.code} hrefLang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}</a></li>
         ))}
@@ -145,8 +215,8 @@ export function CookieBanner({ service, choice = '', action = '/cookies/', viewH
           </div>
           <form className="ggds-cookie-banner__actions" method="post" action={action}>
             {children}
-            <button className="ggds-button" type="submit" name="cookies" value="accept">{t(s, 'cookieBanner.accept')}</button>
-            <button className="ggds-button" type="submit" name="cookies" value="reject">{t(s, 'cookieBanner.reject')}</button>
+            <button className="ggds-button ggds-button--secondary" type="submit" name="cookies" value="accept">{t(s, 'cookieBanner.accept')}</button>
+            <button className="ggds-button ggds-button--secondary" type="submit" name="cookies" value="reject">{t(s, 'cookieBanner.reject')}</button>
             <a href={viewHref}>{t(s, 'cookieBanner.view')}</a>
           </form>
         </> : <>

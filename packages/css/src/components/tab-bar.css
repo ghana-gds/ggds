@@ -28,25 +28,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
-  min-height: 56px;
+  gap: var(--ggds-space-1);
+  min-height: 3.5rem;
   color: var(--ggds-color-text-muted);
-  font-size: 0.75rem;
-  font-weight: var(--ggds-font-weight-bold);
+  font-size: var(--ggds-font-size-xs);
+  font-weight: var(--ggds-font-weight-regular);
   text-decoration: none;
 }
 
 .ggds-tab-bar__link:hover {
-  color: var(--ggds-color-link-hover);
+  color: var(--ggds-color-action-quiet-hover-text, var(--ggds-color-link-hover));
 }
 
-.ggds-tab-bar__link[aria-current] {
-  color: var(--ggds-color-link);
+.ggds-tab-bar__link[aria-current],
+.ggds-tab-bar__link[aria-current]:visited {
+  color: var(--ggds-color-action-primary-bg, var(--ggds-color-link));
+  font-weight: var(--ggds-font-weight-bold);
 }
 
 .ggds-tab-bar__icon {
-  width: 22px;
-  height: 22px;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 @media (min-width: 48rem) {

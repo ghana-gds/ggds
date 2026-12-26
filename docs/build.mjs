@@ -286,7 +286,7 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
   // The menu (docs/chrome.mjs): one item for each reason people come, each a section with its own page. Every page
   // marks its section (current), so people always know where they are.
   const content = bare ? body : markDocsText(`<a class="ggds-skip-link" href="#main">Skip to main content</a>
-${docsMasthead({ base, version, current, title, search: title !== 'Search' })}
+${docsMasthead({ base, version, current, title, search: title !== 'Search' || depth > 0 })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}${body || crumbs ? `<div class="ggds-main ggds-container">
 ${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
@@ -969,8 +969,7 @@ ${tokenTable('shadow-caption', 'Shadow tokens', ['shadow'], 'shadow')}
 <li>Use the duration and easing tokens, so movement feels the same everywhere.</li>
 <li>Never make people wait for an animation before they can act.</li>
 <li>Anything that moves on its own must stop within 5 seconds, or have a pause button (WCAG 2.2.2). A finite <code>animation-iteration-count</code> does it without JavaScript; never use <code>infinite</code>.</li>
-<li>Movement can also follow the scroll: parts that rise into view, layers with depth, lines that draw themselves and scenes that tell a story, with the <a href="components/motion.html">scroll effects</a>. They follow the person's own scrolling, never take it over, and leave the page still and finished for anyone who asks for less motion.</li>
-<li>Keep scroll effects to homepages, campaign and information pages. Never inside a service's steps: questions, check your answers, errors, payment and confirmation stay still.</li>
+<li>Nothing moves as people scroll. The <a href="components/motion.html">scroll effects</a> of earlier versions still work, and show everything in place.</li>
 </ul>
 ${tokenTable('motion-caption', 'Motion tokens', ['motion'])}
 <h2>Layers</h2>

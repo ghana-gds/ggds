@@ -4,7 +4,7 @@
   "classes": [
     [
       ".ggds-skip-link",
-      "The link. Hidden until it has keyboard focus, then shown at the top left of the page."
+      "The link. Hidden until it has keyboard focus, then a primary button at the top inline start."
     ]
   ],
   "states": [

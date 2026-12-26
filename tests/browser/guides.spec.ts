@@ -50,6 +50,8 @@ test.describe('jump links', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/versions.html#browsers');
     expect(await behaviour(page)).toBe('auto');
+    // The browser deals with the # in its next frame, which can come after the page has loaded, and drops the focus then.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await page.locator('.docs-top a').focus();
     expect(await behaviour(page)).toBe('smooth');
   });
@@ -60,6 +62,13 @@ test.describe('jump links', () => {
     await page.locator('.docs-top a').focus();
     expect(await behaviour(page)).toBe('auto');
   });
+});
+
+test('menus keep a regular weight, so the page you are on stands out', async ({ page }) => {
+  await page.goto('/versions.html');
+  const weights = (links: string) => page.locator(links).evaluateAll((all) => [...new Set(all.map((a) => getComputedStyle(a).fontWeight))]);
+  for (const menu of ['.docs-sidenav__link:not([aria-current])', '.docs-contents__list a', '.docs-footer__col li > a']) expect(await weights(menu), menu).toEqual(['400']);
+  expect(await weights('.docs-sidenav__link[aria-current]')).toEqual(['600']);
 });
 
 test.describe('Foundations', () => {

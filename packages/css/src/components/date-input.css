@@ -1,7 +1,7 @@
 /*
- * Date input: day, month and year as three text inputs in one fieldset, for dates people know, such as a date of
+ * Date input: day, month and year as three text boxes in one row, for dates people know, such as a date of
  * birth. Built on the field component: put it in a .ggds-field, with a .ggds-fieldset and its legend, hint and
- * error message. Each box is sized for what goes in it, so people can see the format.
+ * error message. Each box is sized in ch, so it grows with the text and still holds its digits.
  */
 .ggds-date-input {
   display: flex;
@@ -16,14 +16,19 @@
 .ggds-date-input__label {
   display: block;
   margin-bottom: var(--ggds-space-1);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
 }
 
-/* Two digits for day and month, four for the year: the width shows the format. */
+/* Two digits for day and month, four for the year: the width shows the format. 7ch is about 64 px at 17 px text
+   (the padding included), 10ch about 96 px. */
 .ggds-date-input__input {
-  width: 4.5rem;
+  inline-size: 7ch;
+  padding-inline: var(--ggds-space-3);
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .ggds-date-input__input--year {
-  width: 6.5rem;
+  inline-size: 10ch;
 }

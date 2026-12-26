@@ -29,7 +29,7 @@ node ggds/${version}/subset.mjs --scan templates --out ggds/${version}/site.min.
 # or name the components
 npx --package=@ggds/css ggds-css-subset header footer button field error-summary --out static/ggds/site.min.css</code></pre>
 <p>A form page with the parts every page needs (skip link, banner, header, footer, tab bar) and buttons, fields and an error summary loads about half the CSS, compressed. A website that uses most components saves less: the agency website starter uses 21 of the 27 and saves about an eighth. Add <code>--no-tokens</code> when the website loads <code>@ggds/tokens</code> separately. Run the command again whenever the website starts using another component, or put it in the website's build.</p>
-<p>Icons work the same way. The full sprite holds all 143 icons; this makes one with only the icons your files name:</p>
+<p>Icons work the same way. The full sprite holds all 157 icons; this makes one with only the icons your files name:</p>
 <pre class="docs-code" tabindex="0" aria-label="Icon subset commands"><code>npx --package=@ggds/icons ggds-icons-subset --scan templates --out static/ggds/icons.svg
 # from the download: node ggds/${version}/icons/subset.mjs --scan templates --out ggds/${version}/icons/site.svg</code></pre>
 <p>Then use <code>icons.svg#search</code> where you used <code>sprite.svg#search</code>. An icon name your website builds while it runs (such as <code>arrow-${direction}</code>) cannot be found by scanning: name those icons on the command line too. With a JavaScript bundler, import single icons from <code>@ggds/icons</code> instead; the bundler keeps only those.</p>

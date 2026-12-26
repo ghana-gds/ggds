@@ -28,6 +28,29 @@
   "hero.search": "Search",
   "hero.tasks": "Common tasks:",
 
+  "search.label": "Search",
+  "search.button": "Search",
+  "search.placeholder": "Search government services",
+  "search.suggestions": "{count} suggestions",
+  "search.suggestionsLabel": "Suggestions",
+  "search.recentLabel": "Recent searches",
+  "search.clearRecent": "Clear",
+
+  "steps.showAll": "Show all steps",
+  "steps.hideAll": "Hide all steps",
+
+  "fileUpload.dropZone": "Drag files here or",
+  "fileUpload.choose": "choose files",
+  "fileUpload.wrongType": "{name} is not a file we can use. Choose {accept}.",
+  "fileUpload.tooLarge": "{name} is too large. The largest is {max}.",
+  "fileUpload.progress": "Upload progress for {name}",
+  "fileUpload.remove": "Remove",
+  "fileUpload.removeFile": "Remove {name}",
+  "fileUpload.chosen": "Chosen: {names}",
+  "fileUpload.removed": "{name} removed",
+  "dialog.close": "Close",
+  "toast.close": "Close",
+
   "breadcrumbs.label": "Breadcrumb",
 
   "pagination.label": "Pages",
@@ -35,6 +58,7 @@
   "pagination.next": "Next",
   "pagination.hiddenPage": " page",
   "pagination.page": "Page {number}",
+  "pagination.summary": "Page {page} of {total}",
 
   "footer.enquiries": "General enquiries: {phone}",
   "footer.contactMore": "All contact details and offices",
@@ -51,6 +75,7 @@
   "notice.success": "Success:",
   "notice.warning": "Warning:",
   "notice.danger": "Important:",
+  "notice.neutral": "Note:",
   "notice.emergency": "Emergency",
 
   "summaryList.notGiven": "Not given",
@@ -87,7 +112,7 @@
   "cookieBanner.analytics": "We would also like to use analytics cookies to understand how you use the website, so we can improve it.",
   "cookieBanner.accept": "Accept analytics cookies",
   "cookieBanner.reject": "Reject analytics cookies",
-  "cookieBanner.view": "View cookies",
+  "cookieBanner.view": "Cookie settings",
   "cookieBanner.accepted": "You have accepted analytics cookies.",
   "cookieBanner.rejected": "You have rejected analytics cookies.",
   "cookieBanner.change": "You can {change} at any time.",

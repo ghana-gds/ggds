@@ -27,8 +27,12 @@
       "One option: the whole row can be tapped."
     ],
     [
+      ".ggds-choice__box",
+      "The 24px box around the input, so the tick or dot is drawn over it."
+    ],
+    [
       ".ggds-choice__input",
-      "The radio or checkbox, enlarged."
+      "The radio or checkbox, 24px."
     ],
     [
       ".ggds-choice__label",
@@ -37,12 +41,16 @@
     [
       ".ggds-choice__hint",
       "Extra help for one option."
+    ],
+    [
+      ".ggds-pay-marks",
+      "Inside a payment option's hint: the marks of the cards the service takes, each an <img> whose alt names the card (\"Visa\", \"Mastercard\"), shown unaltered on a white tile in both schemes."
     ]
   ],
   "states": [
     [
       ":checked",
-      "Chosen."
+      "Chosen: filled with the action colour, with a tick (checkbox) or a dot (radio)."
     ],
     [
       ":focus-visible",

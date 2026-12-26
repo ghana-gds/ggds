@@ -1,6 +1,7 @@
 /* Prose: styles for rich text from a CMS. GGDS does not sanitise HTML: the application must, before rendering.
    Elements styled here: p, h2–h4, ul, ol, li, a, strong, em, blockquote, table. Wrap CMS tables in
-   .ggds-table-wrap when sanitising; the fallback below keeps unwrapped tables from breaking narrow screens. */
+   .ggds-table-wrap when sanitising; the fallback below keeps unwrapped tables from breaking narrow screens.
+   Headings keep the type scale from base.css; this file only adds the rhythm of running text. */
 .ggds-prose {
   max-width: var(--ggds-measure);
 }
@@ -11,7 +12,6 @@
 
 .ggds-prose h2 {
   margin-top: var(--ggds-space-8);
-  font-size: var(--ggds-font-size-xl);
 }
 
 .ggds-prose h3 {
@@ -28,13 +28,15 @@
   margin-top: var(--ggds-space-1);
 }
 
+/* A quote is set apart by one hairline, not an accent bar. */
 .ggds-prose blockquote {
   margin: 0 0 var(--ggds-space-4);
   padding-inline-start: var(--ggds-space-4);
-  border-inline-start: 4px solid var(--ggds-color-border-strong);
+  border-inline-start: 1px solid var(--ggds-color-border-subtle);
   color: var(--ggds-color-text-muted);
 }
 
+/* Tables are flat: hairlines between rows, no heavy border. */
 .ggds-prose table {
   width: 100%;
   margin-bottom: var(--ggds-space-6);
@@ -44,8 +46,13 @@
 .ggds-prose th,
 .ggds-prose td {
   padding: var(--ggds-space-2) var(--ggds-space-3);
-  border-bottom: 1px solid var(--ggds-color-border-strong);
+  border-block-end: 1px solid var(--ggds-color-border-subtle);
   text-align: start;
   vertical-align: top;
   overflow-wrap: anywhere;
+}
+
+.ggds-prose th {
+  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
 }

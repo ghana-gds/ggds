@@ -1,42 +1,87 @@
-/* Dialog: the browser's own <dialog>, opened as a modal. The browser keeps focus inside it, closes it with Escape and
-   returns focus to what opened it. For confirmations and the timeout warning only: a page is better for anything
-   people need to read or fill in. */
+/* Dialog: the browser's own <dialog>, opened with showModal(). Keep confirmations short; use a page for anything
+   people need to read or fill in. The warning modifier remains for compatibility, but dialogs have no accent bar. */
 .ggds-dialog {
-  width: min(32rem, calc(100% - 2 * var(--ggds-space-4)));
-  max-height: calc(100% - 2 * var(--ggds-space-4));
+  inline-size: min(35rem, calc(100% - 2 * var(--ggds-space-4)));
+  max-inline-size: 35rem;
+  max-block-size: calc(100% - 2 * var(--ggds-space-4));
   padding: var(--ggds-space-6);
   border: 0;
-  border-top: 6px solid var(--ggds-color-brand-700);
-  border-radius: var(--ggds-radius-md);
-  background: var(--ggds-color-surface);
+  border-radius: var(--ggds-radius-surface);
+  background: var(--ggds-color-surface-raised);
   color: var(--ggds-color-text);
-  box-shadow: var(--ggds-shadow-sheet);
+  box-shadow: var(--ggds-elevation-3);
 }
 
 .ggds-dialog::backdrop {
-  background: color-mix(in srgb, var(--ggds-color-text) 60%, transparent);
+  background: var(--ggds-color-scrim);
 }
 
-.ggds-dialog--warning {
-  border-top-color: var(--ggds-color-status-warning-strong);
+/* deprecated: warning and timeout dialogs use the same quiet surface as every other dialog. */
+.ggds-dialog--warning,
+.ggds-timeout-warning {
+  border-block-start: 0;
+}
+
+.ggds-dialog__close {
+  position: absolute;
+  inset-block-start: var(--ggds-space-4);
+  inset-inline-end: var(--ggds-space-4);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--ggds-size-target);
+  block-size: var(--ggds-size-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ggds-radius-control);
+  background: transparent;
+  color: var(--ggds-color-text);
+  cursor: pointer;
+}
+
+.ggds-dialog__close::before {
+  content: "";
+  display: block;
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+  background-color: currentColor;
+  mask: var(--ggds-icon-close) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.ggds-dialog__close:hover {
+  background: var(--ggds-color-surface-tint);
+}
+
+.ggds-dialog__close:active {
+  background: var(--ggds-color-action-neutral-active);
+}
+
+.ggds-dialog__close + .ggds-dialog__title {
+  padding-inline-end: var(--ggds-space-12);
 }
 
 .ggds-dialog__title {
-  margin: 0 0 var(--ggds-space-3);
+  margin: 0;
   font-size: var(--ggds-font-size-xl);
-  line-height: var(--ggds-line-height-tight);
+  line-height: var(--ggds-line-height-h3);
+  font-weight: var(--ggds-font-weight-heading);
+}
+
+.ggds-dialog__body {
+  margin-block-start: var(--ggds-space-4);
 }
 
 .ggds-dialog__body > :last-child {
-  margin-bottom: 0;
+  margin-block-end: 0;
 }
 
 .ggds-dialog__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--ggds-space-3) var(--ggds-space-4);
-  margin-top: var(--ggds-space-6);
+  margin-block-start: var(--ggds-space-6);
 }
 
 .ggds-dialog__actions .ggds-button {
@@ -45,20 +90,52 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .ggds-dialog[open] {
-    animation: ggds-dialog-in var(--ggds-motion-duration-base) ease-out;
+    animation: ggds-dialog-in var(--ggds-motion-duration-slow) var(--ggds-motion-easing-enter);
+  }
+
+  .ggds-dialog[open]::backdrop {
+    animation: ggds-dialog-backdrop-in var(--ggds-motion-duration-slow) var(--ggds-motion-easing-enter);
+  }
+
+  .ggds-dialog.ggds-dialog--closing {
+    animation: none;
+    opacity: 0;
+    transform: translateY(var(--ggds-space-2));
+    transition: opacity var(--ggds-motion-duration-base) var(--ggds-motion-easing-exit),
+      transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-exit);
+  }
+
+  .ggds-dialog.ggds-dialog--closing::backdrop {
+    animation: none;
+    opacity: 0;
+    transition: opacity var(--ggds-motion-duration-base) var(--ggds-motion-easing-exit);
   }
 
   @keyframes ggds-dialog-in {
     from { opacity: 0; transform: translateY(var(--ggds-space-2)); }
   }
+
+  @keyframes ggds-dialog-backdrop-in {
+    from { opacity: 0; }
+  }
 }
 
-/* Timeout warning: a dialog that counts down before people are signed out. */
-.ggds-timeout-warning {
-  border-top-color: var(--ggds-color-status-warning-strong);
+@media (prefers-reduced-motion: reduce) {
+  .ggds-dialog,
+  .ggds-dialog::backdrop {
+    animation: none;
+    transition: none;
+  }
 }
 
+/* Timeout warning: the visible time changes every second, but only the separate live region announces milestones. */
 .ggds-timeout-warning__time {
   font-weight: var(--ggds-font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .ggds-dialog {
+    border: 1px solid CanvasText;
+  }
 }

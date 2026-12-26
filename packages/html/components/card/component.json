@@ -32,11 +32,19 @@
     ],
     [
       ".ggds-card__icon",
-      "The icon's circle, tinted with the institution colour; the icon inside is hidden from screen readers."
+      "The icon, inline at 24px with no circle; it is hidden from screen readers."
+    ],
+    [
+      ".ggds-card__arrow",
+      "The arrow after an icon card's title; it appears on hover or focus."
+    ],
+    [
+      ".ggds-card__mark",
+      "An icon card's watermark: its icon again, large and faint, hidden from screen readers."
     ],
     [
       ".ggds-card--institution",
-      "An institution card, with a line in that institution's colour (data-ggds-theme)."
+      "An institution card, with its logo, names, what it does and its common tasks (data-ggds-theme selects its theme)."
     ],
     [
       ".ggds-card__head",
@@ -62,7 +70,7 @@
   "states": [
     [
       ":hover on .ggds-card__link",
-      "The card's border darkens and it lifts slightly (unless the visitor asked for less motion)."
+      "The title is underlined 2px."
     ],
     [
       ":focus-visible on .ggds-card__link",

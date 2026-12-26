@@ -4,10 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
 
-// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). Without
-// them GGDS's scroll effects are still and finished, and the tests check that instead.
-const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
-
 test.describe('header menu on a narrow screen', () => {
   test.use({ viewport: { width: 375, height: 800 } });
 
@@ -25,6 +21,24 @@ test.describe('header menu on a narrow screen', () => {
     await expect(nav).toBeHidden();
     await expect(button).toBeFocused();
   });
+});
+
+test('a button with an icon keeps its words and icon centred, on a single line and when they wrap', async ({ page }) => {
+  // .ggds-with-icon aligns an icon to the first line of text; on a button it must not pull the label to the top.
+  for (const path of ['/examples/icon/3-button.html', '/make-a-website.html']) {
+    await page.goto(path);
+    const buttons = page.locator('.ggds-button.ggds-with-icon');
+    expect(await buttons.count(), path).toBeGreaterThan(0);
+    for (const b of await buttons.all()) {
+      if (!(await b.isVisible())) continue;
+      const box = (await b.boundingBox())!;
+      for (const part of await b.locator(':scope > span, :scope > svg').all()) {
+        const p = (await part.boundingBox())!;
+        const offset = Math.abs(p.y + p.height / 2 - (box.y + box.height / 2));
+        expect(offset, `${path}: "${(await b.textContent())?.trim()}"`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
 });
 
 test('error summary takes focus on load', async ({ page }) => {
@@ -136,7 +150,7 @@ test.describe('documentation features', () => {
     expect(all).toBeGreaterThanOrEqual(140);
     await page.getByLabel('Find an icon').fill('ghana card');
     await expect(page.locator('.docs-icons__item:visible')).toHaveCount(1);
-    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('id-card');
+    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('ghana-card');
     await expect(page.getByRole('status')).toHaveText('1 icon found');
     await expect(page.getByRole('heading', { name: 'Navigation' })).toBeHidden();
     await page.getByLabel('Find an icon').fill('');
@@ -167,7 +181,8 @@ test.describe('documentation features', () => {
     });
     expect(box.w).toBeGreaterThan(10);
     expect(box.stroke).not.toBe('none');
-    expect(box.width).toBe('2px');
+    // Icons are drawn at stroke 1.5 on the 24 grid, which renders 2 px at the xl size (32 px).
+    expect(box.width).toBe('1.5px');
   });
 
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
@@ -407,7 +422,11 @@ test.describe('ggds-django example site', () => {
 
   test('pagination keeps the search', async ({ page }) => {
     await page.goto('/django/search.html');
-    await expect(page.getByRole('navigation', { name: 'Pages of results' }).getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 1024, height: 800 });
+    const pages = page.getByRole('navigation', { name: 'Pages of results' });
+    await expect(pages.getByRole('link', { name: 'Page 6' })).toHaveAttribute('href', '?q=licence&page=6');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(pages.getByRole('link', { name: /Next/ })).toHaveAttribute('href', /q=licence/);
   });
 });
 
@@ -479,6 +498,17 @@ test.describe('character count without JavaScript', () => {
   });
 });
 
+test('breadcrumb arrows are level with their words, and a trail of two keeps its back arrow on a phone', async ({ page }) => {
+  await page.goto('/foundations.html');
+  for (const [width, nth] of [[1280, 1], [390, 0]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const item = page.locator('.ggds-breadcrumbs__item').nth(nth);
+    await expect(item).toBeVisible();
+    const look = await item.evaluate((li) => ({ level: getComputedStyle(li).alignItems, arrow: getComputedStyle(li, '::before').content, size: getComputedStyle(li, '::before').width }));
+    expect(look, `at ${width} px`).toEqual({ level: 'center', arrow: '""', size: '16px' });
+  }
+});
+
 test('the language switcher names each language in its own language', async ({ page }) => {
   await page.goto('/examples/language-switcher/1-default.html');
   const links = page.locator('.ggds-language-switcher__link');
@@ -489,6 +519,8 @@ test('the language switcher names each language in its own language', async ({ p
     await expect(link).toHaveAttribute('hreflang', code);
   }
   await expect(page.locator('[aria-current="true"]')).toHaveText('English');
+  await page.locator('.ggds-language-switcher__button').click();
+  await expect(links.first()).toBeVisible();
   for (const box of await Promise.all((await links.all()).map((l) => l.boundingBox()))) expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
 
@@ -684,38 +716,24 @@ test('feedback: an answer sends the page address, and the thank-you is announced
   await expect(page.getByRole('link', { name: 'Report a problem with this page' })).toBeVisible(); // its address: the unit tests
 });
 
-// Scroll effects (motion.css): played by the scroll position, and still for anyone who asks for less motion.
-test('scroll effects: still and fully visible for people who ask for less motion, and play as people scroll otherwise', async ({ page }) => {
-  const opacity = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
-  const animation = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName);
-  const last = '.ggds-scene__part--5';
-
-  // Less motion: nothing animates, nothing is pinned, everything is there.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/examples/motion/2-scene.html');
-  expect(await animation(last)).toBe('none');
-  expect(await opacity(last)).toBe(1);
-  const still = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(still).toBeLessThan(page.viewportSize()!.height * 1.5);
-
-  // Otherwise: on a screen tall enough, the scene is pinned and its parts arrive in order as people scroll.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+// DESIGN-FIDELITY.md 9: scroll-effect compatibility classes are still and fully visible for everyone.
+test('scroll effects: still and fully visible for everyone, with or without reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/examples/motion/2-scene.html');
-  if (!await scrollTimelines(page)) {
-    // A browser without scroll-driven animations: the same still, finished scene as with less motion.
-    expect(await animation(last)).toBe('none');
-    expect(await opacity(last)).toBe(1);
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/examples/motion/2-scene.html');
+    const problems = await page.locator('.ggds-scene__part').evaluateAll((parts) => parts.flatMap((part) => {
+      const style = getComputedStyle(part);
+      return style.animationName === 'none' && Number(style.opacity) === 1
+        ? []
+        : [`${part.getAttribute('class')}: animation ${style.animationName}, opacity ${style.opacity}`];
+    }));
+    expect(problems, reducedMotion).toEqual([]);
     expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
-    return;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   }
-  expect(await animation(last)).not.toBe('none');
-  const pinned = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(pinned).toBeGreaterThan(800 * 2);
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.ggds-scene')!.getBoundingClientRect().top + window.scrollY));
-  await expect.poll(() => opacity(last)).toBeLessThan(0.5);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => opacity(last)).toBe(1);
 });
 
 test.describe('on a phone', () => {
@@ -796,5 +814,480 @@ test.describe('the documentation\'s phone menu', () => {
     await expect(menu).not.toHaveAttribute('open', '');
     await page.locator('#docs-q').fill('button');
     await expect(page.locator('#docs-preview')).toBeVisible();
+  });
+});
+
+test.describe('search suggestions', () => {
+  const wireSuggestions = (page: Page) => page.evaluate(async () => {
+    const { initSearch } = await import('/assets/js/index.js');
+    const form = document.querySelector('.ggds-search') as HTMLFormElement;
+    const action = form.getAttribute('action') ?? '/search';
+    initSearch(form, {
+      suggest: (query: string) => fetch(`${action}?q=${encodeURIComponent(query)}`, { headers: { accept: 'application/json' } })
+        .then((response) => response.json() as Promise<{ text: string }[]>),
+    });
+  });
+  const stubSuggestions = (page: Page) => page.route((url) => url.searchParams.has('q'), async (route) => {
+    if (route.request().resourceType() !== 'fetch') { await route.continue(); return; }
+    const q = new URL(route.request().url()).searchParams.get('q') ?? '';
+    const texts = [`${q} renewal`, `${q} fees`, `${q} office locations`];
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(texts.map((text) => ({ text }))) });
+  });
+
+  test('Arrow keys move the active option and Enter chooses it', async ({ page }) => {
+    await stubSuggestions(page);
+    await page.goto('/examples/search/1-hero.html');
+    await wireSuggestions(page);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    const options = page.getByRole('listbox').getByRole('option');
+    await expect(options).toHaveCount(3);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await input.press('ArrowDown');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await expect(input).toHaveAttribute('aria-activedescendant', /option-0$/);
+    await input.press('ArrowDown');
+    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await input.press('ArrowUp');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/[?&]q=passp.renewal/);
+  });
+
+  test('Escape closes and then clears; Tab closes', async ({ page }) => {
+    await stubSuggestions(page);
+    await page.goto('/examples/search/1-hero.html');
+    await wireSuggestions(page);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3);
+    await input.press('Escape');
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).toHaveValue('passp');
+    await input.press('Escape');
+    await expect(input).toHaveValue('');
+    await input.fill('passp');
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3);
+    await input.press('Tab');
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Search' })).toBeFocused();
+  });
+
+  test('stale suggestion responses never replace a newer result set', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await page.evaluate(async () => {
+      const { initSearch } = await import('/assets/js/index.js');
+      const pending = new Map<string, (value: { text: string }[]) => void>();
+      (window as unknown as Record<string, (q: string, items: { text: string }[]) => void>).__resolveSearch =
+        (q, items) => pending.get(q)?.(items);
+      initSearch(document.querySelector('.ggds-search') as HTMLFormElement, {
+        suggest: (query: string) => new Promise<{ text: string }[]>((resolve) => { pending.set(query, resolve); }),
+      });
+    });
+    const resolve = (q: string, items: { text: string }[]) =>
+      page.evaluate(([query, value]) => (window as unknown as Record<string, (q: string, items: { text: string }[]) => void>).__resolveSearch(query, value), [q, items] as const);
+    const input = page.getByLabel('Search services');
+    await input.fill('passp');
+    await page.clock.runFor(200);
+    await input.fill('passport');
+    await page.clock.runFor(200);
+    await resolve('passport', [{ text: 'passport renewal' }]);
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['passport renewal']);
+    await resolve('passp', [{ text: 'passp fees' }]);
+    await page.clock.runFor(200);
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['passport renewal']);
+  });
+
+  test('recent searches are capped at five and blocked storage does not break search', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    // Recent searches are opt-in. Starting search again after each Back is harmless (it starts once per form) and
+    // covers a browser that reloads the page instead of restoring it.
+    const wireRecent = () => page.evaluate(async () => {
+      const { initSearch } = await import('/assets/js/index.js');
+      initSearch(document.querySelector('.ggds-search') as HTMLFormElement, { suggest: () => Promise.resolve([]), recent: true });
+    });
+    const input = page.getByLabel('Search services');
+    const terms = ['passport renewal', 'ghana card replacement', 'driving licence test', 'birth certificate', 'tax return', 'business permit'];
+    for (const term of terms) {
+      await wireRecent();
+      await input.fill(term);
+      await input.press('Enter');
+      await expect(page).toHaveURL(/[?&]q=/);
+      await page.goBack();
+      await expect(page).toHaveURL(/1-hero/);
+    }
+    await wireRecent();
+    await input.focus();
+    const recent = page.getByRole('listbox').getByRole('option');
+    await expect(recent).toHaveCount(5);
+    await expect(recent.first()).toContainText('business permit');
+    await expect(recent.nth(4)).toContainText('ghana card replacement');
+    // Blocked storage: suggestions and search keep working with nowhere to remember.
+    await page.addInitScript(() => {
+      const block = () => { throw new Error('storage blocked'); };
+      window.localStorage.setItem = block;
+      window.localStorage.getItem = block;
+      window.localStorage.removeItem = block;
+    });
+    await page.reload();
+    await wireRecent();
+    await page.getByLabel('Search services').fill('visa fees');
+    await page.getByLabel('Search services').press('Enter');
+    await expect(page).toHaveURL(/[?&]q=visa.fees/);
+  });
+
+  test('no horizontal scrolling at 320px, with the button kept', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/examples/search/4-phone.html');
+    await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('the icon stays at the inline start and button at the inline end in RTL', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+    const icon = (await page.locator('.ggds-search__icon').boundingBox())!;
+    const button = (await page.locator('.ggds-search__button').boundingBox())!;
+    expect(icon.x).toBeGreaterThan(button.x + button.width - 1);
+  });
+});
+
+test.describe('search without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('plain GET search works without JavaScript', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await expect(page.locator('form.ggds-search')).toHaveAttribute('method', /get/i);
+    await expect(page.getByLabel('Search services')).toHaveAttribute('name', 'q');
+    await page.getByLabel('Search services').fill('passport');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/[?&]q=passport/);
+  });
+});
+
+test.describe('dialog close behaviour', () => {
+  test('dialog: the link opens it, Escape, Close and Cancel close it, and focus goes back to the link', async ({ page }) => {
+    await page.goto('/examples/dialog/1-confirm.html');
+    const opener = page.getByRole('link', { name: 'Delete draft' });
+    const dialog = page.getByRole('dialog', { name: 'Delete this draft?' });
+    const close = page.getByRole('button', { name: 'Close' });
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await close.click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('dialog: close waits for the tray transition and reduced motion closes immediately', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/dialog/1-confirm.html');
+    const opener = page.getByRole('link', { name: 'Delete draft' });
+    const dialog = page.getByRole('dialog', { name: 'Delete this draft?' });
+    // A closed <dialog> leaves the accessibility tree, so after closing starts it is located by its id.
+    const tray = page.locator('#delete-draft');
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(tray).toHaveClass(/ggds-dialog--closing/);
+    await expect(tray).toBeVisible();
+    await page.clock.runFor(400);
+    await expect(tray).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await opener.click();
+    await expect(tray).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(tray).toBeHidden();
+    await expect(tray).not.toHaveClass(/ggds-dialog--closing/);
+  });
+});
+
+test.describe('disclosure', () => {
+  test(`the accordion's sections open on their own, and Show all sections opens every one and flips its label`, async ({ page }) => {
+    await page.goto('/examples/disclosure/1-accordion.html');
+    const showAll = page.getByRole('button', { name: 'Show all sections' });
+    await expect(showAll).toBeVisible();
+    await expect(showAll).toHaveAttribute('aria-expanded', 'false');
+    const sections = page.locator('details.ggds-disclosure');
+    await expect(sections).toHaveCount(3);
+    await expect(sections.nth(0)).toHaveAttribute('open', '');
+    await expect(sections.nth(1)).not.toHaveAttribute('open', '');
+    await expect(sections.nth(2)).not.toHaveAttribute('open', '');
+
+    const secondContent = sections.nth(1).locator('.ggds-disclosure__content');
+    await expect(secondContent).toBeHidden();
+    await sections.nth(1).locator('.ggds-disclosure__summary').click();
+    await expect(secondContent).toBeVisible();
+
+    await showAll.click();
+    for (const section of [sections.nth(0), sections.nth(1), sections.nth(2)]) {
+      await expect(section).toHaveAttribute('open', '');
+    }
+    const hideAll = page.getByRole('button', { name: 'Hide all sections' });
+    await expect(hideAll).toHaveAttribute('aria-expanded', 'true');
+
+    await hideAll.click();
+    for (const section of [sections.nth(0), sections.nth(1), sections.nth(2)]) {
+      await expect(section).not.toHaveAttribute('open', '');
+    }
+
+    await page.goto('/examples/disclosure/2-states.html');
+    const singles = page.locator('details.ggds-disclosure');
+    await expect(singles).toHaveCount(2);
+    await expect(singles.nth(0)).not.toHaveAttribute('open', '');
+    await expect(singles.nth(0).locator('.ggds-disclosure__content')).toBeHidden();
+    await expect(singles.nth(1)).toHaveAttribute('open', '');
+    await expect(singles.nth(1).locator('.ggds-disclosure__content')).toBeVisible();
+  });
+});
+
+test.describe('accordion without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('native details keeps working without JavaScript', async ({ page }) => {
+    await page.goto('/examples/disclosure/1-accordion.html');
+    const bodies = page.locator('.ggds-disclosure__content');
+    await expect(bodies.nth(1)).toBeHidden();
+    await page.locator('.ggds-disclosure__summary').nth(1).click();
+    await expect(bodies.nth(1)).toBeVisible();
+    await expect(page.locator('.ggds-accordion__show-all')).toBeHidden();
+  });
+});
+
+test.describe('sheet', () => {
+  test('sheet uses the dialog keyboard behaviour and returns focus to its trigger', async ({ page }) => {
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    const trigger = page.getByRole('link', { name: 'Choose how to pay' });
+    const sheet = page.getByRole('dialog', { name: 'How do you want to pay?' });
+
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('the bottom-edge layout applies only below the tablet breakpoint', async ({ page }) => {
+    const bottom = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    await page.getByRole('link', { name: 'Choose how to pay' }).click();
+    await expect(page.locator('.ggds-dialog--sheet')).toBeVisible();
+    await expect.poll(() => bottom('.ggds-dialog--sheet')).toBeGreaterThanOrEqual(798);
+    await page.keyboard.press('Escape');
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.getByRole('link', { name: 'Choose how to pay' }).click();
+    await expect(page.locator('.ggds-dialog--sheet')).toBeVisible();
+    const height = await page.evaluate(() => window.innerHeight);
+    await expect.poll(() => bottom('.ggds-dialog--sheet')).toBeLessThan(height - 100);
+    const top = await page.locator('.ggds-dialog--sheet').evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThan(100);
+  });
+
+  test('reduced motion closes immediately', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/examples/sheet/1-phone-sheet.html');
+    const trigger = page.getByRole('link', { name: 'Choose how to pay' });
+    const sheet = page.getByRole('dialog', { name: 'How do you want to pay?' });
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet).toBeHidden();
+  });
+});
+
+test.describe('toast', () => {
+  const create = (page: Page, options: string) => page.evaluate(async (args) => {
+    const { toast } = await import('/assets/js/index.js');
+    const withAction = args === 'action' ? { message: 'Draft saved', action: { label: 'Undo', onClick: () => {} } } :
+      args === 'danger' ? { message: 'Payment failed', tone: 'danger' as const } :
+      args === 'zero' ? { message: 'Kept note', timeout: 0 } : { message: args };
+    toast(withAction);
+  }, options);
+
+  test('one polite region is reused and danger alone uses role=alert', async ({ page }) => {
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'Draft saved');
+    await create(page, 'danger');
+    await expect(page.locator('.ggds-toast-region')).toHaveCount(1);
+    await expect(page.locator('.ggds-toast-region')).toHaveAttribute('role', 'status');
+    await expect(page.locator('.ggds-toast--danger')).toHaveAttribute('role', 'alert');
+    await expect(page.locator('.ggds-toast[role="alert"]')).toHaveCount(1);
+  });
+
+  test('default timeouts are 6 seconds and 8 seconds with an action, paused on hover and focus', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'Plain note');
+    const plain = page.locator('.ggds-toast', { hasText: 'Plain note' });
+    await expect(plain).toBeVisible();
+    await page.clock.runFor(5900);
+    await expect(plain).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(plain).toBeHidden();
+
+    await create(page, 'action');
+    const withAction = page.locator('.ggds-toast', { hasText: 'Draft saved' }).last();
+    await expect(withAction).toBeVisible();
+    await page.clock.runFor(7900);
+    await expect(withAction).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(withAction).toBeHidden();
+
+    await create(page, 'Hovered note');
+    const hovered = page.locator('.ggds-toast', { hasText: 'Hovered note' });
+    await hovered.hover();
+    await page.clock.runFor(10_000);
+    await expect(hovered).toBeVisible();
+    await page.mouse.move(5, 5);
+    await page.clock.runFor(6000);
+    await expect(hovered).toBeHidden();
+
+    await create(page, 'Focused note');
+    const focused = page.locator('.ggds-toast', { hasText: 'Focused note' });
+    await focused.getByRole('button', { name: 'Close' }).focus();
+    await page.clock.runFor(7000);
+    await expect(focused).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.clock.runFor(6100);
+    await expect(focused).toBeHidden();
+  });
+
+  test('danger and timeout 0 stay until dismissed and no more than 3 toasts are visible', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/examples/search/1-hero.html');
+    await create(page, 'First note');
+    await create(page, 'Second note');
+    await create(page, 'Third note');
+    await create(page, 'danger');
+    await create(page, 'zero');
+    await expect(page.locator('.ggds-toast')).toHaveCount(3);
+    await page.clock.runFor(60_000);
+    await expect(page.locator('.ggds-toast')).toHaveCount(2);
+    await expect(page.locator('.ggds-toast--danger')).toBeVisible();
+    await expect(page.locator('.ggds-toast', { hasText: 'Kept note' })).toBeVisible();
+    for (const name of ['Payment failed', 'Kept note']) {
+      await page.locator('.ggds-toast', { hasText: name }).getByRole('button', { name: 'Close' }).click();
+    }
+    await page.clock.runFor(200);
+    await expect(page.locator('.ggds-toast')).toHaveCount(0);
+  });
+
+  test('dismiss runs the exit motion and reduced motion removes immediately', async ({ page }) => {
+    // Paused, not just installed: an installed clock still runs in real time, so on a busy machine the exit timer
+    // could fire before the leaving class was checked (2 failures in 40 runs).
+    await page.clock.install({ time: new Date('2026-12-21T09:00:00') });
+    await page.goto('/examples/search/1-hero.html');
+    await page.clock.pauseAt(new Date('2026-12-21T09:01:00'));
+    await create(page, 'Exit me');
+    const toast = page.locator('.ggds-toast', { hasText: 'Exit me' });
+    await toast.getByRole('button', { name: 'Close' }).click();
+    await expect(toast).toHaveClass(/ggds-toast--leaving/);
+    await expect(toast).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(toast).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await create(page, 'Gone at once');
+    const instant = page.locator('.ggds-toast', { hasText: 'Gone at once' });
+    await instant.getByRole('button', { name: 'Close' }).click();
+    await expect(instant).toBeHidden();
+  });
+});
+
+test.describe('step by step guide', () => {
+  test('Show all steps opens every step and flips its label', async ({ page }) => {
+    await page.goto('/examples/steps/3-guide.html');
+    await expect(page.locator('.ggds-steps__details')).toHaveCount(5);
+    const show = page.getByRole('button', { name: 'Show all steps' });
+    await show.click();
+    await expect(page.locator('.ggds-steps__details[open]')).toHaveCount(5);
+    const hide = page.getByRole('button', { name: 'Hide all steps' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    await hide.click();
+    await expect(page.locator('.ggds-steps__details[open]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Show all steps' })).toBeVisible();
+  });
+});
+
+test.describe('step by step without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('each step of the guide opens on its own without JavaScript', async ({ page }) => {
+    await page.goto('/examples/steps/3-guide.html');
+    await expect(page.locator('[data-ggds-steps-toggle]')).toBeHidden();
+    const bodies = page.locator('.ggds-steps__body');
+    await expect(bodies.first()).toBeVisible();
+    const summaries = page.locator('.ggds-steps__summary');
+    for (let index = 1; index < 5; index++) {
+      await expect(page.locator('.ggds-steps__details').nth(index)).not.toHaveAttribute('open', '');
+      await summaries.nth(index).click();
+      await expect(bodies.nth(index)).toBeVisible();
+    }
+  });
+});
+
+test.describe('file upload', () => {
+  test('file upload: the drop zone is a labelled button that opens the file chooser', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await expect(page.getByLabel('Upload a photo or document (optional)')).toHaveAttribute('type', 'file');
+    await expect(page.locator('.ggds-file-upload__zone')).toContainText('choose files');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('.ggds-file-upload__zone').click(),
+    ]);
+    await chooser.setFiles([]);
+  });
+
+  test('file upload: chosen files are listed with their name, size and a Remove button that names the file', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await page.locator('.ggds-file-upload__input').setInputFiles(
+      { name: 'passport-photo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a'.repeat(2048)) },
+    );
+    const rows = page.locator('.ggds-file-upload__row');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.nth(0).locator('.ggds-file-upload__name')).toHaveText('passport-photo.pdf');
+    await expect(rows.nth(0).locator('.ggds-file-upload__size')).not.toBeEmpty();
+    await expect(rows.nth(0).getByRole('button')).toHaveAccessibleName('Remove passport-photo.pdf');
+    await rows.nth(0).getByRole('button').click();
+    await expect(rows).toHaveCount(0);
+  });
+});
+
+test.describe('file upload without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('file upload: without JavaScript the native file input is labelled and usable', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    const input = page.getByLabel('Upload a photo or document (optional)');
+    await expect(input).toHaveAttribute('type', 'file');
+    await expect(input).toBeVisible();
+    await input.setInputFiles({ name: 'evidence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x'.repeat(100)) });
+    expect(await input.evaluate((el) => (el as HTMLInputElement).files?.length ?? 0)).toBe(1);
   });
 });

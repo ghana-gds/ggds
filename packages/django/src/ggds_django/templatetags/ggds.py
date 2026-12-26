@@ -79,8 +79,8 @@ def ggds_text(key: str, **values):
 
 
 @register.simple_tag
-def ggds_icon(name: str, cls: str = "ggds-icon"):
-    return icon(name, cls)
+def ggds_icon(name: str, cls: str = "ggds-icon", size: int = 20):
+    return icon(name, cls, size)
 
 
 @register.simple_tag
@@ -155,6 +155,14 @@ def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str 
             "search_icon": icon("search", "ggds-hero__button-icon")}
 
 
+@register.inclusion_tag("ggds/components/search.html")
+def ggds_search(id: str = "q", action: str = "/search", name: str = "q", label: str = "", placeholder: str = "",
+                value: str = "", size: str = ""):
+    """A website search: a plain GET form that @ggds/js's initSearch() can give suggestions. size: "hero" or ""."""
+    return {"id": id, "action": action, "name": name, "label": label, "placeholder": placeholder, "value": value,
+            "size": size}
+
+
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
 def ggds_breadcrumbs(crumbs):
     """crumbs: the trail, home first. The last one is the current page and is not a link."""
@@ -186,8 +194,19 @@ def ggds_pagination(context, page_obj, label: str = "", param: str = "page"):
             pages.append({"gap": True})
         pages.append({"number": n, "href": href(n), "current": n == number, "label": _text("pagination.page", number=n)})
     return {"show": count > 1, "label": label or _text("pagination.label"), "pages": pages,
+            "summary": _text("pagination.summary", page=number, total=count),
             "previous": href(number - 1) if page_obj.has_previous() else "",
             "next": href(number + 1) if page_obj.has_next() else ""}
+
+
+@register.inclusion_tag("ggds/components/tab_links.html")
+def ggds_tab_links(items, current: str = "", label: str = ""):
+    """Links that look like tabs, for moving between views of the same section. current: the current tab's href."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "label": label}
 
 
 @register.inclusion_tag("ggds/components/footer.html")
@@ -436,23 +455,29 @@ def ggds_meter(value, max, min=0, text: str = ""):
 
 
 @register.inclusion_tag("ggds/components/steps.html")
-def ggds_steps(steps, urgent: bool = False, heading_level: int = 3):
-    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence)."""
-    return {"steps": [dict(s) for s in steps], "urgent": urgent, "h": heading_level}
+def ggds_steps(steps, urgent: bool = False, heading_level: int = 3, variant: str = "default"):
+    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence).
+    variant="guide": each step opens and closes; a step's "connector" ("and", "or") goes between it and the next, and
+    the next step's title starts with it for screen readers, which skip the drawn one."""
+    items = [dict(s) for s in steps]
+    for before, step in zip(items, items[1:]):
+        step["after"] = before.get("connector", "")
+    return {"steps": items, "urgent": urgent, "h": heading_level, "variant": variant}
 
 
 @register.inclusion_tag("ggds/components/page_heading.html")
 def ggds_page_heading(title: str, eyebrow: str = "", lede: str = "", danger: bool = False):
-    """The top of an inner page in the institution's colour; the title is the page's <h1>."""
+    """The top of an inner page, flat on the page with a hairline below; the title is the page's <h1>. eyebrow: the
+    service's name, only on a page inside a service. danger: a warning in force."""
     return {"title": title, "eyebrow": eyebrow, "lede": lede, "danger": danger}
 
 
 # --- Back link, phase banner, side navigation, contents list, language switcher and cookie banner ---------------
 
 @register.inclusion_tag("ggds/components/back_link.html")
-def ggds_back_link(href: str, label: str = ""):
-    """A link to the previous page of a task. label: only if "Back" would be unclear."""
-    return {"href": href, "label": label or _text("backLink.label")}
+def ggds_back_link(href: str, label: str = "", small: bool = False):
+    """A link to the previous page of a task. label: only if "Back" would be unclear. small: header chrome."""
+    return {"href": href, "label": label or _text("backLink.label"), "small": small}
 
 
 @register.inclusion_tag("ggds/components/phase_banner.html")
@@ -482,16 +507,21 @@ def ggds_side_nav(context, items, current: str | None = None, label: str = ""):
 
 
 @register.inclusion_tag("ggds/components/contents.html")
-def ggds_contents(items, title: str = "", id: str = "contents-title"):
-    """"On this page": links to the page's own headings (href "#heading-id"), in order."""
-    return {"items": _links(items), "title": title or _text("contents.title"), "id": id}
+def ggds_contents(items, title: str = "", id: str = "contents-title", current: str = ""):
+    """"On this page": links to the page's own headings (href "#heading-id"), in order. current: the "#id" on screen."""
+    out = []
+    for item in _links(items):
+        item["current"] = bool(current) and item["href"] == current
+        out.append(item)
+    return {"items": out, "title": title or _text("contents.title"), "id": id}
 
 
 @register.inclusion_tag("ggds/components/language_switcher.html", takes_context=True)
-def ggds_language_switcher(context, links=None, current: str = "", label: str = ""):
+def ggds_language_switcher(context, links=None, current: str = "", label: str = "", list_id: str = "ggds-language-list"):
     """The same page in each language. links: {"code", "href"} for each; by default every language in
     settings.LANGUAGES, linked with django.urls.translate_url (for sites that use i18n_patterns). Each is named in its
-    own language from GGDS's list, or by Django's name for a language GGDS does not list."""
+    own language from GGDS's list, or by Django's name for a language GGDS does not list. Without JavaScript the list
+    shows; @ggds/js turns it into a disclosure under a button with the current language."""
     from django.conf import settings
     from django.urls import translate_url
 
@@ -506,7 +536,10 @@ def ggds_language_switcher(context, links=None, current: str = "", label: str = 
         code = link["code"]
         languages.append({"code": code, "href": link["href"], "own": link.get("own") or own.get(code) or str(link.get("name", code)),
                           "current": code == active or code == active.split("-")[0]})
-    return {"languages": languages, "label": label or _text("languageSwitcher.label")}
+    shown = next((l for l in languages if l["current"]), languages[0] if languages else {"own": active})
+    return {"languages": languages, "label": label or _text("languageSwitcher.label"), "list_id": list_id,
+            "current_own": shown["own"], "globe_svg": icon("globe", "ggds-language-switcher__icon"),
+            "chevron_svg": icon("chevron-down", "ggds-language-switcher__icon")}
 
 
 @register.inclusion_tag("ggds/components/cookie_banner.html", takes_context=True)
@@ -551,11 +584,13 @@ def ggds_task_list(tasks, summary: bool = True, id_prefix: str = "task"):
 
 
 @register.inclusion_tag("ggds/components/dialog.html", takes_context=True)
-def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False):
+def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False,
+                sheet: bool = False):
     """A dialog that confirms an action: its form posts to action, which is also where the opener links without
-    JavaScript. Open it with a link that has data-ggds-dialog="<id>"."""
+    JavaScript. Open it with a link that has data-ggds-dialog="<id>". sheet: a bottom sheet on phones."""
     return {"id": id, "title": title, "body": body, "action": action, "confirm": confirm,
-            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "csrf_token": context.get("csrf_token")}
+            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "sheet": sheet,
+            "csrf_token": context.get("csrf_token")}
 
 
 @register.inclusion_tag("ggds/components/timeout_warning.html")

@@ -477,6 +477,9 @@ body.docs {
   align-items: center;
   min-height: 44px;
 }
+.docs-footer li > a {
+  font-weight: var(--ggds-font-weight-regular);
+}
 .docs-footer__bar {
   display: flex;
   flex-wrap: wrap;
@@ -661,6 +664,7 @@ body.docs {
   min-height: var(--ggds-size-target);
   padding: var(--ggds-space-1) var(--ggds-space-3);
   color: var(--ggds-color-link);
+  font-weight: var(--ggds-font-weight-regular);
 }
 
 .docs-sidenav__link[aria-current="page"] {
@@ -1014,6 +1018,7 @@ body.docs {
   align-items: center;
   min-height: var(--ggds-size-target);
   color: var(--docs-ink-2);
+  font-weight: var(--ggds-font-weight-regular);
   text-decoration: none;
 }
 
