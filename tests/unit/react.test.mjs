@@ -70,7 +70,7 @@ test('the content parts match the component examples', built, async () => {
   const { h, html, g } = await load();
   assert.deepEqual(shape(html(h(g.Breadcrumbs, { items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }], current: 'Apply for a licence' }))),
     shape(example('components/breadcrumbs/examples/1-default.html')), 'Breadcrumbs');
-  const notices = [['info', 'Offices close at 3pm on Friday'], ['success', 'Application sent'], ['warning', 'This fee has not been confirmed'], ['danger', 'Beware of fake recruitment adverts']];
+  const notices = [['info', 'Offices close at 3pm on Friday'], ['success', 'Application sent'], ['warning', 'This fee has not been confirmed'], ['danger', 'Beware of fake recruitment adverts'], ['neutral', 'Your session ends after 30 minutes']];
   assert.deepEqual(shape(notices.map(([type, title]) => html(h(g.Notice, { type, title }, h('p', null, '…')))).join('')),
     shape(example('components/notice/examples/1-types.html').replace(/<strong>[^<]*<\/strong>/g, '')), 'Notice');
   assert.equal(html(h(g.Button, { href: '/services/licence/apply/' }, 'Start now')), '<a class="ggds-button" href="/services/licence/apply/">Start now</a>');

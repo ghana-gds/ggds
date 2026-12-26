@@ -51,6 +51,7 @@
   "notice.success": "Success:",
   "notice.warning": "Warning:",
   "notice.danger": "Important:",
+  "notice.neutral": "Note:",
   "notice.emergency": "Emergency",
 
   "summaryList.notGiven": "Not given",

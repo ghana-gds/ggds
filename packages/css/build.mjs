@@ -35,7 +35,16 @@ export const UTILITIES = ['layout'];
 export const LAYERS = '@layer ggds.base, ggds.components, ggds.utilities;';
 const layerOf = (c) => (UTILITIES.includes(c) ? 'ggds.utilities' : 'ggds.components');
 
-const read = (p) => readFileSync(p, 'utf8').trim();
+// Mask icons come from @ggds/icons: the sources name one as url("ggds-icon:<name>") and the build draws it from the
+// pack, so a mask can never drift from the icon it stands for. Only <, >, # and % are escaped: the URL stays readable
+// and small, and every browser reads it.
+const PACK = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'icons', 'dist', 'icons.json'), 'utf8'));
+const maskIcons = (css) => css.replace(/url\("ggds-icon:([a-z0-9-]+)"\)/g, (_, name) => {
+  if (PACK[name] === undefined) throw new Error(`@ggds/css: there is no icon called "${name}" in @ggds/icons`);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>${PACK[name].replace(/"/g, "'")}</svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/[<>#%]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}")`;
+});
+const read = (p) => maskIcons(readFileSync(p, 'utf8').trim());
 const base = read(join(src, 'base.css'));
 const block = (layer) => COMPONENTS.filter((c) => layerOf(c) === layer).map((c) => `/* ${c} */\n${read(join(src, 'components', `${c}.css`))}`).join('\n\n');
 

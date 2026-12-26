@@ -1,10 +1,25 @@
-/* Base: element defaults, focus, links, layout helpers. Uses only --ggds-* tokens. */
+/* Base: element defaults, the light and dark scheme, focus, links, type classes, mask icons and layout helpers.
+   Uses only --ggds-* tokens. */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+
+/* The hidden attribute always hides, whatever display a component gives the element: a site's or a component's
+   display rule otherwise beats the browser's own [hidden] rule, and a button meant to wait for its script shows
+   and does nothing. !important in the first layer wins over every later layer. until-found keeps find-in-page. */
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/* The scheme is chosen by color-scheme; the tokens carry light-dark(). */
+:root { color-scheme: light; }                              /* no attribute: light, as in 0.6 */
+:root[data-ggds-scheme="auto"] { color-scheme: light dark; } /* follows the phone or computer */
+[data-ggds-scheme="dark"] { color-scheme: dark; }
+[data-ggds-scheme="light"] { color-scheme: light; }
+[data-ggds-scheme]:not(:root) { color: var(--ggds-color-text); background-color: var(--ggds-color-surface); }
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -34,16 +49,35 @@ h2,
 h3,
 h4 {
   margin: 0 0 var(--ggds-space-4);
-  line-height: var(--ggds-line-height-tight);
-  font-weight: var(--ggds-font-weight-bold);
   color: var(--ggds-color-text);
   text-wrap: balance;
 }
 
-h1 { font-size: var(--ggds-font-size-3xl); }
-h2 { font-size: var(--ggds-font-size-2xl); }
-h3 { font-size: var(--ggds-font-size-lg); }
-h4 { font-size: var(--ggds-font-size-base); }
+h1 {
+  font-size: var(--ggds-font-size-3xl);
+  line-height: var(--ggds-line-height-h1);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-h1);
+}
+
+h2 {
+  font-size: var(--ggds-font-size-2xl);
+  line-height: var(--ggds-line-height-h2);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-h2);
+}
+
+h3 {
+  font-size: var(--ggds-font-size-xl);
+  line-height: var(--ggds-line-height-h3);
+  font-weight: var(--ggds-font-weight-heading);
+}
+
+h4 {
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-h4);
+  font-weight: var(--ggds-font-weight-bold);
+}
 
 p,
 li {
@@ -54,20 +88,40 @@ p {
   margin: 0 0 var(--ggds-space-4);
 }
 
+/* Links in running text are told apart by colour and weight (WCAG technique G182), and underlined on hover and
+   focus. Navigation links (menus, side navigation, footer, cards, pagination) set their own look. */
 a {
   color: var(--ggds-color-link);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
 
 a:visited {
   color: var(--ggds-color-link-visited);
 }
 
-a:hover {
+a:hover,
+a:focus-visible {
   color: var(--ggds-color-link-hover);
-  text-decoration-thickness: 2px;
+  text-decoration-line: underline;
+}
+
+/* A link inside a heading or strong text keeps that text's own weight. */
+:is(h1, h2, h3, h4, strong) a {
+  font-weight: inherit;
+}
+
+@media (forced-colors: active) {
+  /* System colours flatten weight differences, so the underline is the link's cue (WCAG 1.4.1). */
+  a {
+    text-decoration-line: underline;
+  }
+}
+
+::selection {
+  background-color: var(--ggds-color-surface-selected);
 }
 
 /* One focus style everywhere: a gold ring with a dark band inside it, visible on light and dark surfaces. */
@@ -93,22 +147,77 @@ code {
 
 img,
 svg {
-  max-width: 100%;
+  max-inline-size: 100%;
 }
 
 img {
-  height: auto;
+  block-size: auto;
 }
 
 table {
   border-collapse: collapse;
 }
 
+/* The type scale as classes, for text that is not a heading element. */
+.ggds-display {
+  font-size: var(--ggds-font-size-display);
+  line-height: var(--ggds-line-height-display);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-display);
+}
+
+.ggds-h1 {
+  font-size: var(--ggds-font-size-3xl);
+  line-height: var(--ggds-line-height-h1);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-h1);
+}
+
+.ggds-h2 {
+  font-size: var(--ggds-font-size-2xl);
+  line-height: var(--ggds-line-height-h2);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: var(--ggds-letter-spacing-h2);
+}
+
+.ggds-h3 {
+  font-size: var(--ggds-font-size-xl);
+  line-height: var(--ggds-line-height-h3);
+  font-weight: var(--ggds-font-weight-heading);
+}
+
+.ggds-h4 {
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-h4);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.ggds-lead {
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-small);
+  color: var(--ggds-color-text-muted);
+}
+
+.ggds-small {
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
+}
+
+.ggds-caption {
+  font-size: var(--ggds-font-size-xs);
+  line-height: 1.4;
+}
+
+/* Numbers that change keep their width: amounts, counts, dates. */
+.ggds-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Hidden visually, still read by screen readers. */
 .ggds-visually-hidden {
   position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
   margin: -1px !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -118,10 +227,10 @@ table {
 }
 
 .ggds-container {
-  width: 100%;
-  max-width: var(--ggds-size-content-max);
+  inline-size: 100%;
+  max-inline-size: var(--ggds-size-content-max);
   margin-inline: auto;
-  /* Clear of a phone's notch or rounded corners in landscape. */
+  /* Clear of a phone's notch or rounded corners in landscape. There is no logical form of these insets. */
   padding-inline: max(var(--ggds-size-gutter), env(safe-area-inset-left)) max(var(--ggds-size-gutter), env(safe-area-inset-right));
 }
 
@@ -135,12 +244,39 @@ table {
 }
 
 .ggds-measure {
-  max-width: var(--ggds-measure);
+  max-inline-size: var(--ggds-measure);
 }
 
-.ggds-lead {
-  font-size: var(--ggds-font-size-lg);
-  color: var(--ggds-color-text-muted);
+/* Mask icons: the shape is --ggds-mask, the colour is the text around it, so an icon follows every scheme and
+   forced-colours mode. The build draws each one from @ggds/icons (url("ggds-icon:<name>")), so a mask is always the
+   pack's drawing. A component sets --ggds-mask: var(--ggds-icon-…); on a ::before or ::after, which repeats
+   these declarations (a pseudo-element of an unknown component cannot be listed here). Sizes: 16px next to 13/15px
+   text, 20px next to 17px text, 24px standalone. Directional icons flip in RTL text with
+   :dir(rtl) X::before { transform: scaleX(-1); }. */
+:root {
+  --ggds-icon-arrow-right: url("ggds-icon:arrow-right");
+  --ggds-icon-arrow-left: url("ggds-icon:arrow-left");
+  --ggds-icon-chevron-right: url("ggds-icon:chevron-right");
+  --ggds-icon-chevron-down: url("ggds-icon:chevron-down");
+  --ggds-icon-external: url("ggds-icon:external");
+  --ggds-icon-info: url("ggds-icon:info");
+  --ggds-icon-success: url("ggds-icon:success");
+  --ggds-icon-warning: url("ggds-icon:warning");
+  --ggds-icon-danger: url("ggds-icon:error");
+  --ggds-icon-check: url("ggds-icon:check");
+  --ggds-icon-close: url("ggds-icon:close");
+  --ggds-icon-search: url("ggds-icon:search");
+  --ggds-icon-menu: url("ggds-icon:menu");
+}
+
+.ggds-icon-mask {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  background-color: currentColor;
+  mask: var(--ggds-mask) center / contain no-repeat;
+  forced-color-adjust: none;
 }
 
 @media print {
@@ -157,5 +293,11 @@ table {
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;
+  }
+
+  /* The mask keeps painting: its alpha is the shape, currentColor is the forced text colour. */
+  .ggds-icon-mask {
+    forced-color-adjust: none;
+    background-color: currentColor;
   }
 }

@@ -16,11 +16,11 @@
     ],
     [
       ".ggds-table__numeric",
-      "Right-aligns a column of numbers."
+      "End-aligns a column of numbers and uses tabular figures."
     ],
     [
       ".ggds-table--stack",
-      "On a narrow screen, each row becomes a card with every cell under its column's name, so people read down instead of sideways. Needs @ggds/js."
+      "On a narrow screen, each row becomes a flat card with every cell under its column's name, so people read down instead of sideways. Needs @ggds/js."
     ]
   ],
   "states": [],

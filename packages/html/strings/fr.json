@@ -51,6 +51,7 @@
   "notice.success": "Réussite :",
   "notice.warning": "Attention :",
   "notice.danger": "Important :",
+  "notice.neutral": "Remarque :",
   "notice.emergency": "Urgence",
 
   "summaryList.notGiven": "Non renseigné",

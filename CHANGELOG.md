@@ -1,5 +1,37 @@
 # What's new
 
+## Unreleased
+
+### Tokens and base styles
+
+- New: dark mode. Every colour token now has a light and a dark value, and the browser picks one from `color-scheme`. Put `data-ggds-scheme="auto"` on `<html>` to follow the visitor's phone or computer, or `"dark"` or `"light"` to choose one. On any other element it makes a dark or light island, such as a dark band on a light page. A site without the attribute stays light, exactly as in 0.6. For other tools, `@ggds/tokens/tokens.flat.json` has a new `dark` key holding the dark values: a tool that reads every key as a token should skip it.
+- Motion is calmer. The `spring` easing no longer overshoots: `motion.easing.spring` and `motion.easing.standard` are deprecated and now equal `motion.easing.enter`. New: `motion.easing.exit`, for things leaving. `motion.duration.slow` is 300 ms (was 360), and the new `motion.duration.base` is 200 ms.
+- The scroll effects no longer move anything. `ggds-reveal`, `ggds-stagger`, `ggds-parallax`, `ggds-draw` and `ggds-scene` still work and show their content in place, for everyone, so no page breaks. Remove them when you next edit a page. <!-- components: motion -->
+- Headings have their own line heights, h1 and h2 are set a little tighter, and h1 to h3 have a 650 weight. New classes give the type scale to text that is not a heading: `ggds-display`, `ggds-h1` to `ggds-h4`, `ggds-small`, `ggds-caption` and `ggds-tabular` (numbers that keep their width). `ggds-icon-mask` draws an icon in the colour of the text around it. <!-- components: page -->
+- Links in running text are told apart by colour and weight, and underlined on hover and focus (WCAG technique G182). In forced colours mode they are always underlined. A link inside a heading or bold text keeps that text's weight.
+- New tokens for the components that follow: the action colours (primary, secondary, quiet, neutral, danger), `color.surface.selected`, `color.text.placeholder`, `color.scrim`, `radius.control` (8 px) and `radius.surface` (16 px). `radius.sm`, `radius.md`, `radius.lg` and `radius.sheet` are deprecated.
+- The `hidden` attribute always hides, whatever `display` a component or a site gives the element.
+- Quotes and tables in `ggds-prose` are flat: a hairline instead of a 4 px bar and a heavy border. <!-- components: prose -->
+- The layout classes use logical properties, so they follow the writing direction, and there is a new `ggds-gap-24`. <!-- components: layout -->
+
+### Icons
+
+- Every icon is redrawn on a 1.5 px line (was 2), so icons sit better beside 17 px text. Above 32 px the React `Icon` and Django `{% ggds_icon %}` thin the line (48 ÷ size) so it stays 2 px on screen: give them the size with `size={48}` or `size=48`. Icons inside text sit on the middle of the line. <!-- components: icon -->
+- New: 13 icons drawn for Ghanaian services: `ghana-card`, `mobile-money`, `digital-address`, `tro-tro`, `cocoa`, `ussd`, `health-insurance`, `district-assembly`, `pension`, `queue-ticket`, `official`, `sms-code` and `canoe`. And `moon`, for a dark mode switch. 157 icons in all.
+
+### Buttons, cards, notices, tags, tables, panels and summary lists
+
+- Buttons use the action colours, with an 8 px control radius and a 48 px default height. Quiet buttons lose their underline. `--warning` is deprecated: use `--danger`, which looks the same. <!-- components: button -->
+- New: six more button variants. `--danger-tonal` for removing one item from a list, `--neutral` grey for tools and secondary controls, `--small` (44 px) for toolbars and dense tables, `--large` (56 px) for a hero action, `--block` for full width, and `--icon`, a 44 px square for an icon-only button with an `aria-label`. Icons sit inside buttons at 20 px (16 px in a small button). <!-- components: button -->
+- New: busy and done buttons. Put `data-ggds-states` on the button with stacked `ggds-button__label` spans, and call `setButtonState(button, 'idle' | 'busy' | 'done')` from `@ggds/js`. Busy shows a spinner and keeps focus through `aria-disabled`, done shows a tick, and the shown label is announced in a polite live region. Disabled buttons use a muted fill and text, never opacity. <!-- components: button -->
+- Icon cards are redrawn without the tinted circle: a plain 24 px icon in the link colour above the title. New: an optional arrow after the title that appears on hover or focus, and an optional faint watermark of the icon in the card's corner. Both are decorative and hidden from screen readers, and the card works without them. On touch screens the arrow always shows and there is no watermark. <!-- components: card -->
+- Institution cards are flat: the 4 px rule in the institution's colour is gone, so a theme shows only in the institution header. The card keeps its logo, names, description and common tasks. <!-- components: card -->
+- Notices lose the thick edge bar: each type is a tint with an icon and a 16 px radius. New: `--neutral` for a note that is neither good nor bad news. <!-- components: notice -->
+- The confirmation panel is flat: a hairline and a surface instead of the green block, with a 32 px title, muted 20 px body text and a tabular reference number. The words carry the meaning, never the colour alone. <!-- components: panel -->
+- Tables are flat: hairlines between rows, more cell padding, and a muted 15 px bold header instead of the 2 px black rule. Numbers use tabular figures. Row actions are ordinary inline links. <!-- components: table -->
+- Tags are borderless pills: 28 px high, 13 px bold text on a tint (15 px inside running text). New: `--neutral`, the default for a state that is neither good nor bad, such as "Closed". <!-- components: tag -->
+- Summary list and table row actions are ordinary inline links at regular weight. Give each Change link hidden text naming what it changes. <!-- components: summary-list, table -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
