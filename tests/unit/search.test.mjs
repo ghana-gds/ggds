@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fold, prepare, search, correctedNote } from '../../docs/search.js';
+import { fold, prepare, search, correctedNote, partialNote } from '../../docs/search.js';
 
 const site = fileURLToPath(new URL('../../site', import.meta.url));
 const built = existsSync(join(site, 'assets', 'search-titles.json'));
@@ -51,6 +51,34 @@ test('a misspelt word is corrected, and says so', { skip: !built && 'build the s
   assert.deepEqual(search(full, 'tba').corrected, []);
   // Two edits for long words.
   assert.deepEqual(search(full, 'accesibilty').corrected, [['accesibilty', 'accessibility']]);
+});
+
+test('a correction prefers a word in headings and beside the other words ("mobile mony" is mobile money)', { skip: !built && 'build the site first' }, () => {
+  const pay = (res) => res.some((r) => r.e.u.startsWith('patterns/take-a-payment.html'));
+  const two = search(full, 'mobile mony');
+  assert.deepEqual(two.corrected, [['mony', 'money']]);
+  assert.ok(pay(two), 'Take a payment is among the results');
+  assert.deepEqual(search(full, 'mony').corrected, [['mony', 'money']]);
+  const long = search(full, 'how to take a mobile mony payment');
+  assert.deepEqual(long.corrected, [['mony', 'money']]);
+  assert.ok(pay(long), 'Take a payment is among the results');
+  assert.equal(long[0].e.u.split('#')[0], 'patterns/take-a-payment.html');
+  // The ones that already worked still do.
+  for (const [q, typed, used] of [['paymnt', 'paymnt', 'payment'], ['paymnet', 'paymnet', 'payment'], ['text imput', 'imput', 'input']]) {
+    assert.deepEqual(search(full, q).corrected, [[typed, used]], q);
+  }
+  assert.ok(search(full, 'mobil money').some((r) => r.e.u.startsWith('patterns/take-a-payment.html')));
+});
+
+test('several words that no entry has together show the entries with most of them, and say so', { skip: !built && 'build the site first' }, () => {
+  const res = search(full, 'error summary zzqq');
+  assert.equal(res.partial, true);
+  assert.equal(res[0].e.u, 'components/error-summary.html');
+  assert.equal(partialNote(res), 'No page has every word. These have most of them. ');
+  // Words that match nothing at all still find nothing, and one word is never partial.
+  assert.equal(search(full, 'zzqq xxyy').length, 0);
+  assert.equal(search(full, 'zzqqxx').length, 0);
+  assert.equal(partialNote(search(full, 'error summary')), '');
 });
 
 test('a question finds its page, and a section title outranks a mention', { skip: !built && 'build the site first' }, () => {

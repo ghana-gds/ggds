@@ -35,7 +35,7 @@ test.describe('the masthead search', () => {
     // One node, kept: typing more changes its text, it is not made again.
     const node = await status.elementHandle();
     await field(page).pressSequentially(' zzqq');
-    await expect(status).toHaveText(/Nothing found for ‘error summary zzqq’/);
+    await expect(status).toHaveText(/^No page has every word\. These have most of them\. \d+ results\./);
     expect(await node!.evaluate((n) => n.isConnected)).toBe(true);
     await field(page).press('Escape');
     await expect(preview(page)).toBeHidden();
@@ -102,6 +102,16 @@ test.describe('the masthead search', () => {
     await field(page).fill('buton');
     await expect(preview(page).locator('.docs-sitesearch__note')).toHaveText(/^Nothing found for ‘buton’\. Showing results for ‘button’\. \d+ results?\./);
     await expect(preview(page).locator('.docs-results a').first()).toHaveText('Button');
+  });
+
+  test('"mobile mony" is mobile money, and a long question with it still finds Take a payment', async ({ page }) => {
+    await page.goto('/index.html');
+    await field(page).fill('mobile mony');
+    await expect(preview(page).locator('.docs-sitesearch__note')).toHaveText(/^Nothing found for ‘mobile mony’\. Showing results for ‘mobile money’\./);
+    await expect(preview(page).locator('.docs-results a[href*="take-a-payment.html"]').first()).toBeVisible();
+    await page.goto('/search.html?q=how+to+take+a+mobile+mony+payment');
+    await expect(page.locator('#search-status')).toHaveText(/Showing results for ‘how to take a mobile money payment’\./);
+    await expect(page.locator('#search-results a[href*="take-a-payment.html"]').first()).toBeVisible();
   });
 
   test('a load that fails is tried again at the next search', async ({ page }) => {
