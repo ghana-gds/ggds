@@ -1,0 +1,5 @@
+{
+ "drawings": false,
+ "why": "The spot drawings in docs/illustrations/spots are concepts until the illustrator, Gemini-DNA, redraws and signs them off (owner's decision D21). Until then the built site has no drawing, no drawing's CSS or script, and no illustrator credit. Set drawings to true, and signedOffBy to who signed off and when, once he has; or build once with ILLUSTRATIONS=1 to see them.",
+ "signedOffBy": null
+}

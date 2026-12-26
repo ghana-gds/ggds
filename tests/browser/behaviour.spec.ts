@@ -123,10 +123,10 @@ test.describe('documentation features', () => {
   test('search finds pages as you type and keeps the search in the address', async ({ page }) => {
     await page.goto('/search.html');
     await page.getByLabel('Search the GGDS documentation').fill('error summary');
-    await expect(page.locator('#search-status')).toContainText('for “error summary”');
-    await expect(page.locator('.docs-search__result a').first()).toHaveText('Error summary');
+    await expect(page.locator('#search-status')).toContainText('for ‘error summary’');
+    await expect(page.locator('#search-results > li > a').first()).toHaveText('Error summary');
     await expect(page).toHaveURL(/\?q=error\+summary/);
-    await page.locator('.docs-search__result a').first().click();
+    await page.locator('#search-results > li > a').first().click();
     await expect(page.locator('h1')).toHaveText('Error summary');
   });
 
@@ -331,7 +331,7 @@ test.describe('documentation features', () => {
     await page.getByLabel('Search GGDS', { exact: true }).fill('theme');
     await page.getByLabel('Search GGDS', { exact: true }).press('Enter');
     await expect(page).toHaveURL(/search\.html\?q=theme/);
-    await expect(page.locator('.docs-search__result').first()).toBeVisible();
+    await expect(page.locator('#search-results > li').first()).toBeVisible();
   });
 
   test('copy code puts the example HTML on the clipboard', async ({ page, context, browserName }) => {

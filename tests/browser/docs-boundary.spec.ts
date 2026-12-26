@@ -25,7 +25,7 @@ import { loadAllPreviews } from './previews.ts';
 const site = fileURLToPath(new URL('../../site/', import.meta.url));
 const DOCS_PAGES = PAGES.filter((p) => readFileSync(`${site}${p.slice(1)}`, 'utf8').includes('assets/docs.js"'));
 // The documentation's own stylesheets.
-const DOCS_SHEET = /\/assets\/(docs[a-z-]*\.css|home\.css|showcase-tiles\.css|builder\/builder\.css)$/;
+const DOCS_SHEET = /\/assets\/(docs[a-z-]*\.css|home\.css|showcase-tiles\.css|spots\.css|builder\/builder\.css)$/;
 
 test.describe('the documentation leaves GGDS components alone', () => {
   test.beforeEach(({ browserName }, info) => {

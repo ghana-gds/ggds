@@ -6,3 +6,6 @@ try {
   const slug = localStorage.getItem('ggds-docs-theme');
   if (slug && /^[a-z0-9-]+$/.test(slug)) document.documentElement.setAttribute('data-ggds-theme', slug);
 } catch { /* storage blocked */ }
+// Marks that scripts run, before the page is drawn, so a part that a script fills in (the search page's results) can
+// keep its place without showing what it will replace. Without JavaScript nothing waits.
+document.documentElement.classList.add('docs-js');
