@@ -192,7 +192,9 @@ test('the font, the documentation\'s scripts and the search index stay within th
   assert.ok(titles[1] <= 16_000, `search-titles.json: ${titles[1]} bytes gzip`);
   // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography) and
   // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth.
-  assert.ok(full <= 125_000, `search-index.json: ${full} bytes gzip`);
+  // 0.6.2 itself is at 124.8 KB. Raised as the components and their guidance grow: to 128 KB for dark mode, the new
+  // tokens and the type classes.
+  assert.ok(full <= 128_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
@@ -232,7 +234,9 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
   const ggds = readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), 'utf8');
   const base = strip(readFileSync(join(root, 'docs', 'css', 'base.css'), 'utf8'));
   const decls = new Map([...`${ggds}\n${base}`.matchAll(/(--(?:ggds|docs)-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-  const value = (v) => { for (let i = 0; i < 5 && /^var\(/.test(v); i++) v = decls.get(v.match(/^var\((--[\w-]+)\)$/)[1]); return v; };
+  // The documentation has no data-ggds-scheme, so it is always light: of light-dark(<light>, <dark>), the light side.
+  const light = (v) => v?.match(/^light-dark\((#[0-9a-f]{6}|var\(--[\w-]+\)), /i)?.[1] ?? v;
+  const value = (v) => { v = light(v); for (let i = 0; i < 5 && /^var\(/.test(v); i++) v = light(decls.get(v.match(/^var\((--[\w-]+)\)$/)[1])); return v; };
   const tok = (name) => { const v = value(decls.get(name) ?? name); assert.match(v ?? '', /^#[0-9a-f]{6}$/i, `${name} is a colour (${v})`); return v; };
   const white = '#ffffff';
   const pairs = [

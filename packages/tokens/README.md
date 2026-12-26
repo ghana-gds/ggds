@@ -26,7 +26,7 @@ npm install @ggds/tokens
 |---|---|
 | `@ggds/tokens/tokens.css` | Every token as a CSS custom property, such as `--ggds-color-brand-700` |
 | `@ggds/tokens/tokens.json` | The source, in the W3C design tokens format (DTCG) |
-| `@ggds/tokens/tokens.flat.json` | Every token resolved to its final value, for other tools |
+| `@ggds/tokens/tokens.flat.json` | Every token resolved to its final value, for other tools, with a `dark` map of the dark values |
 | `@ggds/tokens/compat-site.css` | Aliases for older token names, for sites moving to GGDS |
 | `@ggds/tokens/institution.mjs` | The institution colour rule, as code |
 | `@ggds/tokens/lib.mjs` | Helpers to read the tokens and check colour contrast (Node) |
@@ -44,7 +44,21 @@ npm install @ggds/tokens
 ```
 
 Every name starts with `--ggds-`. Tokens that refer to other tokens are written as `var()`, so overriding one
-token also updates the tokens that depend on it.
+token also updates the tokens that depend on it. A colour with a dark value is written as
+`light-dark(<light>, <dark>)`: set `color-scheme` (or `data-ggds-scheme`, which `@ggds/css` reads) to choose the scheme.
+
+### Token groups
+
+| Group | What it covers |
+|---|---|
+| `color.text`, `color.link`, `color.border`, `color.surface`, `color.scrim` | Text, links, borders, surfaces and the scrim behind dialogs, each with a light and a dark value |
+| `color.action.*` | Actions: primary, secondary (tonal), quiet, neutral, danger, danger tonal and disabled |
+| `color.status.*`, `color.focus.*` | Messages and the focus ring |
+| `font.*`, `line-height.*`, `letter-spacing.*` | Type: sizes, weights, line heights and tracking |
+| `space.*`, `radius.*`, `elevation.*` | Spacing, corners, and the shadows of floating surfaces |
+| `motion.*` | Durations and easings |
+
+A token marked `deprecated` in its `$extensions.ggds.status` still works; its `$description` names what to use instead.
 
 ## Make a theme from an institution's colour
 
