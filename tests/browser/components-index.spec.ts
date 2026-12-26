@@ -173,7 +173,7 @@ test('Clear filters turns every chip off, empties the name box, clears the addre
   await expect(nameBox(page)).toBeFocused();
 });
 
-test('the chips work from the keyboard', async ({ page }) => {
+test('the chips work from the keyboard', async ({ page, browserName }) => {
   await page.goto(URL_);
   await openFilters(page);
   await chip(page, 'stable').focus();
@@ -181,6 +181,8 @@ test('the chips work from the keyboard', async ({ page }) => {
   await expect(chip(page, 'stable')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Enter');
   await expect(chip(page, 'stable')).toHaveAttribute('aria-pressed', 'false');
+  // WebKit, like Safari by default, does not stop on buttons with Tab.
+  if (browserName === 'webkit') return;
   await page.keyboard.press('Tab');
   await expect(chip(page, 'beta')).toBeFocused();
 });

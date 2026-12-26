@@ -130,7 +130,7 @@ test.describe('a pattern page', () => {
     expect(report).toEqual({ dupes: [], broken: [], notHidden: 0, focusable: 0 });
   });
 
-  test('Previous and Next move one screen, stop at the ends, and the arrow keys work', async ({ page }) => {
+  test('Previous and Next move one screen, stop at the ends, and the arrow keys work', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/patterns/take-a-payment.html');
@@ -145,8 +145,9 @@ test.describe('a pattern page', () => {
     await expect(prev).toBeEnabled();
     for (let i = 0; i < 6; i++) if (await next.isEnabled()) await next.click();
     await expect(next).toBeDisabled();
-    // Focus was on Next when it stopped: it moves to Previous.
-    await expect(prev).toBeFocused();
+    // Focus was on Next when it stopped: it moves to Previous. (In WebKit, as in Safari, a click does not focus a
+    // button, so there is no focus to move.)
+    if (browserName !== 'webkit') await expect(prev).toBeFocused();
     await scroller.focus();
     const before = await scroller.evaluate((e) => e.scrollLeft);
     await page.keyboard.press('ArrowLeft');
