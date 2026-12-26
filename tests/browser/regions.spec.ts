@@ -1,7 +1,12 @@
-// The homepage's map of the 16 regions (docs/regions.mjs, docs/regions.js), as it is built by default: the regions'
-// details are not published until people from the regions have reviewed them (docs/map/region-review.json), so the
-// map and the list show each region's name and capital, and every region links to its row.
+// The homepage's map of the 16 regions (docs/regions.mjs, docs/regions.js), as docs/map/region-review.json builds it
+// (or REGION_DETAILS=1). With the details on (since 26 December 2026), choosing a region on the map opens a card of its
+// facts, and on a phone a tap opens its row in the list; with them off, the map and the list show each region's name
+// and capital, and every region links to its row. Each test checks whichever the build has.
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const DETAILS = process.env.REGION_DETAILS === '1'
+  || JSON.parse(readFileSync(new URL('../../docs/map/region-review.json', import.meta.url), 'utf8')).details === true;
 
 test.describe('the regions map, from 64rem', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -17,7 +22,7 @@ test.describe('the regions map, from 64rem', () => {
     await expect(tip).toBeHidden();
   });
 
-  test('the map is one tab stop; the arrow keys go from region to region alphabetically, and Enter goes to the row', async ({ page }) => {
+  test('the map is one tab stop; the arrow keys go from region to region alphabetically, and Enter shows the region', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/index.html');
     expect(await page.locator('.docs-map__region[tabindex="0"]').count()).toBe(1);
@@ -27,6 +32,17 @@ test.describe('the regions map, from 64rem', () => {
     await page.keyboard.press('End');
     await expect(page.locator('#map-region-western-north')).toBeFocused();
     await page.keyboard.press('Enter');
+    if (DETAILS) {
+      // A card of its facts beside it; Escape shuts it and focus goes back to the region.
+      const panel = page.locator('#docs-regionpanel');
+      await expect(panel).toBeVisible();
+      await expect(panel).toContainText('Western North');
+      await expect(panel).toContainText('Sefwi Wiawso');
+      await page.keyboard.press('Escape');
+      await expect(panel.locator('.docs-regionpanel__body')).toBeHidden();
+      await expect(page.locator('#map-region-western-north')).toBeFocused();
+      return;
+    }
     await expect(page).toHaveURL(/#region-western-north$/);
     const row = page.locator('#region-western-north');
     await expect(row).toContainText('Sefwi Wiawso');
@@ -66,7 +82,8 @@ test('on a phone, a tap on the picture goes to the region\'s row', async ({ brow
   await page.goto('/index.html');
   await expect(page.locator('.docs-map__svg')).toBeHidden();
   await page.locator('.docs-map__pic[data-region="region-bono-east"]').dispatchEvent('click');
-  await expect(page).toHaveURL(/#region-bono-east$/);
+  if (DETAILS) await expect(page.locator('#region-bono-east details')).toHaveAttribute('open', '');
+  else await expect(page).toHaveURL(/#region-bono-east$/);
   const top = await page.locator('#region-bono-east').evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(0);
   expect(top).toBeLessThan(844);
@@ -74,13 +91,28 @@ test('on a phone, a tap on the picture goes to the region\'s row', async ({ brow
   await context.close();
 });
 
-test('until the regional review, the homepage shows each region\'s name and capital only', async ({ page }) => {
+test('with the details off, the homepage shows each region\'s name and capital only', async ({ page }) => {
+  test.skip(DETAILS, 'the region details are on in this build');
   await page.goto('/index.html');
   const list = page.locator('.docs-regionlist');
   await expect(list.locator('.docs-regionlist__item')).toHaveCount(16);
   await expect(list.locator('details, img, svg')).toHaveCount(0);
   await expect(page.locator('#docs-regionpanel')).toHaveCount(0);
   for (const word of ['Festivals', 'Languages include', 'Hogbetsotso', 'Wli Falls']) await expect(page.locator('main')).not.toContainText(word);
+  await expect(page.locator('.docs-map__credit')).toContainText('Region boundaries: geoBoundaries (gbOpen), from © OpenStreetMap contributors (ODbL).');
+});
+
+test('with the details on, every region has its facts, marked as a draft; the withheld drawings stay out', async ({ page }) => {
+  test.skip(!DETAILS, 'the region details are off in this build');
+  await page.goto('/index.html');
+  const list = page.locator('.docs-regionlist');
+  await expect(list.locator('.docs-regionlist__item')).toHaveCount(16);
+  await expect(list.locator('.docs-regionlist__item details')).toHaveCount(16);
+  await expect(page.locator('#docs-regionpanel')).toHaveCount(1);
+  await expect(page.locator('main')).toContainText('Festivals');
+  await expect(page.locator('main')).toContainText('to be checked by people from each region');
+  // Savannah's and Upper West's drawings wait for their custodians.
+  expect(await page.locator('main').innerHTML()).not.toMatch(/regions\/(savannah|upper-west)\.svg/);
   await expect(page.locator('.docs-map__credit')).toContainText('Region boundaries: geoBoundaries (gbOpen), from © OpenStreetMap contributors (ODbL).');
 });
 

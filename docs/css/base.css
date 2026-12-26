@@ -613,7 +613,15 @@ body.docs {
     gap: var(--ggds-space-8) clamp(2rem, 1rem + 2vw, 3.5rem);
   }
 
+  /* The side menu stays in view as the page scrolls, as "On this page" does. A long one (Components: 45 links)
+     scrolls inside itself, so its last link is always reachable; Tab scrolls it to each link. */
   .docs-layout > .docs-sidenav {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0 1.25rem 4rem 0;
     border-right: 1px solid var(--docs-rule);
     font-size: var(--docs-size-small);
@@ -1532,4 +1540,21 @@ body.docs {
 /* Words kept on one line (get started, the tutorial). */
 .docs-nowrap {
   white-space: nowrap;
+}
+
+/* The documentation's own reference tables (docs-table) break a word only when it cannot fit its cell alone. In GGDS
+   prose a cell's words may break anywhere, so in the narrow column between the two side menus a short column (Clause,
+   on the framework page) shrank to one letter and read down the page, and so did a class name in code; here each
+   column is at least a word (or a class name) wide. */
+/* Only the table's own cells: a cell or code with a GGDS class (ggds-table__numeric) is GGDS's, and keeps its look. */
+table.docs-table :is(th, td):not([class]) {
+  overflow-wrap: break-word;
+}
+
+/* From tablet width a class name in code stays whole too. On a phone there is no room for a long one (a server
+   setting on the performance page), so there it breaks anywhere, as GGDS has it. */
+@media (min-width: 48rem) {
+  table.docs-table :is(th, td):not([class]) code:not([class]) {
+    overflow-wrap: break-word;
+  }
 }

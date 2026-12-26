@@ -98,6 +98,16 @@ for (const block of switches) {
 }
 if (switches.length) show(readPref());
 
+// A side menu taller than the screen scrolls inside itself (docs/css/base.css): open it at the page's own link.
+{
+  const nav = document.querySelector('.docs-layout > .docs-sidenav');
+  const here = nav?.querySelector('[aria-current="page"]');
+  if (here && nav.scrollHeight > nav.clientHeight) {
+    const top = here.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    if (top > nav.clientHeight - here.offsetHeight) nav.scrollTop = top - nav.clientHeight / 3;
+  }
+}
+
 // Each example frame shows the whole example. The build gives every frame the example's measured height on a phone
 // and on a computer (docs/measure-frames.mjs), so nothing moves as it loads. At another width an example can be
 // taller: then the frame grows to fit it, and never shrinks on its own, so the page does not jump. The examples are

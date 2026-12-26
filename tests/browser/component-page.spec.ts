@@ -131,13 +131,10 @@ for (const name of ['button', 'field', 'summary-list', 'table']) {
       const frame = frames.nth(i);
       await frame.scrollIntoViewIfNeeded();
       await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.readyState === 'complete' && f.contentDocument.URL !== 'about:blank')).toBe(true);
-      await page.waitForTimeout(100);
-      const { src, content, frameHeight, grown } = await frame.evaluate((f: HTMLIFrameElement) => ({
-        src: f.getAttribute('src'), content: f.contentDocument!.documentElement.scrollHeight, frameHeight: f.clientHeight, grown: f.style.height,
-      }));
-      // The measured height was enough: docs.js did not have to grow the frame (if it did, run docs/measure-frames.mjs).
-      expect(grown, `${src} needed growing to ${grown}`).toBe('');
-      expect(content, `${src}: ${content}px of example in a ${frameHeight}px frame`).toBeLessThanOrEqual(frameHeight + 1);
+      // A frame may grow (docs/docs.js) where fonts draw an example taller than where it was measured
+      // (docs/measure-frames.mjs, on a Mac; CI runs on Linux): what matters is that the whole example shows.
+      const src = await frame.getAttribute('src');
+      await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument!.documentElement.scrollHeight - f.clientHeight), { message: `${src}: the example is taller than its frame` }).toBeLessThanOrEqual(1);
     }
   });
 
@@ -153,4 +150,23 @@ for (const name of ['button', 'field', 'summary-list', 'table']) {
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
   });
 }
+});
+
+test('on a wide screen the side menu stays in view as the page scrolls, and opens at the page\'s own link', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop' && info.project.name !== 'firefox', 'the side menu is beside the page only on wide screens');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ['/components/button.html', '/get-started/developers.html']) {
+    await page.goto(path);
+    const nav = page.locator('.docs-layout > .docs-sidenav');
+    await page.evaluate(() => window.scrollTo(0, 2500));
+    await expect.poll(() => nav.evaluate((n) => Math.round(n.getBoundingClientRect().top))).toBe(24);
+    // Its own link is inside the menu's visible part, and the menu's last link can be scrolled to.
+    const box = await nav.boundingBox();
+    const here = await nav.locator('[aria-current="page"]').boundingBox();
+    expect(here!.y).toBeGreaterThanOrEqual(box!.y);
+    expect(here!.y + here!.height).toBeLessThanOrEqual(box!.y + box!.height);
+    const last = nav.locator('a').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+  }
 });
