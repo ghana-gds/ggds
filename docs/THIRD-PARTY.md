@@ -9,7 +9,7 @@ under its own licence, and its folder has a `LICENCE.md` (or `OFL.txt`) with the
 |---|---|---|---|
 | Region boundaries, simplified | `docs/map/ghana-regions.json`, `docs/map/label-sets.json` | [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Region boundaries: geoBoundaries (gbOpen), from © OpenStreetMap contributors (ODbL). geoBoundaries' record also states CC BY-SA 2.0. |
 | Noto Sans, a subset for the documentation's own text | `docs/fonts/` | [SIL Open Font License 1.1](fonts/OFL.txt) | Noto Sans, by the Noto Project Authors. |
-| Drawings (concepts, not yet published) | `docs/illustrations/`, `docs/map/drawings/` | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) | "Illustrations by Gemini-DNA", shown once he has redrawn and signed them off. Until then they are concepts and are not shown on the site (`docs/illustrations/sign-off.json`). |
+| Drawings: 10 spot drawings and 14 region drawings | `docs/illustrations/`, `docs/map/drawings/` | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) | "Illustrations by Gemini-DNA, CC BY 4.0". First versions made with AI, approved by the owner on 26 December 2026 (`docs/illustrations/SIGNED-OFF.md`). Savannah's and Upper West's region drawings are withheld until their custodians agree. |
 
 The map is simplified and is not an official map of Ghana.
 

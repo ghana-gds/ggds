@@ -1,5 +1,5 @@
 {
- "drawings": false,
- "why": "The spot drawings in docs/illustrations/spots are concepts until the illustrator, Gemini-DNA, redraws and signs them off (owner's decision D21). Until then the built site has no drawing, no drawing's CSS or script, and no illustrator credit. Set drawings to true, and signedOffBy to who signed off and when, once he has; or build once with ILLUSTRATIONS=1 to see them.",
- "signedOffBy": null
+ "drawings": true,
+ "why": "The spot drawings in docs/illustrations/spots and the region drawings in docs/map/drawings are first versions made with AI. The owner approved them for release on 26 December 2026 and decided the credit (D21). Set drawings to false to take every drawing, its CSS and script, and the credit off the site.",
+ "signedOffBy": "Kwaku Ofori Boateng, GGDS owner, 26 December 2026"
 }

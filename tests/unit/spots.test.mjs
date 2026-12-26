@@ -1,6 +1,6 @@
-// The spot drawings (docs/spots.mjs) and the page-not-found page. The drawings are concepts until the illustrator,
-// Gemini-DNA, signs them off (D21): with the switch off (docs/illustrations/sign-off.json), the built site has no
-// drawing, none of their CSS or script, and no illustrator credit. ILLUSTRATIONS=1 pnpm run build:docs, then
+// The spot drawings (docs/spots.mjs) and the page-not-found page. The switch is docs/illustrations/sign-off.json (on
+// since the owner approved the drawings on 26 December 2026). With it off, the built site has no drawing, none of
+// their CSS or script, and no illustrator credit. ILLUSTRATIONS=1 pnpm run build:docs, then
 // ILLUSTRATIONS=1 node --test tests/unit/spots.test.mjs, checks a build with them on.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -24,10 +24,11 @@ const spotPaths = readdirSync(join(ill, 'spots')).filter((f) => f.endsWith('.svg
 });
 const CREDIT_TEXT = 'Illustrations by Gemini-DNA, CC BY 4.0';
 
-test('the switch is off by default, and cannot be turned on without saying who signed the drawings off', () => {
+test('the switch says who signed the drawings off, and cannot be turned on without it', () => {
   const s = JSON.parse(readFileSync(join(ill, 'sign-off.json'), 'utf8'));
-  assert.equal(s.drawings, false, 'the drawings stay off until Gemini-DNA has redrawn and signed them off (D21)');
-  assert.equal(s.signedOffBy, null);
+  // On since 26 December 2026, when the owner approved the first versions (docs/illustrations/SIGNED-OFF.md).
+  if (s.drawings) assert.match(String(s.signedOffBy), /\S.*\d{4}/, 'signedOffBy names who signed off, and when');
+  else assert.equal(s.signedOffBy, null);
   const tmp = mkdtempSync(join(tmpdir(), 'ggds-spots-'));
   try {
     mkdirSync(join(tmp, 'docs', 'illustrations'), { recursive: true });
