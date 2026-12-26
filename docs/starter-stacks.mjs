@@ -639,6 +639,11 @@ ${extra ? `${extra}\n` : ''}- **Search engines.** ${raw.live ? 'The pages let se
 - Test it with a keyboard only, with a screen reader, at 200% zoom and on a low-cost phone, then run
   \`npx @ggds/check https://${raw.host}\`.
 
+## AI coding agents
+
+This project has \`AGENTS.md\`, written for AI coding agents: how to change the pages, the rules every GGDS website
+follows, and the commands to check it. If you use an agent, ask it to read that file first.
+
 ## Help
 
 The GGDS documentation: https://ghana-gds.github.io/ggds/ · Questions and problems: https://github.com/ghana-gds/ggds/issues

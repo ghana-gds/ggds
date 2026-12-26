@@ -13,7 +13,7 @@ export const GUIDE_SECTIONS = [
   { name: 'Foundations', pages: [['foundations.html', 'Overview'], ['colour.html', 'Colour'], ['typography.html', 'Typography'], ['themes.html', 'Themes'], ['icons.html', 'Icons']] },
   { name: 'Standards', pages: [['standards.html', 'Overview'], ['framework.html', 'Government Digital Presence Framework'], ['service-standard.html', 'Service Standard'], ['digital-presence.html', 'Social media and digital presence'], ['maturity-model.html', 'Maturity model'], ['buying.html', 'Buying a website or service'], ['conformance.html', 'Accessibility conformance'], ['research-plan.html', 'Testing with people']] },
   // About GGDS has no front page: its menu has a plain heading.
-  { name: 'About GGDS', front: false, pages: [['changelog.html', 'What’s new'], ['versions.html', 'Versions and support'], ['performance.html', 'Fast pages'], ['accessibility.html', 'Accessibility statement'], ['contribute.html', 'Contribute'], ['search.html', 'Search']] },
+  { name: 'About GGDS', front: false, pages: [['changelog.html', 'What’s new'], ['versions.html', 'Versions and support'], ['performance.html', 'Fast pages'], ['accessibility.html', 'Accessibility statement'], ['contribute.html', 'Contribute'], ['agents.html', 'For AI agents'], ['search.html', 'Search']] },
 ];
 
 /** Front pages, and pages that are not in a section: the guide layout without a side menu. */

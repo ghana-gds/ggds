@@ -51,7 +51,7 @@ test('with no settings, the made-up Example Agency, as the preview and the relea
 test("an institution's own settings: nothing of the example is left", () => {
   const files = starterFiles({ version, site: AGENCY });
   for (const [file, text] of Object.entries(files)) {
-    if (file === 'README.md') continue; // names the builder's example address in its instructions
+    if (file === 'README.md' || file === 'AGENTS.md') continue; // name the example and placeholders in their instructions
     for (const left of ['Example Agency', 'example.gov.gh', '030 000 0000', 'Example Road', 'Example Street', 'EA-LIC', 'EA-CMP', '>EA<', 'GA-000-0000', '8am to 5pm']) {
       assert.ok(!text.includes(left), `${file} still has "${left}"`);
     }
@@ -66,6 +66,28 @@ test("an institution's own settings: nothing of the example is left", () => {
   assert.match(files['accessibility.html'], /mailto:accessibility@grba\.gov\.gh/);
   assert.match(files['apply-done.html'], /GRBA-LIC-2026-/);
   assert.match(files['README.md'], /# Ghana Roads & Bridges Authority: a GGDS website/);
+});
+
+test('every generated website or project has an AGENTS.md with the rules and the check command', () => {
+  const checks = {
+    html: 'npx @ggds/check . --json',
+    next: 'npx @ggds/check out --json',
+    astro: 'npx @ggds/check dist --json',
+    django: 'npx @ggds/check https://www.grba.gov.gh --json',
+  };
+  for (const [stack, check] of Object.entries(checks)) {
+    const { files } = starterProject({ version, site: AGENCY, stack });
+    const md = files['AGENTS.md'];
+    assert.ok(md, `${stack}: AGENTS.md`);
+    assert.match(md, /^# AGENTS\.md: the Ghana Roads & Bridges Authority website/, `${stack}: title`);
+    assert.ok(md.includes(check), `${stack}: check command ${check}`);
+    for (const phrase of ['Strict Content Security Policy', 'Works without JavaScript', 'WCAG 2.2 AA', 'ggds-site.json', 'Example Agency', 'https://ghana-gds.github.io/ggds/llms.txt', 'Do not edit GGDS itself']) {
+      assert.ok(md.includes(phrase), `${stack}: mentions ${phrase}`);
+    }
+    assert.match(files['README.md'], /AGENTS\.md/, `${stack}: README points to AGENTS.md`);
+  }
+  // WordPress makes an import, not a website, so it has no AGENTS.md.
+  assert.ok(!starterProject({ version, site: AGENCY, stack: 'wordpress' }).files['AGENTS.md']);
 });
 
 test('whatever someone types cannot break the HTML', () => {

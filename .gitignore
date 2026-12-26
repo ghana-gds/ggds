@@ -33,6 +33,13 @@ packages/django/src/ggds_django/strings.json
 packages/django/src/ggds_django/locale/
 packages/astro/.render-test/
 
+# @ggds/skills: the agent-readable files copied from site/ by pnpm run build (build:skills)
+packages/skills/references/llms.txt
+packages/skills/references/ggds-reference.json
+packages/skills/references/ggds-site.schema.json
+packages/skills/references/components/
+packages/skills/references/patterns/
+
 # GGDS Switch: its copy of the theme (packages/wordpress/build.mjs)
 packages/wordpress/ggds-switch/theme/
 packages/wordpress/ggds-switch/placeholders.json

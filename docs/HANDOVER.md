@@ -30,6 +30,7 @@ that is not yet live. The themes and example sites are examples only: none of th
 | `packages/wordpress` | GGDS for WordPress: a classic theme (`ggds/`), GGDS Switch (`ggds-switch/`, a plugin that moves an existing WordPress website to GGDS and tidies up its content), their build, and a Docker set-up for their tests (`pnpm run test:wordpress`) |
 | `packages/check` | `@ggds/check`: checks a live website against GGDS (address, banner, security headers, accessibility, sample content) |
 | `packages/create` | `@ggds/create` (`npm init @ggds`): the website builder on the command line, as plain HTML, Next.js, Astro, Django or a WordPress import |
+| `packages/skills` | `@ggds/skills`: an Agent Skill (`SKILL.md`) and the agent-readable files copied from the documentation build by `build:skills` (Markdown for every component and pattern, `llms.txt`, `ggds-reference.json`, the website settings schema and how to use `@ggds/check --json`). `tests/unit/skills.test.mjs` checks the copies match `site/` |
 | `docs/` | The documentation site builder (plain Node, no framework); output in `site/`. `docs/guides/` holds the get-started guides, `docs/pages/` the about pages (contribute, versions, accessibility statement) |
 | `docs/scenes/` | The agencies' hero drawings, copied from the platform by `pnpm run sync:scenes` |
 | `tests/` | Unit tests (Node) and browser tests (Playwright with axe, desktop and phone) |
@@ -63,7 +64,7 @@ What the tests guard:
 
 ## Release
 
-Set the same version in `packages/{tokens,icons,themes,css,js,astro,react,html}/package.json`,
+Set the same version in `packages/{tokens,icons,themes,css,js,astro,react,html,check,create,skills}/package.json`,
 `packages/django/pyproject.toml` and `packages/django/src/ggds_django/__init__.py`, move the "Unreleased" changes
 in `CHANGELOG.md` under the new version, then push a tag such as `v0.1.2`. The release workflow tests the build,
 publishes the npm packages under `@ggds` with provenance and `ggds-django` to PyPI, and makes a GitHub release with
@@ -77,8 +78,8 @@ the 12 example sites (see "Example sites" below). A `.gov.gh` address can replac
 
 Publishing:
 
-- npm: all nine packages are published at 0.6.2, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
-  `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
+- npm: all ten packages are published at 0.6.2, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
+  `astro`, `react`, `check`, `create` and `skills`. They are still published with the `NPM_TOKEN` secret. To finish the move to
   trusted publishing (npm is restricting tokens that skip two-factor authentication): on npmjs.com, for each package,
   Settings > Trusted publishing > GitHub Actions, organisation `ghana-gds`, repository `ggds`, workflow
   `release.yml`, environment `npm`. Then delete the `NPM_TOKEN` secret and the `NODE_AUTH_TOKEN` line in
