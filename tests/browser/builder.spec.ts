@@ -363,7 +363,10 @@ test('on a phone the preview and a step\'s optional parts are folded; on a wide 
   await page.goto('/builder.html');
   await page.locator('#wb-pv > summary').click();
   await expect(page.locator('#wb-preview')).toBeVisible();
-  await expect(page.locator('[data-goto="1"]')).toHaveAccessibleName('What people come to do');
+  // Label in name (2.5.3): each step's name starts with the number people see.
+  await expect(page.locator('[data-goto="1"]')).toHaveAccessibleName('2 What people come to do');
+  const links = page.locator('.docs-wb__steplink');
+  for (let i = 0; i < 6; i++) await expect(links.nth(i)).toHaveAccessibleName(new RegExp(`^${i + 1} \\S`));
   await expect(page.locator('[data-goto="1"] .docs-wb__name')).toHaveCSS('position', 'absolute');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

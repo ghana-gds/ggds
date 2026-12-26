@@ -103,6 +103,20 @@ test('Wrap lines wraps every code block, and the choice carries to the next page
   await expect(page.locator('pre.docs-code').first()).toHaveCSS('white-space', 'pre');
 });
 
+test('in Windows contrast themes, the pressed width and code switches still look pressed', async ({ page, browserName }, info) => {
+  test.skip(browserName !== 'chromium' || info.project.name !== 'desktop', 'forced colours are emulated in Chromium; the width switch shows on wide screens');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/components/button.html');
+  const look = (sel: string) => page.locator(sel).first().evaluate((el) => { const s = getComputedStyle(el); return `${s.backgroundColor} ${s.color}`; });
+  for (const [on, off] of [['.docs-viewsw__button[aria-pressed="true"]', '.docs-viewsw__button[aria-pressed="false"]'], ['.docs-codeblock__bar:not([hidden]) .docs-switch__button[aria-pressed="true"]', '.docs-codeblock__bar:not([hidden]) .docs-switch__button[aria-pressed="false"]']]) {
+    await expect(page.locator(on).first()).toBeVisible();
+    expect(await look(on), on).not.toBe(await look(off));
+    // The pressed one keeps its text readable: its colours are a pair, not one solid block.
+    const [bg, fg] = await page.locator(on).first().evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.color]; });
+    expect(bg).not.toBe(fg);
+  }
+});
+
 // Each example frame is as tall as its example (0.6.2): the build measures every example on a phone and on a computer
 // (docs/measure-frames.mjs), so the whole example shows, with nothing cut off, and the page does not move as it loads.
 for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(`at ${width} px`, () => {

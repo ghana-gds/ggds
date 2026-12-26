@@ -154,6 +154,31 @@ test.describe('a pattern page', () => {
     await expect.poll(() => scroller.evaluate((e) => e.scrollLeft)).toBeLessThan(before);
   });
 
+  test('each link reached with Tab is wholly inside the strip, not cut off at its edge', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/patterns/take-a-payment.html');
+    const scroller = page.locator('.docs-journey__scroller');
+    await expect(page.locator('.docs-journey__nav')).not.toHaveAttribute('data-pending');
+    await scroller.focus();
+    // Tab through every step's link until focus leaves the strip (the screens themselves are inert).
+    let seen = 0;
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => {
+        const a = document.activeElement!, s = document.querySelector('.docs-journey__scroller')!;
+        if (!s.contains(a)) return null;
+        const r = a.getBoundingClientRect(), o = s.getBoundingClientRect();
+        return r.left >= o.left - 1 && r.right <= o.right + 1;
+      });
+      if (inside === null) break;
+      seen++;
+      expect(inside, `link ${i + 1}`).toBe(true);
+    }
+    expect(seen).toBe(5);
+  });
+
   test('where every screen fits, the buttons are hidden but keep their place', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/patterns/addresses.html');

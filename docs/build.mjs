@@ -348,6 +348,9 @@ const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.en
   const e = meta(readFileSync(join(dir, 'examples', f), 'utf8'));
   return { file: f, slug: f.replace(/\.html$/, ''), title: e.data.title ?? f, layout: e.data.layout ?? 'main', height: Number(e.data.height ?? 300), themes: e.data.themes === 'true', states: e.data.states === 'true', body: e.body.trim() };
 });
+// A bare <pre><code> in a component's guidance (icon's) becomes a documentation code block, like every other one: it
+// scrolls inside itself, so the page never scrolls sideways at 320 px, and gets Copy and Wrap lines.
+const docsPre = (html, name) => html.replace(/<pre><code>/g, `<pre class="docs-code" tabindex="0" aria-label="Code for ${esc(name)}"><code>`);
 const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
   const dir = join(componentsDir, d.name);
   const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
@@ -357,7 +360,7 @@ const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d
   if (!GROUPS.includes(group)) throw new Error(`${d.name}: unknown group "${group}"`);
   if (!g.data.icon) throw new Error(`component ${d.name}: add "icon: <name>" (from @ggds/icons) to its guidance.html meta`);
   return { slug: d.name, name: g.data.name ?? d.name, icon: g.data.icon, status: g.data.status ?? 'beta', order: Number(g.data.order ?? 99), group, summary: g.data.summary ?? '',
-    related: (g.data.related ?? '').split(',').map((r) => r.trim()).filter(Boolean), guidance: g.body, examples: loadParts(dir), ref: JSON.parse(readFileSync(refFile, 'utf8')) };
+    related: (g.data.related ?? '').split(',').map((r) => r.trim()).filter(Boolean), guidance: docsPre(g.body, g.data.name ?? d.name), examples: loadParts(dir), ref: JSON.parse(readFileSync(refFile, 'utf8')) };
 }).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order);
 for (const c of components) for (const r of c.related) if (!components.some((x) => x.slug === r)) throw new Error(`${c.slug}: related component "${r}" does not exist`);
 
