@@ -1,5 +1,15 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- Component and pattern pages now have Markdown copies, with the HTML of every example to copy. `llms.txt` lists every documentation page, and `ggds-reference.json` gives the components, classes, states and example HTML as JSON, for AI agents and tools.
+
+### Packages
+
+- New `@ggds/skills`: an Agent Skill, `SKILL.md`, with the reference files an AI coding agent needs to build, change and check a government website with GGDS (Markdown copies of every component and pattern, `llms.txt`, `ggds-reference.json`, the `ggds-site.json` schema, and how to read `@ggds/check --json`). It is built from the documentation and published with the other packages.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

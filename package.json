@@ -17,6 +17,7 @@
     "build:react": "node packages/react/build.mjs",
     "build:docs": "node docs/build.mjs",
     "build:create": "node packages/create/build.mjs",
+    "build:skills": "node packages/skills/build.mjs",
     "build": "node scripts/build.mjs",
     "sync:themes": "node packages/themes/sync.mjs",
     "check:themes": "node packages/themes/sync.mjs --check",

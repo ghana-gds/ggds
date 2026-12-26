@@ -1,0 +1,44 @@
+{
+  "name": "@ggds/skills",
+  "version": "0.6.2",
+  "description": "GGDS for AI agents: an Agent Skill and the reference files it needs to build, change and check Government of Ghana websites with the Ghana Government Design System.",
+  "author": "Ghana Government Design System (GGDS) contributors",
+  "keywords": [
+    "ghana",
+    "government",
+    "design-system",
+    "ggds",
+    "skills",
+    "agent",
+    "ai",
+    "governance"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ghana-gds/ggds/tree/main/packages/skills#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghana-gds/ggds.git",
+    "directory": "packages/skills"
+  },
+  "bugs": {
+    "url": "https://github.com/ghana-gds/ggds/issues"
+  },
+  "type": "module",
+  "files": [
+    "SKILL.md",
+    "references"
+  ],
+  "exports": {
+    "./SKILL.md": "./SKILL.md",
+    "./llms.txt": "./references/llms.txt",
+    "./reference.json": "./references/ggds-reference.json",
+    "./schema.json": "./references/ggds-site.schema.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepack": "node build.mjs && node ../../scripts/package-files.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

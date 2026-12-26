@@ -183,6 +183,7 @@ Every claim here is checked automatically on every change:
 | [`@ggds/astro`](packages/astro) | The page parts as Astro components |
 | [`@ggds/check`](packages/check) | `npx @ggds/check <address or folder>`: what a government website still needs (page parts, content, links, accessibility, security headers, email domain, speed), each rule with its source and its Volume III clause; `--evidence` writes the website review form |
 | [`@ggds/create`](packages/create) | `npm init @ggds`: makes a complete government website from your institution's details, as the [website builder](https://ghana-gds.github.io/ggds/builder.html) does |
+| [`@ggds/skills`](packages/skills) | An Agent Skill and reference files for AI agents: every component and pattern as Markdown, `llms.txt`, a reference JSON and the website settings schema |
 | [`ggds-django`](packages/django) | Template tags, a form renderer, a Django admin theme and the static files |
 | [GGDS Switch](packages/wordpress/ggds-switch) | A WordPress plugin that switches an existing website to GGDS and tidies up its sample content, with undo: `ggds-switch-<version>.zip` from the releases |
 | [GGDS for WordPress](packages/wordpress) | A WordPress theme, `ggds-wordpress-<version>.zip` from the releases |

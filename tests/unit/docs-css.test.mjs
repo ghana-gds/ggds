@@ -190,9 +190,10 @@ test('the font, the documentation\'s scripts and the search index stay within th
   assert.ok(search <= 7_000, `search.js: ${search} bytes gzip`);
   assert.ok(titles[0] <= 70_000, `search-titles.json: ${titles[0]} bytes`);
   assert.ok(titles[1] <= 16_000, `search-titles.json: ${titles[1]} bytes gzip`);
-  // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography) and
-  // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth.
-  assert.ok(full <= 125_000, `search-index.json: ${full} bytes gzip`);
+  // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography),
+  // guide text and the Unreleased notes (the agent-readable pages and @ggds/skills): 125.0 KB; the ceiling leaves
+  // room for one release's growth.
+  assert.ok(full <= 126_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);

@@ -1,15 +1,15 @@
 # Pushing a tag such as v0.1.0 publishes that version:
 #   1. builds and tests it;
-#   2. publishes @ggds/tokens, icons, themes, css, js, astro, react and check to npm, with provenance (skipping any
-#      already published);
+#   2. publishes @ggds/tokens, icons, themes, css, js, astro, react, check, create and skills to npm, with
+#      provenance (skipping any already published);
 #   3. makes a GitHub release with ggds-<version>.zip, the WordPress theme, the agency website starter, SHA256SUMS,
 #      integrity.json and the ggds-django files;
 #   4. publishes ggds-django to PyPI (job "pypi").
 #
 # The tag must match the version in every package.json and in packages/django/pyproject.toml.
-# npm authentication: trusted publishing. On npmjs.com, for each of the nine @ggds packages, Settings > Trusted
+# npm authentication: trusted publishing. On npmjs.com, for each of the ten @ggds packages, Settings > Trusted
 # publishing > GitHub Actions: organisation ghana-gds, repository ggds, workflow release.yml, environment npm. The npm
-# CLI then publishes through GitHub's OIDC token, with no stored secret. When all nine are set up, delete the
+# CLI then publishes through GitHub's OIDC token, with no stored secret. When all ten are set up, delete the
 # NPM_TOKEN secret in the repository's settings and the NODE_AUTH_TOKEN line below; until then it is the fallback.
 # PyPI authentication: trusted publishing only (on pypi.org: project ggds-django, owner ghana-gds, repository
 # ggds, workflow release.yml, environment pypi). No token is stored anywhere.
@@ -39,7 +39,7 @@ jobs:
       - name: Check the tag matches every package version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          for p in tokens icons themes css js astro react check create; do
+          for p in tokens icons themes css js astro react check create skills; do
             v=$(node -p "require('./packages/$p/package.json').version")
             [ "$v" = "$tag" ] || { echo "::error::packages/$p is $v, tag is $tag"; exit 1; }
           done
