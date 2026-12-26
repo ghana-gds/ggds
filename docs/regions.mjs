@@ -15,7 +15,7 @@ import { join } from 'node:path';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const json = (dir, f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 
-export const MAP_CREDIT_HTML = 'Region boundaries: <a href="https://www.geoboundaries.org/">geoBoundaries</a> (gbOpen), from © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/copyright">ODbL</a>).';
+export const MAP_CREDIT_HTML = 'Region boundaries: <a href="https://www.geoboundaries.org/">geoBoundaries</a> (gbOpen), from © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> <span class="docs-nowrap">(<a href="https://www.openstreetmap.org/copyright">ODbL</a>)</span>.';
 const LICENCE_LINE = 'Facts gathered from official Government of Ghana sources and state media, written in our own words. Part of GGDS, Apache-2.0.';
 
 export const slugOf = (name) => `region-${name.toLowerCase().replace(/\s+/g, '-')}`;
