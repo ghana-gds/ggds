@@ -14,20 +14,20 @@ const USING_BUTTON = readdirSync(pdir).filter((d) => !d.startsWith('.'))
 test.describe('a guide page', () => {
   test('has its section\'s side menu on wide screens, marking the page, and previous and next in the section', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/accessibility.html');
+    await page.goto('/accessibility/');
     const menu = page.getByRole('navigation', { name: 'Pages in About GGDS' });
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Accessibility statement' })).toHaveAttribute('aria-current', 'page');
     const pager = page.getByRole('navigation', { name: 'Previous and next pages' });
-    await expect(pager.getByRole('link', { name: /Previous Fast pages/ })).toHaveAttribute('href', 'performance.html');
-    await expect(pager.getByRole('link', { name: /Next Contribute/ })).toHaveAttribute('href', 'contribute.html');
+    await expect(pager.getByRole('link', { name: /Previous Fast pages/ })).toHaveAttribute('href', '../performance/');
+    await expect(pager.getByRole('link', { name: /Next Contribute/ })).toHaveAttribute('href', '../contribute/');
   });
 
   test('on a phone, the side menu gives way, except Get started\'s, a row of links above the title', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/framework.html');
+    await page.goto('/framework/');
     await expect(page.getByRole('navigation', { name: 'Pages in Standards' })).toBeHidden();
-    await page.goto('/get-started/content.html');
+    await page.goto('/get-started/content/');
     const tabs = page.getByRole('navigation', { name: 'Pages in Get started' });
     await expect(tabs).toBeVisible();
     const [tabsBox, h1Box] = [await tabs.boundingBox(), await page.locator('h1').boundingBox()];
@@ -36,7 +36,7 @@ test.describe('a guide page', () => {
   });
 
   test('What\'s new lists its versions at the top, and each goes to its own place', async ({ page }) => {
-    await page.goto('/changelog.html');
+    await page.goto('/changelog/');
     const versions = page.getByRole('navigation', { name: 'Versions' });
     await versions.getByRole('link', { name: /^Version 0\.5\.0/ }).click();
     await expect(page).toHaveURL(/#v0-5-0$/);
@@ -48,7 +48,7 @@ test.describe('jump links', () => {
   const behaviour = (page: import('@playwright/test').Page) => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
   test('glide once something on the page has focus, but a page opened at an address with # lands straight there', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/versions.html#browsers');
+    await page.goto('/versions/#browsers');
     expect(await behaviour(page)).toBe('auto');
     await page.locator('.docs-top a').focus();
     expect(await behaviour(page)).toBe('smooth');
@@ -56,7 +56,7 @@ test.describe('jump links', () => {
 
   test('never glide for people who ask for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/versions.html');
+    await page.goto('/versions/');
     await page.locator('.docs-top a').focus();
     expect(await behaviour(page)).toBe('auto');
   });
@@ -64,12 +64,12 @@ test.describe('jump links', () => {
 
 test.describe('Foundations', () => {
   test('keeps a section for colour and text, each linking to its own page', async ({ page }) => {
-    await page.goto('/foundations.html#contrast');
+    await page.goto('/foundations/#contrast');
     await expect(page.locator('#contrast')).toBeInViewport();
     await page.getByRole('link', { name: /^Colour: how GGDS uses it/ }).click();
-    await expect(page).toHaveURL(/colour\.html$/);
+    await expect(page).toHaveURL(/colour\/$/);
     await expect(page.locator('h1')).toHaveText('Colour');
-    await page.goto('/foundations.html');
+    await page.goto('/foundations/');
     await page.getByRole('link', { name: /^Typography: the fonts/ }).click();
     await expect(page.locator('h1')).toHaveText('Typography');
   });
@@ -79,7 +79,7 @@ test.describe('"Where it\'s used" on a component page', () => {
   test('shows each pattern\'s step in one request, with the component outlined, inert, and no clashing id', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/assets/previews/')) requests.push(r.url()); });
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     await expect(page.locator('#used-in ~ .docs-journey .docs-journey__item')).toHaveCount(USING_BUTTON);
     expect(await loadAllPreviews(page)).toBe(USING_BUTTON);
     expect(requests).toEqual([expect.stringMatching(/\/assets\/previews\/components\/button\.json$/)]);
@@ -95,7 +95,7 @@ test.describe('"Where it\'s used" on a component page', () => {
     expect(report).toEqual({ dupes: [], notHidden: 0, focusable: 0 });
     // Each link goes to the step where the button appears.
     await page.locator('.docs-journey__link', { hasText: 'Take a payment' }).click();
-    await expect(page).toHaveURL(/patterns\/take-a-payment\.html#ex-/);
+    await expect(page).toHaveURL(/patterns\/take-a-payment\/#ex-/);
   });
 });
 
@@ -104,7 +104,7 @@ test('axe finds nothing on guide pages, Colour, Typography and a component page 
   test.setTimeout(180_000);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/components/button.html', '/colour.html', '/typography.html', '/changelog.html', '/get-started/content.html']) {
+    for (const path of ['/components/button/', '/colour/', '/typography/', '/changelog/', '/get-started/content/']) {
       await page.goto(path);
       await loadAllPreviews(page);
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -115,7 +115,7 @@ test('axe finds nothing on guide pages, Colour, Typography and a component page 
 
 // Typography, Foundations, Versions and some component pages are left out: on them GGDS's own table.js (stacked
 // tables) makes Chromium lay out text with inline code again, a shift found before this stage (see STAGE-NOTES, stage 9).
-for (const path of ['/components/button.html', '/get-started/content.html', '/colour.html']) {
+for (const path of ['/components/button/', '/get-started/content/', '/colour/']) {
   test(`${path} does not move as its scripts arrive late, on a phone (CLS 0)`, async ({ browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'layout shifts are measured in Chromium only');
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -136,10 +136,10 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('"Where it\'s used" is a list of links, and guide pages keep their menu and pager', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     await expect(page.locator('#used-in ~ .docs-journey .docs-journey__link:visible')).toHaveCount(USING_BUTTON);
     await expect(page.locator('.docs-journey__screen:visible')).toHaveCount(0);
-    await page.goto('/colour.html');
+    await page.goto('/colour/');
     await expect(page.getByRole('navigation', { name: 'Pages in Foundations' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Previous and next pages' })).toBeVisible();
   });

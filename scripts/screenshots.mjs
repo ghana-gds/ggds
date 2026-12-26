@@ -39,7 +39,7 @@ try {
     const shot = sc.phone
       ? await browser.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
       : page;
-    await shot.goto(`http://localhost:${PORT}/showcase/${sc.pages[0].file}`);
+    await shot.goto(`http://localhost:${PORT}/showcase/${sc.pages[0].file.replace(/\.html$/, '/')}`);
     await shot.screenshot({ path: `${out}showcase-${sc.slug}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
     if (sc.phone) await shot.close();
   }

@@ -10,8 +10,9 @@ import { GUIDE_SECTIONS } from '../../docs/guide.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const site = join(root, 'site');
-const built = existsSync(join(site, 'colour.html'));
-const read = (p) => readFileSync(join(site, p), 'utf8');
+const out = (p) => (p === 'index.html' || p.endsWith('/index.html') ? p : `${p.replace(/\.html$/, '')}/index.html`);
+const built = existsSync(join(site, out('colour.html')));
+const read = (p) => readFileSync(join(site, out(p)), 'utf8');
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
 // The pages the guide layout covers, with their section's side menu, and the front pages without one.
@@ -29,7 +30,7 @@ test('every guide page has its section\'s side menu, marking the page, and previ
     assert.ok(nav, `${page}: a side menu`);
     assert.equal(nav[1], section.name.replace('&', '&amp;'));
     assert.equal((nav[2].match(/aria-current="page"/g) ?? []).length, 1, `${page}: marks one page`);
-    assert.match(nav[2], new RegExp(`href="(?:\\.\\./)?${page.replace('.', '\\.')}" aria-current="page"`));
+    assert.match(nav[2], /href="\.\/" aria-current="page"/);
     assert.match(html, /class="docs-pager"/, `${page}: previous and next`);
     assert.match(html, /<div class="docs-content docs-guide">/);
   }
@@ -50,23 +51,26 @@ test('What\'s new lists every version at the top, each with an address of its ow
   // The newest two minor versions are on changelog.html; older ones on changelog-earlier.html (its weight budget).
   const heads = [...readFileSync(join(root, 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
   const expected = heads.map((h) => (/^Version (\S+)/.test(h) ? `v${h.match(/^Version (\S+)/)[1].replaceAll('.', '-')}` : h.toLowerCase()));
-  const pages = { 'changelog.html': read('changelog.html') };
-  if (existsSync(join(site, 'changelog-earlier.html'))) pages['changelog-earlier.html'] = read('changelog-earlier.html');
+  const pages = { changelog: read('changelog.html') };
+  if (existsSync(join(site, out('changelog-earlier.html')))) pages['changelog-earlier'] = read('changelog-earlier.html');
   for (const [name, html] of Object.entries(pages)) {
     const list = html.match(/<ul class="docs-versions__list">([\s\S]*?)<\/ul>/)[1];
     const links = [...list.matchAll(/href="([^"#]*)#([^"]+)"/g)];
     assert.deepEqual(links.map((m) => m[2]), expected, `${name}: every version, in order`);
-    for (const [, page, id] of links) assert.ok(ids(pages[page || name]).has(id), `${name}: ${page || name}#${id}`);
+    for (const [, href, id] of links) {
+      const target = href === '' ? name : href.includes('changelog-earlier') ? 'changelog-earlier' : 'changelog';
+      assert.ok(ids(pages[target]).has(id), `${name}: ${target}#${id}`);
+    }
     assert.match(html, /assets\/docs-changelog\.css/);
   }
-  assert.ok(ids(pages['changelog.html']).has(expected.find((x) => x.startsWith('v'))), 'the newest version is on changelog.html');
+  assert.ok(ids(pages.changelog).has(expected.find((x) => x.startsWith('v'))), 'the newest version is on changelog.html');
 });
 
 test('Colour and Typography are pages of their own, and Foundations keeps every id people link to', { skip: !built && 'run pnpm run build' }, () => {
   const found = ids(read('foundations.html'));
   for (const id of ['colour', 'contrast', 'text', 'spacing', 'layout', 'sizes-and-touch-targets', 'focus', 'corners-and-shadows', 'motion', 'layers', 'icons']) assert.ok(found.has(id), `foundations.html#${id}`);
-  assert.match(read('foundations.html'), /href="colour\.html"/);
-  assert.match(read('foundations.html'), /href="typography\.html"/);
+  assert.match(read('foundations.html'), /href="\.\.\/colour\/"/);
+  assert.match(read('foundations.html'), /href="\.\.\/typography\/"/);
   const colour = read('colour.html');
   // Every colour pair in tokens.json is on the Colour page, measured.
   const pairs = JSON.parse(readFileSync(join(root, 'packages', 'tokens', 'tokens.json'), 'utf8')).$extensions.ggds.contrastPairs;
@@ -97,7 +101,7 @@ test('each component that a pattern uses shows where, as a strip with its own bu
       continue;
     }
     assert.equal((html.match(/<li class="docs-journey__item">/g) ?? []).length, uses[slug].length, slug);
-    assert.match(html, new RegExp(`data-previews="\\.\\./assets/previews/components/${slug}\\.json"`));
+    assert.match(html, new RegExp(`data-previews="\\.\\./\\.\\./assets/previews/components/${slug}\\.json"`));
     assert.match(html, /assets\/previews\.js/);
     const bundle = JSON.parse(readFileSync(bundleFile, 'utf8'));
     assert.deepEqual(Object.keys(bundle).sort(), [...uses[slug]].sort(), slug);

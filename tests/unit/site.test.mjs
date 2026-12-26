@@ -2,9 +2,10 @@
 // has a language and title, and every local link and asset exists.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isRedirectStub, oldUrlOfOutput } from '../../docs/urls.mjs';
 
 const site = fileURLToPath(new URL('../../site/', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
@@ -138,7 +139,8 @@ test('the example sites\' saved settings hold only what may be published, and ma
 
 test('every component page has its reference sections and a way to report a problem', () => {
   const dir = join(site, 'components');
-  for (const f of readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'index.html')) {
+  for (const d of readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory())) {
+    const f = join(d.name, 'index.html');
     const html = readFileSync(join(dir, f), 'utf8');
     for (const id of ['use-it', 'classes', 'accessibility-tests', 'changes']) assert.match(html, new RegExp(`id="${id}"`), `${f}: no #${id}`);
     assert.match(html, /Report a problem with this page/, `${f}: no feedback link`);
@@ -146,9 +148,52 @@ test('every component page has its reference sections and a way to report a prob
   }
 });
 
+test('old documentation .html addresses redirect to their folder addresses', () => {
+  const docsIndexes = pages.map((p) => p.slice(site.length).split('\\').join('/'))
+    .filter((p) => p.endsWith('/index.html') && !/^(?:examples|starter|previews|django)\//.test(p) && !/^agencies\/[a-z0-9-]+\//.test(p));
+  assert.ok(docsIndexes.length > 50, `${docsIndexes.length} documentation pages`);
+  let stubs = 0;
+  for (const page of docsIndexes) {
+    const old = oldUrlOfOutput(page);
+    assert.ok(existsSync(join(site, old)), `${page}: old address ${old} is missing`);
+    if (old === page || old.endsWith('/index.html') || old === 'index.html') continue;
+    const html = readFileSync(join(site, old), 'utf8');
+    assert.ok(isRedirectStub(html), `${old}: not a redirect stub`);
+    assert.match(html, /<meta name="robots" content="noindex">/, old);
+    const target = html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)">/)?.[1];
+    assert.ok(target, `${old}: no meta refresh`);
+    assert.ok(existsSync(join(site, dirname(old), target)), `${old}: redirects to missing ${target}`);
+    assert.match(html, new RegExp(`<a href="${target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">`), `${old}: no fallback link`);
+    stubs++;
+  }
+  assert.ok(stubs > 100, `${stubs} redirect stubs`);
+  // The old section index addresses are the pages themselves, so they still work without a stub.
+  for (const old of ['index.html', 'components/index.html', 'patterns/index.html', 'showcase/index.html', ...(existsSync(join(site, 'agencies')) ? ['agencies/index.html'] : [])]) {
+    assert.ok(existsSync(join(site, old)) && !isRedirectStub(readFileSync(join(site, old), 'utf8')), old);
+  }
+});
+
+test('documentation pages link to folder addresses, never to an old .html address or index.html', () => {
+  const stubs = new Set(pages.filter((p) => isRedirectStub(readFileSync(p, 'utf8'))).map((p) => p.slice(site.length).split('\\').join('/')));
+  const docs = pages.map((p) => p.slice(site.length).split('\\').join('/')).filter((p) => !stubs.has(p) && !/^(?:examples|starter|previews|django)\//.test(p) && !/^agencies\/[a-z0-9-]+\//.test(p));
+  const found = [];
+  for (const page of docs) {
+    const html = readFileSync(join(site, page), 'utf8').replace(/<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>/g, '');
+    for (const [, url] of html.matchAll(/\s(?:href|src|action|data-previews|data-files)="([^"]+)"/g)) {
+      if (/^([a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(url)) continue;
+      const path = url.split(/[?#]/)[0];
+      if (!path) continue;
+      const target = posix.normalize(posix.join(posix.dirname(page), path));
+      const kept = /^(?:examples|starter|previews|agencies|django)\//.test(target);
+      if (stubs.has(target) || (target.endsWith('/index.html') && !kept)) found.push(`${page} → ${url}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
 test('there are pattern pages, each with a live example', () => {
   const dir = join(site, 'patterns');
-  const files = readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'index.html');
+  const files = readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => join(x.name, 'index.html'));
   assert.ok(files.length >= 3, `${files.length} patterns`);
   for (const f of files) assert.match(readFileSync(join(dir, f), 'utf8'), /<iframe class="docs-frame/, `${f}: no example`);
 });

@@ -14,6 +14,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { isRedirectStub, oldUrlOfOutput, publicUrlOfFile } from './urls.mjs';
 
 const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, '\u2019').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
 /** Removes every element whose opening tag matches `open` (with what it holds, nested elements of its kind counted). */
@@ -43,6 +44,9 @@ export const textOf = (h, code = true) => decode(drop(drop(code ? h : h.replace(
 /** Where a page belongs, shown under each result. */
 export const sectionOf = (url) => (url.startsWith('components/') ? 'Components' : url.startsWith('patterns/') ? 'Patterns' : url.startsWith('get-started') ? 'Get started' : url.startsWith('agencies/') ? 'Example sites' : url.startsWith('showcase/') ? 'Make a website' : 'Guidance');
 
+/** The page's address in a link: index pages use their folder, not index.html. */
+export const pageUrl = publicUrlOfFile;
+
 /** The start of a text, cut at a word, for a result's line under its title. */
 const short = (x, n) => (x.length <= n ? x : `${x.slice(0, Math.max(x.lastIndexOf(' ', n), 1))} …`);
 
@@ -60,15 +64,16 @@ export function searchIndex(site, pages, synonyms) {
     // The index pages' filter panels hold their own h2, so they go before the page is cut into sections.
     const main = drop(html.match(/<main[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '', /class="docs-filters"/);
     const c = sectionOf(url);
-    list.push({ url, title, c });
+    const page = pageUrl(url);
+    list.push({ url: page, title, c });
     // Each section starts at an <h2> with an id, so a result can take people straight to it. The page's own entry
     // leaves out its title (shown as the result's link) and its group's name above it.
     const parts = main.split(/(?=<h2\b[^>]*\bid=")/);
-    entries.push({ p: title, s: '', u: url, c, x: textOf(parts[0].replace(/<h1\b[\s\S]*?<\/h1>|<p class="docs-kicker">[\s\S]*?<\/p>/g, ' '), false) });
+    entries.push({ p: title, s: '', u: page, c, x: textOf(parts[0].replace(/<h1\b[\s\S]*?<\/h1>|<p class="docs-kicker">[\s\S]*?<\/p>/g, ' '), false) });
     for (const part of parts.slice(1)) {
       const m = part.match(/^<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/);
       if (!m) continue;
-      entries.push({ p: title, s: textOf(m[2]), u: `${url}#${m[1]}`, c, x: textOf(part.slice(m[0].length), false) });
+      entries.push({ p: title, s: textOf(m[2]), u: `${page}#${m[1]}`, c, x: textOf(part.slice(m[0].length), false) });
     }
   }
   // The first level: one row a page, [title, address, where it belongs, start of its text, [[id, section], …]].
@@ -93,8 +98,10 @@ export function searchIndex(site, pages, synonyms) {
 /** Every documentation page in site/: no examples, starter or example-site pages (placeholders), no search page. */
 export function indexedPages(site) {
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
+  const byOldUrl = (a, b) => (oldUrlOfOutput(a) < oldUrlOfOutput(b) ? -1 : oldUrlOfOutput(a) > oldUrlOfOutput(b) ? 1 : 0);
   return walk(site).filter((f) => f.endsWith('.html'))
+    .filter((f) => !isRedirectStub(readFileSync(f, 'utf8')))
     .map((f) => f.slice(site.length + 1).split('\\').join('/'))
-    .filter((u) => !/^(examples|starter|previews)\//.test(u) && !/^agencies\/[a-z0-9-]+\//.test(u) && !/^agencies\/(?!index)[a-z0-9-]+\.html$/.test(u) && u !== 'search.html')
-    .sort();
+    .filter((u) => !/^(examples|starter|previews)\//.test(u) && !/^agencies\/[a-z0-9-]+\//.test(u) && !/^agencies\/(?!index)[a-z0-9-]+\.html$/.test(u) && u !== 'search/index.html')
+    .sort(byOldUrl);
 }

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -74,10 +74,10 @@ test('the page-not-found page: a message, a search form that goes to the search 
   const html = readFileSync(join(site, '404.html'), 'utf8');
   assert.match(html, /<h1[^>]*>(<span class="docs-spothead__text">)?Page not found/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(html, /<form class="docs-notfound__search" role="search" aria-label="Search the documentation" action="\/ggds\/search\.html" method="get">/);
+  assert.match(html, /<form class="docs-notfound__search" role="search" aria-label="Search the documentation" action="\/ggds\/search\/" method="get">/);
   assert.match(html, /<label class="docs-notfound__label" for="docs-nf-q">/);
   assert.match(html, /<input [^>]*id="docs-nf-q" name="q" type="search"/);
-  for (const href of ['get-started.html', 'make-a-website.html', 'components/index.html', 'patterns/index.html', 'foundations.html', 'standards.html', 'contribute.html', 'index.html']) {
+  for (const href of ['get-started/', 'make-a-website/', 'components/', 'patterns/', 'foundations/', 'standards/', 'contribute/', '']) {
     assert.ok(html.includes(`<li><a href="/ggds/${href}">`), href);
     assert.ok(existsSync(join(site, href)), href);
   }
@@ -104,17 +104,17 @@ test('placeSpots puts each of the seven drawings in its place, decorative, with 
     const page = (main) => `<!doctype html>\n<html><head>\n<title>t</title>\n</head><body><main id="main">\n<div class="ggds-main">${main}</div>\n<div class="docs-feedback">\n<p>x</p>\n</div>\n</main></body></html>\n`;
     const pages = {
       '404.html': '<h1>Page not found</h1>',
-      'contribute.html': '<h1>Contribute</h1>',
-      'patterns/addresses.html': '<h1>Ask for an address</h1>',
-      'components/field.html': '<h2 class="docs-example__title" id="ex-1-text-input">Example: Text input with hint</h2>',
-      'make-a-website.html': '<h2 id="starter-h">Your website</h2>',
+      'contribute/index.html': '<h1>Contribute</h1>',
+      'patterns/addresses/index.html': '<h1>Ask for an address</h1>',
+      'components/field/index.html': '<h2 class="docs-example__title" id="ex-1-text-input">Example: Text input with hint</h2>',
+      'make-a-website/index.html': '<h2 id="starter-h">Your website</h2>',
       'index.html': '<section class="docs-band docs-band--deadline"><div class="docs-split__body">\n<p class="docs-measure">Text</p></div></section>',
-      'search.html': '<div hidden><span data-docs-spot="07-search"></span><p>Nothing found.</p></div>',
+      'search/index.html': '<div hidden><span data-docs-spot="07-search"></span><p>Nothing found.</p></div>',
     };
     mkdirSync(join(tmp, 'assets'));
     const fresh = () => {
       for (const [f, main] of Object.entries(pages)) {
-        mkdirSync(join(tmp, f, '..'), { recursive: true });
+        mkdirSync(dirname(join(tmp, f)), { recursive: true });
         writeFileSync(join(tmp, f), page(main));
       }
     };
@@ -139,12 +139,12 @@ test('placeSpots puts each of the seven drawings in its place, decorative, with 
     assert.ok(gz('spots.css') <= 1500, `spots.css: ${gz('spots.css')} bytes gzip`);
     // A place that is missing stops the build, so no drawing silently goes astray.
     fresh();
-    writeFileSync(join(tmp, 'contribute.html'), page('<h1>Something else</h1>'));
-    assert.throws(() => placeSpots({ root, site: tmp, on: true }), /contribute\.html/);
+    writeFileSync(join(tmp, 'contribute/index.html'), page('<h1>Something else</h1>'));
+    assert.throws(() => placeSpots({ root, site: tmp, on: true }), /contribute\/index\.html/);
     // Off, nothing is touched.
     fresh();
     assert.deepEqual(placeSpots({ root, site: tmp, on: false }), []);
-    assert.doesNotMatch(readFileSync(join(tmp, 'contribute.html'), 'utf8'), /docs-spot/);
+    assert.doesNotMatch(readFileSync(join(tmp, 'contribute/index.html'), 'utf8'), /docs-spot/);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
@@ -157,7 +157,7 @@ test('switch on: six pages have their drawing (search waits for its hook), each 
     assert.ok(html.replace(/<[^>]+>/g, '').includes(CREDIT_TEXT), `${p.page}: the credit`);
   }
   const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map((f) => f.slice(site.length + 1)).sort();
-  assert.deepEqual(withSpot, PLACES.map((p) => p.page).filter((p) => p !== 'search.html' || withSpot.includes(p)).sort());
+  assert.deepEqual(withSpot, PLACES.map((p) => p.page).filter((p) => p !== 'search/index.html' || withSpot.includes(p)).sort());
   const home = readFileSync(join(site, 'index.html'), 'utf8');
   assert.doesNotMatch(home.match(/<section class="docs-hero"[\s\S]*?<\/section>/)?.[0] ?? '', /docs-spot/, 'none in the homepage hero');
 });

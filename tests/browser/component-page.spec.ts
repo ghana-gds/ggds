@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 
 test('the first example and its code come before the guidance, with Accessibility first of the guidance', async ({ page }) => {
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   const top = (s: string) => page.locator(s).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   const example = await top('#ex-1-variants');
   const code = await top('.docs-example__code pre');
@@ -26,7 +26,7 @@ test('the first example and its code come before the guidance, with Accessibilit
 
 test('Phone or desktop: the switch shows the example 390 px wide, and back', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 768, 'the switch is for wider screens; on a phone the example is already narrow');
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   const group = page.getByRole('group', { name: 'Width of “Button variants”' });
   const frame = page.locator('#ex-1-variants ~ iframe').first();
   await expect(group).toBeVisible();
@@ -38,13 +38,13 @@ test('Phone or desktop: the switch shows the example 390 px wide, and back', asy
 });
 
 test('"Where it\'s used" links to the step of each pattern that uses the component', async ({ page }) => {
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   // A strip of small screens since stage 9 (tests/browser/guides.spec.ts); each item's link goes to the step.
   const list = page.locator('#used-in ~ .docs-journey');
   expect(await list.locator('.docs-journey__item').count()).toBeGreaterThan(5);
   const href = await list.locator('.docs-journey__link').first().getAttribute('href');
-  expect(href).toMatch(/^\.\.\/patterns\/[a-z-]+\.html#ex-[a-z0-9-]+$/);
-  await page.goto(`/components/${href}`);
+  expect(href).toMatch(/^\.\.\/\.\.\/patterns\/[a-z-]+\/#ex-[a-z0-9-]+$/);
+  await page.goto(new URL(href!, page.url()).href);
   const id = href!.split('#')[1]!;
   await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
 });
@@ -53,7 +53,7 @@ test('"Where it\'s used" links to the step of each pattern that uses the compone
 // headings still above them; a link to one opens it; on wider screens, and without JavaScript, they are open.
 test('on a phone the long sections fold, and a link to one opens it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   const tests = page.locator('#accessibility-tests + .docs-fold');
   await expect(page.locator('#classes + .docs-fold')).not.toHaveAttribute('open', '');
   await expect(tests).not.toHaveAttribute('open', '');
@@ -61,17 +61,17 @@ test('on a phone the long sections fold, and a link to one opens it', async ({ p
   await tests.locator('summary').click();
   await expect(tests).toHaveAttribute('open', '');
   await expect(tests.locator('summary')).toContainText('Hide the');
-  await page.goto('/components/button.html#accessibility-tests');
+  await page.goto('/components/button/#accessibility-tests');
   await expect(tests).toHaveAttribute('open', '');
   await expect(page.locator('#classes + .docs-fold')).not.toHaveAttribute('open', '');
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   await page.locator('.docs-compfacts').getByRole('link', { name: '0 of 8 done' }).click();
   await expect(tests).toHaveAttribute('open', '');
 });
 
 test('on wider screens the long sections are open, with no fold to open', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   for (const id of ['classes', 'accessibility-tests']) {
     await expect(page.locator(`#${id} + .docs-fold`)).toHaveAttribute('open', '');
     await expect(page.locator(`#${id} + .docs-fold > summary`)).toBeHidden();
@@ -82,13 +82,13 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the long sections are open on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     await expect(page.locator('.docs-fold[open]')).toHaveCount(2);
   });
 });
 
 test('Wrap lines wraps every code block, and the choice carries to the next page', async ({ page }) => {
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   const wrap = page.getByRole('button', { name: 'Wrap lines in all code examples' }).first();
   const pre = page.locator('pre.docs-code').first();
   await expect(wrap).toHaveAttribute('aria-pressed', 'false');
@@ -97,7 +97,7 @@ test('Wrap lines wraps every code block, and the choice carries to the next page
   await expect(wrap).toHaveAttribute('aria-pressed', 'true');
   await expect(pre).toHaveCSS('white-space', 'pre-wrap');
   await expect(page.locator('.docs-wrapbtn[aria-pressed="false"]')).toHaveCount(0);
-  await page.goto('/components/field.html');
+  await page.goto('/components/field/');
   await expect(page.locator('pre.docs-code').first()).toHaveCSS('white-space', 'pre-wrap');
   await page.getByRole('button', { name: 'Wrap lines in all code examples' }).first().click();
   await expect(page.locator('pre.docs-code').first()).toHaveCSS('white-space', 'pre');
@@ -106,7 +106,7 @@ test('Wrap lines wraps every code block, and the choice carries to the next page
 test('in Windows contrast themes, the pressed width and code switches still look pressed', async ({ page, browserName }, info) => {
   test.skip(browserName !== 'chromium' || info.project.name !== 'desktop', 'forced colours are emulated in Chromium; the width switch shows on wide screens');
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto('/components/button.html');
+  await page.goto('/components/button/');
   const look = (sel: string) => page.locator(sel).first().evaluate((el) => { const s = getComputedStyle(el); return `${s.backgroundColor} ${s.color}`; });
   for (const [on, off] of [['.docs-viewsw__button[aria-pressed="true"]', '.docs-viewsw__button[aria-pressed="false"]'], ['.docs-codeblock__bar:not([hidden]) .docs-switch__button[aria-pressed="true"]', '.docs-codeblock__bar:not([hidden]) .docs-switch__button[aria-pressed="false"]']]) {
     await expect(page.locator(on).first()).toBeVisible();
@@ -123,7 +123,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(`at ${wid
 test.use({ viewport: { width, height } });
 for (const name of ['button', 'field', 'summary-list', 'table']) {
   test(`${name}: every example frame shows all of its example`, async ({ page }) => {
-    await page.goto(`/components/${name}.html`);
+    await page.goto(`/components/${name}/`);
     const frames = page.locator('iframe.docs-frame');
     const count = await frames.count();
     expect(count).toBeGreaterThan(0);
@@ -145,7 +145,7 @@ for (const name of ['button', 'field', 'summary-list', 'table']) {
       (window as unknown as { cls: number }).cls = 0;
       new PerformanceObserver((list) => { for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
     });
-    await page.goto(`/components/${name}.html`);
+    await page.goto(`/components/${name}/`);
     await page.waitForTimeout(4000);
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
   });
@@ -155,7 +155,7 @@ for (const name of ['button', 'field', 'summary-list', 'table']) {
 test('on a wide screen the side menu stays in view as the page scrolls, and opens at the page\'s own link', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop' && info.project.name !== 'firefox', 'the side menu is beside the page only on wide screens');
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ['/components/button.html', '/get-started/developers.html']) {
+  for (const path of ['/components/button/', '/get-started/developers/']) {
     await page.goto(path);
     const nav = page.locator('.docs-layout > .docs-sidenav');
     await page.evaluate(() => window.scrollTo(0, 2500));

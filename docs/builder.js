@@ -628,7 +628,7 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
 <ol>
 <li>Open the zip and read <code>README.md</code>. In short: install the GGDS theme, then <strong>Tools &gt; Import &gt; WordPress</strong> and choose <code>wordpress-import.xml</code>.</li>
 <li>Your menus are already named for the GGDS theme, so they appear in the header, homepage and footer straight away.</li>
-<li>Already have a WordPress website with pages in it? <a href="wordpress.html">GGDS Switch</a> may be the better way: it keeps the pages you have.</li>
+<li>Already have a WordPress website with pages in it? <a href="../wordpress/">GGDS Switch</a> may be the better way: it keeps the pages you have.</li>
 </ol>`,
     developer: (site) => `<h2>What to do next</h2>
 <ol>

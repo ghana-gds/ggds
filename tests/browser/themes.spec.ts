@@ -12,7 +12,7 @@ test('the default is MoCDTI: hero and footer in #005d8c, header name in #005f8f'
 });
 
 test('an agency theme changes identity surfaces, never buttons or links', async ({ page }) => {
-  await page.goto('/themes.html');
+  await page.goto('/themes/');
   const moc = page.locator('[data-ggds-theme="mocdti"]').first();
   const pcsrc = page.locator('li[data-ggds-theme="pcsrc"]');
   const bg = (l: typeof moc, s: string) => l.locator(s).evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -30,7 +30,7 @@ test('a single theme stylesheet themes the whole agency page', async ({ page }) 
 
 test('the ministry directory shows each agency card in its own colour', async ({ page }) => {
   test.skip(!EXAMPLE_SITES, NO_EXAMPLE_SITES);
-  await page.goto('/agencies/index.html');
+  await page.goto('/agencies/');
   expect(await colour(page, '[data-ggds-theme="nita"]', 'background-image')).toContain('rgb(0, 52, 43)'); // #00342b, the card's top rule
 });
 
@@ -41,7 +41,7 @@ test.describe('theme builder', () => {
     const errors: string[] = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/themes.html');
+    await page.goto('/themes/');
     const builder = page.locator('[data-theme-builder]');
     await expect(builder).toBeVisible();
     await expect(page.locator('[data-theme-builder-fallback]')).toBeHidden();
@@ -63,7 +63,7 @@ test.describe('theme builder', () => {
   });
 
   test('a colour too light to read suggests the nearest shade that passes', async ({ page }) => {
-    await page.goto('/themes.html');
+    await page.goto('/themes/');
     await page.getByLabel("Your institution's colour").fill('#7fb3d5');
     await expect(page.locator('#tb-status')).toContainText('too light');
     await expect(page.locator('#tb-checks .ggds-tag--danger')).toHaveCount(1);
@@ -73,7 +73,7 @@ test.describe('theme builder', () => {
   });
 
   test('a theme name scopes the CSS to data-ggds-theme, and a bad one is an error', async ({ page }) => {
-    await page.goto('/themes.html?colour=b20912&slug=pcsrc');
+    await page.goto('/themes/?colour=b20912&slug=pcsrc');
     await expect(page.locator('#tb-css')).toContainText('[data-ggds-theme="pcsrc"]');
     await expect(page.locator('#tb-download-css')).toHaveAttribute('download', 'pcsrc.css');
     await page.getByLabel('Theme name (optional)').fill('Not OK');
@@ -84,14 +84,14 @@ test.describe('theme builder', () => {
   });
 
   test('the builder fits the screen: no sideways scrolling', async ({ page }) => {
-    await page.goto('/themes.html');
+    await page.goto('/themes/');
     await expect(page.locator('[data-theme-builder]')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('every ready-made theme links to its CSS and Figma tokens', async ({ page, request }) => {
-    await page.goto('/themes.html');
+    await page.goto('/themes/');
     const hrefs = await page.locator('.docs-theme-files a[download]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href')!));
     expect(hrefs.length).toBe(24);
     for (const href of hrefs) expect((await request.get(`/${href}`)).ok(), href).toBe(true);

@@ -53,7 +53,7 @@ async function who(page: Page) {
 test('without JavaScript, the page says so and offers the example download', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await expect(page.locator('[data-wb-fallback]')).toBeVisible();
   await expect(page.locator('[data-wb]')).toBeHidden();
   await expect(page.locator('[data-wb-fallback] a[download]')).toHaveAttribute('href', /downloads\/ggds-agency-starter-.*\.zip$/);
@@ -62,7 +62,7 @@ test('without JavaScript, the page says so and offers the example download', asy
 
 test('each step is checked before the next: the error summary, focused, linking to each field', async ({ page }) => {
   const csp = watchCsp(page);
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await expect(step(page, 0)).toBeVisible();
   await expect(step(page, 1)).toBeHidden();
   await next(page, 0);
@@ -82,7 +82,7 @@ test('each step is checked before the next: the error summary, focused, linking 
 });
 
 test('an institution known to GGDS fills in its name, initials and colour', async ({ page }) => {
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await page.locator('#wb-known').selectOption('nca');
   await expect(page.locator('#wb-name')).toHaveValue('National Communications Authority');
   await expect(page.locator('#wb-short')).toHaveValue('NCA');
@@ -92,7 +92,7 @@ test('an institution known to GGDS fills in its name, initials and colour', asyn
 
 test('from kind of institution to website: their own services and words, in the preview and in the zip', async ({ page }) => {
   const csp = watchCsp(page);
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await openPreview(page);
   await who(page);
   const preview = page.locator('#wb-preview');
@@ -188,7 +188,7 @@ test('from kind of institution to website: their own services and words, in the 
 });
 
 test('changing the kind of institution changes the example words, but never words someone has written', async ({ page }) => {
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await page.getByLabel('Hospital or health service').check();
   await page.locator('[data-goto="1"]').click();
   await expect(page.locator('#wb-svc-0-title')).toHaveValue('Book an appointment');
@@ -201,7 +201,7 @@ test('changing the kind of institution changes the example words, but never word
 });
 
 test('on WordPress: the pages, news and menus as a WordPress import', async ({ page }) => {
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await who(page);
   await page.locator('[data-goto="3"]').click();
   await page.locator('#wb-phone').fill('0372 022 000');
@@ -224,7 +224,7 @@ test('on WordPress: the pages, news and menus as a WordPress import', async ({ p
 test('the preview at full screen: over the whole page, nothing behind it can be reached, and Escape closes it', async ({ page }) => {
   // Measured without the short scale-in, which would make the box smaller for a moment.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await openPreview(page);
   const full = page.getByRole('button', { name: 'Full screen' });
   await full.click();
@@ -247,7 +247,7 @@ test('the preview at full screen: over the whole page, nothing behind it can be 
 });
 
 test('a colour too light to read: the website uses the nearest darker shade, and says so', async ({ page }) => {
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await page.locator('[data-goto="3"]').click();
   await page.locator('#wb-theme').selectOption('custom');
   await page.locator('#wb-colour').fill('#ffcc00');
@@ -259,17 +259,17 @@ test('the homepage leads to the builder, and the builder to GGDS Switch for Word
   // The homepage's four routes lead to Make a website, whose first button is the builder.
   await page.goto('/index.html');
   await page.locator('.docs-routes').getByRole('link', { name: 'Make a website' }).click();
-  await expect(page).toHaveURL(/make-a-website\.html$/);
+  await expect(page).toHaveURL(/make-a-website\/$/);
   await page.getByRole('main').getByRole('link', { name: 'Make your website' }).first().click();
-  await expect(page).toHaveURL(/builder\.html$/);
+  await expect(page).toHaveURL(/builder\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your website');
   await page.getByRole('link', { name: 'GGDS Switch' }).click();
-  await expect(page).toHaveURL(/wordpress\.html$/);
+  await expect(page).toHaveURL(/wordpress\/$/);
 });
 
 test('check your answers: every answer by step, and each Change link goes to its field and comes back', async ({ page }) => {
   const csp = watchCsp(page);
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await who(page);
   await page.locator(`[data-goto="3"]`).click();
   await page.locator('#wb-phone').fill('0372 022 000');
@@ -318,7 +318,7 @@ test('check your answers: every answer by step, and each Change link goes to its
 });
 
 test('after a download, the answers can be removed from this device', async ({ page }) => {
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await who(page);
   await page.locator('[data-goto="3"]').click();
   await page.locator('#wb-phone').fill('0372 022 000');
@@ -350,7 +350,7 @@ test('on a phone the preview and a step\'s optional parts are folded; on a wide 
   const folds = () => page.locator('[data-wb-fold]').evaluateAll((ds) => ds.map((d) => (d as HTMLDetailsElement).open));
   for (const [width, open] of [[390, false], [1440, true]] as const) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/builder.html');
+    await page.goto('/builder/');
     expect(await page.locator('#wb-pv').evaluate((d: HTMLDetailsElement) => d.open)).toBe(open);
     expect(await folds()).toEqual(Array(5).fill(open));
     await expect(page.locator('#wb-pv > summary')).toBeVisible({ visible: !open });
@@ -360,7 +360,7 @@ test('on a phone the preview and a step\'s optional parts are folded; on a wide 
   // On a phone, "Preview your website" opens it below the form, and the steps show numbers only, named for screen
   // readers.
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   await page.locator('#wb-pv > summary').click();
   await expect(page.locator('#wb-preview')).toBeVisible();
   // Label in name (2.5.3): each step's name starts with the number people see.
@@ -371,8 +371,8 @@ test('on a phone the preview and a step\'s optional parts are folded; on a wide 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('builder.html#carry-on opens "Made a website here before?" with focus on the file field', async ({ page }) => {
-  await page.goto('/builder.html#carry-on');
+test('builder/#carry-on opens "Made a website here before?" with focus on the file field', async ({ page }) => {
+  await page.goto('/builder/#carry-on');
   await expect(page.locator('#carry-on')).toHaveAttribute('open', '');
   await expect(page.locator('#wb-settings')).toBeFocused();
 });
@@ -390,7 +390,7 @@ test('axe finds nothing on any step, with errors, on Check your answers, or afte
   };
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/builder.html');
+    await page.goto('/builder/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await axe(`${width} step 1`);
@@ -426,7 +426,7 @@ test('the builder does not move as its scripts arrive late (CLS 0), at 390 and 1
       (window as unknown as { cls: number }).cls = 0;
       new PerformanceObserver((list) => { for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
     });
-    await page.goto('/builder.html');
+    await page.goto('/builder/');
     await page.waitForTimeout(4000);
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls), `CLS at ${width}`).toBe(0);
     await context.close();
@@ -436,7 +436,7 @@ test('the builder does not move as its scripts arrive late (CLS 0), at 390 and 1
 test('with a keyboard alone: Continue, the error summary, a step in the progress list and a Change link', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/builder.html');
+  await page.goto('/builder/');
   const continueButton = step(page, 0).getByRole('button', { name: 'Continue' });
   await continueButton.focus();
   await page.keyboard.press('Enter');

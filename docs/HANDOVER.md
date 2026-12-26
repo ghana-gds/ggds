@@ -30,7 +30,7 @@ that is not yet live. The themes and example sites are examples only: none of th
 | `packages/wordpress` | GGDS for WordPress: a classic theme (`ggds/`), GGDS Switch (`ggds-switch/`, a plugin that moves an existing WordPress website to GGDS and tidies up its content), their build, and a Docker set-up for their tests (`pnpm run test:wordpress`) |
 | `packages/check` | `@ggds/check`: checks a live website against GGDS (address, banner, security headers, accessibility, sample content) |
 | `packages/create` | `@ggds/create` (`npm init @ggds`): the website builder on the command line, as plain HTML, Next.js, Astro, Django or a WordPress import |
-| `docs/` | The documentation site builder (plain Node, no framework); output in `site/`. `docs/guides/` holds the get-started guides, `docs/pages/` the about pages (contribute, versions, accessibility statement) |
+| `docs/` | The documentation site builder (plain Node, no framework); output in `site/`. Every documentation page is written to a folder as `index.html` and linked by its folder address (`components/button/`, not `components/button.html`). `docs/urls.mjs` rewrites the relative links and writes a small redirect stub at each old `.html` address, so old links keep working. Examples, the starter preview and the example sites keep their `.html` files. `docs/guides/` holds the get-started guides, `docs/pages/` the about pages (contribute, versions, accessibility statement) |
 | `docs/scenes/` | The agencies' hero drawings, copied from the platform by `pnpm run sync:scenes` |
 | `tests/` | Unit tests (Node) and browser tests (Playwright with axe, desktop and phone) |
 | `scripts/` | Serve, release, npm publishing, scene sync, Django tests |
@@ -59,6 +59,7 @@ What the tests guard:
 - the Django page parts output the same markup as the documentation (`packages/django/tests/test_parity.py`);
 - the Django admin theme uses only tokens that exist (`packages/django/tests/test_admin.py`);
 - no link in the documentation or the example sites leads to a missing page;
+- old `.html` documentation addresses have a redirect stub to their folder address, and the search index and 404 page use folder addresses only;
 - the example sites publish no unconfirmed agency data (logos, phone numbers, emails) and are not indexed.
 
 ## Release
@@ -108,7 +109,7 @@ Still open, and what each blocks:
 | D-01 (part) | An official specification of the flag colours: the values in `tokens.json` are placeholders | Final colours |
 | D-03 | The banner's wording ("An official website of the Government of Ghana"), including for state-owned companies, and licensing the coat of arms under Act 61 | v1 banner |
 | D-05 | NITA's "official graphic design template", if it exists: compare it with this palette | — |
-| D-06 | Who keeps the register of official government websites that the banner tells people to check (`site/register.html` explains it does not exist yet) | Banner link |
+| D-06 | Who keeps the register of official government websites that the banner tells people to check (`site/register/index.html` explains it does not exist yet) | Banner link |
 | D-08 | Code hosting and CI. GitHub (`ghana-gds/ggds`) is in use; a government mirror is allowed | — |
 | D-11 | Budget, including the accessibility audit (D-09) | v1.0 |
 | D-12 | A GGDS contact address for people without a GitHub account: accessibility reports, code of conduct reports. The accessibility statement and code of conduct say one will be added | Accessibility statement |

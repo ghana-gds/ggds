@@ -1,5 +1,12 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- Links to the documentation's home, section index, showcase and example-site index pages now use their folder addresses instead of `index.html`; the files stay where they are.
+- Every documentation page now has a folder address too, such as [`/ggds/components/button/`](https://ghana-gds.github.io/ggds/components/button/) instead of `/ggds/components/button.html`, and [`/ggds/get-started/tutorial/`](https://ghana-gds.github.io/ggds/get-started/tutorial/) instead of `/ggds/get-started/tutorial.html`. Old `.html` addresses work through small redirect pages. Examples, the starter preview and the example sites keep their `.html` files because they are websites people open or download. The search index, A–Z list, 404 page and every internal link use the folder addresses. <!-- components: banner, page -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

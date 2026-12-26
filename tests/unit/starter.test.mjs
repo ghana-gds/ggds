@@ -51,7 +51,7 @@ test('the live preview: the same pages, each with a way back to the documentatio
   const dir = join(site, 'starter');
   for (const p of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(join(dir, p), 'utf8');
-    assert.match(html, /<nav class="docs-exit docs-exit--top"[\s\S]*href="\.\.\/index\.html">Back to GGDS documentation<\/a>/, `${p}: top bar`);
+    assert.match(html, /<nav class="docs-exit docs-exit--top"[\s\S]*href="\.\.\/">Back to GGDS documentation<\/a>/, `${p}: top bar`);
     assert.match(html, /docs-exit--bottom/, `${p}: bottom bar`);
     assert.ok(html.includes(`../downloads/${zip}`), `${p}: download link`);
     assert.ok(existsSync(join(dirname(dir), 'assets', 'starter-preview.css')), 'preview styles');

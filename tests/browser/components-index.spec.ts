@@ -18,7 +18,7 @@ const COMPONENTS = readdirSync(dir).filter((d) => !d.startsWith('.')).map((slug)
 });
 const count = (f: (c: (typeof COMPONENTS)[number]) => boolean) => COMPONENTS.filter(f).length;
 const shown = (n: number) => `${n} ${n === 1 ? 'component' : 'components'} shown`;
-const URL_ = '/components/index.html';
+const URL_ = '/components/';
 const chip = (page: Page, name: string) => page.locator(`.docs-chip[data-filter="${name}"]`);
 const visibleCards = (page: Page) => page.locator('.docs-card:visible');
 const NAMES = COMPONENTS.length; // every card
