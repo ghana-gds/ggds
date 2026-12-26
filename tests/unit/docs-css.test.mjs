@@ -149,11 +149,10 @@ test('the docs font is set on the documentation\'s own chrome, never on body, ht
 const gz = (file) => gzipSync(readFileSync(file), { level: 9 }).length;
 const BUDGET = 30 * 1024;
 // Pages already over 30 KB on main (0.6.0): developers.html 35,292, index.html 33,957 and changelog.html 33,110.
-// Splitting the docs CSS by page type brought the last two within 30 KB. developers.html, whose HTML alone is
-// 24 KB, is held at its weight after stage 1 until stage 9 (get started) brings it within the budget.
-const OVER_ON_MAIN = {
-  'get-started/developers.html': { ceiling: 32_000, until: 'stage 9 (get started)' },
-};
+// Splitting the docs CSS by page type brought the last two within 30 KB; stage 9 brought developers.html within it
+// (its framework logos are files, 0.6.2), so no page has an exception. What's new has its own stylesheet
+// (docs-changelog.css) and grows with every release: when it nears 30 KB, split it by version.
+const OVER_ON_MAIN = {};
 // The owner's own target for the homepage (stage 3): 24 KB, leaving room for 0.6.2 inside the 30 KB budget.
 const TIGHTER = { 'index.html': 24 * 1024 };
 test('every documentation page, HTML and stylesheets, stays within its budget', (t) => {

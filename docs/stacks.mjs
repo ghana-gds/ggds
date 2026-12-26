@@ -16,12 +16,19 @@ export const STACKS = [
 ];
 
 /** A framework's logo in its own colours, for its card. Decorative: the card's title names the framework. */
-export function stackLogo(key, logos) {
+/** A framework's logo as its own SVG file (site/assets/stack-logos/<key>.svg), in its own colours. */
+export function stackLogoFile(key, logos) {
   const l = logos[key];
   // Angular's logo is a red-to-purple gradient (angular.dev/press-kit); the others are one brand colour.
-  const fill = key === 'angular' ? 'url(#docs-angular-gradient)' : l.colour;
-  const defs = key === 'angular' ? '<defs><linearGradient id="docs-angular-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e40035"/><stop offset=".55" stop-color="#dc087d"/><stop offset="1" stop-color="#7b1ef0"/></linearGradient></defs>' : '';
-  return `<span class="ggds-card__icon docs-stack-logo docs-stack-logo--${key}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${defs}<path fill="${fill}" d="${l.path}"/></svg></span>`;
+  const fill = key === 'angular' ? 'url(#g)' : l.colour;
+  const defs = key === 'angular' ? '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e40035"/><stop offset=".55" stop-color="#dc087d"/><stop offset="1" stop-color="#7b1ef0"/></linearGradient></defs>' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${defs}<path fill="${fill}" d="${l.path}"/></svg>\n`;
+}
+
+/** The logo on the page: a file, not inline, so the developers' guide stays inside the page budget (0.6.2). It says
+ * nothing the card's link does not, so it has no text. base: the path to site/. */
+export function stackLogo(key, base = '') {
+  return `<span class="ggds-card__icon docs-stack-logo docs-stack-logo--${key}"><img src="${base}assets/stack-logos/${key}.svg" alt="" width="24" height="24"></span>`;
 }
 
 /** The framework sections. code(label, text) makes a code block; version: the GGDS version. */

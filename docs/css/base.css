@@ -597,13 +597,15 @@ body.docs {
    font from what is around them (font: inherit), so a GGDS button or field inside a docs wrapper (the website
    builder) would inherit it. A GGDS part inside this text keeps GGDS's font (docs-reset, above). */
 .docs-content,
+.docs-guide,
 .docs-prose,
 .docs-lead {
   font-family: var(--docs-font-text);
 }
 
 .docs-main > h1,
-.docs-content > h1 {
+.docs-content > h1,
+.docs-guide > h1 {
   margin: 0 0 1rem;
   font-family: var(--docs-font-display);
   font-size: var(--docs-size-page);
@@ -619,6 +621,7 @@ body.docs {
 }
 
 .docs-main > h2,
+.docs-guide > h2,
 .docs-prose > h2,
 .docs-guidance > h2,
 .docs-example > h2,
@@ -634,6 +637,7 @@ body.docs {
 }
 
 .docs-main > h3,
+.docs-guide > h3,
 .docs-prose > h3,
 .docs-guidance > h3,
 .docs-fold > h3,

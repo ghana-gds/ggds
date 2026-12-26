@@ -1,37 +1,6 @@
 /* Component and pattern pages, and the tutorial (assets/docs-component.css): the side menu, do and don’t, the facts, the width switch.
    docs/build.mjs adds the example frames' heights. */
 
-/* Component side menu: grouped. "All components" is its title; the groups are quiet labels. */
-.docs-sidenav__all {
-  margin: 0 0 var(--ggds-space-2);
-  font-size: 1.125rem;
-  font-weight: var(--docs-weight-sub);
-}
-
-.docs-sidenav__all a,
-.docs-sidenav__all a:visited {
-  color: var(--docs-ink);
-  text-decoration: none;
-}
-
-.docs-sidenav__all a:hover {
-  text-decoration: underline;
-}
-
-.docs-sidenav__group {
-  margin: var(--ggds-space-6) 0 var(--ggds-space-1);
-  color: var(--docs-muted);
-  font-size: 0.875rem;
-  font-weight: var(--docs-weight-strong);
-}
-
-.docs-kicker {
-  margin: 0 0 var(--ggds-space-2);
-  color: var(--docs-muted);
-  font-size: var(--docs-size-small);
-  font-weight: var(--docs-weight-strong);
-}
-
 /* Do and don't */
 .docs-dodont {
   display: grid;
@@ -67,15 +36,7 @@
   padding-left: 1.25rem;
 }
 
-/* The component page (0.6.1): the name at display size, then its facts in words, in place of the badges. */
-.docs-title {
-  margin: 0 0 1rem;
-  font-family: var(--docs-font-display);
-  font-size: var(--docs-size-page);
-  font-weight: var(--docs-weight-display);
-  line-height: var(--docs-leading-display);
-  letter-spacing: var(--docs-tracking-display);
-}
+/* The component page (0.6.1): its facts in words, in place of the badges. */
 .docs-compfacts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

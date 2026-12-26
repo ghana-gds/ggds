@@ -1,0 +1,104 @@
+/* Guide pages, component pages and pattern pages share these (docs/guide.mjs): the side menu's title, the
+   section's name above the title, and the title itself. Then the guide pages' own layout: the section's side menu,
+   a rule above each section, and Get started's menu as a row of links at the top on phones. */
+/* The side menu's title ("All components", or the section's name); the groups are quiet labels. */
+.docs-sidenav__all {
+  margin: 0 0 var(--ggds-space-2);
+  font-size: 1.125rem;
+  font-weight: var(--docs-weight-sub);
+}
+
+.docs-sidenav__all a,
+.docs-sidenav__all a:visited {
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+
+.docs-sidenav__all a:hover {
+  text-decoration: underline;
+}
+
+.docs-sidenav__group {
+  margin: var(--ggds-space-6) 0 var(--ggds-space-1);
+  color: var(--docs-muted);
+  font-size: 0.875rem;
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-kicker {
+  margin: 0 0 var(--ggds-space-2);
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+  font-weight: var(--docs-weight-strong);
+}
+
+/* The title at display size (component, pattern and guide pages). */
+.docs-title {
+  margin: 0 0 1rem;
+  font-family: var(--docs-font-display);
+  font-size: var(--docs-size-page);
+  font-weight: var(--docs-weight-display);
+  line-height: var(--docs-leading-display);
+  letter-spacing: var(--docs-tracking-display);
+}
+.docs-guide > h1 {
+  max-width: 22ch;
+}
+
+.docs-guide > .docs-lead {
+  max-width: 40rem;
+  margin-bottom: var(--ggds-space-8);
+}
+
+/* Each section of a guide starts below a thin rule, as in the prototype; the first does not. */
+.docs-guide :is(.docs-prose, .docs-with-contents__body) > h2:not(:first-child) {
+  padding-top: 2rem;
+  border-top: 1px solid var(--docs-rule);
+}
+
+.docs-guide .docs-prose > :is(p, ul, ol, dl):not([class]) {
+  max-width: var(--docs-measure);
+}
+
+/* Below 64rem a section's side menu gives way to the page: the menu, the breadcrumbs and previous and next lead to
+   the same pages. Get started's stays, as a row of links above the title, so each role's guide is one tap away. */
+@media (max-width: 63.99rem) {
+  .docs-layout--guide > .docs-sidenav--guide {
+    display: none;
+  }
+
+  .docs-layout--guide > .docs-sidenav--tabs {
+    display: block;
+    order: 0;
+    padding: 0 0 var(--ggds-space-2);
+    border-top: 0;
+    border-bottom: 1px solid var(--docs-rule);
+  }
+
+  .docs-sidenav--tabs .docs-sidenav__list {
+    gap: 0 1.25rem;
+  }
+
+  .docs-sidenav--tabs .docs-sidenav__link,
+  .docs-sidenav--tabs .docs-sidenav__link:visited {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ggds-color-link);
+    text-decoration: underline;
+  }
+
+  .docs-sidenav--tabs .docs-sidenav__link[aria-current="page"] {
+    background: none;
+    color: var(--docs-ink);
+    font-weight: var(--docs-weight-strong);
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* Beside a side menu and "On this page", four cards in a row are too narrow to read: two. */
+@media (min-width: 64rem) {
+  .docs-layout--guide .docs-roles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
