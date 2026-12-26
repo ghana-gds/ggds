@@ -130,7 +130,7 @@ export function mapBlock(R, { skipTo }) {
 <div class="docs-map__frame">
 <svg class="docs-map__svg" viewBox="${R.map.viewBox}" role="group" aria-label="Map of Ghana’s 16 regions. Each region is a link to its entry in the list." aria-describedby="docs-map-hint">
 <g class="docs-map__regions">${R.map.regions.map((r) => { const g = R.regions.find((x) => x.name === r.name); return `<a class="docs-map__region" href="#${g.id}" id="map-${g.id}" aria-label="${esc(g.name)}, capital ${esc(g.capital)}"><use class="docs-map__shape" href="#shape-${g.id}"/></a>`; }).join('')}</g>
-<g class="docs-map__rings" aria-hidden="true"><use class="docs-map__ring docs-map__ring--sel"/><use class="docs-map__ring docs-map__ring--hot"/></g>
+<g class="docs-map__rings" aria-hidden="true"><use class="docs-map__ring docs-map__ring--hot"/><use class="docs-map__ring docs-map__ring--sel"/></g>
 ${fullLabels(R)}
 ${setLabels(R, 'compact')}
 </svg>
@@ -198,10 +198,11 @@ ${R.regions.map((r) => `<section class="docs-sources" aria-labelledby="sources-$
 </section>`).join('\n')}`;
 }
 
-/** Hover and focus turn a region's label white on navy; generated, one selector per region. And the line drawing on
-    first load: each region's border draws itself a little after the one before. */
+/** Focus turns a region's label white on navy; generated, one selector per region. Hover keeps the ink label on
+    the pale gold preview. And the line drawing on first load: each region's border draws itself a little after
+    the one before. */
 export function mapCss(R) {
-  const white = R.map.regions.map((r) => { const id = slugOf(r.name); return `.docs-map__svg:has(#map-${id}:hover, #map-${id}:focus-visible) .docs-map__label:not(.docs-map__label--outside)[data-region="${id}"]`; }).join(',\n');
+  const white = R.map.regions.map((r) => { const id = slugOf(r.name); return `.docs-map__svg:has(#map-${id}:focus-visible) .docs-map__label:not(.docs-map__label--outside)[data-region="${id}"]`; }).join(',\n');
   const delays = R.map.regions.map((r, i) => `.docs-map--draw .docs-map__region:nth-child(${i + 1}) use { animation-delay: ${(i * 0.035).toFixed(3)}s, ${(0.55 + i * 0.035).toFixed(3)}s; }`).join('\n');
   return `${white} { fill: var(--ggds-color-text-inverse); }\n@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n${delays}\n}\n`;
 }

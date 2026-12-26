@@ -302,8 +302,13 @@
   stroke-linejoin: round;
   transition: fill 0.12s;
 }
-/* Hovered, focused or chosen: navy with a gold outline (navy on the pale fill is 11:1, so the change meets 3:1). */
-.docs-map__region:hover use,
+/* Hovering previews a region in pale gold with a navy outline; ink on the pale gold is 14.8:1. */
+.docs-map__region:hover use {
+  fill: var(--docs-map-preview);
+  stroke: var(--docs-deep);
+  stroke-width: 2;
+}
+/* Focused or chosen: navy with a gold outline (navy on the pale fill is 11:1, so the change meets 3:1). */
 .docs-map__region:focus-visible use,
 .docs-map__region[aria-current] use,
 .docs-map__region.is-listed use,
@@ -321,6 +326,9 @@
   stroke-width: 2;
   stroke-linejoin: round;
   pointer-events: none;
+}
+.docs-map__ring--hot:not(.is-focus) {
+  stroke: var(--docs-deep);
 }
 .docs-map__ring.is-focus {
   stroke-width: 4;
@@ -911,7 +919,10 @@
     fill: Canvas;
     stroke: CanvasText;
   }
-  .docs-map__region:hover use,
+  .docs-map__region:hover use {
+    fill: Canvas;
+    stroke: Highlight;
+  }
   .docs-map__region:focus-visible use,
   .docs-map__region[aria-current] use,
   .docs-map__region.is-listed use,

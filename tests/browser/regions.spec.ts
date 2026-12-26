@@ -22,6 +22,31 @@ test.describe('the regions map, from 64rem', () => {
     await expect(tip).toBeHidden();
   });
 
+  test('hover previews a region in pale gold; focus and the chosen region stay navy', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    const style = (sel: string, prop: 'fill' | 'stroke') => page.locator(sel).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+    const expectFill = (sel: string, rgb: string) => expect.poll(() => style(sel, 'fill')).toBe(rgb);
+    const label = (id: string) => `.docs-map__labels--full .docs-map__label[data-region="${id}"]`;
+    await page.locator('#map-region-volta').hover();
+    await expectFill('#map-region-volta use', 'rgb(255, 246, 224)');
+    expect(await style('#map-region-volta use', 'stroke')).toBe('rgb(0, 51, 77)');
+    await expectFill(label('region-volta'), 'rgb(20, 33, 61)');
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Tab');
+    await page.locator('#map-region-ahafo').focus();
+    expect(await page.locator('#map-region-ahafo').evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+    await expectFill('#map-region-ahafo use', 'rgb(0, 51, 77)');
+    await expectFill(label('region-ahafo'), 'rgb(255, 255, 255)');
+    // Choosing a region beats hover: it stays navy with a white label while the pointer is over it.
+    await page.locator('#map-region-oti').click();
+    if (DETAILS) await expect(page.locator('#map-region-oti')).toHaveAttribute('aria-current', 'true');
+    else await expect(page).toHaveURL(/#region-oti$/);
+    await page.locator('#map-region-oti').hover();
+    await expectFill('#map-region-oti use', 'rgb(0, 51, 77)');
+    await expectFill(label('region-oti'), 'rgb(255, 255, 255)');
+  });
+
   test('the map is one tab stop; the arrow keys go from region to region alphabetically, and Enter shows the region', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/index.html');

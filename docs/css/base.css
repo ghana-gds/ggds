@@ -55,6 +55,7 @@
   --docs-muted: var(--ggds-color-text-muted);
   --docs-blue: var(--ggds-color-brand-700);
   --docs-deep: var(--ggds-color-brand-900);
+  --docs-map-preview: var(--ggds-color-status-warning-subtle);
   --docs-gap: clamp(1.5rem, 1rem + 2vw, 4rem);
   --docs-space-section: clamp(1.75rem, 1rem + 3vw, 4.5rem);
   --docs-space-doc: clamp(3rem, 2rem + 3vw, 5rem);

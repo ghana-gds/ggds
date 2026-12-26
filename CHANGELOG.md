@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- On the homepage map, hovering a region previews it in pale gold with a navy outline, while the chosen region keeps the navy fill and gold outline; keyboard focus gets a thicker gold outline.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
