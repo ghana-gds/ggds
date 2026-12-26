@@ -43,6 +43,18 @@ test.describe('the masthead search', () => {
     await expect(field(page)).toHaveValue('error summary zzqq');
   });
 
+  test('Escape on a result puts the cursor back in the field, and the list stays closed', async ({ page }) => {
+    await page.goto('/foundations.html');
+    await field(page).fill('error summary');
+    const first = preview(page).locator('.docs-results a').first();
+    await expect(first).toBeVisible();
+    await first.focus();
+    await page.keyboard.press('Escape');
+    await expect(field(page)).toBeFocused();
+    await page.waitForTimeout(300);
+    await expect(page.locator('#docs-preview')).toBeHidden();
+  });
+
   test('the status line waits until typing stops (half a second)', async ({ page }) => {
     await page.goto('/foundations.html');
     const titles = page.waitForResponse(/search-titles\.json/);
@@ -143,13 +155,13 @@ test.describe('on a phone', () => {
     await expect(preview(page)).toBeVisible();
     await page.locator('.docs-menu__button').click();
     await expect(preview(page)).toBeHidden();
-    // Typing again while the menu is open shows nothing over it.
-    await field(page).fill('buttons');
-    await page.waitForTimeout(300);
-    await expect(preview(page)).toBeHidden();
     const first = page.locator('.docs-nav--phone .docs-nav__link').first();
     const box = (await first.boundingBox())!;
     expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.textContent, [box.x + box.width / 2, box.y + box.height / 2])).toBe('Get started');
+    // Going back to the field closes the menu (focus has left it), and typing shows the list again.
+    await field(page).fill('buttons');
+    await expect(page.locator('.docs-menu')).not.toHaveAttribute('open', '');
+    await expect(preview(page)).toBeVisible();
   });
 
   test('a tap outside closes the list', async ({ page }) => {

@@ -41,8 +41,8 @@ html:not(.docs-js) .docs-wb__nojs[hidden] { display: block; }
 .docs-wb__carry-body { padding: 0.25rem 0 1rem; }
 .docs-wb__file { max-inline-size: 100%; }
 
-/* Progress: every step by name, the current one marked. On phones, numbers only (the names stay for screen
-   readers); the step's heading says where you are. */
+/* Progress: every step by number and name, the current one marked. On phones, numbers only (the names stay for
+   screen readers, after the number people see, so the name starts with what is shown); the step's heading says where you are. */
 .docs-wb__progress { margin: 0 0 1.5rem; }
 .docs-wb__steps { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
 .docs-wb__steplink, .docs-wb__steplink:visited { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.75rem 0 0.25rem; border: 1px solid var(--docs-frame); border-radius: 999px; color: var(--docs-ink); font-size: var(--docs-size-small); text-decoration: none; }
@@ -236,7 +236,7 @@ ${errorLine('settings')}
 
 <nav class="docs-wb__progress" aria-label="Steps">
 <ol class="docs-wb__steps">
-${STEPS.map(([id, label], i) => `<li><a class="docs-wb__steplink" href="#wb-step-${id}" data-goto="${i}"${i ? '' : ' aria-current="step"'}><span class="docs-wb__num" aria-hidden="true">${i + 1}</span><span class="docs-wb__name">${label}</span></a></li>`).join('\n')}
+${STEPS.map(([id, label], i) => `<li><a class="docs-wb__steplink" href="#wb-step-${id}" data-goto="${i}"${i ? '' : ' aria-current="step"'}><span class="docs-wb__num">${i + 1}</span> <span class="docs-wb__name">${label}</span></a></li>`).join('\n')}
 </ol>
 </nav>
 

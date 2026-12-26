@@ -149,7 +149,8 @@ if (searchField) {
 }
 
 // The masthead's phone menu is a <details>, so it opens and closes without JavaScript. Escape closes it too, and
-// puts focus back on the Menu button, as people expect of a menu.
+// puts focus back on the Menu button, as people expect of a menu. It also closes when focus moves on past it (Tab
+// from its last link), so focus never lands on something its panel covers, and on a tap or click outside it.
 const menu = document.querySelector('.docs-menu');
 if (menu) {
   document.addEventListener('keydown', (e) => {
@@ -157,6 +158,8 @@ if (menu) {
     menu.open = false;
     menu.querySelector('summary')?.focus();
   });
+  menu.addEventListener('focusout', (e) => { if (menu.open && e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
+  document.addEventListener('pointerdown', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 }
 
 // The days left to the framework's first return (written when the page is built, on the homepage and the standards

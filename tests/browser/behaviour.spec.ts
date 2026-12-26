@@ -763,4 +763,38 @@ test.describe('the documentation\'s phone menu', () => {
     await expect(menu).not.toHaveAttribute('open', '');
     await expect(button).toBeFocused();
   });
+  test('Tab past its last link closes it, so focus never lands under its panel (2.4.11)', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
+    await page.goto('/components/button.html');
+    const menu = page.locator('.docs-menu');
+    const button = page.locator('.docs-menu__button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toHaveAttribute('open', '');
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+    await expect(menu).not.toHaveAttribute('open', '');
+    // What has focus is what is drawn at its centre: nothing covers it.
+    expect(await page.evaluate(() => {
+      const a = document.activeElement as HTMLElement;
+      const r = a.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return a !== document.body && !!top && (a === top || a.contains(top));
+    })).toBe(true);
+  });
+
+  test('a tap outside closes it, and the search field then shows its preview', async ({ page }) => {
+    await page.goto('/components/button.html');
+    const menu = page.locator('.docs-menu');
+    await page.locator('.docs-menu__button').click();
+    await expect(menu).toHaveAttribute('open', '');
+    // Below the open panel, in the page's margin.
+    await page.mouse.click(4, 830);
+    await expect(menu).not.toHaveAttribute('open', '');
+    await page.locator('.docs-menu__button').click();
+    await expect(menu).toHaveAttribute('open', '');
+    await page.locator('#docs-q').click();
+    await expect(menu).not.toHaveAttribute('open', '');
+    await page.locator('#docs-q').fill('button');
+    await expect(page.locator('#docs-preview')).toBeVisible();
+  });
 });
