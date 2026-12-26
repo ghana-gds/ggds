@@ -22,6 +22,8 @@ import { starterModules } from './starter-bundle.mjs';
 import { SITE_SCHEMA } from './starter-site.mjs';
 import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
+import { catalogueCard, filterPanel } from './catalogue.mjs';
+import { componentPreviews } from './previews.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stacksSection } from './stacks.mjs';
 import { wordpressBody } from './wordpress.mjs';
@@ -146,8 +148,8 @@ if (EXAMPLES) writeFileSync(join(site, 'assets', 'example-sites.css'), docsSourc
 // one file per type, so a page loads only what its type uses. Written at the end of the build (writeDocsCss), when
 // the generated rules are complete. Every documentation page links assets/docs.css first; the end of the build points
 // it at its type's file.
-const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-base.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css' };
-const DOCS_PARTS = { page: ['base', 'page'], home: ['base', 'home'], index: ['base'], component: ['base', 'component'], foundations: ['base', 'foundations'], search: ['base', 'search'] };
+const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-index.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css' };
+const DOCS_PARTS = { page: ['base', 'page'], home: ['base', 'home'], index: ['base', 'index'], component: ['base', 'component'], foundations: ['base', 'foundations'], search: ['base', 'search'] };
 /** A documentation page's type, from its path under site/. */
 function docsType(url) {
   if (url === 'index.html') return 'home';
@@ -676,19 +678,49 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
     feedback: { title: `${c.name}: `, source: `packages/html/components/${c.slug}/guidance.html` } }));
 }
 
-// Components overview, by group, and what each status means.
+// Components overview (0.6.2): every component in its GGDS group and order, each card with a small live preview of
+// its first example (docs/previews.mjs, one JSON bundle), and filter chips made from GGDS's own metadata only: the
+// group and status in each guidance.html, and "No JavaScript needed" from each component.json, whose javascript field
+// is null, or free text that starts "Optional" (works without it) or "Needed" (does not).
 {
-  const groups = GROUPS.map((g) => `<h2 id="${slugify(g)}">${g}</h2>
-${cards(components.filter((c) => c.group === g), (c) => `${c.slug}.html`)}`).join('\n');
-  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', body: `
+  const needsJs = (c) => c.ref.javascript != null && !/^Optional/.test(c.ref.javascript);
+  const STATUS_NAMES = { stable: 'Stable', beta: 'Beta', alpha: 'Alpha' };
+  const tags = (c) => [slugify(c.group), c.status, ...(needsJs(c) ? [] : ['no-javascript'])];
+  const count = (f) => components.filter(f).length;
+  const rows = [
+    ['Group', GROUPS.map((g) => [slugify(g), g, count((c) => c.group === g)])],
+    ['Status', Object.keys(STATUS).map((s) => [s, STATUS_NAMES[s], count((c) => c.status === s)])],
+    ['JavaScript', [['no-javascript', 'No JavaScript needed', count((c) => !needsJs(c))]]],
+  ];
+  const names = rows.flatMap(([, chips]) => chips.map(([n]) => n));
+  if (new Set(names).size !== names.length) throw new Error(`components index: two chips share a name (${names.join(', ')})`);
+  for (const c of components) if (!STATUS_NAMES[c.status]) throw new Error(`${c.slug}: unknown status "${c.status}"`);
+  mkdirSync(join(site, 'assets', 'previews'), { recursive: true });
+  writeFileSync(join(site, 'assets', 'previews', 'components.json'), `${JSON.stringify(componentPreviews(componentsDir, components.map((c) => c.slug)))}\n`);
+  const groups = GROUPS.map((g) => {
+    const list = components.filter((c) => c.group === g);
+    return `<section class="docs-catalogue__group" data-filter-section="${slugify(g)}">
+<h2 class="docs-catalogue__h" id="${slugify(g)}">${g} <span class="docs-catalogue__n">${list.length}</span></h2>
+<ul class="docs-cards">
+${list.map((c) => catalogueCard({ name: c.name, href: `${c.slug}.html`, summary: c.summary, status: STATUS_NAMES[c.status], filters: tags(c), preview: c.slug })).join('\n')}
+</ul>
+</section>`;
+  }).join('\n');
+  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', scripts: ['assets/catalogue.js'], body: `
 <h1>Components</h1>
-<p class="ggds-lead ggds-measure">The parts you build pages from. Each page says when to use it, when not to, and how, with live examples, the HTML to copy, the Astro and Django versions, its classes, its accessibility tests and its changes.</p>
+<p class="ggds-lead ggds-measure">The ${components.length} parts you build pages from. Each page says when to use it, when not to, and how, with live examples, the HTML to copy, the Astro and Django versions, its classes, its accessibility tests and its changes.</p>
+<ul class="docs-jump" aria-label="Groups">
+${GROUPS.map((g) => `<li class="docs-jump__item"><a class="docs-jump__link" href="#${slugify(g)}">${g} <span class="docs-jump__n">${count((c) => c.group === g)}</span></a></li>`).join('\n')}
+</ul>
+${filterPanel({ id: 'cf', heading: 'Filter components', noun: ['component', 'components'], total: components.length, rows })}
+<div class="docs-catalogue" data-previews="../assets/previews/components.json">
 ${groups}
+</div>
 <h2 id="status">What the status means</h2>
 <dl class="docs-facts">
 ${Object.entries(STATUS).map(([s, [cls, text]]) => `  <dt><strong class="ggds-tag ${cls}">${s}</strong></dt><dd>${esc(text)}</dd>`).join('\n')}
 </dl>
-<p>Every component is tested automatically on every change. None has had its checks by people yet: they come with the external accessibility audit before version 1.0.</p>
+<p>${count((c) => c.status === 'stable')} stable, ${count((c) => c.status === 'beta')} beta and ${count((c) => c.status === 'alpha')} alpha. Every component is tested automatically on every change. None has had its checks by people yet: they come with the external accessibility audit before version 1.0.</p>
 ${pager({ label: 'Themes', href: '../themes.html' }, { label: 'Patterns', href: '../patterns/index.html' })}` }));
 }
 
@@ -1680,7 +1712,7 @@ ${az}
 </div>` }));
 }
 
-for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
 
 // The documentation's stylesheets (see DOCS_CSS), and each documentation page pointed at its type's file.
 {
@@ -1688,6 +1720,9 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
     const css = stripCss(DOCS_PARTS[type].map((part) => docsSource(`css/${part}.css`)).join('\n'));
     writeFileSync(join(site, 'assets', file), `${css}${docsGenerated[type] ? `${docsGenerated[type]()}\n` : ''}`);
   }
+  // The index pages loaded docs-base.css (base.css alone) until they had their own part (0.6.2): kept, so the old
+  // address still works.
+  writeFileSync(join(site, 'assets', 'docs-base.css'), stripCss(docsSource('css/base.css')));
   const walkHtml = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkHtml(join(d, f.name)) : f.name.endsWith('.html') ? [join(d, f.name)] : []));
   for (const file of walkHtml(site)) {
     const html = readFileSync(file, 'utf8');

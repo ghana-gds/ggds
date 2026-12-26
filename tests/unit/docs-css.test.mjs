@@ -187,6 +187,13 @@ test('the font, the documentation\'s scripts and the search index stay within th
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
   assert.ok(map <= 5_000, `regions.js: ${map} bytes gzip`);
+  // The index pages' chips and previews (catalogue.js, stage 5) load on those pages only, with their own ceiling, and
+  // each index page's previews come in one bundle, fetched when the first card is near the screen.
+  const catalogue = gz(join(site, 'assets', 'catalogue.js'));
+  const previews = gz(join(site, 'assets', 'previews', 'components.json'));
+  t.diagnostic(`index pages' script ${catalogue} bytes gzip; components preview bundle ${previews} bytes gzip`);
+  assert.ok(catalogue <= 3_000, `catalogue.js: ${catalogue} bytes gzip`);
+  assert.ok(previews <= 12_000, `previews/components.json: ${previews} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at

@@ -1,0 +1,236 @@
+// The components index (0.6.2): cards in GGDS's groups, each with a live preview of the component's first example,
+// and filter chips made from GGDS's own metadata (docs/catalogue.mjs, docs/catalogue.js, docs/previews.mjs).
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadAllPreviews } from './previews.ts';
+
+// What the chips should count, read here from the same files the build reads: each guidance.html's group and
+// status, and each component.json's javascript (null, "Optional…" or "Needed…").
+const dir = fileURLToPath(new URL('../../packages/html/components/', import.meta.url));
+const COMPONENTS = readdirSync(dir).filter((d) => !d.startsWith('.')).map((slug) => {
+  const meta = readFileSync(`${dir}${slug}/guidance.html`, 'utf8').match(/^<!--([\s\S]*?)-->/)![1];
+  const get = (k: string) => meta.match(new RegExp(`(?:^|;)\\s*${k}:\\s*([^;]+)`))?.[1]?.trim();
+  const js = JSON.parse(readFileSync(`${dir}${slug}/component.json`, 'utf8')).javascript as string | null;
+  return { slug, group: (get('group') ?? 'Content').toLowerCase().replace(/\s+/g, '-'), status: get('status') ?? 'beta', noJs: js === null || /^Optional/.test(js) };
+});
+const count = (f: (c: (typeof COMPONENTS)[number]) => boolean) => COMPONENTS.filter(f).length;
+const shown = (n: number) => `${n} ${n === 1 ? 'component' : 'components'} shown`;
+const URL_ = '/components/index.html';
+const chip = (page: Page, name: string) => page.locator(`.docs-chip[data-filter="${name}"]`);
+const visibleCards = (page: Page) => page.locator('.docs-card:visible');
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+const openFilters = async (page: Page) => {
+  if (isPhone(page)) await page.getByRole('button', { name: /^Show filters/ }).click();
+};
+
+test('the counts are GGDS’s own: 45 components, four groups, three statuses, two that need JavaScript', () => {
+  expect(COMPONENTS).toHaveLength(45);
+  expect(count((c) => !c.noJs)).toBe(2);
+});
+
+test('each chip shows its count, and filters to exactly that many', async ({ page }) => {
+  await page.goto(URL_);
+  await openFilters(page);
+  await expect(page.locator('.docs-filters__count')).toHaveText(shown(45));
+  const expected: [string, number][] = [
+    ...['page-structure', 'navigation', 'forms', 'content'].map((g) => [g, count((c) => c.group === g)] as [string, number]),
+    ...['stable', 'beta', 'alpha'].map((s) => [s, count((c) => c.status === s)] as [string, number]),
+    ['no-javascript', count((c) => c.noJs)],
+  ];
+  for (const [name, n] of expected) {
+    await expect(chip(page, name).locator('.docs-chip__n'), name).toHaveText(String(n));
+    await chip(page, name).click();
+    await expect(chip(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.docs-filters__count')).toHaveText(shown(n));
+    await expect(visibleCards(page)).toHaveCount(n);
+    await chip(page, name).click();
+    await expect(chip(page, name)).toHaveAttribute('aria-pressed', 'false');
+  }
+  await expect(visibleCards(page)).toHaveCount(45);
+});
+
+test('any chip in a row matches, and every row must match; empty groups hide with their jump links', async ({ page }) => {
+  await page.goto(URL_);
+  await openFilters(page);
+  await chip(page, 'stable').click();
+  await chip(page, 'beta').click();
+  await expect(visibleCards(page)).toHaveCount(count((c) => c.status === 'stable' || c.status === 'beta'));
+  await chip(page, 'forms').click();
+  const n = count((c) => (c.status === 'stable' || c.status === 'beta') && c.group === 'forms');
+  await expect(visibleCards(page)).toHaveCount(n);
+  await expect(page.locator('.docs-filters__count')).toHaveText(shown(n));
+  for (const g of ['page-structure', 'navigation', 'content']) {
+    await expect(page.locator(`[data-filter-section="${g}"]`)).toBeHidden();
+    await expect(page.locator(`.docs-jump a[href="#${g}"]`)).toBeHidden();
+  }
+  await expect(page.locator('.docs-jump a[href="#forms"]')).toBeVisible();
+  // Several chips on: the address has no hash.
+  expect(new URL(page.url()).hash).toBe('');
+});
+
+test('one chip on puts its name in the address, and the address turns it on', async ({ page }) => {
+  await page.goto(URL_);
+  await openFilters(page);
+  await chip(page, 'alpha').click();
+  expect(new URL(page.url()).hash).toBe('#alpha');
+  expect(new URL(page.url()).search).toBe('');
+  await chip(page, 'no-javascript').click();
+  expect(new URL(page.url()).hash).toBe('');
+  await chip(page, 'alpha').click();
+  expect(new URL(page.url()).hash).toBe('#no-javascript');
+
+  await page.goto(`${URL_}#forms`);
+  await expect(chip(page, 'forms')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.docs-chip[aria-pressed="true"]')).toHaveCount(1);
+  await expect(visibleCards(page)).toHaveCount(count((c) => c.group === 'forms'));
+  await expect(page.locator('#forms')).toBeInViewport();
+  // Following a link to another filter on the same page.
+  await page.evaluate(() => { location.hash = 'stable'; });
+  await expect(chip(page, 'stable')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip(page, 'forms')).toHaveAttribute('aria-pressed', 'false');
+  await expect(visibleCards(page)).toHaveCount(count((c) => c.status === 'stable'));
+});
+
+test('a malformed or unknown address filters nothing and breaks nothing', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const hash of ['%E0%A4%A', 'status', 'nothing-here']) {
+    await page.goto(`${URL_}#${hash}`);
+    await expect(page.locator('.docs-filters')).not.toHaveAttribute('data-pending');
+    await expect(visibleCards(page)).toHaveCount(45);
+    await expect(page.locator('.docs-chip[aria-pressed="true"]')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Clear filters turns every chip off, clears the address and moves focus to the first chip', async ({ page }) => {
+  await page.goto(`${URL_}#beta`);
+  const clear = page.getByRole('button', { name: 'Clear filters' });
+  await expect(clear).toBeVisible();
+  await openFilters(page);
+  await chip(page, 'forms').click();
+  await clear.click();
+  await expect(page.locator('.docs-chip[aria-pressed="true"]')).toHaveCount(0);
+  await expect(visibleCards(page)).toHaveCount(45);
+  await expect(clear).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('');
+  await expect(page.locator('.docs-chip').first()).toBeFocused();
+});
+
+test('the chips work from the keyboard', async ({ page }) => {
+  await page.goto(URL_);
+  await openFilters(page);
+  await chip(page, 'navigation').focus();
+  await page.keyboard.press('Space');
+  await expect(chip(page, 'navigation')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(chip(page, 'navigation')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Tab');
+  await expect(chip(page, 'forms')).toBeFocused();
+});
+
+test('on a phone the chips fold behind Show filters', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL_);
+  const toggle = page.locator('.docs-filters__toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(chip(page, 'forms')).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveText('Hide filters');
+  await chip(page, 'forms').click();
+  await expect(toggle).toHaveText('Hide filters, 1 on');
+  await toggle.click();
+  await expect(chip(page, 'forms')).toBeHidden();
+  await expect(toggle).toHaveText('Show filters, 1 on');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(toggle).toBeHidden();
+  await expect(chip(page, 'forms')).toBeVisible();
+});
+
+test('previews: every card gets one, inert and hidden from assistive technology, with no clashing id or broken reference', async ({ page }) => {
+  await page.goto(URL_);
+  expect(await loadAllPreviews(page)).toBe(45);
+  const report = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    const broken: string[] = [];
+    for (const el of document.querySelectorAll('[for], [aria-labelledby], [aria-describedby], [aria-controls], [aria-errormessage], [headers], [list]')) {
+      for (const a of ['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-errormessage', 'headers', 'list']) {
+        for (const ref of (el.getAttribute(a) ?? '').split(/\s+/).filter(Boolean)) if (!document.getElementById(ref)) broken.push(`${a}=${ref}`);
+      }
+    }
+    for (const a of document.querySelectorAll('a[href^="#"]')) {
+      const h = decodeURIComponent(a.getAttribute('href')!.slice(1));
+      if (h && !document.getElementById(h)) broken.push(`href=#${h}`);
+    }
+    const boxes = [...document.querySelectorAll('.docs-card__shot')];
+    const notHidden = boxes.filter((b) => b.getAttribute('aria-hidden') !== 'true' || !b.hasAttribute('inert')).length;
+    const focusable = [...document.querySelectorAll('.docs-card__page :is(a[href], button, input, select, textarea, summary, iframe, [tabindex])')]
+      .filter((e) => e.getAttribute('tabindex') !== '-1').map((e) => e.outerHTML.slice(0, 80));
+    const live = document.querySelectorAll('.docs-card__page :is([role="alert"], [role="status"], [aria-live], script, [style], main)').length;
+    return { dupes, broken, notHidden, focusable, live };
+  });
+  expect(report.dupes).toEqual([]);
+  expect(report.broken).toEqual([]);
+  expect(report.notHidden).toBe(0);
+  expect(report.focusable).toEqual([]);
+  expect(report.live).toBe(0);
+});
+
+test('the previews come in one request, only when a card is near the screen', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/assets/previews/')) requests.push(r.url()); });
+  await page.goto(URL_);
+  await expect(page.locator('.docs-card__shot.docs-has-preview').first()).toBeVisible();
+  const loaded = await page.locator('.docs-card__shot.docs-has-preview').count();
+  expect(loaded).toBeLessThan(45);
+  await loadAllPreviews(page);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatch(/\/assets\/previews\/components\.json$/);
+});
+
+test('axe finds nothing with every preview in and a filter on, at 1440 and 390', async ({ page, browserName }, info) => {
+  test.skip(browserName !== 'chromium' || info.project.name !== 'desktop', 'axe runs once, in Chromium, at both widths');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(URL_);
+    await loadAllPreviews(page);
+    await openFilters(page);
+    await chip(page, 'forms').click();
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map((v) => `${width}px ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  }
+});
+
+test('the page does not move as its scripts and previews arrive late, on a phone (CLS 0)', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'layout shifts are measured in Chromium only');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route(/\.(js|json)$/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.addInitScript(() => {
+    (window as unknown as { cls: number }).cls = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto(URL_);
+  await expect(page.locator('.docs-card__shot.docs-has-preview').first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
+  await context.close();
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('every component is listed as text, with no chips and no preview boxes', async ({ page }) => {
+    await page.goto(URL_);
+    await expect(page.locator('.docs-card')).toHaveCount(45);
+    await expect(visibleCards(page)).toHaveCount(45);
+    await expect(page.locator('.docs-card__link:visible')).toHaveCount(45);
+    await expect(page.locator('.docs-filters')).toBeHidden();
+    await expect(page.locator('.docs-filters__foot')).toBeHidden();
+    await expect(page.locator('.docs-card__shot:visible')).toHaveCount(0);
+    for (const g of ['page-structure', 'navigation', 'forms', 'content', 'status']) await expect(page.locator(`#${g}`)).toBeVisible();
+  });
+});
