@@ -5,10 +5,11 @@
 
 **Documentation:** [All the icons](https://ghana-gds.github.io/ggds/icons.html) · [Icon component](https://ghana-gds.github.io/ggds/components/icon.html)
 
-The icons of GGDS, the Ghana Government Design System: 143 line icons for government services, drawn for GGDS on
+The icons of GGDS, the Ghana Government Design System: 157 line icons for government services, drawn for GGDS on
 one grid so they look like one set. They cover navigation and actions, status, accounts and identity (Ghana Card,
 passport), documents, payments (including the cedi), government, and public services from health and education to
-farming, fisheries, energy and transport.
+farming, fisheries, energy and transport, including 13 drawn for Ghanaian services (Ghana Card, mobile money,
+digital address, tro-tro, cocoa and more).
 
 Each icon is about 90 bytes. Import only the ones you use and your bundler leaves out the rest.
 
@@ -65,7 +66,7 @@ In HTML, with the sprite (the browser downloads it once and keeps it):
 </a>
 ```
 
-The full sprite holds all 143 icons. `ggds-icons-subset` makes one with only the icons a site's files name
+The full sprite holds all 157 icons. `ggds-icons-subset` makes one with only the icons a site's files name
 (`sprite.svg#name`, `icon('name')`, `{% ggds_icon "name" %}`, `<Icon name="name">` and other quoted names):
 
 ```sh
@@ -108,9 +109,10 @@ Download [every icon on one sheet](https://ghana-gds.github.io/ggds/assets/icons
 Figma: each icon is a layer named after it, on its 24px frame. Single icons are on the
 [icons page](https://ghana-gds.github.io/ggds/icons.html).
 
-Every icon follows the same rules: a 24 by 24 frame with 2px clear on every side, lines 2px wide with round ends
-and corners, no fills or colours, straight lines on whole pixels. The build checks them and stops with the reason if
-a drawing breaks one.
+Every icon follows the same rules: a 24 by 24 frame with 2px clear on every side, lines 1.5px wide with round
+ends and corners, no fills or colours, straight lines on whole pixels. Above 32px the wrappers thin the line
+(48 &#247; size), so it stays 2px on screen. The build checks the drawings and stops with the reason if one
+breaks a rule.
 
 ## Add an icon
 

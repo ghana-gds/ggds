@@ -378,10 +378,10 @@
           "pin"
         ],
         "id-card": [
-          "ghana card",
           "identity",
-          "national id",
-          "licence"
+          "id",
+          "licence",
+          "staff card"
         ],
         "passport": [
           "travel",
@@ -809,6 +809,11 @@
           "daytime",
           "light mode"
         ],
+        "moon": [
+          "night",
+          "dark mode",
+          "evening"
+        ],
         "cloud": [
           "weather",
           "cloud services",
@@ -885,6 +890,76 @@
           "programming",
           "api",
           "technical"
+        ]
+      }
+    },
+    {
+      "name": "Ghana",
+      "icons": {
+        "ghana-card": [
+          "ghana card",
+          "identity card",
+          "national id"
+        ],
+        "mobile-money": [
+          "mobile money",
+          "momo",
+          "pay"
+        ],
+        "digital-address": [
+          "digital address",
+          "ghana post",
+          "location"
+        ],
+        "tro-tro": [
+          "trotro",
+          "minibus",
+          "transport"
+        ],
+        "cocoa": [
+          "cocoa",
+          "crop",
+          "export"
+        ],
+        "ussd": [
+          "ussd",
+          "short code",
+          "mobile menu"
+        ],
+        "health-insurance": [
+          "health insurance",
+          "nhis",
+          "card"
+        ],
+        "district-assembly": [
+          "district assembly",
+          "local government",
+          "hall"
+        ],
+        "pension": [
+          "pension",
+          "retirement",
+          "savings"
+        ],
+        "queue-ticket": [
+          "queue",
+          "ticket",
+          "number"
+        ],
+        "official": [
+          "official",
+          "verified",
+          "badge"
+        ],
+        "sms-code": [
+          "sms",
+          "text message",
+          "code"
+        ],
+        "canoe": [
+          "canoe",
+          "boat",
+          "fishing"
         ]
       }
     }

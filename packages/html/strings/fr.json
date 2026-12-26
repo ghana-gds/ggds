@@ -28,6 +28,16 @@
   "hero.search": "Rechercher",
   "hero.tasks": "Démarches courantes :",
 
+  "fileUpload.dropZone": "Glissez des fichiers ici ou",
+  "fileUpload.choose": "choisissez des fichiers",
+  "fileUpload.wrongType": "{name} n’est pas un fichier que nous pouvons utiliser. Choisissez {accept}.",
+  "fileUpload.tooLarge": "{name} est trop volumineux. La taille maximale est {max}.",
+  "fileUpload.progress": "Progression de l’envoi de {name}",
+  "fileUpload.remove": "Retirer",
+  "fileUpload.removeFile": "Retirer {name}",
+  "fileUpload.chosen": "Fichiers choisis : {names}",
+  "fileUpload.removed": "{name} retiré",
+
   "breadcrumbs.label": "Fil d’Ariane",
 
   "pagination.label": "Pages",
@@ -51,6 +61,7 @@
   "notice.success": "Réussite :",
   "notice.warning": "Attention :",
   "notice.danger": "Important :",
+  "notice.neutral": "Remarque :",
   "notice.emergency": "Urgence",
 
   "summaryList.notGiven": "Non renseigné",

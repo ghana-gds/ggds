@@ -4,10 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMPLE_SITES, NO_EXAMPLE_SITES, PAGES } from './pages';
 
-// Whether the browser plays scroll-driven animations (Chrome and Safari do; Firefox did not yet in 2026). Without
-// them GGDS's scroll effects are still and finished, and the tests check that instead.
-const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()'));
-
 test.describe('header menu on a narrow screen', () => {
   test.use({ viewport: { width: 375, height: 800 } });
 
@@ -25,6 +21,24 @@ test.describe('header menu on a narrow screen', () => {
     await expect(nav).toBeHidden();
     await expect(button).toBeFocused();
   });
+});
+
+test('a button with an icon keeps its words and icon centred, on a single line and when they wrap', async ({ page }) => {
+  // .ggds-with-icon aligns an icon to the first line of text; on a button it must not pull the label to the top.
+  for (const path of ['/examples/icon/3-button.html', '/make-a-website.html']) {
+    await page.goto(path);
+    const buttons = page.locator('.ggds-button.ggds-with-icon');
+    expect(await buttons.count(), path).toBeGreaterThan(0);
+    for (const b of await buttons.all()) {
+      if (!(await b.isVisible())) continue;
+      const box = (await b.boundingBox())!;
+      for (const part of await b.locator(':scope > span, :scope > svg').all()) {
+        const p = (await part.boundingBox())!;
+        const offset = Math.abs(p.y + p.height / 2 - (box.y + box.height / 2));
+        expect(offset, `${path}: "${(await b.textContent())?.trim()}"`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
 });
 
 test('error summary takes focus on load', async ({ page }) => {
@@ -136,7 +150,7 @@ test.describe('documentation features', () => {
     expect(all).toBeGreaterThanOrEqual(140);
     await page.getByLabel('Find an icon').fill('ghana card');
     await expect(page.locator('.docs-icons__item:visible')).toHaveCount(1);
-    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('id-card');
+    await expect(page.locator('.docs-icons__item:visible code')).toHaveText('ghana-card');
     await expect(page.getByRole('status')).toHaveText('1 icon found');
     await expect(page.getByRole('heading', { name: 'Navigation' })).toBeHidden();
     await page.getByLabel('Find an icon').fill('');
@@ -167,7 +181,8 @@ test.describe('documentation features', () => {
     });
     expect(box.w).toBeGreaterThan(10);
     expect(box.stroke).not.toBe('none');
-    expect(box.width).toBe('2px');
+    // Icons are drawn at stroke 1.5 on the 24 grid, which renders 2 px at the xl size (32 px).
+    expect(box.width).toBe('1.5px');
   });
 
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
@@ -684,38 +699,24 @@ test('feedback: an answer sends the page address, and the thank-you is announced
   await expect(page.getByRole('link', { name: 'Report a problem with this page' })).toBeVisible(); // its address: the unit tests
 });
 
-// Scroll effects (motion.css): played by the scroll position, and still for anyone who asks for less motion.
-test('scroll effects: still and fully visible for people who ask for less motion, and play as people scroll otherwise', async ({ page }) => {
-  const opacity = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
-  const animation = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName);
-  const last = '.ggds-scene__part--5';
-
-  // Less motion: nothing animates, nothing is pinned, everything is there.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/examples/motion/2-scene.html');
-  expect(await animation(last)).toBe('none');
-  expect(await opacity(last)).toBe(1);
-  const still = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(still).toBeLessThan(page.viewportSize()!.height * 1.5);
-
-  // Otherwise: on a screen tall enough, the scene is pinned and its parts arrive in order as people scroll.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+// DESIGN-FIDELITY.md 9: scroll-effect compatibility classes are still and fully visible for everyone.
+test('scroll effects: still and fully visible for everyone, with or without reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/examples/motion/2-scene.html');
-  if (!await scrollTimelines(page)) {
-    // A browser without scroll-driven animations: the same still, finished scene as with less motion.
-    expect(await animation(last)).toBe('none');
-    expect(await opacity(last)).toBe(1);
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/examples/motion/2-scene.html');
+    const problems = await page.locator('.ggds-scene__part').evaluateAll((parts) => parts.flatMap((part) => {
+      const style = getComputedStyle(part);
+      return style.animationName === 'none' && Number(style.opacity) === 1
+        ? []
+        : [`${part.getAttribute('class')}: animation ${style.animationName}, opacity ${style.opacity}`];
+    }));
+    expect(problems, reducedMotion).toEqual([]);
     expect(await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(800 * 1.5);
-    return;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    expect(await page.locator('.ggds-scene__part--5').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   }
-  expect(await animation(last)).not.toBe('none');
-  const pinned = await page.locator('.ggds-scene').evaluate((el) => el.getBoundingClientRect().height);
-  expect(pinned).toBeGreaterThan(800 * 2);
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.ggds-scene')!.getBoundingClientRect().top + window.scrollY));
-  await expect.poll(() => opacity(last)).toBeLessThan(0.5);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => opacity(last)).toBe(1);
 });
 
 test.describe('on a phone', () => {
@@ -796,5 +797,45 @@ test.describe('the documentation\'s phone menu', () => {
     await expect(menu).not.toHaveAttribute('open', '');
     await page.locator('#docs-q').fill('button');
     await expect(page.locator('#docs-preview')).toBeVisible();
+  });
+});
+
+test.describe('file upload', () => {
+  test('file upload: the drop zone is a labelled button that opens the file chooser', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await expect(page.getByLabel('Upload a photo or document (optional)')).toHaveAttribute('type', 'file');
+    await expect(page.locator('.ggds-file-upload__zone')).toContainText('choose files');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('.ggds-file-upload__zone').click(),
+    ]);
+    await chooser.setFiles([]);
+  });
+
+  test('file upload: chosen files are listed with their name, size and a Remove button that names the file', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    await page.locator('.ggds-file-upload__input').setInputFiles(
+      { name: 'passport-photo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a'.repeat(2048)) },
+    );
+    const rows = page.locator('.ggds-file-upload__row');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.nth(0).locator('.ggds-file-upload__name')).toHaveText('passport-photo.pdf');
+    await expect(rows.nth(0).locator('.ggds-file-upload__size')).not.toBeEmpty();
+    await expect(rows.nth(0).getByRole('button')).toHaveAccessibleName('Remove passport-photo.pdf');
+    await rows.nth(0).getByRole('button').click();
+    await expect(rows).toHaveCount(0);
+  });
+});
+
+test.describe('file upload without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('file upload: without JavaScript the native file input is labelled and usable', async ({ page }) => {
+    await page.goto('/examples/field/5-file-upload.html');
+    const input = page.getByLabel('Upload a photo or document (optional)');
+    await expect(input).toHaveAttribute('type', 'file');
+    await expect(input).toBeVisible();
+    await input.setInputFiles({ name: 'evidence.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x'.repeat(100)) });
+    expect(await input.evaluate((el) => (el as HTMLInputElement).files?.length ?? 0)).toBe(1);
   });
 });

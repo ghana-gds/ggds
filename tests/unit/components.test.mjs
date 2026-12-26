@@ -44,7 +44,7 @@ test('the documentation draws focus exactly as GGDS does', () => {
   // The states examples load docs/examples.css (not docs.css), which holds the focus they draw.
   const docs = readFileSync(join(root, 'docs', 'examples.css'), 'utf8');
   assert.deepEqual(decl(docs, '.docs-state-focus'), decl(cssFile(null), ':focus-visible'));
-  assert.ok(/\.ggds-select:focus-visible \{\s*border-color: var\(--ggds-color-focus-halo\);/.test(cssFile('field')));
+  assert.deepEqual(decl(cssFile('field'), '.ggds-input:focus-visible,\n.ggds-textarea:focus-visible,\n.ggds-select:focus-visible'), decl(cssFile(null), ':focus-visible'));
   assert.match(docs, /\.ggds-input\.docs-state-focus \{\s*border-color: var\(--ggds-color-focus-halo\);/);
 });
 
