@@ -269,6 +269,15 @@ function breadcrumbs(crumbs, title, base) {
 `;
 }
 
+/** Documentation links to an index page use its folder address: index.html → ./, components/index.html → components/. */
+const cleanIndexLinks = (html) => html.replace(/(\shref=")([^"]+)"/g, (whole, attr, url) => {
+  const at = url.indexOf('index.html');
+  if (at === -1) return whole;
+  const before = url.slice(0, at), after = url.slice(at + 'index.html'.length);
+  if ((before && !before.endsWith('/')) || !/^(?:[?#]|$)/.test(after)) return whole;
+  return `${attr}${before || './'}${after}"`;
+});
+
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
  * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
 function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '' }) {
@@ -304,7 +313,7 @@ ${docsFooter({ base, version, groups: [
     { label: 'Standards', href: `${base}standards.html`, links: [{ label: 'Government Digital Presence Framework', href: `${base}framework.html` }, { label: 'Service Standard', href: `${base}service-standard.html` }, { label: 'Social media and digital presence', href: `${base}digital-presence.html` }, { label: 'Maturity model', href: `${base}maturity-model.html` }, { label: 'Buying a website or service', href: `${base}buying.html` }, { label: 'Accessibility conformance', href: `${base}conformance.html` }, { label: 'Testing with people', href: `${base}research-plan.html` }] },
     { label: 'About GGDS', href: `${base}changelog.html`, links: [{ label: 'What\u2019s new', href: `${base}changelog.html` }, { label: 'Contribute', href: `${base}contribute.html` }, { label: 'Versions and support', href: `${base}versions.html` }, { label: 'Fast pages', href: `${base}performance.html` }, { label: 'Accessibility statement', href: `${base}accessibility.html` }, { label: 'Search', href: `${base}search.html` }] },
   ] })}`);
-  return highlightCode(`<!doctype html>
+  const html = `<!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
@@ -317,7 +326,8 @@ ${docsFooter({ base, version, groups: [
 ${content}
 </body>
 </html>
-`);
+`;
+  return highlightCode(bare ? html : cleanIndexLinks(html));
 }
 
 // Example links: an example's markup uses real website addresses ("/services/"), which do not exist on this site.
@@ -1550,8 +1560,8 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
   <div class="ggds-container docs-exit__inner">
     <p class="docs-exit__text"><strong>Preview</strong> of the agency website starter, built with GGDS. ${esc(STARTER.name)} is made up.</p>
     <ul class="docs-exit__links">
-      <li><a href="../index.html">Back to GGDS documentation</a></li>
-      <li><a href="../showcase/index.html">Showcase</a></li>
+      <li><a href="../">Back to GGDS documentation</a></li>
+      <li><a href="../showcase/">Showcase</a></li>
       <li><a href="../downloads/${starterZip}" download>Download this website</a></li>
     </ul>
   </div>
@@ -1601,7 +1611,7 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
 <p class="ggds-measure">Give your institution's name, address, contact details and colour, and choose what it needs. You get a complete website: a homepage, services, an application from start to confirmation, a complaint form, news, publications, jobs, about and contact pages, search, and the accessibility, privacy and disclaimer pages. It also has the pages the Government Digital Presence Framework asks for: leadership and structure, a Client Service Charter, Right to Information, procurement, laws and an archive. It comes with the server settings for security and speed, a guide to putting it online on any hosting, and the framework’s registers and forms, ready to fill in.</p>
 <div class="ggds-button-group">
 <a class="ggds-button ggds-with-icon" href="${base}builder.html"><span>Make your website</span>${icon('arrow-right')}</a>
-<a class="ggds-button ggds-button--secondary ggds-with-icon" href="${base}starter/index.html"><span>See an example</span>${icon('arrow-right')}</a>
+<a class="ggds-button ggds-button--secondary ggds-with-icon" href="${base}starter/"><span>See an example</span>${icon('arrow-right')}</a>
 </div>
 <p class="docs-starter__small">Plain HTML, GGDS ${version}, under a strict Content Security Policy. Or <a href="${base}downloads/${starterZip}" download>download the example, ${esc(STARTER.name)} (ZIP, ${starterKb} KB)</a>, or run <code>npx @ggds/create</code>.</p>
 </div>

@@ -315,8 +315,8 @@ export function writeAgencyPages({ siteDir, agencies, platformDirectory, shell }
   <div class="ggds-container docs-exit__inner">
     <p class="docs-exit__text"><strong>Example site</strong> built with GGDS. Not the real ${esc(short)} website.</p>
     <ul class="docs-exit__links">
-      <li><a href="${up}index.html">Back to GGDS documentation</a></li>
-      <li><a href="${up}agencies/index.html">All example sites</a></li>
+      <li><a href="${up}">Back to GGDS documentation</a></li>
+      <li><a href="${up}agencies/">All example sites</a></li>
     </ul>
   </div>
 </nav>`;
@@ -349,7 +349,7 @@ ${tabBar([
     const link = linker(false);
     const below = hub ? `
   <section class="docs-home-section" aria-labelledby="agencies-h">
-    <div class="docs-section-head"><h2 id="agencies-h">Which agency do you need?</h2><a href="index.html">All agencies</a></div>
+    <div class="docs-section-head"><h2 id="agencies-h">Which agency do you need?</h2><a href="./">All agencies</a></div>
     <ul class="ggds-card-grid">${others.map((x) => agencyCard(x, `${x.slug}.html`)).join('')}
     </ul>
   </section>` : `
@@ -378,8 +378,8 @@ ${tabBar([
   <section class="docs-home-section docs-evidence" aria-labelledby="evidence-h">
     <nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
       <ol class="ggds-breadcrumbs__list">
-        <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="../index.html">GGDS</a></li>
-        <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="index.html">Example sites</a></li>
+        <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="../">GGDS</a></li>
+        <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="./">Example sites</a></li>
         <li class="ggds-breadcrumbs__item" aria-current="page">${esc(short)}</li>
       </ol>
     </nav>
