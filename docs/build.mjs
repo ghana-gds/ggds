@@ -16,6 +16,8 @@ import { docsFooter, docsMasthead } from './chrome.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
 import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
+import { notFoundBody } from './not-found.mjs';
+import { illustrationsOn, placeSpots } from './spots.mjs';
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
 import { STARTER, starterFiles } from './starter.mjs';
 import { starterModules } from './starter-bundle.mjs';
@@ -1699,3 +1701,9 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
     if (type !== 'page') writeFileSync(file, html.replace(links[0], links[0].replace('assets/docs.css', `assets/${DOCS_CSS[type]}`)));
   }
 }
+
+// Page not found: GitHub Pages serves site/404.html for any address it does not have. Written after the search index,
+// so it is not a search result. Then the spot drawings, which go into finished pages, only when they are switched on
+// (docs/illustrations/sign-off.json, or ILLUSTRATIONS=1 for one build): docs/spots.mjs.
+writeFileSync(join(site, '404.html'), shell({ title: 'Page not found', depth: 0, noindex: true, body: notFoundBody() }));
+placeSpots({ root, site, on: illustrationsOn(root) });

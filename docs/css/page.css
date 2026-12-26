@@ -108,3 +108,22 @@
 @media (forced-colors: active) {
   .docs-stack-logo path { fill: CanvasText; }
 }
+
+/* Page not found (404.html): a search form that goes to the search page, then the main sections. The field and
+   button are the masthead's (base.css). */
+.docs-notfound__search {
+  max-width: 32rem;
+  margin: var(--ggds-space-6) 0 var(--ggds-space-8);
+  font-family: var(--docs-font-text);
+}
+
+.docs-notfound__label {
+  display: block;
+  margin-bottom: var(--ggds-space-2);
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-notfound__row {
+  display: flex;
+}

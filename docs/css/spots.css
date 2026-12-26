@@ -1,0 +1,114 @@
+/* Spot drawings (docs/spots.mjs), written to assets/spots.css and loaded only by a page that has one, only when the
+   drawings are switched on. The drawing rules of docs/illustrations/illustration.css (spots only), kept to the
+   documentation's own wrapper (.docs-spot), with GGDS's colours as tokens. Lines are currentColor; the one gold
+   accent sits behind them. Complete and still with no JavaScript, with reduced motion and with forced colours:
+   spots.js marks a drawing pending, and plays it once as it comes into view. */
+.docs-spot {
+  --illus-ground: var(--docs-paper);
+  display: block;
+  flex: none;
+  color: var(--docs-ink);
+}
+.docs-spot--paper2 {
+  --illus-ground: var(--docs-paper-2);
+}
+.docs-spot--brand50 {
+  --illus-ground: var(--ggds-color-brand-50);
+}
+.docs-spot .illus {
+  display: block;
+  width: 64px;
+  height: auto;
+  overflow: visible;
+}
+@media (min-width: 48rem) {
+  .docs-spot .illus {
+    width: 88px;
+  }
+}
+.docs-spot .illus-a {
+  fill: var(--ggds-color-flag-gold);
+}
+.docs-spot .illus-t {
+  fill: var(--ggds-color-brand-100);
+}
+.docs-spot .illus-g {
+  fill: var(--illus-ground);
+}
+
+/* Draw on: only with no motion preference and no forced colours, and only once */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .docs-spot .illus--pending [pathLength],
+  .docs-spot .illus--play [pathLength] {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.05;
+  }
+  .docs-spot .illus--pending .illus-a,
+  .docs-spot .illus--pending .illus-t,
+  .docs-spot .illus--play .illus-a,
+  .docs-spot .illus--play .illus-t {
+    opacity: 0;
+  }
+  .docs-spot .illus--play [pathLength] {
+    animation: docs-illus-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation-delay: calc(150ms + 70ms * var(--n, 0));
+  }
+  .docs-spot .illus--play .illus-a {
+    animation: docs-illus-fade 150ms ease-out forwards;
+  }
+  .docs-spot .illus--play .illus-t {
+    animation: docs-illus-fade 0.6s ease-out forwards;
+    animation-delay: 0.72s;
+  }
+  .docs-spot .illus--play > :nth-child(3) { --n: 1; }
+  .docs-spot .illus--play > :nth-child(4) { --n: 2; }
+  .docs-spot .illus--play > :nth-child(5) { --n: 3; }
+  .docs-spot .illus--play > :nth-child(6) { --n: 4; }
+  .docs-spot .illus--play > :nth-child(7) { --n: 5; }
+  .docs-spot .illus--play > :nth-child(8) { --n: 6; }
+  .docs-spot .illus--play > :nth-child(9) { --n: 7; }
+  .docs-spot .illus--play > :nth-child(10) { --n: 8; }
+  .docs-spot .illus--play > :nth-child(11) { --n: 9; }
+  .docs-spot .illus--play > :nth-child(n + 12) { --n: 10; }
+  .docs-spot .illus--play > g > [pathLength] { --n: 4; }
+}
+@keyframes docs-illus-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes docs-illus-fade {
+  to { opacity: 1; }
+}
+
+/* Windows high contrast and other forced colours: lines in the system text colour, fills removed */
+@media (forced-colors: active) {
+  .docs-spot .illus {
+    color: CanvasText;
+  }
+  .docs-spot .illus [pathLength] {
+    stroke: CanvasText;
+  }
+  .docs-spot .illus-a,
+  .docs-spot .illus-t {
+    fill: none;
+  }
+}
+
+/* A heading with its drawing: the words, then the drawing at the end of the line */
+.docs-spothead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.docs-spothead__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.docs-split__body > .docs-spot {
+  margin-bottom: 1rem;
+}
+
+/* The illustrator's credit, at the end of a page with a drawing */
+.docs-credit {
+  margin: 0.5rem 0 0;
+}
