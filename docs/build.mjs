@@ -13,6 +13,7 @@ import { institutionCss, institutionTokens } from '../packages/tokens/institutio
 import { drift } from '../packages/themes/sync.mjs';
 import { esc, icon } from './parts.mjs';
 import { docsFooter, docsMasthead } from './chrome.mjs';
+import { indexedPages, searchIndex } from './search-index.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
 import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
@@ -1643,37 +1644,31 @@ ${days > 0 ? `<div data-days-until="2027-03-31"><p class="docs-count"><span clas
   }
 }
 
-// Search: an index of the documentation, a page that searches it with a small script, and an A to Z of every
-// page for browsers without JavaScript. The example sites' own pages are left out: they are placeholders.
+// Search (0.6.2): the index in two levels, read from the built pages (docs/search-index.mjs), a page that searches it
+// with docs/search.js, and an A to Z of every page for browsers without JavaScript. The example sites' own pages and
+// the showcase's made-up service screens are left out.
 {
-  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
-  const text = (h) => h.replace(/<(script|style|nav|header|footer)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, '\u2019').replace(/\s+/g, ' ').trim();
-  const docs = walk(site).filter((f) => f.endsWith('.html') && !/[\\/](examples|starter|agencies[\\/][a-z0-9-]+[\\/])[\\/]?/.test(f) && !/[\\/]agencies[\\/](?!index)[a-z0-9-]+\.html$/.test(f))
-    .map((f) => {
-      const html = readFileSync(f, 'utf8');
-      const url = f.slice(site.length + 1).split('\\').join('/');
-      const main = html.match(/<main[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '';
-      const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? url).replace(/ \| GGDS$/, '').replace(/&amp;/g, '&');
-      const section = url.startsWith('components/') ? 'Components' : url.startsWith('patterns/') ? 'Patterns' : url.startsWith('agencies/') ? 'Example sites' : 'Guidance';
-      return { url, title: title === 'Home' ? 'Home' : title, section, headings: [...main.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])), text: text(main).slice(0, 4000) };
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
-  docs.push({ url: 'search.html', title: 'Search', section: 'Guidance', headings: [], text: 'Search the GGDS documentation.' });
-  writeFileSync(join(site, 'assets', 'search-index.json'), JSON.stringify(docs));
-  const az = docs.filter((d) => d.url !== 'search.html').map((d) => `<li><a href="${d.url}">${esc(d.title)}</a> <span class="docs-search__section">${d.section}</span></li>`).join('\n');
+  const { titles, body, list } = searchIndex(site, indexedPages(site), JSON.parse(readFileSync(join(root, 'docs', 'search-synonyms.json'), 'utf8')));
+  writeFileSync(join(site, 'assets', 'search-titles.json'), titles);
+  writeFileSync(join(site, 'assets', 'search-index.json'), body);
+  const az = list.sort((a, b) => a.title.localeCompare(b.title)).map((d) => `<li><a href="${d.url}">${esc(d.title)}</a> <span class="docs-search__section">${d.c}</span></li>`).join('\n');
   writeFileSync(join(site, 'search.html'), shell({ title: 'Search', depth: 0, scripts: ['assets/search.js'], body: `
 <h1>Search</h1>
 <form class="docs-search" action="search.html" method="get" role="search">
-  <label class="ggds-label" for="search-q">Search the GGDS documentation</label>
-  <div class="docs-example-search__row">
-    <input class="ggds-input docs-example-search__input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off">
-    <button class="ggds-button docs-example-search__button" type="submit">Search</button>
+  <label class="docs-search__label" for="search-q">Search the GGDS documentation</label>
+  <p class="docs-search__hint" id="search-q-hint">Ghanaian letters work with or without their marks: ɔ, ɛ and ŋ, or o, e and n.</p>
+  <div class="docs-search__row">
+    <input class="docs-sitesearch__input" id="search-q" name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-describedby="search-q-hint">
+    <button class="docs-sitesearch__button" type="submit">Search</button>
   </div>
 </form>
+<div class="docs-search__found">
+<h2 id="results" hidden>Results</h2>
 <p class="docs-search__status" id="search-status" role="status"></p>
-<ol class="docs-search__results" id="search-results" hidden></ol>
-<div id="search-all">
-<h2>Every page, A to Z</h2>
+<ol class="docs-results docs-results--page" id="search-results" hidden></ol>
+</div>
+<div class="docs-search__browse" id="search-all">
+<h2 id="every-page">Every page, A to Z</h2>
 <ul class="docs-search__az">
 ${az}
 </ul>

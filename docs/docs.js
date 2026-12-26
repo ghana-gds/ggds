@@ -133,3 +133,17 @@ if (folds.length) {
   phone.addEventListener('change', setFolds);
   addEventListener('hashchange', () => { const f = foldFor(target()); if (f) f.open = true; });
 }
+
+// Search (docs/search.js): its script and the first, small part of the index load the first time someone puts the
+// cursor in the masthead's field, so pages that are only read never download them. Without JavaScript, or until it
+// loads, the field opens the search page. A load that fails is tried again at the next focus.
+const searchField = document.getElementById('docs-q');
+let searchTries = 0, searchLoad = null;
+const startSearch = () => {
+  searchLoad ??= import(`./search.js${searchTries++ ? `?retry=${searchTries}` : ''}`).catch(() => { searchLoad = null; });
+};
+if (searchField) {
+  searchField.addEventListener('focus', startSearch);
+  searchField.addEventListener('input', startSearch);
+  if (document.activeElement === searchField) startSearch();
+}

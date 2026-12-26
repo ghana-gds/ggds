@@ -1,0 +1,229 @@
+{
+ "_": "Search synonyms: a word people type, and words in the docs that mean the same. Questions' little words (how, do, I, can, what) are left out of a search that has other words.",
+ "stop": [
+  "how",
+  "do",
+  "does",
+  "i",
+  "we",
+  "you",
+  "can",
+  "what",
+  "is",
+  "are",
+  "the",
+  "a",
+  "an",
+  "to",
+  "my",
+  "our",
+  "for",
+  "of",
+  "in",
+  "with",
+  "use",
+  "using",
+  "should",
+  "where",
+  "which",
+  "make"
+ ],
+ "words": {
+  "start": [
+   "started",
+   "begin"
+  ],
+  "begin": [
+   "start",
+   "started"
+  ],
+  "beginning": [
+   "start",
+   "started"
+  ],
+  "setup": [
+   "started",
+   "install"
+  ],
+  "install": [
+   "started",
+   "npm"
+  ],
+  "installation": [
+   "started",
+   "install"
+  ],
+  "onboarding": [
+   "started"
+  ],
+  "colour": [
+   "color",
+   "theme"
+  ],
+  "color": [
+   "colour",
+   "theme"
+  ],
+  "colours": [
+   "colour",
+   "theme"
+  ],
+  "brand": [
+   "theme",
+   "colour"
+  ],
+  "logo": [
+   "header",
+   "identity"
+  ],
+  "font": [
+   "typography",
+   "type"
+  ],
+  "fonts": [
+   "typography"
+  ],
+  "typeface": [
+   "typography"
+  ],
+  "menu": [
+   "navigation",
+   "header"
+  ],
+  "nav": [
+   "navigation"
+  ],
+  "navbar": [
+   "header",
+   "navigation"
+  ],
+  "popup": [
+   "dialog"
+  ],
+  "modal": [
+   "dialog"
+  ],
+  "dropdown": [
+   "select"
+  ],
+  "textbox": [
+   "input"
+  ],
+  "checkbox": [
+   "checkboxes",
+   "choices"
+  ],
+  "radio": [
+   "radios",
+   "choices"
+  ],
+  "alert": [
+   "notice"
+  ],
+  "banner": [
+   "banner",
+   "notice"
+  ],
+  "toast": [
+   "notice"
+  ],
+  "upload": [
+   "file"
+  ],
+  "login": [
+   "sign"
+  ],
+  "signin": [
+   "sign"
+  ],
+  "password": [
+   "password",
+   "sign"
+  ],
+  "pay": [
+   "payment"
+  ],
+  "momo": [
+   "mobile",
+   "payment"
+  ],
+  "wp": [
+   "wordpress"
+  ],
+  "release": [
+   "version",
+   "changelog"
+  ],
+  "releases": [
+   "versions",
+   "changelog"
+  ],
+  "changelog": [
+   "new",
+   "changes"
+  ],
+  "news": [
+   "new"
+  ],
+  "a11y": [
+   "accessibility"
+  ],
+  "wcag": [
+   "accessibility"
+  ],
+  "speed": [
+   "fast",
+   "performance"
+  ],
+  "performance": [
+   "fast"
+  ],
+  "templates": [
+   "template",
+   "page"
+  ],
+  "figma": [
+   "designers",
+   "figma"
+  ],
+  "react": [
+   "react",
+   "jsx"
+  ],
+  "next": [
+   "nextjs"
+  ],
+  "nextjs": [
+   "next"
+  ],
+  "gdpf": [
+   "framework"
+  ],
+  "compliance": [
+   "framework",
+   "conformance"
+  ],
+  "procurement": [
+   "buying"
+  ],
+  "buy": [
+   "buying"
+  ],
+  "supplier": [
+   "buying"
+  ]
+ },
+ "phrases": {
+  "how do i start": "get started",
+  "how do i get started": "get started",
+  "how to start": "get started",
+  "where do i start": "get started",
+  "where do i begin": "get started",
+  "how do i begin": "get started",
+  "getting started": "get started",
+  "how do i install ggds": "install",
+  "how do i make a website": "make a website",
+  "how do i change the colour": "themes",
+  "how do i change the color": "themes"
+ }
+}

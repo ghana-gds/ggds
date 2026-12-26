@@ -175,14 +175,22 @@ test('every documentation page, HTML and stylesheets, stays within its budget', 
 test('the font, the documentation\'s scripts and the search index stay within their ceilings', (t) => {
   const size = (f) => statSync(join(site, f)).size;
   const font = size('assets/fonts/noto-sans-ggds-docs.woff2');
-  const js = ['assets/docs.js', 'assets/theme-pref.js', 'assets/search.js', 'assets/home.js'].reduce((n, f) => n + gz(join(site, f)), 0);
-  const search = gz(join(site, 'assets', 'search-index.json'));
-  t.diagnostic(`font ${font} bytes; docs scripts ${js} bytes gzip; search index ${search} bytes gzip`);
+  const js = ['assets/docs.js', 'assets/theme-pref.js', 'assets/home.js'].reduce((n, f) => n + gz(join(site, f)), 0);
+  t.diagnostic(`font ${font} bytes; docs scripts ${js} bytes gzip`);
   assert.ok(font <= 50_000, `font: ${font} bytes`);
-  // The docs scripts are 5,962 bytes gzip on main. The search index (111,788 on main) loads only on the search page;
-  // stage 7 splits it, with a small titles file for every page and its own ceiling.
+  // The docs scripts are 5,962 bytes gzip on main.
   assert.ok(js <= 8_000, `docs scripts: ${js} bytes gzip`);
-  assert.ok(search <= 115_000, `search index: ${search} bytes gzip`);
+  // Search (stage 7) loads only when it is used: search.js and the first level of the index the first time the
+  // masthead's field gets focus, the whole text on the search page or when the titles are not enough. The whole
+  // text was one file of 111,788 bytes gzip on main, loaded by the search page only.
+  const search = gz(join(site, 'assets', 'search.js'));
+  const titles = [size('assets/search-titles.json'), gz(join(site, 'assets', 'search-titles.json'))];
+  const full = gz(join(site, 'assets', 'search-index.json'));
+  t.diagnostic(`search.js ${search} bytes gzip; search-titles.json ${titles[0]} bytes, ${titles[1]} gzip; search-index.json ${full} bytes gzip`);
+  assert.ok(search <= 7_000, `search.js: ${search} bytes gzip`);
+  assert.ok(titles[0] <= 70_000, `search-titles.json: ${titles[0]} bytes`);
+  assert.ok(titles[1] <= 16_000, `search-titles.json: ${titles[1]} bytes gzip`);
+  assert.ok(full <= 115_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
@@ -212,6 +220,8 @@ test('every docs colour pair used for text has at least 4.5:1 contrast', async (
     // The masthead and footer (stage 2): the draft tag, its hover, the search placeholder, the footer's text.
     ['--ggds-color-status-warning-strong', '--docs-paper'], ['#5a3700', '--docs-paper'], ['#5f6b7d', white],
     [white, '--docs-deep'], ['#dce7ef', '--docs-deep'],
+    // Search results (stage 7): a matching word is marked in the muted line under each result.
+    ['--docs-muted', '#fdeea0'], ['--docs-ink', '#fdeea0'],
   ];
   const low = [];
   for (const [fg, bg] of pairs) {
