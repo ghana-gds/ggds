@@ -92,7 +92,7 @@ test('examples.css and the exit bar are written exactly from their sources, with
 // The documentation's own CSS: docs/css/*.css (joined per page type into assets/docs*.css), the homepage's
 // (docs/home.mjs) and the website builder's (docs/builder.mjs). Not here: examples.css, exit-bar.css and
 // example-sites.css, which hold the few rules the bare pages had from docs.css, copied unchanged, and the woven
-// stylesheets (docs/woven.mjs), which stages 2 and 3 of the 0.6.1 redesign remove.
+// stylesheets (docs/woven.mjs), which stages 2 and 3 of the docs redesign (0.6.2) remove.
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 async function docsSources() {
   const { homeCss } = await import('../../docs/home.mjs');

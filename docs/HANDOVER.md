@@ -2,7 +2,7 @@
 
 For the team that takes over the Ghana Government Design System (GGDS). It says what GGDS is, where it stands,
 how to build, test and release it, what has been decided, and what is still open. Written in November 2026, at
-version 0.1.0 (draft); brought up to date in December 2026, at version 0.6.1 (draft).
+version 0.1.0 (draft); brought up to date in December 2026, at version 0.6.2 (draft).
 
 ## What GGDS is
 
@@ -77,7 +77,7 @@ the 12 example sites (see "Example sites" below). A `.gov.gh` address can replac
 
 Publishing:
 
-- npm: all nine packages are published at 0.6.1, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
+- npm: all nine packages are published at 0.6.2, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
   `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
   trusted publishing (npm is restricting tokens that skip two-factor authentication): on npmjs.com, for each package,
   Settings > Trusted publishing > GitHub Actions, organisation `ghana-gds`, repository `ggds`, workflow

@@ -1,4 +1,4 @@
-// The homepage's map of Ghana's 16 regions and the list under it (0.6.1, decision D16), and the page of sources.
+// The homepage's map of Ghana's 16 regions and the list under it (0.6.2, decision D16), and the page of sources.
 // All 16 regions are drawn the same and listed alphabetically: none stands for the whole country.
 //
 // What is shown depends on one setting, REGION_DETAILS (docs/map/region-review.json, or REGION_DETAILS=1 for one

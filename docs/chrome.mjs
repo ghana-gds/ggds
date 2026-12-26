@@ -1,4 +1,4 @@
-// The documentation site's own frame (0.6.1, Direction A): the masthead and the footer. Docs classes only, so
+// The documentation site's own frame (0.6.2, Direction A): the masthead and the footer. Docs classes only, so
 // nothing here is mistaken for a GGDS component: a government website builds its header and footer from
 // docs/parts.mjs (ggds-header, ggds-footer), which this file never touches. The masthead's phone menu is a
 // <details>, so it works without JavaScript; GGDS's header gains a search slot and a no-JavaScript menu in 0.7.0.

@@ -1,4 +1,4 @@
-// A component page (0.6.1): the name, what it is for and its facts in words (no badges), then the first example and
+// A component page (0.6.2): the name, what it is for and its facts in words (no badges), then the first example and
 // its code, then Accessibility, before the rest of the guidance; the Phone or desktop switch above each example; and
 // "Where it's used", the patterns that use the component.
 import { expect, test } from '@playwright/test';

@@ -124,8 +124,8 @@ const forExamples = (html) => html.replace(/<!-- examples -->([\s\S]*?)<!-- \/ex
 rmSync(site, { recursive: true, force: true });
 mkdirSync(join(site, 'assets', 'js'), { recursive: true });
 mkdirSync(join(site, 'assets', 'themes'), { recursive: true });
-// Retired in 0.6.1: no page links these any more. They stay as empty sheets so an old cached page or bookmark gets no 404.
-for (const f of ['woven-site.css', 'woven.css']) writeFileSync(join(site, 'assets', f), '/* Retired in GGDS 0.6.1. No page uses this file. */\n');
+// Retired in 0.6.2: no page links these any more. They stay as empty sheets so an old cached page or bookmark gets no 404.
+for (const f of ['woven-site.css', 'woven.css']) writeFileSync(join(site, 'assets', f), '/* Retired in GGDS 0.6.2. No page uses this file. */\n');
 
 /** A source file under docs/, read as text. The build stops if it is missing, so no page is written without it. */
 function docsSource(name) {
@@ -644,7 +644,7 @@ for (const c of components) {
   const i = components.indexOf(c);
   const near = (x) => x && { label: x.name, href: `${x.slug}.html` };
   const related = c.related.map((r) => components.find((x) => x.slug === r));
-  // The page (0.6.1, Direction A): the name, what it is for and its facts; then the first example and its code; then
+  // The page (0.6.2, Direction A): the name, what it is for and its facts; then the first example and its code; then
   // Accessibility; then the rest of the guidance, the other examples, how to use it, its classes, its tests, the
   // patterns that use it, and its changes. No badges: the facts say the same in words.
   const intro = c.guidance.match(/^[\s\S]*?(?=<h2)/)?.[0] ?? '';
@@ -1729,7 +1729,7 @@ ${hubCards([
   ])}
 ${inUse}
 ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing licence: an example GGDS service page' })}` }));
-  // The homepage (0.6.1, decision D16): the statement and four routes beside the map of the 16 regions, the list of
+  // The homepage (0.6.2, decision D16): the statement and four routes beside the map of the 16 regions, the list of
   // regions, then three short sections. What the old homepage showed lives on: the theme picker on the Themes page
   // (D19), the showcase, the form to try and the page to resize on Make a website, WordPress on its own page.
   const days = Math.ceil((Date.parse('2027-03-31T23:59:59Z') - Date.now()) / 86400000);
