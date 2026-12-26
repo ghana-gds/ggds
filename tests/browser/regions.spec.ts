@@ -33,14 +33,20 @@ test.describe('the regions map, from 64rem', () => {
     await expect(page.locator('#map-region-western-north')).toBeFocused();
     await page.keyboard.press('Enter');
     if (DETAILS) {
-      // A card of its facts beside it; Escape shuts it and focus goes back to the region.
+      // A card of its facts beside it; Escape shuts it, clears the selection and returns focus to the region.
       const panel = page.locator('#docs-regionpanel');
+      const region = page.locator('#map-region-western-north');
       await expect(panel).toBeVisible();
       await expect(panel).toContainText('Western North');
       await expect(panel).toContainText('Sefwi Wiawso');
       await page.keyboard.press('Escape');
-      await expect(panel.locator('.docs-regionpanel__body')).toBeHidden();
-      await expect(page.locator('#map-region-western-north')).toBeFocused();
+      await expect(panel).not.toHaveClass(/is-active/);
+      await expect(region).not.toHaveAttribute('aria-current', 'true');
+      await expect(region).not.toHaveClass(/is-listed/);
+      await expect(page.locator('.docs-map__ring--sel')).not.toHaveAttribute('href', /.+/);
+      await expect(page.locator('.docs-map__labels--full .docs-map__label[data-region="region-western-north"]')).not.toHaveClass(/is-selected/);
+      await expect(page.locator('#region-western-north details')).not.toHaveAttribute('open', '');
+      await expect(region).toBeFocused();
       return;
     }
     await expect(page).toHaveURL(/#region-western-north$/);
@@ -48,6 +54,65 @@ test.describe('the regions map, from 64rem', () => {
     await expect(row).toContainText('Sefwi Wiawso');
     await expect(row.getByRole('link', { name: /Back to the map/ })).toBeVisible();
     await expect(page.locator('#map-region-western-north')).toHaveClass(/is-listed/);
+  });
+
+  test('a chosen region can be deselected by choosing it again, Close, Escape or a click outside', async ({ page }) => {
+    test.skip(!DETAILS, 'the region details are off in this build');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    const region = page.locator('#map-region-volta');
+    const panel = page.locator('#docs-regionpanel');
+    const label = page.locator('.docs-map__labels--full .docs-map__label[data-region="region-volta"]');
+    const ring = page.locator('.docs-map__ring--sel');
+    const row = page.locator('#region-volta details');
+    const chosen = async () => {
+      await expect(panel).toHaveClass(/is-active/);
+      await expect(region).toHaveAttribute('aria-current', 'true');
+      await expect(region).toHaveClass(/is-listed/);
+      await expect(ring).toHaveAttribute('href', '#shape-region-volta');
+      await expect(label).toHaveClass(/is-selected/);
+      await expect(row).toHaveAttribute('open', '');
+    };
+    const cleared = async () => {
+      await expect(panel).not.toHaveClass(/is-active/);
+      await expect(region).not.toHaveAttribute('aria-current', 'true');
+      await expect(region).not.toHaveClass(/is-listed/);
+      await expect(ring).not.toHaveAttribute('href', /.+/);
+      await expect(label).not.toHaveClass(/is-selected/);
+      await expect(row).not.toHaveAttribute('open', '');
+    };
+    await region.click();
+    await chosen();
+    await region.click();
+    await cleared();
+    await region.click();
+    await chosen();
+    await panel.locator('.docs-regionpanel__close').click();
+    await cleared();
+    await region.click();
+    await chosen();
+    await page.keyboard.press('Escape');
+    await cleared();
+    await region.click();
+    await chosen();
+    await page.locator('.docs-map__hint').click();
+    await cleared();
+  });
+
+  test('opening another region in the list moves the selection off the open card', async ({ page }) => {
+    test.skip(!DETAILS, 'the region details are off in this build');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    const panel = page.locator('#docs-regionpanel');
+    await page.locator('#map-region-volta').click();
+    await expect(panel).toContainText('Volta');
+    await page.locator('#region-oti details summary').click();
+    await expect(panel).not.toHaveClass(/is-active/);
+    await expect(page.locator('#map-region-volta')).not.toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#map-region-volta')).not.toHaveClass(/is-listed/);
+    await expect(page.locator('#map-region-oti')).toHaveClass(/is-listed/);
+    await expect(page.locator('.docs-map__ring--sel')).toHaveAttribute('href', '#shape-region-oti');
+    await expect(page.locator('.docs-map__labels--full .docs-map__label[data-region="region-oti"]')).toHaveClass(/is-selected/);
   });
 
   test('the map\'s labels stay inside the map with the docs font blocked', async ({ page }) => {

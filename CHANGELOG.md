@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- Choosing a region on the homepage map can be undone: choose it again, use Close, press Escape, or click outside. The region's facts, the map highlight and the open row in the list all clear together.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
