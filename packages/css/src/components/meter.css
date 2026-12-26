@@ -1,40 +1,56 @@
 /*
  * Meter: an amount drawn as a bar, such as each region's rainfall in a table. A native <meter> with min, max and
- * value: no style attributes. Put the number in words next to it, and hide the bar from screen readers.
+ * value: no style attributes. The track is the same 4 px tint as progress; the fill takes its tone from the
+ * status colours (the browser picks optimum, sub-optimum or poor from min, max, low, high and optimum). Put the
+ * number in words next to it, tabular, and hide the bar from screen readers.
  */
 .ggds-meter {
   display: block;
   width: 100%;
   min-width: 6rem;
-  height: 0.75rem;
+  height: 0.25rem;
   margin: var(--ggds-space-1) 0;
   border: 0;
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-surface-sunken);
+  background: var(--ggds-color-surface-tint);
   overflow: hidden;
+  appearance: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .ggds-meter::-webkit-meter-bar {
-  height: 0.75rem;
+  height: 0.25rem;
   border: 0;
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-surface-sunken);
+  background: var(--ggds-color-surface-tint);
 }
 
 .ggds-meter::-webkit-meter-optimum-value,
 .ggds-meter::-webkit-meter-suboptimum-value,
 .ggds-meter::-webkit-meter-even-less-good-value {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+}
+
+.ggds-meter::-webkit-meter-optimum-value {
+  background: var(--ggds-color-status-success-strong);
+}
+
+.ggds-meter::-webkit-meter-suboptimum-value {
+  background: var(--ggds-color-status-warning-strong);
+}
+
+.ggds-meter::-webkit-meter-even-less-good-value {
+  background: var(--ggds-color-status-danger-strong);
 }
 
 .ggds-meter::-moz-meter-bar {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+  background: var(--ggds-color-status-success-strong);
 }
 
 @media (forced-colors: active) {
   .ggds-meter {
-    border: 1px solid CanvasText;
+    outline: 1px solid CanvasText;
+    outline-offset: 1px;
   }
 }

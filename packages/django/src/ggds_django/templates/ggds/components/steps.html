@@ -1,7 +1,18 @@
-{% load ggds %}<ol class="ggds-steps{% if urgent %} ggds-steps--urgent{% endif %}">
+{% load ggds %}{% if variant == "guide" %}<div data-ggds-steps>
+  <ol class="ggds-steps ggds-steps--guide">
+  {% for s in steps %}<li class="ggds-steps__item">
+    <details class="ggds-steps__details"{% if forloop.first %} open{% endif %}>
+      <summary class="ggds-steps__summary">{% if s.after %}<span class="ggds-visually-hidden">{{ s.after }} </span>{% endif %}{{ s.title }}</summary>
+      <div class="ggds-steps__body">{{ s.text }}</div>
+    </details>
+  </li>{% if s.connector %}
+  <li class="ggds-steps__connector" aria-hidden="true"><span>{{ s.connector }}</span></li>{% endif %}
+  {% endfor %}</ol>
+  <button class="ggds-button ggds-button--quiet ggds-button--small ggds-steps__all" type="button" data-ggds-steps-toggle data-show-label="{% ggds_text "steps.showAll" %}" data-hide-label="{% ggds_text "steps.hideAll" %}" hidden>{% ggds_text "steps.showAll" %}</button>
+</div>{% else %}<ol class="ggds-steps{% if urgent %} ggds-steps--urgent{% endif %}">
   {% for s in steps %}<li class="ggds-steps__item">
     <span class="ggds-steps__icon">{% ggds_icon s.icon "ggds-icon ggds-icon--lg" %}</span>
     <h{{ h }} class="ggds-steps__title">{{ s.title }}</h{{ h }}>
     <p>{{ s.text }}</p>
   </li>
-  {% endfor %}</ol>
+  {% endfor %}</ol>{% endif %}

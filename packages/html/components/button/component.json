@@ -1,6 +1,6 @@
 {
   "css": "button",
-  "javascript": null,
+  "javascript": "Optional, for busy and done buttons: @ggds/js setButtonState(button, 'idle' | 'busy' | 'done').",
   "classes": [
     [
       ".ggds-button",
@@ -8,19 +8,55 @@
     ],
     [
       ".ggds-button--secondary",
-      "For other actions, such as saving a draft."
+      "A tonal button, for other actions such as saving a draft."
     ],
     [
       ".ggds-button--quiet",
-      "Looks like a link: for minor actions such as Cancel."
+      "Looks like a link, without an underline: for minor actions such as Cancel."
+    ],
+    [
+      ".ggds-button--danger",
+      "Only for actions that delete or withdraw something."
+    ],
+    [
+      ".ggds-button--danger-tonal",
+      "A softer danger, for removing one item from a list."
+    ],
+    [
+      ".ggds-button--neutral",
+      "A grey button, for tools and secondary controls."
     ],
     [
       ".ggds-button--warning",
-      "Only for actions that delete or withdraw something."
+      "Deprecated: use --danger. Kept as an alias."
+    ],
+    [
+      ".ggds-button--small",
+      "44px high, 15px text: toolbars and dense tables."
+    ],
+    [
+      ".ggds-button--large",
+      "56px high: a hero action or a phone's main action."
+    ],
+    [
+      ".ggds-button--icon",
+      "Icon only, 44 by 44. Always give it an aria-label (or label in React)."
+    ],
+    [
+      ".ggds-button--block",
+      "Full width."
     ],
     [
       ".ggds-button-group",
       "Buttons side by side, wrapping on narrow screens."
+    ],
+    [
+      ".ggds-button__labels",
+      "The wrapper that stacks a busy button's labels in one grid cell."
+    ],
+    [
+      ".ggds-button__label",
+      "One label. The busy and done labels carry data-state."
     ]
   ],
   "states": [
@@ -29,12 +65,24 @@
       "A darker background."
     ],
     [
+      ":active",
+      "Pressed: a slightly darker background. The button does not move or change size."
+    ],
+    [
       ":focus-visible",
       "The gold focus ring."
     ],
     [
       ":disabled, aria-disabled=\"true\"",
-      "Faded, with a not-allowed cursor. Prefer explaining why an action is not available."
+      "Muted fill and text, with a not-allowed cursor. Prefer explaining why an action is not available."
+    ],
+    [
+      "data-ggds-states with data-state=\"busy\"",
+      "Shows the busy label and a spinner, sets aria-disabled=\"true\" (so it keeps focus) and announces the label."
+    ],
+    [
+      "data-ggds-states with data-state=\"done\"",
+      "Shows the done label and a tick, once."
     ]
   ],
   "astro": null,

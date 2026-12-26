@@ -27,7 +27,7 @@ export const BUILDER_CSS = `/* The website builder (builder.html), Direction A. 
 /* The form is in the page from the start, so nothing moves when the script runs. Without JavaScript (theme-pref.js
    marks <html> with docs-js), the notice shows in its place. */
 html:not(.docs-js) .docs-wb { display: none; }
-html:not(.docs-js) .docs-wb__nojs[hidden] { display: block; }
+.docs-js .docs-wb__nojs { display: none; }
 .docs-wb__about, .docs-wb__switch { margin: 0 0 0.75rem; }
 
 /* Made a website here before? and the phone's preview: disclosures in the docs' own look. */
@@ -45,7 +45,7 @@ html:not(.docs-js) .docs-wb__nojs[hidden] { display: block; }
    screen readers, after the number people see, so the name starts with what is shown); the step's heading says where you are. */
 .docs-wb__progress { margin: 0 0 1.5rem; }
 .docs-wb__steps { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
-.docs-wb__steplink, .docs-wb__steplink:visited { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.75rem 0 0.25rem; border: 1px solid var(--docs-frame); border-radius: 999px; color: var(--docs-ink); font-size: var(--docs-size-small); text-decoration: none; }
+.docs-wb__steplink, .docs-wb__steplink:visited { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.75rem 0 0.25rem; border: 1px solid var(--docs-frame); border-radius: 999px; color: var(--docs-ink); font-size: var(--docs-size-small); text-decoration: none; font-weight: var(--ggds-font-weight-regular); }
 .docs-wb__steplink:hover { border-color: var(--docs-ink); }
 .docs-wb__steplink:focus-visible { outline: 3px solid var(--ggds-color-focus-ring); outline-offset: 2px; }
 .docs-wb__num { display: inline-grid; flex: none; place-items: center; width: 1.875rem; height: 1.875rem; border: 1px solid transparent; border-radius: 50%; background: var(--docs-paper-2); font-weight: var(--docs-weight-strong); }
@@ -191,7 +191,7 @@ export function builderBody({ themes, defaultTheme, starterZip, version }) {
 <p class="ggds-measure docs-wb__about">Nothing you type leaves your browser. Your answers stay on this device, so you can stop and come back. Most people take 20 to 40 minutes.</p>
 <p class="ggds-measure docs-wb__switch">Have a WordPress website? You may not need to start again: <a href="wordpress.html">GGDS Switch</a> turns it into a GGDS one, and keeps your pages.</p>
 
-<div class="ggds-notice docs-wb__nojs" data-wb-fallback hidden>
+<div class="ggds-notice docs-wb__nojs" data-wb-fallback>
 <p class="ggds-notice__title">The website builder needs JavaScript</p>
 <p>Without it, <a href="downloads/${esc(starterZip)}" download>download the example website</a> and change its name and details by hand, or, with Node.js, run <code>npx @ggds/create</code>, which asks the same questions.</p>
 </div>

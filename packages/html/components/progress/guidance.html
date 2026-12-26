@@ -1,4 +1,4 @@
-<!-- name: Progress; icon: trending-up; status: alpha; order: 26; group: Forms; related: field, summary-list, panel; summary: Shows people how far through a task they are, such as “Question 3 of 4”, in words and as a bar. -->
+<!-- name: Progress; icon: trending-up; status: alpha; order: 26; group: Forms; related: field, summary-list, panel; summary: Shows people how far through a task they are, in words and as a bar. -->
 <p class="ggds-lead">Shows people how far through a task they are, such as “Question 3 of 4”, in words and as a bar.</p>
 <h2>When to use</h2>
 <ul>
@@ -17,6 +17,8 @@
 <li>Put it above the page’s <code>&lt;h1&gt;</code>.</li>
 <li>Write the words in the label: “Question 3 of 4”, “Step 2 of 4: your canoe”, “Done”. The bar only repeats them.</li>
 <li>Use a native <code>&lt;progress&gt;</code> with <code>value</code> and <code>max</code>: no style attributes, so it works under a strict Content Security Policy. Link the label to it with <code>for</code> and <code>id</code>.</li>
+<li>The bar is a 4 px track in the neutral tint with a fill in the action colour, rounded at both ends. The fill moves to its new width in 200 ms, at an even speed; under reduced motion it changes at once.</li>
+<li>If you need the fill to animate in a browser that does not animate a native bar, use a drawn bar instead: <code>&lt;div class="ggds-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2" aria-labelledby="ID"&gt;&lt;span class="ggds-progress__fill"&gt;&lt;/span&gt;&lt;/div&gt;</code>, and set <code>--ggds-progress-value</code> (for example <code>50%</code>) on the bar from your stylesheet, not an inline style. Keep the same words in the label.</li>
 <li>Count the check answers page as a step, and leave out the confirmation page.</li>
 </ul>
 <div class="docs-dodont">
@@ -28,7 +30,7 @@
 <ul>
 <li>The bar is a native <code>&lt;progress&gt;</code>, so screen readers say its name and how far along it is (WCAG 4.1.2).</li>
 <li>The label is text with at least 4.5 to 1 contrast; the bar is not the only way to see the step (WCAG 1.4.1).</li>
-<li>In Windows contrast themes the bar keeps an outline.</li>
+<li>In Windows contrast themes the bar keeps an outline and the fill uses the system highlight colour.</li>
 </ul>
 <h3>What you need to do</h3>
 <ul>

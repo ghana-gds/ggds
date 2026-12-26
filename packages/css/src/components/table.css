@@ -21,15 +21,21 @@
 
 .ggds-table th,
 .ggds-table td {
-  padding: var(--ggds-space-2) var(--ggds-space-3);
-  border-bottom: 1px solid var(--ggds-color-border-strong);
+  padding: var(--ggds-space-3) var(--ggds-space-4);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
   text-align: start;
   vertical-align: top;
 }
 
 .ggds-table thead th {
-  border-bottom-width: 2px;
-  border-bottom-color: var(--ggds-color-text);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+/* Row actions (Change, Remove, View) are ordinary inline links, 15 in a table. */
+.ggds-table td a {
+  font-weight: var(--ggds-font-weight-regular);
 }
 
 .ggds-table .ggds-table__numeric {
@@ -62,8 +68,7 @@
     margin-bottom: var(--ggds-space-3);
     padding: var(--ggds-space-3) var(--ggds-space-4);
     border: 1px solid var(--ggds-color-border-subtle);
-    border-inline-start: 4px solid var(--ggds-color-institution);
-    border-radius: var(--ggds-radius-md);
+    border-radius: var(--ggds-radius-surface);
     background: var(--ggds-color-surface);
   }
 

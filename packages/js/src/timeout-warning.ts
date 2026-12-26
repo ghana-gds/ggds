@@ -17,6 +17,8 @@
  * `[data-ggds-timeout-continue]` button. The time's words can be translated with data-ggds-minutes-one,
  * -minutes-other, -seconds-one and -seconds-other.
  */
+import { closeDialog, initDialog, openDialog } from './dialog.js';
+
 const TEXT = {
   minutesOne: '1 minute',
   minutesOther: '{count} minutes',
@@ -66,6 +68,7 @@ export function initTimeoutWarning(dialog: HTMLElement): void {
   const stay = dialog.querySelector<HTMLButtonElement>('[data-ggds-timeout-continue]');
   if (!(timeout > 0) || !signOut || !time || !message || !stay) return;
   dialog.dataset['ggdsTimeoutReady'] = 'true';
+  initDialog(dialog);
 
   const words = {
     minutesOne: d['ggdsMinutesOne'] ?? TEXT.minutesOne,
@@ -93,15 +96,14 @@ export function initTimeoutWarning(dialog: HTMLElement): void {
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     if (left === 0) { leave(); return; }
     if (left > warn) {
-      if (dialog.open) dialog.close();
+      if (dialog.open) closeDialog(dialog);
       previous = Infinity;
       return;
     }
     time.textContent = timeoutWords(left, words);
     if (!dialog.open) {
       if (live) live.textContent = '';
-      dialog.showModal();
-      stay.focus();
+      openDialog(dialog, undefined, stay);
     } else {
       const mark = crossedMilestone(previous, left);
       if (live && mark !== null) live.textContent = sentence(mark);
@@ -128,7 +130,7 @@ export function initTimeoutWarning(dialog: HTMLElement): void {
         return;
       }
     }
-    if (dialog.open) dialog.close();
+    if (dialog.open) closeDialog(dialog);
     start();
   };
 

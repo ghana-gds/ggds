@@ -24,7 +24,7 @@ release also lists a checksum and an `integrity` value for every file.
 
 ## Use
 
-Everything in one file (37 KB, 7 KB with gzip):
+Everything in one file (198 KB; minified, 21 KB with gzip):
 
 ```css
 @import "@ggds/css/ggds.css";
@@ -73,6 +73,7 @@ unbuilt sources are in `src/`.
 | `navigation.css` | Breadcrumbs, pagination, tab links |
 | `button.css` | Buttons |
 | `field.css` | Labels, hints, error messages, text inputs, textareas, selects, file upload, radios and checkboxes |
+| `password-input.css` | Password input with its Show button |
 | `date-input.css` | Date input: day, month and year |
 | `progress.css` | Progress through a task: "Question 3 of 4" |
 | `summary-list.css` | Summary list, for check answers pages and records |
@@ -81,13 +82,20 @@ unbuilt sources are in `src/`.
 | `card.css` | Cards and card grids |
 | `notice.css` | Notices |
 | `tag.css` | Tags |
+| `icon.css` | Inline icons |
 | `table.css` | Tables |
 | `meter.css` | Meter: an amount drawn as a bar, such as in a table |
 | `key-figures.css` | Key figures: the numbers that matter most on a page |
 | `timeline.css` | Timeline: what has happened and what happens next |
 | `steps.css` | Steps: a few numbered things to do |
+| `task-list.css` | Task list: a set of tasks with their status |
+| `dialog.css` | Dialogs and the timeout warning |
 | `disclosure.css` | Accordions and details |
+| `sheet.css` | Bottom sheet: a dialog that comes from the bottom edge on phones |
+| `toast.css` | Toast messages |
 | `prose.css` | Rich text from a CMS |
+| `feedback.css` | "Was this useful?" feedback |
+| `motion.css` | Scroll effects: reveal, stagger, parallax, draw and scenes |
 | `layout.css` | Layout: stacks, rows that wrap, grids, a side column, and spacing, text, surface and size classes, so a website needs no CSS framework |
 
 ## Only the components a site uses
@@ -114,6 +122,23 @@ outside a layer always win, so you never need `!important` to override GGDS. To 
 ```css
 :root { --ggds-color-institution: #006e35; }
 ```
+
+## Light and dark
+
+GGDS is light until a site asks for dark. Every colour token carries its light and its dark value, and the browser picks one from `color-scheme`, so the same classes and markup stay readable in both.
+
+To follow the visitor's phone or computer, put the attribute on the page and tell the browser both schemes are possible:
+
+```html
+<html data-ggds-scheme="auto">
+<meta name="color-scheme" content="light dark">
+```
+
+To force one scheme, use `data-ggds-scheme="light"` or `data-ggds-scheme="dark"` on `<html>` (or on any element).
+
+A dark island is any element with `data-ggds-scheme="dark"`: a dark hero band, a code block, the institution header. Everything inside it resolves its colours dark, so buttons, links and the focus ring need no "on dark" variants.
+
+Sites on GGDS 0.6 stay light: with no attribute, `:root` is `color-scheme: light`, exactly as before. Nothing changes until a site opts in.
 
 ## Accessibility
 

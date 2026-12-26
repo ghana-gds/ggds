@@ -1,0 +1,44 @@
+/* Sheet: the same modal dialog on every screen. On a phone it sits at the bottom edge; on wider screens it is
+   centred like any other dialog. There is deliberately no wide-screen side-sheet variant. */
+@media (max-width: 47.99rem) {
+  .ggds-dialog--sheet {
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: calc(100% - var(--ggds-space-8));
+    margin-block: auto 0;
+    margin-inline: 0;
+    padding: var(--ggds-space-4) var(--ggds-space-6) var(--ggds-space-6);
+    border-radius: var(--ggds-radius-surface) var(--ggds-radius-surface) 0 0;
+  }
+
+  .ggds-dialog--sheet::before {
+    content: "";
+    display: block;
+    inline-size: 36px;
+    block-size: 4px;
+    margin-block: 0 var(--ggds-space-4);
+    margin-inline: auto;
+    border-radius: var(--ggds-radius-pill);
+    background: var(--ggds-color-border-subtle);
+  }
+}
+
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  .ggds-dialog--sheet[open] {
+    animation: ggds-sheet-in var(--ggds-motion-duration-slow) var(--ggds-motion-easing-enter);
+  }
+
+  .ggds-dialog--sheet.ggds-dialog--closing {
+    transform: translateY(100%);
+  }
+
+  @keyframes ggds-sheet-in {
+    from { opacity: 0; transform: translateY(100%); }
+  }
+}
+
+@media (forced-colors: active) {
+  .ggds-dialog--sheet::before {
+    background: CanvasText;
+  }
+}

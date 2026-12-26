@@ -1,0 +1,149 @@
+/* Toasts: one polite status region per page. JavaScript gives danger toasts role="alert" and never dismisses them
+   automatically. The region stays in the document when it is empty, so later messages are announced reliably. */
+.ggds-toast-region {
+  position: fixed;
+  z-index: var(--ggds-layer-toast);
+  inset-block-end: var(--ggds-space-6);
+  inset-inline: var(--ggds-space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ggds-space-3);
+  max-block-size: calc(100% - 2 * var(--ggds-space-6));
+  pointer-events: none;
+}
+
+.ggds-toast {
+  --ggds-toast-tone: var(--ggds-color-status-info-strong);
+  --ggds-toast-icon: var(--ggds-icon-info);
+  display: flex;
+  align-items: center;
+  gap: var(--ggds-space-3);
+  min-block-size: 56px;
+  padding-block: var(--ggds-space-1);
+  padding-inline: var(--ggds-space-4) var(--ggds-space-1);
+  border-radius: var(--ggds-radius-popover);
+  background: var(--ggds-color-surface-raised);
+  color: var(--ggds-color-text);
+  box-shadow: var(--ggds-elevation-2);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
+  pointer-events: auto;
+}
+
+.ggds-toast--info {
+  --ggds-toast-tone: var(--ggds-color-status-info-strong);
+  --ggds-toast-icon: var(--ggds-icon-info);
+}
+
+.ggds-toast--success {
+  --ggds-toast-tone: var(--ggds-color-status-success-strong);
+  --ggds-toast-icon: var(--ggds-icon-success);
+}
+
+.ggds-toast--warning {
+  --ggds-toast-tone: var(--ggds-color-status-warning-strong);
+  --ggds-toast-icon: var(--ggds-icon-warning);
+}
+
+.ggds-toast--danger {
+  --ggds-toast-tone: var(--ggds-color-status-danger-strong);
+  --ggds-toast-icon: var(--ggds-icon-danger);
+}
+
+.ggds-toast__icon {
+  flex: none;
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+  background-color: var(--ggds-toast-tone);
+  mask: var(--ggds-toast-icon) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.ggds-toast__message {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ggds-toast__action,
+.ggds-toast__close {
+  flex: none;
+  margin: 0;
+}
+
+.ggds-toast__close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--ggds-size-target);
+  block-size: var(--ggds-size-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ggds-radius-control);
+  background: transparent;
+  color: var(--ggds-color-text);
+  cursor: pointer;
+}
+
+.ggds-toast__close:hover {
+  background: var(--ggds-color-surface-tint);
+}
+
+.ggds-toast__close:active {
+  background: var(--ggds-color-action-neutral-active);
+}
+
+.ggds-toast__close::before {
+  content: "";
+  display: block;
+  inline-size: var(--ggds-size-icon-md);
+  block-size: var(--ggds-size-icon-md);
+  background-color: currentColor;
+  mask: var(--ggds-icon-close) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.ggds-toast--leaving {
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (min-width: 48rem) {
+  .ggds-toast-region {
+    inset-inline-start: var(--ggds-space-6);
+    inset-inline-end: auto;
+    inline-size: min(28rem, calc(100% - 2 * var(--ggds-space-6)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ggds-toast {
+    transition: opacity var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
+  }
+
+  .ggds-toast--entering {
+    animation: ggds-toast-in var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+  }
+
+  .ggds-toast--leaving {
+    animation: none;
+  }
+
+  @keyframes ggds-toast-in {
+    from { opacity: 0; transform: translateY(var(--ggds-space-4)); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-toast,
+  .ggds-toast--leaving {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ggds-toast {
+    border: 1px solid CanvasText;
+  }
+}

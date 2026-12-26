@@ -12,6 +12,6 @@
 </div>
 <h2>Accessibility</h2>
 <h3>What GGDS does</h3>
-<ul><li>Wide tables scroll inside their box, so the page does not scroll sideways at 320px (WCAG 1.4.10).</li><li>The box shows the gold focus ring when it has keyboard focus.</li><li>A stacked table keeps its table roles, row titles and column names for screen readers (@ggds/js sets them, as changing how a table is drawn can remove them).</li><li>The header row has a thicker line under it, and numbers use figures of equal width.</li></ul>
+<ul><li>Wide tables scroll inside their box, so the page does not scroll sideways at 320px (WCAG 1.4.10).</li><li>The box shows the gold focus ring when it has keyboard focus.</li><li>A stacked table keeps its table roles, row titles and column names for screen readers (@ggds/js sets them, as changing how a table is drawn can remove them).</li><li>The table is flat, with hairlines between rows, a muted 15px header, and numbers in figures of equal width.</li></ul>
 <h3>What you need to do</h3>
 <ul><li>Give every table a <code>&lt;caption&gt;</code>, and use <code>&lt;th&gt;</code> with <code>scope</code> for titles (WCAG 1.3.1).</li><li>Give the wrapper <code>role="region"</code>, <code>tabindex="0"</code> and <code>aria-labelledby</code>, so keyboard users can scroll it and screen readers name it.</li><li>Use tables for data, never for layout.</li></ul>
