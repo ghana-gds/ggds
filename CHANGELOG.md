@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- The map's credit under the homepage wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
