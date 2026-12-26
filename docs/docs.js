@@ -158,3 +158,15 @@ if (menu) {
     menu.querySelector('summary')?.focus();
   });
 }
+
+// The days left to the framework's first return (written when the page is built, on the homepage and the standards
+// and framework pages): kept right between builds, and taken away once the day has passed.
+for (const due of document.querySelectorAll('[data-days-until]')) {
+  const days = Math.ceil((Date.parse(`${due.dataset.daysUntil}T23:59:59Z`) - Date.now()) / 86400000);
+  const count = due.querySelector('[data-days]');
+  if (days <= 0) due.remove();
+  else if (count?.nextSibling) {
+    count.textContent = String(days);
+    count.nextSibling.textContent = days === 1 ? ' day' : ' days';
+  }
+}

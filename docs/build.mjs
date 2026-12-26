@@ -1444,15 +1444,19 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   const versionId = (h) => (/^Version (\S+)/.test(h) ? `v${h.match(/^Version (\S+)/)[1].replace(/\./g, '-')}` : slugify(h));
   const minorOf = (h) => { const m = /^Version (\d+)\.(\d+)/.exec(h); return m ? Number(m[1]) * 1000 + Number(m[2]) : Infinity; };
   const sections = []; // { id, title, minor, html: [] }
-  let list = false, cur = null;
+  let list = false, cur = null, para = [];
   const push = (x) => cur?.html.push(x);
+  // Lines next to each other make one paragraph, as in Markdown (CHANGELOG.md wraps its long paragraphs).
+  const endPara = () => { if (para.length) { push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
   for (const line of md.split('\n').slice(1)) {
+    if (!/^\S/.test(line) || /^(- |#)/.test(line)) endPara();
     if (/^- /.test(line)) { if (!list) { push('<ul>'); list = true; } push(`<li>${inline(line.slice(2).replace(/\s*<!--[\s\S]*?-->\s*$/, ''))}</li>`); continue; }
     if (list) { push('</ul>'); list = false; }
     if (/^## /.test(line)) { const t = line.slice(3); cur = { id: versionId(t), title: t, minor: minorOf(t), html: [`<h2 id="${versionId(t)}">${inline(t)}</h2>`] }; sections.push(cur); }
     else if (/^### /.test(line)) push(`<h3>${inline(line.slice(4))}</h3>`);
-    else if (line.trim()) push(`<p>${inline(line)}</p>`);
+    else if (line.trim()) para.push(line.trim());
   }
+  endPara();
   if (list) push('</ul>');
   const minors = [...new Set(sections.map((x) => x.minor).filter(Number.isFinite))].sort((a, b) => b - a);
   const keepFrom = minors[1] ?? minors[0] ?? 0;

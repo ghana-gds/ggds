@@ -21,19 +21,6 @@ if (themeInputs.length) {
   }
 }
 
-// The days left to the framework's first return (docs/framework.mjs writes them when the page is built): kept right
-// between builds, and taken away once the day has passed.
-const due = document.querySelector('[data-days-until]');
-if (due) {
-  const days = Math.ceil((Date.parse(`${due.dataset.daysUntil}T23:59:59Z`) - Date.now()) / 86400000);
-  const count = due.querySelector('[data-days]');
-  if (days <= 0) due.remove();
-  else if (count) {
-    count.textContent = String(days);
-    count.nextSibling.textContent = days === 1 ? ' day' : ' days';
-  }
-}
-
 // Try a form: a Ghana Card number, checked the way a GGDS service checks it, with the error summary, the field's
 // error and a confirmation panel.
 const tryCard = document.querySelector('[data-home-try]');
