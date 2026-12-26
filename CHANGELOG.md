@@ -27,6 +27,13 @@ A documentation release. Nothing that government websites receive has changed: `
 templates and `@ggds/create` are the same as in 0.6.0 apart from the version number, and a new script,
 `scripts/compare-docs.mjs`, checks this against the previous release.
 
+### Fixed
+
+- `npx @ggds/create -h` shows the help, as `--help` does. Before, it stopped with "give your settings with --from".
+- `npx @ggds/create --update` reads the website's `ggds-site.json` before it changes anything. If it cannot read it, it says so in plain words and leaves `ggds/` as it was, instead of stopping half way with an error from Node.
+- `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
+- The `@ggds/create` README lists the `wordpress` stack.
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

@@ -41,7 +41,7 @@ function fail(message) {
   process.exit(1);
 }
 
-if (flag('help') || flag('h')) {
+if (flag('help') || args.includes('-h')) {
   console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1).filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));
   process.exit(0);
 }
@@ -68,17 +68,19 @@ if (update) {
     if (existsSync(join(dir, 'package.json'))) fail(`${update} uses GGDS from npm: move it to a newer GGDS with npm update (its @ggds packages), then check the changelog`);
     fail(`${update} is not a GGDS website: it has no ggds/ggds.min.css`);
   }
+  // Read the settings before changing anything, so settings it cannot read leave the website as it was.
+  const settings = join(dir, SITE_FILE);
+  let saved;
+  if (existsSync(settings)) {
+    try { saved = JSON.parse(readFileSync(settings, 'utf8')); } catch (e) { fail(`could not read ${update.replace(/[\\/]+$/, '')}/${SITE_FILE}: ${e.message}`); }
+  }
   rmSync(join(dir, 'ggds'), { recursive: true, force: true });
   for (const [to, from] of Object.entries(ggdsFiles())) {
     if (!to.startsWith('ggds/')) continue;
     mkdirSync(dirname(join(dir, to)), { recursive: true });
     copyFileSync(from, join(dir, to));
   }
-  const settings = join(dir, SITE_FILE);
-  if (existsSync(settings)) {
-    const saved = JSON.parse(readFileSync(settings, 'utf8'));
-    writeFileSync(settings, `${JSON.stringify({ ...saved, ggds: version }, null, 2)}\n`);
-  }
+  if (saved) writeFileSync(settings, `${JSON.stringify({ ...saved, ggds: version }, null, 2)}\n`);
   console.log(`${update}: now GGDS ${version}. Your pages are as they were. Check what changed: https://ghana-gds.github.io/ggds/changelog.html`);
   process.exit(0);
 }
@@ -156,6 +158,7 @@ let logo;
 if (logoFile) {
   const ext = extname(logoFile).toLowerCase().replace('.jpeg', '.jpg');
   if (!['.svg', '.png', '.jpg', '.webp'].includes(ext)) fail('--logo must be an SVG, PNG, JPEG or WebP image');
+  if (!existsSync(logoFile)) fail(`--logo ${logoFile}: there is no such file`);
   if (statSync(logoFile).size > 200 * 1024) fail('--logo must be smaller than 200 KB');
   logo = { path: `assets/logo${ext}`, from: resolve(logoFile) };
   site = { ...site, logo: logo.path };
