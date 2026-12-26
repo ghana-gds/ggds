@@ -20,7 +20,7 @@ test('the download: one folder, every page and file, no documentation in it, and
     execFileSync('unzip', ['-q', join(site, 'downloads', zip), '-d', dir]);
     assert.deepEqual(readdirSync(dir), ['ggds-agency-starter']);
     const pack = join(dir, 'ggds-agency-starter');
-    for (const f of ['index.html', 'README.md', 'LICENSE', 'LICENSE.md', 'search-index.json', 'ggds/ggds.min.css', 'ggds/auto.js', 'ggds/index.js', 'ggds/themes/mocdti.css', 'ggds/themes/nca.css', 'assets/site.css', 'assets/site.js', 'assets/search.js']) {
+    for (const f of ['index.html', 'README.md', 'AGENTS.md', 'LICENSE', 'LICENSE.md', 'search-index.json', 'ggds/ggds.min.css', 'ggds/auto.js', 'ggds/index.js', 'ggds/themes/mocdti.css', 'ggds/themes/nca.css', 'assets/site.css', 'assets/site.js', 'assets/search.js']) {
       assert.ok(existsSync(join(pack, f)), `missing ${f}`);
     }
     const pages = readdirSync(pack).filter((f) => f.endsWith('.html'));

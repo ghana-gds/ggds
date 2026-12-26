@@ -124,6 +124,34 @@ Which rules make up each area is `AREAS` in `@ggds/check/rules`; the institution
 | `--strict` | Warnings fail too |
 | `--budget-kb <n>` | Fail when the homepage downloads more than this many KB. No published budget exists, so without it the weight is information |
 
+## For tools: the JSON result
+
+`--json` prints one object:
+
+```json
+{
+  "target": "./my-website",
+  "kind": "folder",
+  "checked": "2026-12-26T12:00:00.000Z",
+  "checker": "0.6.2",
+  "pages": ["index.html", "services.html"],
+  "results": {
+    "page.title": { "status": "pass", "detail": "Every page has a title" },
+    "content.placeholder": { "status": "fail", "detail": "lorem ipsum on services.html", "pages": ["services.html"] }
+  },
+  "summary": { "pass": 38, "fail": 1, "warn": 2, "info": 1, "skip": 4 }
+}
+```
+
+- `kind` is `site` for an address and `folder` for built pages.
+- `results` maps every rule id that ran to `{ status, detail }`, plus `pages` when the rule names pages. `status` is
+  `pass`, `fail`, `warn`, `info` or `skip`; `warn` and `info` need a person's judgement, and `skip` means the check
+  did not run.
+- `summary` counts the results by status. Exit code `0` means no failures (and no warnings with `--strict`), `1` a
+  failure (or a warning with `--strict`), and `2` that the check could not run.
+
+The [GGDS documentation for agents](https://ghana-gds.github.io/ggds/agents.html) has the same in context.
+
 ## Every week
 
 Volume III asks for broken links to be reviewed every week (B3.11), and dates on the website age every day. Run the

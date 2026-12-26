@@ -1,5 +1,6 @@
-# Copies made by build.mjs: the starter's code and the GGDS files.
+# Copies made by build.mjs: the starter's code, the settings schema and the GGDS files.
 lib/
 ggds/
+ggds-site.schema.json
 LICENSE
 LICENSE.md

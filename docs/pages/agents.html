@@ -1,0 +1,31 @@
+<!-- title: For AI agents; lead: What GGDS gives AI coding agents to build, change and check government websites, and the rules they must follow. -->
+<p>GGDS publishes the parts of a government website in files that AI agents can read directly and tools can check. The words in these files are the same as the words on this website.</p>
+
+<h2>Files to read</h2>
+<ul>
+<li><a href="llms.txt"><code>llms.txt</code></a>: an index of every component, pattern and documentation page, in the format at <a href="https://llmstxt.org/">llmstxt.org</a>.</li>
+<li><strong>Markdown copies</strong> of every component and pattern page: use the same address with <code>.md</code> in place of <code>.html</code>, for example <a href="components/button.md">Button as Markdown</a>. Each has the guidance, classes, states and the HTML of every example to copy.</li>
+<li><a href="ggds-reference.json"><code>ggds-reference.json</code></a>: the same component and pattern details as JSON, with classes, states and example HTML.</li>
+<li><a href="ggds-site.schema.json"><code>ggds-site.schema.json</code></a>: the schema for <code>ggds-site.json</code>, the settings that make a website.</li>
+<li><a href="https://github.com/ghana-gds/ggds/tree/main/packages/skills"><code>@ggds/skills</code></a>: an Agent Skill (<code>SKILL.md</code>) with these reference files, for agents that read skills.</li>
+</ul>
+
+<h2>Make or change a website</h2>
+<p>A website made with <code>@ggds/create</code> has an <code>AGENTS.md</code> in its folder, with the rules that website follows and the commands to check it. For a new website, write <code>ggds-site.json</code> and run:</p>
+<pre class="docs-code" tabindex="0" aria-label="Make a website from saved settings"><code>npx @ggds/create --from ggds-site.json --stack html --out my-website</code></pre>
+<p><code>--from -</code> reads the settings from standard input. <code>--stack</code> can also be <code>next</code>, <code>astro</code> or <code>django</code>, and <code>npx @ggds/create --help</code> lists every option. Read the component or pattern Markdown before changing markup, and keep the classes, attributes and structure of its examples exact. For an existing website someone has changed, move its GGDS files alone with <code>npx @ggds/create --update my-website</code>.</p>
+
+<h2>Check the work</h2>
+<p>Run the check after changing pages, and before saying a website is ready:</p>
+<pre class="docs-code" tabindex="0" aria-label="Check a website"><code>npx @ggds/check ./my-website --json</code></pre>
+<p>It prints JSON with a <code>results</code> entry for each rule (<code>status</code>, <code>detail</code> and, sometimes, <code>pages</code>) and a <code>summary</code> of counts. Exit code <code>0</code> means no failures, <code>1</code> a failure (or a warning with <code>--strict</code>), and <code>2</code> that the check could not run. Fix failures first, then review warnings, and run it again. A folder check cannot see hosting headers, DNS or live load time: say plainly what still needs a person.</p>
+
+<h2>Rules every change must keep</h2>
+<ul>
+<li><strong>Strict Content Security Policy:</strong> no inline scripts, inline styles, <code>style</code> attributes or event handler attributes.</li>
+<li><strong>Works without JavaScript</strong>, and at 320px wide. JavaScript only adds to what already works.</li>
+<li><strong>WCAG 2.2 AA:</strong> every page has its language, a title, one <code>h1</code>, a skip link first, one <code>main</code> landmark, the GGDS page parts, alt text for images, labels and errors wired to their fields, and 44px targets.</li>
+<li><strong>GGDS classes and tokens only.</strong> Keep the markup of GGDS examples exact. Any new CSS goes in a stylesheet, uses <code>var(--ggds-…)</code> tokens only, no raw colours, and the supported breakpoints (48rem, 64rem, 80rem and 36rem height, and user preferences).</li>
+<li><strong>Real content, no invented facts.</strong> Never invent an agency logo, address, email or phone number. In examples and placeholders use <code>Example Agency</code>, <code>info@example.gov.gh</code> and <code>030 000 0000</code>. No lorem ipsum, "coming soon" or demonstration pages in a website that is to go live.</li>
+<li><strong>Do not edit the copied GGDS files</strong> in <code>ggds/</code> or inside installed <code>@ggds/*</code> packages: update them with <code>--update</code> or <code>npm update</code>.</li>
+</ul>

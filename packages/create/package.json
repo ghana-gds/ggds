@@ -27,13 +27,15 @@
   "files": [
     "bin",
     "lib",
-    "ggds"
+    "ggds",
+    "ggds-site.schema.json"
   ],
   "bin": {
     "ggds-create": "./bin/create.mjs"
   },
   "exports": {
     ".": "./lib/starter.js",
+    "./ggds-site.schema.json": "./ggds-site.schema.json",
     "./package.json": "./package.json"
   },
   "engines": {

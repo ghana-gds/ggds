@@ -172,6 +172,7 @@ function llmsTxt({ version, components, patterns, pages }) {
     item('Get started', abs('get-started.html'), 'load GGDS on a page in one minute, or install it'),
     item('For developers', abs('get-started/developers.html'), 'HTML, React and Next.js, Astro, Django, WordPress and other setups'),
     item('Tutorial', abs('get-started/tutorial.html'), 'build a page and a sign-in form, step by step'),
+    item('For AI agents', abs('agents.html'), 'the files to read, how to make and check a website, and the rules to keep'),
     item('Components', abs('components/index.html'), `all ${components.length} components, with live examples`),
     item('Patterns', abs('patterns/index.html'), `all ${patterns.length} tasks put together from components`),
     item('Make your website', abs('builder.html'), 'make a complete government website from your institution’s details'),

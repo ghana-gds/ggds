@@ -4,8 +4,11 @@
 //
 //   npm init @ggds                              asks for your institution's details, then makes the website
 //   npx @ggds/create --from ggds-site.json      makes it again from saved settings, with this version of GGDS
+//   npx @ggds/create --from - < ggds-site.json  reads the settings as JSON from standard input
 //   npx @ggds/create --update my-website        moves a website you have changed to this version of GGDS:
 //                                               replaces only its ggds/ folder, so your words are kept
+//
+//   The settings schema is ggds-site.schema.json in this package, and at https://ghana-gds.github.io/ggds/ggds-site.schema.json.
 //
 //   --stack <kind>    html (plain pages, the default), next (Next.js with @ggds/react), astro (Astro with
 //                     @ggds/astro), django (Django with ggds-django), or wordpress (a WordPress import for the GGDS
@@ -142,7 +145,11 @@ async function ask() {
 const from = option('from');
 let site;
 if (from) {
-  try { site = JSON.parse(readFileSync(resolve(from), 'utf8')); } catch (e) { fail(`could not read ${from}: ${e.message}`); }
+  const where = from === '-' ? 'standard input' : from;
+  try {
+    const text = from === '-' ? readFileSync(0, 'utf8') : readFileSync(resolve(from), 'utf8');
+    site = JSON.parse(text);
+  } catch (e) { fail(`could not read ${where}: ${e.message}`); }
 } else site = await ask();
 
 const problems = checkSite(site, { themes: THEMES });

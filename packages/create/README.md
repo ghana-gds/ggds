@@ -18,6 +18,7 @@ needs, then makes a folder with:
 - the server settings for security and speed: `.htaccess` (Apache and cPanel), `_headers` (Netlify, Cloudflare
   Pages) and `hosting/nginx.conf`, plus the DNS records for your email domain in `hosting/dns-records.txt`;
 - `README.md`: how to make it yours and put it online;
+- `AGENTS.md`: the same, for AI coding agents: the rules every GGDS website follows and the commands to check it;
 - `ggds-site.json`: your answers, to make the same website again.
 
 The pages are plain HTML. They work without a server and without JavaScript, under a strict Content Security
@@ -41,6 +42,7 @@ page come from the framework's `Page` component, so a newer GGDS package updates
 
 ```sh
 npx @ggds/create --from ggds-site.json      # no questions: make it from saved settings, with this GGDS
+npx @ggds/create --from - < ggds-site.json  # read the settings from standard input
 npx @ggds/create --update my-website        # a newer GGDS for a website you have changed: only ggds/ is replaced
 npx @ggds/create --stack next              # the same website as a Next.js, Astro (astro) or Django (django) project
 npx @ggds/create --out our-website          # where to make it (default: <initials>-website)
@@ -49,6 +51,13 @@ npx @ggds/create --force                    # write into a folder that already h
 ```
 
 Then, when it is online: `npx @ggds/check https://www.your-address.gov.gh`
+
+## For AI coding agents
+
+Every website it makes has an `AGENTS.md` with the rules every GGDS website follows and the commands to check it, and
+agents can read the settings schema in the package as `@ggds/create/ggds-site.schema.json` (or
+<https://ghana-gds.github.io/ggds/ggds-site.schema.json>). The [GGDS documentation for agents](https://ghana-gds.github.io/ggds/agents.html)
+lists `llms.txt`, the Markdown pages and the `@ggds/skills` package.
 
 ## Licence
 

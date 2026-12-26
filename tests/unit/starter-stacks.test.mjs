@@ -66,7 +66,7 @@ test('pages move to clean addresses, and no link still names an .html file', () 
         assert.doesNotMatch(text, /(?:href|action|src)="(?!https?:)[a-z0-9-]+\.html/, `${stack} ${path}: a link to an .html file`);
         assert.doesNotMatch(text, /(?:href|src)="assets\//, `${stack} ${path}: a relative link to assets/`);
       }
-      assert.ok(files['ggds-site.json'] && files['README.md'], `${stack}: settings and README`);
+      assert.ok(files['ggds-site.json'] && files['README.md'] && files['AGENTS.md'], `${stack}: settings, README and AGENTS.md`);
     }
   }
 });

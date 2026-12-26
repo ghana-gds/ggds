@@ -777,7 +777,8 @@ export function starterProject({ version, theme, site, stack = 'html' } = {}) {
   const model = starterModel({ version, theme, site });
   // WordPress: an import for the GGDS theme; its logo goes at the top of the folder.
   if (stack === 'wordpress') return { files: { ...wordpressFiles(model, { version }), ...model.assets.governance }, assetDir: '', ggds: false };
-  if (stack !== 'html') { const p = stackFiles(model, stack, { version }); return { ...p, files: { ...p.files, ...model.assets.governance }, ggds: false }; }
+  const agents = agentsMd(version, model.raw, stack);
+  if (stack !== 'html') { const p = stackFiles(model, stack, { version }); return { ...p, files: { ...p.files, ...model.assets.governance, 'AGENTS.md': agents }, ggds: false }; }
   const { raw, s, pages, frame, assets } = model;
   const files = {};
   for (const p of pages) {
@@ -822,6 +823,7 @@ ${tabBar(frame.tabs(p))}
   Object.assign(files, assets.governance);
   files['README.md'] = readme(version, raw, pages.length);
   files['HANDOVER.md'] = handover(raw);
+  files['AGENTS.md'] = agents;
   return { files, assetDir: 'assets/', ggds: true };
 }
 
@@ -981,6 +983,63 @@ input.addEventListener('input', () => {
 form.addEventListener('submit', (e) => { e.preventDefault(); show(input.value); });
 `;
 
+/** AGENTS.md: what an AI coding agent needs to change this website without breaking GGDS's rules. */
+const agentsMd = (version, site, stack) => {
+  const name = String(site.name ?? '').replace(/\s+/g, ' ').trim();
+  const stackName = { html: 'plain HTML', next: 'Next.js', astro: 'Astro', django: 'Django' }[stack] ?? stack;
+  const run = {
+    html: 'There is no build step: edit the `.html` files and open them in a browser. Copy the whole folder to any web server to publish it.',
+    next: 'Run `npm install`, then `npm run dev` to preview. `npm run build` writes the static website to `out/`.',
+    astro: 'Run `npm install`, then `npm run dev` to preview. `npm run build` writes the static website to `dist/`.',
+    django: 'Install `requirements.txt` in a virtual environment, then `python manage.py runserver` to preview. The pages are templates in `website/templates/website/` and the page parts come from `ggds-django`.',
+  }[stack] ?? '';
+  const check = {
+    html: 'npx @ggds/check . --json',
+    next: 'npm run build && npx @ggds/check out --json',
+    astro: 'npm run build && npx @ggds/check dist --json',
+    django: `npx @ggds/check https://${site.host} --json   # after deploying`,
+  }[stack] ?? 'npx @ggds/check . --json';
+  const pages = {
+    html: 'the `.html` files at the top of this folder',
+    next: 'the page files under `app/` and the shared parts in `lib/` and `components/`',
+    astro: 'the page files under `src/pages/` and the layout in `src/layouts/`',
+    django: 'the page templates under `website/templates/website/`',
+  }[stack] ?? 'the page files';
+  return `# AGENTS.md: the ${name} website
+
+This is a Government of Ghana website made with GGDS ${version}, the Ghana Government Design System, in ${stackName}. Read \`README.md\` first, then follow this file. If the user's instructions differ, ask before breaking a rule here.
+
+## How this website is built
+
+${run}
+
+- \`${'ggds-site.json'}\`: the institution's settings. Keep it: \`npx @ggds/create --from ggds-site.json${stack === 'html' ? '' : ` --stack ${stack}`} --force --out .\` makes this website again. It does not keep changes you made to the pages.
+- Change the pages in ${pages}.
+- GGDS reference files: <https://ghana-gds.github.io/ggds/llms.txt> lists every component and pattern; each page has a Markdown copy at the same address with \`.md\` (for example <https://ghana-gds.github.io/ggds/components/button.md>), with its guidance, classes and canonical HTML. The same catalogue is <https://ghana-gds.github.io/ggds/ggds-reference.json>. If the user installed \`@ggds/skills\`, use its \`references/\` files instead.
+- The settings schema is <https://ghana-gds.github.io/ggds/ggds-site.schema.json> (or \`node_modules/@ggds/create/ggds-site.schema.json\`).
+
+## Rules every change must keep
+
+- **Strict Content Security Policy:** no inline scripts, no inline styles, no \`style\` attributes, no \`on…\` event attributes. Scripts go in files.
+- **Works without JavaScript**, and at 320px wide. JavaScript only adds to what already works.
+- **WCAG 2.2 AA:** keep the language, a unique title, one \`h1\`, the skip link first, one \`main\`, the GGDS banner, header, footer and phone tab bar, alt text on images, labels, hints and error messages wired to their fields, and targets at least 44px.
+- **GGDS classes and tokens only.** Keep the classes, attributes and structure of GGDS examples exact. If you add CSS, put it in a stylesheet (not inline), use \`var(--ggds-…)\` tokens only, no raw colours, and the supported breakpoints (48rem, 64rem, 80rem and 36rem height, and user preferences).
+- **Do not edit GGDS itself** in \`ggds/\` or inside installed \`@ggds/*\` packages. Update it with \`npx @ggds/create --update <folder>\` (plain HTML) or \`npm update @ggds/…\` (a framework project).
+- **Real content, no invented facts.** Never invent an agency logo, address, email address or phone number. Use \`Example Agency\`, \`info@example.gov.gh\` and \`030 000 0000\` only as clearly marked placeholders, and tell the user to replace them before going live. Replace example words with real content; no lorem ipsum, "coming soon" or demonstration pages.
+- **Keep pages current:** when you change a page's content, update its last-reviewed date (\`<meta name="dcterms.modified">\` and the visible "Page last reviewed" date) to today.
+${stack === 'html' ? '- When you add or remove an HTML page, update `search-index.json` too.\n' : ''}
+## Check before finishing
+
+Run the check and fix what it reports:
+
+\`\`\`sh
+${check}
+\`\`\`
+
+Exit code \`0\` means no failures, \`1\` means a fail (or a warning with \`--strict\`), \`2\` means the check could not run. It prints JSON with \`results\` (each rule's \`status\`, \`detail\` and pages) and \`summary\` counts. Fix \`fail\` first, then review \`warn\`. Do not say the website passes a check you did not run, and say what still needs a person: real content, hosting, DNS and testing with disabled people. More at <https://ghana-gds.github.io/ggds/agents.html> and <https://github.com/ghana-gds/ggds/blob/main/packages/check/README.md>.
+`;
+};
+
 const readme = (version, site, count) => {
   const example = site.name === DEFAULT_SITE.name;
   const parts = PARTS.filter((p) => site.parts[p.id]).map((p) => p.label.toLowerCase());
@@ -1030,6 +1089,11 @@ makes the pages from the words in it. To move to a newer GGDS without losing you
 - Ask for your address to be added to the register of official government websites.
 
 ${hostingGuide(site.host)}
+## AI coding agents
+
+This folder has \`AGENTS.md\`, written for AI coding agents: how to change the pages, the rules every GGDS website
+follows, and the commands to check it. If you use an agent, ask it to read that file first.
+
 ## Help
 
 The GGDS documentation: https://ghana-gds.github.io/ggds/ · Questions and problems: https://github.com/ghana-gds/ggds/issues
