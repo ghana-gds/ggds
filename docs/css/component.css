@@ -217,6 +217,8 @@
 }
 @media (forced-colors: active) {
   .docs-viewsw__button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
     background: Highlight;
     color: HighlightText;
   }

@@ -1471,6 +1471,15 @@ body.docs {
   outline-offset: 1px;
 }
 
+/* Windows contrast themes drop the gold: the pressed choice is drawn in the theme's highlight colours. */
+@media (forced-colors: active) {
+  .docs-switch__button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 /* Without JavaScript both versions show: space them apart. */
 .docs-codeblock--switch > pre + .docs-codeblock__bar {
   border-top: 1px solid #22364b;

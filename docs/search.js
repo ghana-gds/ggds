@@ -313,9 +313,11 @@ function masthead(input) {
     timer = setTimeout(() => { heard.textContent = note.textContent; }, 500);
   };
   input.addEventListener('input', render);
-  input.addEventListener('focus', () => { if (input.value.trim()) render(); });
+  // Escape from a result puts the cursor back in the field: that focus must not open the list again.
+  let quiet = false;
+  input.addEventListener('focus', () => { if (!quiet && input.value.trim()) render(); });
   form.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !preview.hidden) { ev.preventDefault(); hide(); input.focus(); }
+    if (ev.key === 'Escape' && !preview.hidden) { ev.preventDefault(); hide(); quiet = true; input.focus(); quiet = false; }
   });
   form.addEventListener('focusout', (ev) => { if (ev.relatedTarget && !form.contains(ev.relatedTarget)) hide(); });
   here.addEventListener('pointerdown', (ev) => { if (!form.contains(ev.target)) hide(); });

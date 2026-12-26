@@ -62,6 +62,14 @@ try {
       ev.preventDefault();
       go(ev.key === 'ArrowLeft' ? -1 : 1);
     });
+    // A link reached with Tab comes wholly into view, not half cut off at the scroller's edge. The screens snap to
+    // their start, so a cut-off one is brought to the start (a "nearest" scroll would snap straight back).
+    scroller.addEventListener('focusin', (ev) => {
+      const item = ev.target.closest('.docs-journey__item');
+      if (!item) return;
+      const r = item.getBoundingClientRect(), o = scroller.getBoundingClientRect();
+      if (r.left < o.left || r.right > o.right) item.scrollIntoView({ inline: 'start', block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
     let frame = 0;
     scroller.addEventListener('scroll', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }, { passive: true });
     addEventListener('resize', update);
