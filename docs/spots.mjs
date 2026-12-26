@@ -27,12 +27,12 @@ export function illustrationsOn(root, env = process.env) {
  */
 export const PLACES = [
   { page: '404.html', drawing: '08-signpost', heading: { tag: 'h1', text: 'Page not found' }, still: true },
-  { page: 'contribute.html', drawing: '09-feedback', heading: { tag: 'h1', text: 'Contribute' } },
-  { page: 'patterns/addresses.html', drawing: '05-address', heading: { tag: 'h1', text: 'Ask for an address' } },
-  { page: 'components/field.html', drawing: '03-form', heading: { tag: 'h2', id: 'ex-1-text-input' } },
-  { page: 'make-a-website.html', drawing: '10-office', heading: { tag: 'h2', id: 'starter-h' }, ground: 'brand50' },
+  { page: 'contribute/index.html', drawing: '09-feedback', heading: { tag: 'h1', text: 'Contribute' } },
+  { page: 'patterns/addresses/index.html', drawing: '05-address', heading: { tag: 'h1', text: 'Ask for an address' } },
+  { page: 'components/field/index.html', drawing: '03-form', heading: { tag: 'h2', id: 'ex-1-text-input' } },
+  { page: 'make-a-website/index.html', drawing: '10-office', heading: { tag: 'h2', id: 'starter-h' }, ground: 'brand50' },
   { page: 'index.html', drawing: '06-deadline', band: 'docs-band--deadline', before: '<p class="docs-measure">', ground: 'paper2' },
-  { page: 'search.html', drawing: '07-search', hook: '<span data-docs-spot="07-search"></span>' },
+  { page: 'search/index.html', drawing: '07-search', hook: '<span data-docs-spot="07-search"></span>' },
 ];
 
 /** A spot drawing as inline, decorative SVG in its wrapper (a span, so it may sit inside a heading). */

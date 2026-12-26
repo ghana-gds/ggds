@@ -49,8 +49,8 @@ test.describe('without JavaScript', () => {
 });
 
 // Every example (so each component page can say it was checked at 320px), and the main documentation pages.
-const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
-  '/foundations.html', '/colour.html', '/typography.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
+const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started/', '/get-started/developers/', '/get-started/designers/',
+  '/foundations/', '/colour/', '/typography/', '/icons/', '/themes/', '/components/', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header/', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
 
 // Both checks visit every example, so they grow with the components: they run in groups of pages, side by side, so
 // each test stays short in every browser.
@@ -119,9 +119,15 @@ test('the header row fits inside the page at 1280px and 1440px, even with six se
   }
 });
 
+test('old documentation .html addresses redirect to their folder pages', async ({ page }) => {
+  await page.goto('/components/button.html');
+  await expect(page).toHaveURL(/\/components\/button\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');
+});
+
 test.describe('documentation features', () => {
   test('search finds pages as you type and keeps the search in the address', async ({ page }) => {
-    await page.goto('/search.html');
+    await page.goto('/search/');
     await page.getByLabel('Search the GGDS documentation').fill('error summary');
     await expect(page.locator('#search-status')).toContainText('for ‘error summary’');
     await expect(page.locator('#search-results > li > a').first()).toHaveText('Error summary');
@@ -131,7 +137,7 @@ test.describe('documentation features', () => {
   });
 
   test('the icons filter finds icons by meaning, and every icon is listed without JavaScript', async ({ page, browser }) => {
-    await page.goto('/icons.html');
+    await page.goto('/icons/');
     const all = await page.locator('.docs-icons__item').count();
     expect(all).toBeGreaterThanOrEqual(140);
     await page.getByLabel('Find an icon').fill('ghana card');
@@ -143,20 +149,20 @@ test.describe('documentation features', () => {
     await expect(page.locator('.docs-icons__item:visible')).toHaveCount(all);
     const context = await browser.newContext({ javaScriptEnabled: false });
     const plain = await context.newPage();
-    await plain.goto('/icons.html');
+    await plain.goto('/icons/');
     await expect(plain.locator('.docs-icons__filter')).toBeHidden();
     await expect(plain.locator('.docs-icons__item:visible')).toHaveCount(all);
     await context.close();
   });
 
   test('an icon from the sprite draws the same as one written into the page', async ({ page }) => {
-    await page.goto('/icons.html');
+    await page.goto('/icons/');
     const box = await page.evaluate(() => {
       const ns = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('class', 'ggds-icon ggds-icon--xl');
       const use = document.createElementNS(ns, 'use');
-      use.setAttribute('href', 'assets/icons/sprite.svg#download');
+      use.setAttribute('href', '../assets/icons/sprite.svg#download');
       svg.append(use);
       document.querySelector('main')!.append(svg);
       return new Promise<{ w: number; stroke: string; width: string }>((done) => setTimeout(() => {
@@ -232,7 +238,7 @@ test.describe('documentation features', () => {
   });
 
   test('code switches between HTML and JSX, on every block, and the choice carries to the next page', async ({ page }) => {
-    await page.goto('/components/field.html');
+    await page.goto('/components/field/');
     const block = page.locator('.docs-codeblock--switch').first();
     await page.locator('details.docs-example__code').first().evaluate((d) => { (d as HTMLDetailsElement).open = true; });
     const html = block.locator('pre').first();
@@ -246,14 +252,14 @@ test.describe('documentation features', () => {
     await expect(block.locator('.docs-codeblock__bar:visible')).toHaveCount(1);
     await expect(block.locator('.docs-codeblock__bar[data-lang="jsx"]').getByRole('button', { name: 'JSX (React)' })).toBeFocused();
     await expect(block.locator('.docs-codeblock__bar[data-lang="jsx"]').getByRole('button', { name: 'JSX (React)' })).toHaveAttribute('aria-pressed', 'true');
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     await page.locator('details.docs-example__code').first().evaluate((d) => { (d as HTMLDetailsElement).open = true; });
     await expect(page.locator('.docs-codeblock--switch pre').nth(1)).toBeVisible();
     await expect(page.locator('.docs-codeblock--switch pre').nth(1)).toContainText('className="ggds-button"');
   });
 
   test('the showcase: an online service and a booking work by clicking from start to finish', async ({ page }) => {
-    await page.goto('/showcase/apply-start.html');
+    await page.goto('/showcase/apply-start/');
     await page.getByRole('link', { name: 'Start now' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('About your canoe');
     await page.getByLabel('Canoe name').fill('Nyame Adom');
@@ -266,7 +272,7 @@ test.describe('documentation features', () => {
     await page.getByRole('button', { name: /Apply and pay/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Application sent');
 
-    await page.goto('/showcase/book.html');
+    await page.goto('/showcase/book/');
     await page.getByLabel(/Example Polyclinic/).check();
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choose a time');
@@ -278,7 +284,7 @@ test.describe('documentation features', () => {
 
   test('"What you can build": pointing at an example scrolls through its page and says what it is built from', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 768, 'hover is for wide screens; phones tap straight through');
-    await page.goto('/make-a-website.html');
+    await page.goto('/make-a-website/');
     const tile = page.locator('.docs-showcase__link').nth(5);
     const img = tile.locator('.docs-showcase__img');
     await expect(img).toHaveCSS('object-position', /^50% 0(%|px)$/);
@@ -323,28 +329,28 @@ test.describe('documentation features', () => {
     await page.locator('#search-results').getByRole('link', { name: 'Fees and charges' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fees and charges');
     await page.getByRole('link', { name: 'Back to GGDS documentation' }).first().click();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test('the homepage search goes to results', async ({ page }) => {
     await page.goto('/index.html');
     await page.getByLabel('Search GGDS', { exact: true }).fill('theme');
     await page.getByLabel('Search GGDS', { exact: true }).press('Enter');
-    await expect(page).toHaveURL(/search\.html\?q=theme/);
+    await expect(page).toHaveURL(/search\/\?q=theme/);
     await expect(page.locator('#search-results > li').first()).toBeVisible();
   });
 
   test('copy code puts the example HTML on the clipboard', async ({ page, context, browserName }) => {
     test.skip(browserName !== 'chromium');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/get-started/developers.html');
+    await page.goto('/get-started/developers/');
     await page.getByRole('button', { name: 'Copy code' }).first().click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('https://cdn.jsdelivr.net/npm/@ggds/css@');
   });
 
   test('"On this page" links to every section, and pages lead on to the next', async ({ page }) => {
-    await page.goto('/components/header.html');
+    await page.goto('/components/header/');
     const contents = page.getByRole('navigation', { name: 'On this page' });
     // Closed on phones, open on wide screens.
     const summary = contents.locator('summary');
@@ -360,7 +366,7 @@ test.describe('documentation features', () => {
 test.describe('documentation without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('search lists every page from A to Z', async ({ page }) => {
-    await page.goto('/search.html');
+    await page.goto('/search/');
     await expect(page.getByRole('heading', { name: 'Every page, A to Z' })).toBeVisible();
     await expect(page.locator('.docs-search__az').getByRole('link', { name: 'Get started', exact: true })).toBeVisible();
   });
@@ -370,7 +376,7 @@ test('from an example site, one click leads back to the documentation', async ({
   test.skip(!EXAMPLE_SITES, NO_EXAMPLE_SITES);
   await page.goto('/agencies/nca/services.html');
   await page.getByRole('navigation', { name: 'Example site' }).getByRole('link', { name: 'Back to GGDS documentation' }).click();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Build government websites people can trust');
 });
 
@@ -722,7 +728,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
   test('a stacked table shows each row as a card, each cell under its column name, and stays a table to screen readers', async ({ page }) => {
-    await page.goto('/components/table.html');
+    await page.goto('/components/table/');
     const table = page.locator('table.ggds-table--stack', { hasText: 'Keyboard only' });
     await expect(table).toHaveAttribute('data-ggds-stacked', '');
     await expect(table).toHaveAttribute('role', 'table');
@@ -735,7 +741,7 @@ test.describe('on a phone', () => {
   });
 
   test('the showcase\'s swipe rows scroll sideways on Make a website, and never make the page scroll', async ({ page }) => {
-    await page.goto('/make-a-website.html');
+    await page.goto('/make-a-website/');
     const row = page.locator('.docs-showcase.ggds-scroll-row').first();
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -745,7 +751,7 @@ test.describe('on a phone', () => {
 test.describe('the documentation\'s phone menu', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('Escape closes it, and focus goes back to the Menu button', async ({ page }) => {
-    await page.goto('/builder.html');
+    await page.goto('/builder/');
     const menu = page.locator('.docs-menu');
     const button = page.locator('.docs-menu__button');
     await button.click();
@@ -765,7 +771,7 @@ test.describe('the documentation\'s phone menu', () => {
   });
   test('Tab past its last link closes it, so focus never lands under its panel (2.4.11)', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     const menu = page.locator('.docs-menu');
     const button = page.locator('.docs-menu__button');
     await button.focus();
@@ -783,7 +789,7 @@ test.describe('the documentation\'s phone menu', () => {
   });
 
   test('a tap outside closes it, and the search field then shows its preview', async ({ page }) => {
-    await page.goto('/components/button.html');
+    await page.goto('/components/button/');
     const menu = page.locator('.docs-menu');
     await page.locator('.docs-menu__button').click();
     await expect(menu).toHaveAttribute('open', '');

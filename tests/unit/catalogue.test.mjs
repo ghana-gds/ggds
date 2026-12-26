@@ -94,7 +94,7 @@ test('the patterns index counts its chips from the patterns\' components: lists'
 
 test('each pattern page has a strip of every step, and a bundle with a preview for each', { skip: !built && 'site/ not built' }, () => {
   for (const slug of pslugs) {
-    const page = readFileSync(join(site, 'patterns', `${slug}.html`), 'utf8');
+    const page = readFileSync(join(site, 'patterns', slug, 'index.html'), 'utf8');
     const steps = readdirSync(join(pdir, slug, 'examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')).sort();
     const keys = [...page.matchAll(/data-preview="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(keys, steps, slug);

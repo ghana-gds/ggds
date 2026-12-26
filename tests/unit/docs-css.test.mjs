@@ -8,10 +8,12 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { isRedirectStub } from '../../docs/urls.mjs';
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const site = join(root, 'site');
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : []);
-const pages = walk(site).filter((f) => f.endsWith('.html')).map((f) => f.slice(site.length + 1).split('\\').join('/'));
+const pages = walk(site).filter((f) => f.endsWith('.html') && !isRedirectStub(readFileSync(f, 'utf8'))).map((f) => f.slice(site.length + 1).split('\\').join('/'));
 /** The stylesheets a built page links, as paths from site/. */
 // 404.html links from the site's root, /ggds/ (GitHub Pages serves it at any missing address); every other page is relative.
 const sheets = (page) => [...readFileSync(join(site, page), 'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => (m[1].startsWith('/ggds/') ? m[1].slice('/ggds/'.length) : posix.normalize(posix.join(posix.dirname(page), m[1]))));

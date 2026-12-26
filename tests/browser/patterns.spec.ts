@@ -16,7 +16,7 @@ const PATTERNS = readdirSync(pdir).filter((d) => !d.startsWith('.')).map((slug) 
   return { slug, uses, steps, noJs: !uses.some(needsJs) };
 });
 const shown = (n: number) => `${n} ${n === 1 ? 'pattern' : 'patterns'} shown`;
-const INDEX = '/patterns/index.html';
+const INDEX = '/patterns/';
 const chip = (page: Page, name: string) => page.locator(`.docs-chip[data-filter="${name}"]`);
 const cards = (page: Page) => page.locator('.docs-card:visible');
 const openFilters = async (page: Page) => {
@@ -80,17 +80,17 @@ test.describe('the patterns index', () => {
 
   test('each pattern lists the components it uses, as links', async ({ page }) => {
     await page.goto(INDEX);
-    const card = page.locator('.docs-card', { has: page.locator('a[href="sign-in.html"]') });
+    const card = page.locator('.docs-card', { has: page.locator('a[href="sign-in/"]') });
     await expect(card.locator('.docs-card__uses a')).toHaveCount(PATTERNS.find((p) => p.slug === 'sign-in')!.uses.length);
     await card.locator('.docs-card__uses a', { hasText: 'Timeout warning' }).click();
-    await expect(page).toHaveURL(/\/components\/timeout-warning\.html$/);
+    await expect(page).toHaveURL(/\/components\/timeout-warning\/$/);
   });
 });
 
 test.describe('a pattern page', () => {
   test('"What people see" shows every step, each a link to its example', async ({ page }) => {
     for (const p of PATTERNS) {
-      await page.goto(`/patterns/${p.slug}.html`);
+      await page.goto(`/patterns/${p.slug}/`);
       const items = page.locator('.docs-journey__item');
       await expect(items, p.slug).toHaveCount(p.steps.length);
       const region = page.locator('.docs-journey__scroller');
@@ -99,7 +99,7 @@ test.describe('a pattern page', () => {
       await expect(page.locator('.docs-compfacts')).toContainText(`Components${p.uses.length}`);
       await expect(page.locator('.docs-compfacts')).toContainText(p.noJs ? 'Not needed' : 'Needed for');
     }
-    await page.goto('/patterns/take-a-payment.html');
+    await page.goto('/patterns/take-a-payment/');
     await page.locator('.docs-journey__link').nth(3).click();
     await expect(page).toHaveURL(/#ex-4-not-paid$/);
     await expect(page.locator('#ex-4-not-paid')).toBeInViewport();
@@ -108,7 +108,7 @@ test.describe('a pattern page', () => {
   test('the screens come in one request when the strip is near, inert, hidden, and with no clashing id', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/assets/previews/')) requests.push(r.url()); });
-    await page.goto('/patterns/take-a-payment.html');
+    await page.goto('/patterns/take-a-payment/');
     expect(await loadAllPreviews(page)).toBe(5);
     expect(requests).toEqual([expect.stringMatching(/\/assets\/previews\/patterns\/take-a-payment\.json$/)]);
     const report = await page.evaluate(() => {
@@ -133,7 +133,7 @@ test.describe('a pattern page', () => {
   test('Previous and Next move one screen, stop at the ends, and the arrow keys work', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/patterns/take-a-payment.html');
+    await page.goto('/patterns/take-a-payment/');
     const scroller = page.locator('.docs-journey__scroller');
     const prev = page.getByRole('button', { name: 'Previous screen' });
     const next = page.getByRole('button', { name: 'Next screen' });
@@ -158,7 +158,7 @@ test.describe('a pattern page', () => {
     test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/patterns/take-a-payment.html');
+    await page.goto('/patterns/take-a-payment/');
     const scroller = page.locator('.docs-journey__scroller');
     await expect(page.locator('.docs-journey__nav')).not.toHaveAttribute('data-pending');
     await scroller.focus();
@@ -181,7 +181,7 @@ test.describe('a pattern page', () => {
 
   test('where every screen fits, the buttons are hidden but keep their place', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/patterns/addresses.html');
+    await page.goto('/patterns/addresses/');
     await expect(page.locator('.docs-journey__nav')).toHaveClass(/docs-journey__nav--fits/);
     await expect(page.getByRole('button', { name: 'Next screen' })).toBeHidden();
   });
@@ -192,7 +192,7 @@ test('axe finds nothing on the index with a filter on, and on a pattern page wit
   test.setTimeout(120_000);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of [INDEX, '/patterns/take-a-payment.html', '/patterns/sign-in.html']) {
+    for (const path of [INDEX, '/patterns/take-a-payment/', '/patterns/sign-in/']) {
       await page.goto(path);
       if (path === INDEX) {
         await page.getByLabel('Filter by name').fill('a');
@@ -205,7 +205,7 @@ test('axe finds nothing on the index with a filter on, and on a pattern page wit
   }
 });
 
-for (const path of [INDEX, '/patterns/take-a-payment.html']) {
+for (const path of [INDEX, '/patterns/take-a-payment/']) {
   test(`${path} does not move as its scripts and screens arrive late, on a phone (CLS 0)`, async ({ browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'layout shifts are measured in Chromium only');
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -228,7 +228,7 @@ test.describe('without JavaScript', () => {
     await page.goto(INDEX);
     await expect(cards(page)).toHaveCount(13);
     await expect(page.locator('.docs-filters')).toBeHidden();
-    await page.goto('/patterns/take-a-payment.html');
+    await page.goto('/patterns/take-a-payment/');
     await expect(page.locator('.docs-journey__link:visible')).toHaveCount(5);
     await expect(page.locator('.docs-journey__screen:visible')).toHaveCount(0);
     await expect(page.locator('.docs-journey__nav')).toBeHidden();

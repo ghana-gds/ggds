@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const PLACES = ['404.html', 'contribute.html', 'patterns/addresses.html', 'components/field.html', 'make-a-website.html', 'index.html'];
+const PLACES = ['404.html', 'contribute/', 'patterns/addresses/', 'components/field/', 'make-a-website/', 'index.html'];
 const SIZES = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const CREDIT = 'Illustrations by Gemini-DNA, CC BY 4.0';
 
@@ -28,7 +28,7 @@ test.describe('page not found', () => {
       const form = page.getByRole('search', { name: 'Search the documentation' });
       await form.getByLabel('Search the GGDS documentation').fill('button');
       await form.getByRole('button', { name: 'Search' }).click();
-      await expect(page).toHaveURL(/\/search\.html\?q=button$/);
+      await expect(page).toHaveURL(/\/search\/\?q=button$/);
       await context.close();
     });
   }
@@ -60,7 +60,7 @@ test.describe('page not found at a missing address, at any depth, as GitHub Page
       const form = page.getByRole('search', { name: 'Search the documentation' });
       await form.getByLabel('Search the GGDS documentation').fill('button');
       await form.getByRole('button', { name: 'Search' }).click();
-      await expect(page).toHaveURL(/\/ggds\/search\.html\?q=button$/);
+      await expect(page).toHaveURL(/\/ggds\/search\/\?q=button$/);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search');
       await context.close();
     });
@@ -117,14 +117,14 @@ test.describe('spot drawings', () => {
   test('a drawing draws on once as it comes into view, and stays still with reduced motion or forced colours', async ({ browser }) => {
     const moving = await browser.newContext({ viewport: { width: 390, height: 844 } });
     let page = await moving.newPage();
-    await page.goto('/contribute.html');
+    await page.goto('/contribute/');
     test.skip(await page.locator('.docs-spot').count() === 0, 'the drawings are off in this build');
     await expect(page.locator('.docs-spot svg')).toHaveClass(/illus--play/);
     await moving.close();
     for (const options of [{ reducedMotion: 'reduce' as const }, { forcedColors: 'active' as const }]) {
       const still = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
       page = await still.newPage();
-      for (const path of ['contribute.html', 'index.html']) {
+      for (const path of ['contribute/', 'index.html']) {
         await page.goto(`/${path}`);
         const svg = page.locator('.docs-spot svg');
         await svg.scrollIntoViewIfNeeded();
@@ -146,7 +146,7 @@ test.describe('spot drawings', () => {
     await expect(page.locator('.docs-spot svg')).not.toHaveClass(/illus--(pending|play)/);
   });
 
-  for (const path of ['404.html', 'contribute.html', 'components/field.html', 'index.html']) {
+  for (const path of ['404.html', 'contribute/', 'components/field/', 'index.html']) {
     test(`${path} does not move as its scripts arrive late, on a phone (CLS 0)`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();

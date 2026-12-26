@@ -122,8 +122,8 @@ test('every React example in the documentation parses, and imports only what @gg
   const unesc = (t) => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   let count = 0;
   const { readdirSync } = await import('node:fs');
-  for (const f of readdirSync(join(site, 'components')).filter((n) => n.endsWith('.html'))) {
-    const html = readFileSync(join(site, 'components', f), 'utf8');
+  for (const f of readdirSync(join(site, 'components'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    const html = readFileSync(join(site, 'components', f, 'index.html'), 'utf8');
     for (const [, inner] of html.matchAll(/aria-label="React for [^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)) {
       count++;
       const code = unesc(inner);
@@ -147,10 +147,10 @@ test('every React example in the documentation type-checks against @ggds/react\'
   mkdirSync(dir);
   const unesc = (t) => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   let i = 0;
-  for (const f of readdirSync(join(site, 'components')).filter((n) => n.endsWith('.html'))) {
-    for (const [, inner] of readFileSync(join(site, 'components', f), 'utf8').matchAll(/aria-label="React for [^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)) {
+  for (const f of readdirSync(join(site, 'components'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    for (const [, inner] of readFileSync(join(site, 'components', f, 'index.html'), 'utf8').matchAll(/aria-label="React for [^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)) {
       const [imp, ...rest] = unesc(inner).replace("from '@ggds/react'", "from '../src/index.js'").split('\n');
-      writeFileSync(join(dir, `${f.replace('.html', '')}-${i++}.tsx`), `${imp}\ndeclare const errors: Record<string, string | undefined>;\ndeclare const open: boolean;\ndeclare const setOpen: (open: boolean) => void;\nexport const x = (<>${rest.join('\n')}</>);\n`);
+      writeFileSync(join(dir, `${f}-${i++}.tsx`), `${imp}\ndeclare const errors: Record<string, string | undefined>;\ndeclare const open: boolean;\ndeclare const setOpen: (open: boolean) => void;\nexport const x = (<>${rest.join('\n')}</>);\n`);
     }
   }
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ extends: '../tsconfig.json', compilerOptions: { noEmit: true, rootDir: '..', declaration: false }, include: ['*.tsx', '../src'] }));

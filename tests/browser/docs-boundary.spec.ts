@@ -19,11 +19,11 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PAGES } from './pages.ts';
+import { fileOf, PAGES } from './pages.ts';
 import { loadAllPreviews } from './previews.ts';
 
 const site = fileURLToPath(new URL('../../site/', import.meta.url));
-const DOCS_PAGES = PAGES.filter((p) => readFileSync(`${site}${p.slice(1)}`, 'utf8').includes('assets/docs.js"'));
+const DOCS_PAGES = PAGES.filter((p) => readFileSync(fileOf(p), 'utf8').includes('assets/docs.js"'));
 // The documentation's own stylesheets.
 const DOCS_SHEET = /\/assets\/(docs[a-z-]*\.css|home\.css|showcase-tiles\.css|spots\.css|builder\/builder\.css)$/;
 

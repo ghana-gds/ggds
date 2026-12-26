@@ -11,16 +11,19 @@ if (bar && select) {
   document.head.append(link);
 
   const apply = (slug) => {
-    if (slug) link.href = `../assets/themes/${slug}.css`;
+    if (slug) link.href = `../../assets/themes/${slug}.css`;
     else link.removeAttribute('href');
     // Keep the theme on links to the showcase's own pages.
+    const at = location.pathname.match(/\/showcase\/([a-z0-9-]+)\/$/)?.[1];
     for (const a of document.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
-      if (!/^[a-z0-9-]+\.html(?:[?#].*)?$/.test(href ?? '') || href.startsWith('index.html')) continue;
+      if (!/^(?:\.\.\/|\.\/)[a-z0-9-]+\/(?:[?#].*)?$/.test(href ?? '')) continue;
       const url = new URL(href, location.href);
+      const target = url.pathname.match(/\/showcase\/([a-z0-9-]+)\/$/)?.[1];
+      if (!target) continue;
       if (slug) url.searchParams.set('theme', slug);
       else url.searchParams.delete('theme');
-      a.setAttribute('href', `${url.pathname.split('/').pop()}${url.search}${url.hash}`);
+      a.setAttribute('href', `${target === at ? './' : `../${target}/`}${url.search}${url.hash}`);
     }
   };
 

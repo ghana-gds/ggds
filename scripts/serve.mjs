@@ -51,9 +51,10 @@ createServer((req, res) => {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Cache-Control': 'no-store',
   };
-  let path;
+  let url, path;
   try {
-    path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    url = new URL(req.url ?? '/', 'http://localhost');
+    path = decodeURIComponent(url.pathname);
   } catch {
     res.writeHead(400, headers).end('Bad request');
     return;
@@ -68,7 +69,15 @@ createServer((req, res) => {
     res.writeHead(403, headers).end('Forbidden');
     return;
   }
-  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (existsSync(file) && statSync(file).isDirectory()) {
+    // A folder's index page needs its trailing slash, as GitHub Pages redirects to: relative links in the page
+    // otherwise resolve from its parent folder.
+    if (!url.pathname.endsWith('/')) {
+      res.writeHead(308, { ...headers, Location: `${url.pathname}/${url.search}` }).end();
+      return;
+    }
+    file = join(file, 'index.html');
+  }
   if (!existsSync(file) && pages && existsSync(join(root, '404.html'))) {
     res.writeHead(404, { ...headers, 'Content-Type': TYPES['.html'] });
     if (req.method === 'HEAD') res.end();

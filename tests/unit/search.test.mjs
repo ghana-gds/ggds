@@ -35,7 +35,7 @@ test('a single letter matches only where it stands alone', () => {
 
 test('the built index: Evegbe finds Eʋegbe, Ga finds Gã, and both spellings give the same results', { skip: !built && 'build the site first' }, () => {
   assert.equal(first(full, 'Evegbe'), first(full, 'Eʋegbe'));
-  assert.ok(search(full, 'Evegbe').some((r) => r.e.u === 'get-started/developers.html#languages'), 'Evegbe finds the languages table');
+  assert.ok(search(full, 'Evegbe').some((r) => r.e.u === 'get-started/developers/#languages'), 'Evegbe finds the languages table');
   // The same pages; the exact spelling comes first among them.
   const urls = (q) => search(full, q).map((r) => r.e.u).sort();
   assert.deepEqual(urls('Ga'), urls('Gã'));
@@ -44,7 +44,7 @@ test('the built index: Evegbe finds Eʋegbe, Ga finds Gã, and both spellings gi
 test('a misspelt word is corrected, and says so', { skip: !built && 'build the site first' }, () => {
   const res = search(full, 'buton');
   assert.deepEqual(res.corrected, [['buton', 'button']]);
-  assert.equal(res[0].e.u, 'components/button.html');
+  assert.equal(res[0].e.u, 'components/button/');
   assert.equal(correctedNote(res, 'buton'), 'Nothing found for ‘buton’. Showing results for ‘button’. ');
   assert.deepEqual(search(full, 'tabel').corrected, [['tabel', 'table']]);
   // Short words must be right: three letters are never corrected.
@@ -54,7 +54,7 @@ test('a misspelt word is corrected, and says so', { skip: !built && 'build the s
 });
 
 test('a correction prefers a word in headings and beside the other words ("mobile mony" is mobile money)', { skip: !built && 'build the site first' }, () => {
-  const pay = (res) => res.some((r) => r.e.u.startsWith('patterns/take-a-payment.html'));
+  const pay = (res) => res.some((r) => r.e.u.startsWith('patterns/take-a-payment/'));
   const two = search(full, 'mobile mony');
   assert.deepEqual(two.corrected, [['mony', 'money']]);
   assert.ok(pay(two), 'Take a payment is among the results');
@@ -62,18 +62,18 @@ test('a correction prefers a word in headings and beside the other words ("mobil
   const long = search(full, 'how to take a mobile mony payment');
   assert.deepEqual(long.corrected, [['mony', 'money']]);
   assert.ok(pay(long), 'Take a payment is among the results');
-  assert.equal(long[0].e.u.split('#')[0], 'patterns/take-a-payment.html');
+  assert.equal(long[0].e.u.split('#')[0], 'patterns/take-a-payment/');
   // The ones that already worked still do.
   for (const [q, typed, used] of [['paymnt', 'paymnt', 'payment'], ['paymnet', 'paymnet', 'payment'], ['text imput', 'imput', 'input']]) {
     assert.deepEqual(search(full, q).corrected, [[typed, used]], q);
   }
-  assert.ok(search(full, 'mobil money').some((r) => r.e.u.startsWith('patterns/take-a-payment.html')));
+  assert.ok(search(full, 'mobil money').some((r) => r.e.u.startsWith('patterns/take-a-payment/')));
 });
 
 test('several words that no entry has together show the entries with most of them, and say so', { skip: !built && 'build the site first' }, () => {
   const res = search(full, 'error summary zzqq');
   assert.equal(res.partial, true);
-  assert.equal(res[0].e.u, 'components/error-summary.html');
+  assert.equal(res[0].e.u, 'components/error-summary/');
   assert.equal(partialNote(res), 'No page has every word. These have most of them. ');
   // Words that match nothing at all still find nothing, and one word is never partial.
   assert.equal(search(full, 'zzqq xxyy').length, 0);
@@ -82,8 +82,8 @@ test('several words that no entry has together show the entries with most of the
 });
 
 test('a question finds its page, and a section title outranks a mention', { skip: !built && 'build the site first' }, () => {
-  assert.equal(first(full, 'how do I start'), 'get-started.html');
-  assert.equal(first(full, 'error summary'), 'components/error-summary.html');
+  assert.equal(first(full, 'how do I start'), 'get-started/');
+  assert.equal(first(full, 'error summary'), 'components/error-summary/');
 });
 
 test('the index holds the pages\' own words, not controls or the frame around them', { skip: !built && 'build the site first' }, () => {
@@ -95,9 +95,13 @@ test('the index holds the pages\' own words, not controls or the frame around th
     assert.ok(!all.includes(control), `the index has "${control}"`);
   }
   const urls = titles.pages.map((p) => p[1]);
-  assert.ok(!urls.includes('search.html') && !urls.some((u) => /^(examples|starter)\//.test(u)), 'no search page, examples or starter pages');
-  assert.ok(!urls.includes('showcase/pay.html'), 'no made-up service screens');
+  assert.ok(!urls.includes('search/') && !urls.some((u) => /^(examples|starter)\//.test(u)), 'no search page, examples or starter pages');
+  assert.ok(!urls.includes('showcase/pay/'), 'no made-up service screens');
+  assert.ok(!urls.some((u) => u.includes('.html')), 'every result uses a folder address');
   // Every indexed page is listed on the search page, for browsers without JavaScript.
-  const page = readFileSync(join(site, 'search.html'), 'utf8');
-  for (const u of urls) assert.ok(page.includes(`<li><a href="${u}">`), `search.html lists ${u}`);
+  const page = readFileSync(join(site, 'search', 'index.html'), 'utf8');
+  for (const u of urls) {
+    const href = u === './' ? '../' : `../${u}`;
+    assert.ok(page.includes(`<li><a href="${href}">`), `search/ lists ${u}`);
+  }
 });

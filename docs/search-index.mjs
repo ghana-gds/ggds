@@ -14,6 +14,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { isRedirectStub, oldUrlOfOutput, publicUrlOfFile } from './urls.mjs';
 
 const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, '\u2019').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
 /** Removes every element whose opening tag matches `open` (with what it holds, nested elements of its kind counted). */
@@ -44,7 +45,7 @@ export const textOf = (h, code = true) => decode(drop(drop(code ? h : h.replace(
 export const sectionOf = (url) => (url.startsWith('components/') ? 'Components' : url.startsWith('patterns/') ? 'Patterns' : url.startsWith('get-started') ? 'Get started' : url.startsWith('agencies/') ? 'Example sites' : url.startsWith('showcase/') ? 'Make a website' : 'Guidance');
 
 /** The page's address in a link: index pages use their folder, not index.html. */
-export const pageUrl = (url) => (url === 'index.html' ? './' : url.endsWith('/index.html') ? url.slice(0, -'index.html'.length) : url);
+export const pageUrl = publicUrlOfFile;
 
 /** The start of a text, cut at a word, for a result's line under its title. */
 const short = (x, n) => (x.length <= n ? x : `${x.slice(0, Math.max(x.lastIndexOf(' ', n), 1))} …`);
@@ -97,8 +98,10 @@ export function searchIndex(site, pages, synonyms) {
 /** Every documentation page in site/: no examples, starter or example-site pages (placeholders), no search page. */
 export function indexedPages(site) {
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
+  const byOldUrl = (a, b) => (oldUrlOfOutput(a) < oldUrlOfOutput(b) ? -1 : oldUrlOfOutput(a) > oldUrlOfOutput(b) ? 1 : 0);
   return walk(site).filter((f) => f.endsWith('.html'))
+    .filter((f) => !isRedirectStub(readFileSync(f, 'utf8')))
     .map((f) => f.slice(site.length + 1).split('\\').join('/'))
-    .filter((u) => !/^(examples|starter|previews)\//.test(u) && !/^agencies\/[a-z0-9-]+\//.test(u) && !/^agencies\/(?!index)[a-z0-9-]+\.html$/.test(u) && u !== 'search.html')
-    .sort();
+    .filter((u) => !/^(examples|starter|previews)\//.test(u) && !/^agencies\/[a-z0-9-]+\//.test(u) && !/^agencies\/(?!index)[a-z0-9-]+\.html$/.test(u) && u !== 'search/index.html')
+    .sort(byOldUrl);
 }

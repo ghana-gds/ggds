@@ -294,7 +294,7 @@ function masthead(input) {
     const all = here.createElement('p');
     all.className = 'docs-sitesearch__all';
     const link = here.createElement('a');
-    link.href = new URL(`search.html?q=${encodeURIComponent(q.trim())}`, root).href;
+    link.href = new URL(`search/?q=${encodeURIComponent(q.trim())}`, root).href;
     link.textContent = 'See all results';
     all.append(link);
     const list = here.createElement('ol');

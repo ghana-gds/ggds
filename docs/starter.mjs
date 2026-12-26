@@ -714,7 +714,7 @@ export function starterModel({ version, theme, site } = {}) {
   const footerLogo = mark({ logo: raw.logo, alt: '', initials: raw.short, cls: 'ggds-footer__logo', size: 48 });
   const footerAddress = (lines) => (lines.length > 2 ? `${lines.slice(0, -1).join(', ')} · ${lines.at(-1)}` : lines.join(', '));
   const frame = {
-    banner: { unofficial: false, shortName: raw.short, host: raw.host, registerHref: 'https://ghana-gds.github.io/ggds/register.html' },
+    banner: { unofficial: false, shortName: raw.short, host: raw.host, registerHref: 'https://ghana-gds.github.io/ggds/register/' },
     header: { name: raw.name, logo, nav: only(has, NAV, (n) => n.href), navId: 'site-nav', home: 'index.html', search: 'search.html' },
     /** The header link a page marks as current. */
     current: (p) => SECTION[p.section],

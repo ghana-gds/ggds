@@ -81,7 +81,7 @@ async function reach(page: Page, id: string) {
 
 /** Goes through one set of answers in the builder at base, downloads the website and returns its name and bytes. */
 async function make(page: Page, base: string, acts: Act[]) {
-  await page.goto(`${base}/builder.html`);
+  await page.goto(`${base}/builder/`);
   for (const act of acts) {
     if (act[0] === 'fill') await (await reach(page, act[1])).fill(act[2]);
     else if (act[0] === 'check') await (await reach(page, act[1])).check();
