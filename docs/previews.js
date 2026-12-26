@@ -12,7 +12,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 try {
   for (const list of document.querySelectorAll('[data-previews]')) {
     let bundle;
-    const load = () => (bundle ??= fetch(list.dataset.previews).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+    // A bundle that fails to load is tried again the next time a box needs it.
+    const load = () => (bundle ??= fetch(list.dataset.previews).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch((e) => { bundle = undefined; throw e; }));
     const fill = (target) => {
       for (const page of target.querySelectorAll('[data-preview]')) {
         const box = page.parentElement;
@@ -32,7 +33,7 @@ try {
     }, { rootMargin: '600px 0px' });
     for (const t of targets) io.observe(t);
   }
-} catch { /* the boxes keep their names */ }
+} catch (e) { /* the boxes keep their names */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }
 
 // Journey strips: Previous and Next move one screen, and so do the arrow keys in the strip. The buttons are disabled
 // at the ends (focus moves to the other one if it was on the one that stops) and hidden when every screen fits.
@@ -67,4 +68,4 @@ try {
     update();
     nav.removeAttribute('data-pending');
   }
-} catch { /* the strip still scrolls, and every step is a link */ }
+} catch (e) { /* the strip still scrolls, and every step is a link */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }

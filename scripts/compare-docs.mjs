@@ -101,10 +101,14 @@ const idsOf = (file) => {
       if (!targets.has(key)) targets.set(key, page);
     }
   }
+  // Links a page made to its own sections that the 0.6.2 homepage no longer has (the woven story and the "try it"
+  // card). Only the old homepage linked to them, so no address anyone was given stops working.
+  const REMOVED_ON_PURPOSE = new Set(['index.html#woven-1', 'index.html#home-try-card']);
   const problems = [];
   for (const [key, from] of targets) {
     const [target, frag] = [key.slice(0, key.indexOf('#')), key.slice(key.indexOf('#') + 1)];
     if (!idsOf(join(siteB, target))?.has(frag)) continue; // already broken in the reference: not ours
+    if (REMOVED_ON_PURPOSE.has(key) && from === target) continue;
     if (!idsOf(join(siteA, target))?.has(frag)) problems.push(`${key} (linked from ${from})`);
   }
   check(`every in-site #fragment the reference links to still exists (${targets.size})`, problems);
@@ -136,7 +140,7 @@ function rules(css) {
   return out;
 }
 {
-  const refDocs = new Set(rules(readFileSync(join(siteB, 'assets', 'docs.css'), 'utf8')));
+  const refDocs = new Set(existsSync(join(siteB, 'assets', 'docs.css')) ? rules(readFileSync(join(siteB, 'assets', 'docs.css'), 'utf8')) : []);
   const problems = [];
   const checkedSheets = new Set();
   const counts = { pages: 0, same: 0, replaced: 0 };
@@ -153,7 +157,12 @@ function rules(css) {
     for (const h of a) {
       if (checkedSheets.has(h)) continue;
       checkedSheets.add(h);
-      if (REPLACES_DOCS.includes(h)) {
+      if (REPLACES_DOCS.includes(h) && existsSync(join(siteB, h))) {
+        // The reference already has this file (0.6.1 onwards): it must be the same, byte for byte.
+        counts.same++;
+        if (!readFileSync(join(siteA, h)).equals(readFileSync(join(siteB, h)))) problems.push(`${h}: differs from the reference`);
+      } else if (REPLACES_DOCS.includes(h)) {
+        // The reference still loaded docs.css on bare pages (0.6.0): the new file must be made of docs.css's rules.
         counts.replaced++;
         let css = readFileSync(join(siteA, h), 'utf8');
         for (const [now, was] of EXIT_HOST) css = css.split(now).join(was);

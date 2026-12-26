@@ -20,6 +20,9 @@ const root = document.querySelector('[data-wb]');
 if (root) {
   const $ = (id) => document.getElementById(id);
   const form = $('wb-form');
+  // Ticks the radio with this value, if there is one: saved answers from an older version, or a hand-edited
+  // settings file, can name a choice that no longer exists, and that must not stop the builder loading.
+  const tickRadio = (name, value) => { const el = [...form.querySelectorAll(`[name="${name}"]`)].find((x) => x.value === value); if (el) el.checked = true; };
   const errors = $('wb-errors');
   const steps = [...form.querySelectorAll('[data-step]')];
   const themeSelect = $('wb-theme');
@@ -555,7 +558,7 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
     edited = new Set(SECTIONS.filter((k) => (k === 'home' ? saved.question || saved.lede : saved[k] !== undefined)));
     if (/^#[0-9a-f]{6}$/i.test(s.theme)) { themeSelect.value = 'custom'; colour.value = s.theme; picker.value = s.theme; } else if (themes.includes(s.theme)) themeSelect.value = s.theme;
     colourField.hidden = themeSelect.value !== 'custom';
-    form.querySelector(`[name="kind"][value="${s.kind}"]`).checked = true;
+    tickRadio('kind', s.kind);
     fillFields();
     renderLists();
   }
@@ -737,8 +740,8 @@ ${field(`news-${i}-body`, 'The full article (optional)', `news.${i}.body`, { hin
       const bin = atob(kept.logo.dataUrl.split(',')[1] ?? '');
       logo = { path: kept.logo.path, dataUrl: kept.logo.dataUrl, bytes: Uint8Array.from(bin, (ch) => ch.charCodeAt(0)) };
     }
-    form.querySelector(`[name="kind"][value="${state.kind}"]`).checked = true;
-    if (kept.output) form.querySelector(`[name="output"][value="${kept.output}"]`).checked = true;
+    tickRadio('kind', state.kind);
+    if (kept.output) tickRadio('output', kept.output);
     if (kept.stack) form.querySelector(`[name="stack"][value="${kept.stack}"]`)?.setAttribute('checked', '');
     $('wb-stacks').hidden = output() !== 'developer';
     previewFile = kept.previewFile ?? previewFile;

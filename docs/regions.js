@@ -18,8 +18,8 @@ if (mapEl) {
     const done = () => mapEl.classList.remove('docs-map--draw');
     if (labelsEl && getComputedStyle(labelsEl).animationName !== 'none') labelsEl.addEventListener('animationend', done, { once: true });
     else done();
-  } catch { /* the drawing simply stays */ }
-  try { setUp(); } catch { /* the links still work */ }
+  } catch (e) { /* the drawing simply stays */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }
+  try { setUp(); } catch (e) { /* the links still work; the error is reported, not hidden */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }
 }
 
 function setUp() {

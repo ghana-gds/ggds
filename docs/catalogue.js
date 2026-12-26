@@ -128,4 +128,4 @@ try {
     box.removeAttribute('data-pending');
     foot.removeAttribute('data-pending');
   }
-} catch { /* the list stays complete, without filters */ }
+} catch (e) { /* the list stays complete, without filters */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }

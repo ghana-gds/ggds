@@ -17,4 +17,4 @@ try {
       io.observe(s);
     }
   }
-} catch { /* the drawings stay as they are: finished */ }
+} catch (e) { /* the drawings stay as they are: finished */ (self.reportError ?? ((x) => setTimeout(() => { throw x; })))(e); }
