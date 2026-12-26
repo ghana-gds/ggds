@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- Component and pattern pages now have Markdown copies, with the HTML of every example to copy. `llms.txt` lists every documentation page, and `ggds-reference.json` gives the components, classes, states and example HTML as JSON, for AI agents and tools.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

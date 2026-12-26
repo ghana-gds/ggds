@@ -15,6 +15,7 @@ import { esc, icon } from './parts.mjs';
 import { docsFooter, docsMasthead } from './chrome.mjs';
 import { guideLayout } from './guide.mjs';
 import { indexedPages, searchIndex } from './search-index.mjs';
+import { exampleHtmlForCode, writeAgentFiles } from './agents.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
 import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
@@ -271,7 +272,7 @@ function breadcrumbs(crumbs, title, base) {
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
  * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
-function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '' }) {
+function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '', markdown = '' }) {
   const base = '../'.repeat(depth);
   // A guide page (docs/guide.mjs): page is its path from site/. Its section's side menu, title, lead and pager.
   const guide = !bare && page ? guideLayout({ url: page, base, pager }) : null;
@@ -293,7 +294,7 @@ ${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ?
 </div>` : ''}
 <p class="ggds-container docs-top"><a href="#main">Back to top</a></p>
 <div class="ggds-container docs-feedback">
-<p>Something wrong, unclear or missing? <a href="${repo}/issues/new?title=${encodeURIComponent(feedback.title ?? `${title}: `)}">${withIcon('comment', 'Report a problem with this page')}</a>${feedback.source ? ` or <a href="${repo}/edit/main/${feedback.source}">suggest a change to it on GitHub</a>` : ''}. You need a GitHub account.</p>
+<p>Something wrong, unclear or missing? <a href="${repo}/issues/new?title=${encodeURIComponent(feedback.title ?? `${title}: `)}">${withIcon('comment', 'Report a problem with this page')}</a>${feedback.source ? ` or <a href="${repo}/edit/main/${feedback.source}">suggest a change to it on GitHub</a>` : ''}. You need a GitHub account.${markdown ? ` This page is also <a href="${markdown}">plain Markdown</a>, for AI agents and tools.` : ''}</p>
 </div>
 </main>
 ${docsFooter({ base, version, groups: [
@@ -309,7 +310,7 @@ ${docsFooter({ base, version, groups: [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${bare ? '' : `\n  <script src="${base}assets/theme-pref.js"></script>\n  <link rel="preload" href="${base}assets/fonts/noto-sans-ggds-docs.woff2" as="font" type="font/woff2" crossorigin>`}
+  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${markdown ? `\n  <link rel="alternate" type="text/markdown" href="${markdown}">` : ''}${bare ? '' : `\n  <script src="${base}assets/theme-pref.js"></script>\n  <link rel="preload" href="${base}assets/fonts/noto-sans-ggds-docs.woff2" as="font" type="font/woff2" crossorigin>`}
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
@@ -606,7 +607,7 @@ function examplePages(owner, dir, depthPrefix) {
     const depth = dir.split('/').length + 1;
     writeFileSync(join(site, 'examples', dir, e.file), shell({ title: `${owner.name}: ${e.title}`, depth, body, bare: true, extraCss: e.themes ? [`${'../'.repeat(depth)}assets/themes/themes.css`] : [] }));
     // A states example draws focus without a keyboard (docs-state-focus); the HTML to copy leaves that class out.
-    const shown = e.states ? e.body.replace(/ docs-state-focus/g, '').replace(/<p class="docs-state-label">[^<]*<\/p>\n/g, '') : e.body;
+    const shown = exampleHtmlForCode(e);
     return `
 <section class="docs-example" aria-labelledby="ex-${e.slug}">
   <h2 class="docs-example__title" id="ex-${e.slug}">Example: ${esc(e.title)}</h2>
@@ -707,7 +708,7 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 </div>`;
   mkdirSync(join(site, 'components'), { recursive: true });
   writeFileSync(join(site, 'components', `${c.slug}.html`), shell({ title: c.name, depth: 1, body, current: 'Components', crumbs: [{ label: 'Components', href: 'index.html' }], scripts: usedIn.length ? ['assets/previews.js'] : [],
-    feedback: { title: `${c.name}: `, source: `packages/html/components/${c.slug}/guidance.html` } }));
+    feedback: { title: `${c.name}: `, source: `packages/html/components/${c.slug}/guidance.html` }, markdown: `${c.slug}.md` }));
 }
 
 // Components overview (0.6.2): every component in its GGDS group and order, each card with a small live preview of
@@ -799,7 +800,7 @@ ${pager(near(patterns[i - 1]) ?? { label: 'All patterns', href: 'index.html' }, 
 </div>
 </div>`;
   writeFileSync(join(site, 'patterns', `${p.slug}.html`), shell({ title: p.name, depth: 1, body, current: 'Patterns', scripts: ['assets/previews.js'], crumbs: [{ label: 'Patterns', href: 'index.html' }],
-    feedback: { title: `Pattern, ${p.name}: `, source: `packages/html/patterns/${p.slug}/guidance.html` } }));
+    feedback: { title: `Pattern, ${p.name}: `, source: `packages/html/patterns/${p.slug}/guidance.html` }, markdown: `${p.slug}.md` }));
 }
 // Patterns overview (0.6.2): every pattern, with the components it uses, a "Filter by name" box and chips from the
 // patterns' own metadata: "Uses", a chip for each component that two or more patterns list (by its name up to the
@@ -1816,6 +1817,10 @@ ${days > 0 ? `<div data-days-until="2027-03-31"><p class="docs-count"><span clas
   const { titles, body, list } = searchIndex(site, indexedPages(site), JSON.parse(readFileSync(join(root, 'docs', 'search-synonyms.json'), 'utf8')));
   writeFileSync(join(site, 'assets', 'search-titles.json'), titles);
   writeFileSync(join(site, 'assets', 'search-index.json'), body);
+  // The agent-readable copies (docs/agents.mjs): Markdown for every component and pattern, llms.txt and the
+  // reference JSON. From the same objects the pages above are made from, and after the search index because
+  // llms.txt lists every indexed page.
+  writeAgentFiles({ site, version, components, patterns, pages: list });
   const az = list.sort((a, b) => a.title.localeCompare(b.title)).map((d) => `<li><a href="${d.url}">${esc(d.title)}</a> <span class="docs-search__section">${d.c}</span></li>`).join('\n');
   writeFileSync(join(site, 'search.html'), shell({ title: 'Search', depth: 0, scripts: ['assets/search.js'], body: `
 <h1>Search</h1>
