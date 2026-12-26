@@ -4,7 +4,7 @@
  * error line for a file that is not accepted. It sends nothing itself: the site listens for the ggds:file-upload
  * event and does the upload, then reports progress with ggds:file-upload-progress (detail: name, value 0 to 100).
  *
- * Markup: `<div class="ggds-file-upload" data-ggds-module="file-upload" data-ggds-max-size="5242880">` around the
+ * Markup: `<div class="ggds-file-upload" data-ggds-module="file-upload" data-ggds-max-size="5000000">` around the
  * label, hint, `<div class="ggds-file-upload__zone">` (with the icon, the prompt and the native input) and
  * `<ul class="ggds-file-upload__list">`. The native input's accept attribute is the list of file types allowed.
  * Words can be translated with data-ggds-wrong-type, -too-large, -progress, -remove, -remove-file, -chosen and

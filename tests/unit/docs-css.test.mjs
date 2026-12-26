@@ -196,8 +196,9 @@ test('the font, the documentation\'s scripts and the search index stay within th
   // tokens and the type classes, then to 130 KB for the reworked buttons, cards, notices, tags and tables, then to 132
   // KB for the reworked form controls and the file upload, then to 134 KB for the step-by-step guide and the reworked
   // data components, then to 138 KB for dialogs, the sheet and toasts, then to 140 KB for search with suggestions,
-  // then to 142 KB for the new header, banner, hero and footer.
-  assert.ok(full <= 142_000, `search-index.json: ${full} bytes gzip`);
+  // then to 142 KB for the new header, banner, hero and footer, then to 143 KB for the reworked patterns and "Send us a
+  // document".
+  assert.ok(full <= 143_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);

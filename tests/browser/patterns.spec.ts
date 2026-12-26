@@ -46,9 +46,9 @@ test.describe('the patterns index', () => {
     await expect(cards(page)).toHaveCount(12);
     await expect(page.locator('.docs-card:visible .docs-card__link', { hasText: 'Sign in' })).toHaveCount(0);
     // Any chip in a row, every row.
-    await chip(page, 'card').click();
+    await chip(page, 'search').click();
     await chip(page, 'tag').click();
-    const n = PATTERNS.filter((p) => p.noJs && (p.uses.includes('card') || p.uses.includes('tag'))).length;
+    const n = PATTERNS.filter((p) => p.noJs && (p.uses.includes('search') || p.uses.includes('tag'))).length;
     await expect(cards(page)).toHaveCount(n);
     await expect(page.locator('.docs-filters__count')).toHaveText(shown(n));
   });

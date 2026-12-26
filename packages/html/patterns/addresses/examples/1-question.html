@@ -1,5 +1,5 @@
 <!-- title: An address question page; layout: main; height: 860 -->
-<p><a href="/apply/phone/">Back</a></p>
+<a class="ggds-back-link" href="/apply/phone/">Back</a>
 <h1>What is your address?</h1>
 <form action="/apply/check/" method="post" novalidate>
   <div class="ggds-field">
@@ -18,6 +18,7 @@
   </div>
   <div class="ggds-field">
     <label class="ggds-label" for="address-region">Region</label>
+    <span class="ggds-select-wrap">
     <select class="ggds-select" id="address-region" name="region" autocomplete="address-level1">
     <option value="">Choose a region</option>
     <option>Ahafo</option>
@@ -37,6 +38,7 @@
     <option>Western</option>
     <option>Western North</option>
     </select>
+    </span>
   </div>
   <button class="ggds-button" type="submit">Continue</button>
 </form>

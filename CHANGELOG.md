@@ -135,6 +135,18 @@ A documentation release. Nothing that government websites receive has changed: `
 templates and `@ggds/create` are the same as in 0.6.0 apart from the version number, and a new script,
 `scripts/compare-docs.mjs`, checks this against the previous release.
 
+### Patterns
+
+- The find-a-service homepage uses the search component in its hero, with a primary Search button, and lists its sections as links under headings instead of cards.
+- Search results and page-not-found pages use the search component, so the box looks and works the same as in the header and on the homepage. Results pages put filters beside the results on a computer and in a disclosure above them on a phone, in a form with an "Apply filters" button, so they work without JavaScript. The count comes straight after the search box.
+- The no-results page ends with two ways on: "Browse all our services" and "contact us".
+- The going-to-a-national-platform journey is laid out as a step-by-step guide, so people open one step at a time, with a Show all / Hide all toggle.
+- The complaint pattern uses the file upload field for evidence, and the publish-a-document pattern gains a "Send us a document" example: each file shows its name, size and progress, with a Remove button that names the file, and a file over 5 MB is refused.
+- Payment choices carry a hint per option through `aria-describedby`, and the card option says which cards it takes in words. The card marks themselves come later, once the card companies have cleared them. The button on the approve page is a busy button: while it checks, it says "Checking your payment", then "Paid", and it keeps focus. "Pay another way" is a quiet button.
+- Sign-in pages use a quiet small Show password toggle, and the timed-out sign-out is a notice. Back links, radios, checkboxes and region selects across the examples use the reworked markup (`ggds-back-link`, `ggds-choice__box`, `ggds-select-wrap`).
+- Each pattern's card says what it is in at most 20 words, and its page opens with one sentence of at most 30. A new test keeps them so.
+- On the not-found, search, sign-in and payment pages, the words under a button no longer touch it.
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.

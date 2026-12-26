@@ -272,16 +272,16 @@
   "desktop": 255
  },
  "examples/patterns/addresses/1-question.html": {
-  "phone": 847,
-  "desktop": 830
+  "phone": 864,
+  "desktop": 847
  },
  "examples/patterns/addresses/2-error.html": {
-  "phone": 1082,
-  "desktop": 1018
+  "phone": 1099,
+  "desktop": 1035
  },
  "examples/patterns/ask-for-information/1-question.html": {
-  "phone": 574,
-  "desktop": 528
+  "phone": 591,
+  "desktop": 544
  },
  "examples/patterns/ask-for-information/2-errors.html": {
   "phone": 629,
@@ -304,36 +304,36 @@
   "desktop": 314
  },
  "examples/patterns/find-a-service/1-homepage.html": {
-  "phone": 1024,
-  "desktop": 874
+  "phone": 1181,
+  "desktop": 957
  },
  "examples/patterns/ghana-card-number/1-question.html": {
-  "phone": 435,
-  "desktop": 388
+  "phone": 452,
+  "desktop": 405
  },
  "examples/patterns/ghana-card-number/2-error.html": {
-  "phone": 693,
-  "desktop": 598
+  "phone": 710,
+  "desktop": 615
  },
  "examples/patterns/going-to-a-national-platform/1-before-you-go.html": {
-  "phone": 1218,
-  "desktop": 1004
+  "phone": 1346,
+  "desktop": 1157
  },
  "examples/patterns/going-to-a-national-platform/2-back-paid.html": {
   "phone": 641,
   "desktop": 538
  },
  "examples/patterns/going-to-a-national-platform/3-back-not-paid.html": {
-  "phone": 392,
-  "desktop": 343
+  "phone": 416,
+  "desktop": 367
  },
  "examples/patterns/make-a-complaint/1-start.html": {
   "phone": 1082,
   "desktop": 849
  },
  "examples/patterns/make-a-complaint/2-what-happened.html": {
-  "phone": 742,
-  "desktop": 713
+  "phone": 965,
+  "desktop": 914
  },
  "examples/patterns/make-a-complaint/3-check-answers.html": {
   "phone": 974,
@@ -344,8 +344,8 @@
   "desktop": 728
  },
  "examples/patterns/page-not-found-and-errors/1-page-not-found.html": {
-  "phone": 596,
-  "desktop": 546
+  "phone": 524,
+  "desktop": 474
  },
  "examples/patterns/page-not-found-and-errors/2-service-unavailable.html": {
   "phone": 503,
@@ -356,16 +356,16 @@
   "desktop": 405
  },
  "examples/patterns/phone-numbers/1-question.html": {
-  "phone": 364,
-  "desktop": 345
+  "phone": 381,
+  "desktop": 361
  },
  "examples/patterns/phone-numbers/2-error.html": {
-  "phone": 575,
-  "desktop": 510
+  "phone": 592,
+  "desktop": 527
  },
  "examples/patterns/phone-numbers/3-mobile-money.html": {
-  "phone": 812,
-  "desktop": 700
+  "phone": 829,
+  "desktop": 717
  },
  "examples/patterns/publish-a-document/1-notice.html": {
   "phone": 839,
@@ -379,33 +379,37 @@
   "phone": 749,
   "desktop": 600
  },
+ "examples/patterns/publish-a-document/4-send-us-a-document.html": {
+  "phone": 831,
+  "desktop": 752
+ },
  "examples/patterns/search-results/1-results.html": {
-  "phone": 878,
-  "desktop": 726
+  "phone": 866,
+  "desktop": 714
  },
  "examples/patterns/search-results/2-no-results.html": {
-  "phone": 569,
-  "desktop": 520
+  "phone": 470,
+  "desktop": 421
  },
  "examples/patterns/sign-in/1-sign-in.html": {
-  "phone": 542,
-  "desktop": 512
+  "phone": 564,
+  "desktop": 534
  },
  "examples/patterns/sign-in/2-wrong-password.html": {
-  "phone": 678,
-  "desktop": 603
+  "phone": 700,
+  "desktop": 625
  },
  "examples/patterns/sign-in/3-code.html": {
-  "phone": 484,
-  "desktop": 467
+  "phone": 508,
+  "desktop": 491
  },
  "examples/patterns/sign-in/4-signed-out.html": {
-  "phone": 383,
-  "desktop": 300
+  "phone": 438,
+  "desktop": 328
  },
  "examples/patterns/take-a-payment/1-how-to-pay.html": {
-  "phone": 798,
-  "desktop": 804
+  "phone": 885,
+  "desktop": 891
  },
  "examples/patterns/take-a-payment/2-number.html": {
   "phone": 386,

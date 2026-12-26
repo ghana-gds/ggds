@@ -70,6 +70,46 @@ test('in every example, headings stand clear of what is above them and no words 
   expect(close).toEqual([]);
 });
 
+test('in every example, words under a button or a box stand clear of it', async ({ page }) => {
+  test.slow();
+  const close: string[] = [];
+  let controls = 0;
+  for (const example of EXAMPLES) {
+    await page.goto(example);
+    const found = await page.evaluate(() => {
+      const all = [...document.body.querySelectorAll('*')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('.ggds-visually-hidden, .ggds-skip-link'));
+      const clear = 'rgba(0, 0, 0, 0)';
+      const label = (e: Element) => (e.textContent!.trim() || e.id).replace(/\s+/g, ' ').slice(0, 40);
+      const list: string[] = [];
+      let controls = 0;
+      for (const control of all.filter((e) => e.matches('button, .ggds-button, select, textarea, input:not([type="radio"], [type="checkbox"])'))) {
+        const style = getComputedStyle(control);
+        if (style.backgroundColor === clear && (style.borderBottomColor === clear || !parseFloat(style.borderBottomWidth))) continue; // nothing drawn to touch
+        const box = control.getBoundingClientRect();
+        controls++;
+        for (const e of all) {
+          // A hint belongs to its box, so it sits close under it.
+          if (control.contains(e) || e.contains(control) || e.closest('.ggds-hint') || !(control.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+          const text = [...e.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+          if (!text.length) continue;
+          const range = document.createRange();
+          range.setStart(text[0], 0);
+          range.setEnd(text.at(-1)!, text.at(-1)!.textContent!.length);
+          const words = range.getBoundingClientRect();
+          if (!words.width || words.right <= box.left || words.left >= box.right || words.top < box.bottom - 4 || words.top - box.bottom >= 8) continue;
+          list.push(`"${label(e)}" is ${Math.round(words.top - box.bottom)}px under "${label(control)}"`);
+          break;
+        }
+      }
+      return { list, controls };
+    });
+    controls += found.controls;
+    close.push(...found.list.map((x) => `${example}: ${x}`));
+  }
+  expect(controls, 'controls measured').toBeGreaterThan(100);
+  expect(close).toEqual([]);
+});
+
 test('the step numbers line up with each other and with their icons', async ({ page }) => {
   for (const example of ['1-urgent', '2-how-it-works']) {
     await page.goto(`/examples/steps/${example}.html`);
