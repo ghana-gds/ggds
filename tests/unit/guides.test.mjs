@@ -46,14 +46,20 @@ test('the front pages of a section have the layout without a side menu', { skip:
   }
 });
 
-test('What\'s new lists every version at the top, each with an address of its own', { skip: !built && 'run pnpm run build' }, () => {
-  const html = read('changelog.html');
+test('What\'s new lists every version at the top, each with an address of its own, on one of its two pages', { skip: !built && 'run pnpm run build' }, () => {
+  // The newest two minor versions are on changelog.html; older ones on changelog-earlier.html (its weight budget).
   const heads = [...readFileSync(join(root, 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
   const expected = heads.map((h) => (/^Version (\S+)/.test(h) ? `v${h.match(/^Version (\S+)/)[1].replaceAll('.', '-')}` : h.toLowerCase()));
-  const list = html.match(/<ul class="docs-versions__list">([\s\S]*?)<\/ul>/)[1];
-  assert.deepEqual([...list.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), expected);
-  for (const id of expected) assert.ok(ids(html).has(id), `#${id}`);
-  assert.match(html, /assets\/docs-changelog\.css/);
+  const pages = { 'changelog.html': read('changelog.html') };
+  if (existsSync(join(site, 'changelog-earlier.html'))) pages['changelog-earlier.html'] = read('changelog-earlier.html');
+  for (const [name, html] of Object.entries(pages)) {
+    const list = html.match(/<ul class="docs-versions__list">([\s\S]*?)<\/ul>/)[1];
+    const links = [...list.matchAll(/href="([^"#]*)#([^"]+)"/g)];
+    assert.deepEqual(links.map((m) => m[2]), expected, `${name}: every version, in order`);
+    for (const [, page, id] of links) assert.ok(ids(pages[page || name]).has(id), `${name}: ${page || name}#${id}`);
+    assert.match(html, /assets\/docs-changelog\.css/);
+  }
+  assert.ok(ids(pages['changelog.html']).has(expected.find((x) => x.startsWith('v'))), 'the newest version is on changelog.html');
 });
 
 test('Colour and Typography are pages of their own, and Foundations keeps every id people link to', { skip: !built && 'run pnpm run build' }, () => {

@@ -158,7 +158,7 @@ const DOCS_PARTS = { page: ['base', 'guide', 'page'], home: ['base', 'home'], in
 function docsType(url) {
   if (url === 'index.html') return 'home';
   if (url === 'search.html') return 'search';
-  if (url === 'changelog.html') return 'changelog';
+  if (url === 'changelog.html' || url === 'changelog-earlier.html') return 'changelog';
   if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
   if (/^(components|patterns)\/[^/]+\.html$/.test(url) || url === 'get-started/tutorial.html') return 'component';
   if (/^(foundations|colour|typography|themes|icons)\.html$/.test(url)) return 'foundations';
@@ -1435,27 +1435,39 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   }
 }
 
-// What's new: CHANGELOG.md, as a page.
+// What's new: CHANGELOG.md, as a page. The newest two minor versions (and Unreleased) are on changelog.html; older
+// ones are on changelog-earlier.html, so the page stays inside its weight budget as releases are added. The
+// Versions list at the top of both names every version and links to wherever it is.
 {
   const md = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const inline = mdInline;
-  const html = [];
-  const versions = [];
   const versionId = (h) => (/^Version (\S+)/.test(h) ? `v${h.match(/^Version (\S+)/)[1].replace(/\./g, '-')}` : slugify(h));
-  let list = false;
+  const minorOf = (h) => { const m = /^Version (\d+)\.(\d+)/.exec(h); return m ? Number(m[1]) * 1000 + Number(m[2]) : Infinity; };
+  const sections = []; // { id, title, minor, html: [] }
+  let list = false, cur = null;
+  const push = (x) => cur?.html.push(x);
   for (const line of md.split('\n').slice(1)) {
-    if (/^- /.test(line)) { if (!list) { html.push('<ul>'); list = true; } html.push(`<li>${inline(line.slice(2).replace(/\s*<!--[\s\S]*?-->\s*$/, ''))}</li>`); continue; }
-    if (list) { html.push('</ul>'); list = false; }
-    // Each version keeps an address of its own (#v0-6-0, #unreleased), listed under Versions at the top.
-    if (/^## /.test(line)) { const id = versionId(line.slice(3)); versions.push([id, line.slice(3)]); html.push(`<h2 id="${id}">${inline(line.slice(3))}</h2>`); }
-    else if (/^### /.test(line)) html.push(`<h3>${inline(line.slice(4))}</h3>`);
-    else if (line.trim()) html.push(`<p>${inline(line)}</p>`);
+    if (/^- /.test(line)) { if (!list) { push('<ul>'); list = true; } push(`<li>${inline(line.slice(2).replace(/\s*<!--[\s\S]*?-->\s*$/, ''))}</li>`); continue; }
+    if (list) { push('</ul>'); list = false; }
+    if (/^## /.test(line)) { const t = line.slice(3); cur = { id: versionId(t), title: t, minor: minorOf(t), html: [`<h2 id="${versionId(t)}">${inline(t)}</h2>`] }; sections.push(cur); }
+    else if (/^### /.test(line)) push(`<h3>${inline(line.slice(4))}</h3>`);
+    else if (line.trim()) push(`<p>${inline(line)}</p>`);
   }
-  if (list) html.push('</ul>');
-  writeFileSync(join(site, 'changelog.html'), shell({ title: 'What\u2019s new', depth: 0, page: 'changelog.html', body: `<h1>What\u2019s new</h1>
-<nav class="docs-versions" aria-labelledby="docs-versions-h"><h2 class="docs-versions__h" id="docs-versions-h">Versions</h2>
-<ul class="docs-versions__list">${versions.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ul></nav>
-${withContents(`<div class="ggds-prose">\n${html.join('\n')}\n</div>`)}` }));
+  if (list) push('</ul>');
+  const minors = [...new Set(sections.map((x) => x.minor).filter(Number.isFinite))].sort((a, b) => b - a);
+  const keepFrom = minors[1] ?? minors[0] ?? 0;
+  const recent = sections.filter((x) => x.minor >= keepFrom), earlier = sections.filter((x) => x.minor < keepFrom);
+  const where = (x) => (earlier.includes(x) ? 'changelog-earlier.html' : 'changelog.html');
+  const versionsNav = (here) => `<nav class="docs-versions" aria-labelledby="docs-versions-h"><h2 class="docs-versions__h" id="docs-versions-h">Versions</h2>
+<ul class="docs-versions__list">${sections.map((x) => `<li><a href="${where(x) === here ? '' : where(x)}#${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></nav>`;
+  const body = (list) => list.flatMap((x) => x.html).join('\n');
+  writeFileSync(join(site, 'changelog.html'), shell({ title: 'What’s new', depth: 0, page: 'changelog.html', body: `<h1>What’s new</h1>
+${versionsNav('changelog.html')}
+${withContents(`<div class="ggds-prose">\n${body(recent)}\n${earlier.length ? `<p><a href="changelog-earlier.html">Earlier versions, ${esc(earlier.at(-1).title.replace(/ \(.*$/, ''))} to ${esc(earlier[0].title.replace(/ \(.*$/, ''))}</a></p>` : ''}\n</div>`)}` }));
+  if (earlier.length) writeFileSync(join(site, 'changelog-earlier.html'), shell({ title: 'What’s new: earlier versions', depth: 0, page: 'changelog.html', body: `<h1>What’s new: earlier versions</h1>
+<p class="docs-lead">The changes in each version before ${esc(recent.filter((x) => Number.isFinite(x.minor)).at(-1)?.title.replace(/ \(.*$/, '') ?? 'these')}. The newer ones are in <a href="changelog.html">What’s new</a>.</p>
+${versionsNav('changelog-earlier.html')}
+${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
 }
 
 // Homepage, written last so it can report what the build produced.
