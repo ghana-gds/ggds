@@ -82,20 +82,37 @@ export function prepare(titles, body) {
 const matchesAnything = (items, ft) => items.some((it) => findWord(it.head, ft) !== -1 || findWord(it.body.f, ft) !== -1);
 const wordCounts = new WeakMap();
 /** A term that matches nothing becomes the closest word in the index, if one is close enough. */
-function correct(items, term) {
+// Of two words as close, the one in a title or heading wins, and more so the one found beside the query's other words
+// ("mobile mony": money, which is in headings and beside "mobile", not many). All of these together stay under the half
+// step between distances, so a closer word always wins.
+const IN_HEADING = 0.15, IN_CONTEXT = 0.25, LEFT_OUT = 0.05;
+/** Whether every letter of a is in b, in order. */
+const subsequence = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
+function correct(items, term, others = []) {
   const ft = fold(term).f;
   if (ft.length < 4 || matchesAnything(items, ft)) return null;
   let counts = wordCounts.get(items);
   if (!counts) {
-    counts = new Map();
-    for (const it of items) for (const w of `${it.head} ${it.body.f}`.split(/[^0-9a-z]+/)) if (w.length > 2) counts.set(w, (counts.get(w) ?? 0) + 1);
+    counts = { all: new Map(), head: new Set() };
+    for (const it of items) {
+      for (const w of `${it.head} ${it.body.f}`.split(/[^0-9a-z]+/)) if (w.length > 2) counts.all.set(w, (counts.all.get(w) ?? 0) + 1);
+      for (const w of it.head.split(/[^0-9a-z]+/)) counts.head.add(w);
+    }
     wordCounts.set(items, counts);
   }
+  const near = others.map((o) => fold(o).f).filter((o) => o.length > 1);
+  const beside = (w) => near.length > 0 && items.some((it) => {
+    const has = (x) => findWord(it.head, x) !== -1 || findWord(it.body.f, x) !== -1;
+    return has(w) && near.some(has);
+  });
   let best = null, bestD = 99, bestN = 0;
-  for (const [w, n] of counts) {
+  for (const [w, n] of counts.all) {
     let d = closeness(ft, w);
     if (d > allowed(ft) + 0.5) continue;
     if (w[0] !== ft[0]) d += 0.25; // of two as close, the one with the same first letter ("tabel": table, not label)
+    if (counts.head.has(w)) d -= IN_HEADING;
+    if (w.length > ft.length && subsequence(ft, w)) d -= LEFT_OUT; // a letter left out is the commonest slip ("mony")
+    if (d - IN_CONTEXT < bestD && beside(w)) d -= IN_CONTEXT; // only worked out for words that could win
     if (d < bestD || (d === bestD && n > bestN)) { best = w; bestD = d; bestN = n; }
   }
   return best;
@@ -113,18 +130,22 @@ export function search(items, q) {
   const kept = terms.filter((t) => !syn.stop.includes(t)); // "how do I" is left out when there are other words
   if (kept.length) terms = kept;
   const altsOf = (t) => [t, ...(syn.words[t] ?? [])];
-  terms = terms.map((t) => {
+  terms = terms.map((t, i) => {
     if (t.length < 2 || altsOf(t).some((a) => matchesAnything(items, fold(a).f))) return t;
-    const c = correct(items, t);
+    const c = correct(items, t, terms.filter((_, j) => j !== i));
     if (c) results.corrected.push([t, c]);
     return c ?? t;
   });
+  // Every word must match. If no entry has them all, a query of several words shows the entries with most of them,
+  // the most first (results.partial), instead of nothing.
+  const some = [];
   for (const it of items) {
-    let score = 0, at = -1, headAll = true, miss = false;
+    let score = 0, at = -1, headAll = true, miss = false, found = 0;
     for (const term of terms) {
       if (term.length === 1) { // one letter (such as ɔ) must stand alone, or every page would match
         const h = alone(it.exactHead, term), b = alone(it.exactBody, term);
-        if (h === -1 && b === -1) { miss = true; break; }
+        if (h === -1 && b === -1) { miss = true; headAll = false; continue; }
+        found++;
         score += h !== -1 ? 6 : 3;
         if (h === -1) headAll = false;
         if (b !== -1 && at === -1) at = b;
@@ -137,20 +158,33 @@ export function search(items, q) {
         if (o === -1) o = findWord(it.own, fa);
         if (b === -1) b = findWord(it.body.f, fa);
       }
-      if (h === -1 && b === -1) { miss = true; break; }
+      if (h === -1 && b === -1) { miss = true; headAll = false; continue; }
+      found++;
       if (h === -1) headAll = false;
       score += o !== -1 ? 10 : h !== -1 ? 6 : 2; // in its own title, in its page's title, in the text
       if (it.exactHead.includes(term) || it.exactBody.includes(term)) score += 3; // the exact spelling first
       if (b !== -1 && at === -1) at = it.body.map[b];
     }
-    if (miss) continue;
+    if (miss) {
+      if (found && terms.length > 1) some.push({ e: it.e, score: found * 100 + score + (it.e.s ? 0 : 1), at, terms, headAll: false });
+      continue;
+    }
     if (terms.length > 1) { const phrase = fold(terms.join(' ')).f; if (it.head.includes(phrase) || it.body.f.includes(phrase)) score += 20; }
     if (!it.e.s) score += 1; // a page before one of its sections
     results.push({ e: it.e, score, at, terms, headAll });
   }
+  if (!results.length && some.length) {
+    const most = Math.max(...some.map((r) => Math.floor(r.score / 100)));
+    // With three words or more, only entries with all but one of the most matched; with two, either word.
+    results.push(...some.filter((r) => terms.length < 3 || Math.floor(r.score / 100) >= most - 1));
+    results.partial = true;
+  }
   results.sort((a, b) => b.score - a.score);
   return results;
 }
+
+/** "No page has every word. These have most of them. ", when the results match only some of the words. */
+export const partialNote = (res) => (res.partial && res.length ? 'No page has every word. These have most of them. ' : '');
 
 /** "Nothing found for ‘buton’. Showing results for ‘button’. ", when a word was corrected. */
 export function correctedNote(res, q) {
@@ -256,7 +290,7 @@ function masthead(input) {
     const note = here.createElement('p');
     note.className = 'docs-sitesearch__note';
     if (res === null) note.textContent = 'Search could not load. Press Enter to search on the search page.';
-    else note.textContent = res.length ? `${correctedNote(res, q)}${count(res.length)}. Press Tab to go through them, or Enter to see them all.` : `Nothing found for ‘${q.trim()}’. Try fewer or shorter words.`;
+    else note.textContent = res.length ? `${correctedNote(res, q)}${partialNote(res)}${count(res.length)}. Press Tab to go through them, or Enter to see them all.` : `Nothing found for ‘${q.trim()}’. Try fewer or shorter words.`;
     const all = here.createElement('p');
     all.className = 'docs-sitesearch__all';
     const link = here.createElement('a');
@@ -309,7 +343,7 @@ function page(input) {
     const res = await find(q, true);
     if (input.value.trim() !== q) return;
     const text = res === null ? 'Search could not load. Try again, or choose from every page below.'
-      : res.length ? `${correctedNote(res, q)}${count(res.length)}${res.corrected.length ? '.' : ` for ‘${q}’`}`
+      : res.length ? `${correctedNote(res, q)}${partialNote(res)}${count(res.length)}${res.corrected.length || res.partial ? '.' : ` for ‘${q}’`}`
         : `Nothing found for ‘${q}’. Check the spelling, or try fewer or shorter words.`;
     list.replaceChildren(...(res ?? []).map(item));
     list.hidden = heading.hidden = !res?.length;
