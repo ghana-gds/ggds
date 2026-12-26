@@ -1,5 +1,9 @@
 # What's new
 
+## Unreleased
+
+- On a phone, opening a region on the homepage moves focus to its entry. The entry has a Back to the map link that returns to the visible map, also when the entry is opened from the list without JavaScript.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

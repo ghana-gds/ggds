@@ -76,19 +76,71 @@ test('without JavaScript, every region is a link to its row in the list', async 
   await context.close();
 });
 
-test('on a phone, a tap on the picture goes to the region\'s row', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.goto('/index.html');
-  await expect(page.locator('.docs-map__svg')).toBeHidden();
-  await page.locator('.docs-map__pic[data-region="region-bono-east"]').dispatchEvent('click');
-  if (DETAILS) await expect(page.locator('#region-bono-east details')).toHaveAttribute('open', '');
-  else await expect(page).toHaveURL(/#region-bono-east$/);
-  const top = await page.locator('#region-bono-east').evaluate((el) => el.getBoundingClientRect().top);
-  expect(top).toBeGreaterThanOrEqual(0);
-  expect(top).toBeLessThan(844);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await context.close();
+for (const width of [320, 360, 375, 390, 430]) {
+  test(`at ${width}px, a map selection opens its row and returns to the visible map`, async ({ browser, browserName }) => {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, ...(browserName !== 'firefox' ? { hasTouch: true, isMobile: true } : {}), reducedMotion: 'reduce' });
+    try {
+      const page = await context.newPage();
+      await page.goto('/index.html');
+      await expect(page.locator('.docs-map__svg')).toBeHidden();
+      const shape = page.locator('.docs-map__pic[data-region="region-bono-east"]');
+      // Find a point actually painted by this shape, rather than assuming the bounding-box centre lies in it.
+      await shape.scrollIntoViewIfNeeded();
+      const point = await shape.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        for (let y = Math.max(0, Math.ceil(rect.top)); y < Math.min(innerHeight, rect.bottom); y += 2) {
+          for (let x = Math.max(0, Math.ceil(rect.left)); x < Math.min(innerWidth, rect.right); x += 2) {
+            if (document.elementFromPoint(x, y) === el) return { x, y };
+          }
+        }
+        return null;
+      });
+      expect(point).not.toBeNull();
+      if (browserName === 'firefox') await page.mouse.click(point!.x, point!.y);
+      else await page.touchscreen.tap(point!.x, point!.y);
+      const row = page.locator('#region-bono-east');
+      if (DETAILS) {
+        await expect(row.locator('details')).toHaveAttribute('open', '');
+        await expect(row.locator('summary')).toBeFocused();
+      } else await expect(page).toHaveURL(/#region-bono-east$/);
+      await expect(row).toBeInViewport();
+      const back = row.getByRole('link', { name: /Back to the map/ });
+      await expect(back).toHaveCount(1);
+      await expect(back).toBeVisible();
+      await expect(back).toHaveAttribute('href', '#docs-regions-map');
+      expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      if (browserName === 'firefox') await back.click();
+      else await back.tap();
+      await expect(page).toHaveURL(/#docs-regions-map$/);
+      await expect(page.locator('.docs-map__picture')).toBeInViewport();
+      await expect(page.locator('#docs-regions-map')).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('a phone list disclosure has a working return link without JavaScript', async ({ browser }) => {
+  test.skip(!DETAILS, 'plain rows do not have disclosures');
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 740 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/index.html');
+    const row = page.locator('#region-ahafo');
+    await row.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(row.locator('details')).toHaveAttribute('open', '');
+    const back = row.getByRole('link', { name: /Back to the map/ });
+    await expect(back).toBeVisible();
+    await back.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#docs-regions-map$/);
+    await expect(page.locator('.docs-map__picture')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally {
+    await context.close();
+  }
 });
 
 test('with the details off, the homepage shows each region\'s name and capital only', async ({ page }) => {

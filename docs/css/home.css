@@ -707,6 +707,23 @@
   margin: 0;
   font-size: 0.9375rem;
 }
+/* The region links in the desktop SVG are hidden on narrow screens. Return to the visible map instead. */
+.docs-regionlist .docs-regionlist__back .docs-regionlist__back-wide {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .docs-regionlist .docs-regionlist__back .docs-regionlist__back-wide {
+    display: inline-flex;
+  }
+  .docs-regionlist .docs-regionlist__back .docs-regionlist__back-narrow {
+    display: none;
+  }
+}
+@media (max-width: 63.99rem) {
+  .docs-regionlist .docs-regionlist__more[open] .docs-regionlist__back {
+    display: block;
+  }
+}
 /* A row reached from the map shows the way back to it. */
 .docs-regionlist .docs-regionlist__item:target .docs-regionlist__back {
   display: block;

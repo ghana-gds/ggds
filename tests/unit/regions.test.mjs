@@ -66,3 +66,14 @@ test('details on: the facts card, a row that opens for every region, and every d
   }
   assert.match(regionSourcesBody(R), /<dt>Festivals<\/dt>/);
 });
+
+test('both builds have a visible-map return target and keep the desktop region links', () => {
+  for (const details of [true, false]) {
+    const R = loadRegions(dir, { details });
+    const map = mapBlock(R, { skipTo: 'next' });
+    const list = regionList(R);
+    assert.match(map, /id="docs-regions-map" tabindex="-1"/);
+    assert.equal((list.match(/class="docs-regionlist__back-narrow" href="#docs-regions-map"/g) ?? []).length, 16);
+    for (const r of R.regions) assert.ok(list.includes(`class="docs-regionlist__back-wide" href="#map-${r.id}"`), r.name);
+  }
+});
