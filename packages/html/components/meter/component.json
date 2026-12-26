@@ -4,7 +4,7 @@
   "classes": [
     [
       ".ggds-meter",
-      "The bar: a native <meter> with min, max and value, in the institution’s colour."
+      "The bar: a native <meter> with min, max and value. A 4 px track in the neutral tint; the fill takes a status colour (green in the good range, amber, then red), tabular."
     ]
   ],
   "states": [],

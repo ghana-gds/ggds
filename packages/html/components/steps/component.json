@@ -1,10 +1,10 @@
 {
   "css": "steps",
-  "javascript": null,
+  "javascript": "Optional, for the guide’s Show all steps button: @ggds/js opens or closes every step and keeps the button’s words true. Without it, each step still opens and closes on its own.",
   "classes": [
     [
       ".ggds-steps",
-      "The steps: an <ol>, side by side where they fit."
+      "The steps: an <ol>, side by side where they fit, separated by hairlines."
     ],
     [
       ".ggds-steps--urgent",
@@ -12,19 +12,51 @@
     ],
     [
       ".ggds-steps__item",
-      "One step: an <li>, with its number drawn large."
+      "One step: an <li>, with its number drawn small."
     ],
     [
       ".ggds-steps__icon",
-      "The icon, in a circle."
+      "The icon, in a plain circle."
     ],
     [
       ".ggds-steps__title",
       "What to do: a heading."
+    ],
+    [
+      ".ggds-steps--guide",
+      "Step by step: numbered 32 px circles on one hairline, each step a disclosure."
+    ],
+    [
+      ".ggds-steps__details",
+      "One guide step: a <details>, open or closed."
+    ],
+    [
+      ".ggds-steps__summary",
+      "The step’s title as its disclosure button, with a chevron that turns when open."
+    ],
+    [
+      ".ggds-steps__body",
+      "What the step says, under its title."
+    ],
+    [
+      ".ggds-steps__connector",
+      "Optional: “and” or “or” between two steps, 15 px muted."
+    ],
+    [
+      ".ggds-steps__all",
+      "The Show all steps button, a quiet small button. Only works with @ggds/js."
     ]
   ],
-  "states": [],
+  "states": [
+    [
+      "details[open]",
+      "A guide step with its body shown; its chevron points up."
+    ]
+  ],
   "astro": null,
-  "django": "{# steps: dicts with icon, title and text #}\n{% ggds_steps steps urgent=True %}",
-  "tests": []
+  "django": "{# steps: dicts with icon, title and text; variant=\"guide\" for step by step #}\n{% ggds_steps steps urgent=True %}",
+  "tests": [
+    "Show all steps opens every step and flips its label",
+    "each step of the guide opens on its own without JavaScript"
+  ]
 }

@@ -19,7 +19,7 @@ export const NEEDS = {
   icons: [],
   themes: [],
   js: [],
-  css: ['tokens'], // tokens/dist/tokens.css
+  css: ['tokens', 'icons'], // tokens/dist/tokens.css; icons/dist/icons.json draws the mask icons
   react: ['icons', 'strings'], // @ggds/icons types; src/strings.ts
   django: ['strings', 'tokens', 'icons', 'themes', 'js', 'css'], // copies their dist; strings.json and locale/
   wordpress: ['icons', 'themes', 'js', 'css'],

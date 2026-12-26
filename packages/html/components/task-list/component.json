@@ -2,18 +2,20 @@
   "css": "task-list",
   "javascript": null,
   "classes": [
-    [".ggds-task-list__summary", "How many sections are complete, above the list."],
-    [".ggds-task-list", "The list of sections, in an <ol>."],
-    [".ggds-task-list__item", "One section: its name and its status."],
+    [".ggds-task-list__summary", "How many sections are complete, above the list: 15 px muted."],
+    [".ggds-task-list__heading", "A group’s heading: an <h3>."],
+    [".ggds-task-list", "The list of sections, in an <ol>, with hairlines between rows."],
+    [".ggds-task-list__item", "One section: its name and its status pill at the inline end."],
     [".ggds-task-list__item--link", "A section people can open: the whole row is the target."],
     [".ggds-task-list__name", "The section's name, as a link when people can open it, and its hint."],
-    [".ggds-task-list__link", "The link to the section. Its aria-describedby names the status."],
+    [".ggds-task-list__link", "The link to the section, 17 px. Its aria-describedby names the status."],
     [".ggds-task-list__hint", "Extra help under the name, such as why a section cannot start yet."],
-    [".ggds-task-list__status", "The status: a tag, or plain text for a section that cannot start yet."],
-    [".ggds-task-list__status--cannot-start", "The muted text of a section people cannot open yet."]
+    [".ggds-task-list__status", "The status: a pill (tag), or plain text for a section that cannot start yet."],
+    [".ggds-task-list__status--cannot-start", "The muted text of a section people cannot open yet: no pill."]
   ],
   "states": [
-    [":hover", "The row's background turns grey."]
+    [":hover", "The row’s background turns to the highlight tint."],
+    [":focus-visible", "The row shows the focus ring, on the link that covers it."]
   ],
   "astro": "---\nimport TaskList from '@ggds/astro/TaskList.astro';\n---\n<TaskList tasks={[\n  { label: 'Your details', href: '/apply/details/', status: 'completed' },\n  { label: 'Pay the fee', status: 'cannotStart', hint: 'You can pay once the other sections are complete' },\n]} />",
   "django": "{% load ggds %}\n{% ggds_task_list tasks %}  {# [{\"label\", \"href\", \"status\": \"completed\" | \"inProgress\" | \"notStarted\" | \"cannotStart\", \"hint\"}] #}",

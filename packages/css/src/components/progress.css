@@ -1,6 +1,7 @@
 /*
- * Progress: how far through a task someone is ("Question 3 of 4"). The words say it; the bar, a native <progress>,
- * shows it at a glance and tells screen readers the same. No style attributes: the value sets the width.
+ * Progress: how far through a task someone is ("Step 2 of 4"). The words say it; the bar shows it at a glance and
+ * tells screen readers the same. A 4 px track in the neutral tint with a fill in the action colour, pill ends;
+ * the fill moves linearly as it changes (no motion under reduced motion). No style attributes: the value sets the width.
  */
 .ggds-progress {
   margin-bottom: var(--ggds-space-6);
@@ -8,40 +9,74 @@
 
 .ggds-progress__label {
   display: block;
-  margin-bottom: var(--ggds-space-1);
+  margin-bottom: var(--ggds-space-2);
   color: var(--ggds-color-text-muted);
   font-size: var(--ggds-font-size-sm);
-  font-weight: var(--ggds-font-weight-bold);
+  font-weight: var(--ggds-font-weight-regular);
+  line-height: var(--ggds-line-height-small);
+  font-variant-numeric: tabular-nums;
 }
 
 .ggds-progress__bar {
   display: block;
   width: 100%;
-  height: 0.5rem;
+  height: 0.25rem;
   border: 0;
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-border-subtle);
-  color: var(--ggds-color-institution);
+  background: var(--ggds-color-surface-tint);
+  color: var(--ggds-color-action-primary-bg);
   overflow: hidden;
   appearance: none;
 }
 
 .ggds-progress__bar::-webkit-progress-bar {
-  background: var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-surface-tint);
 }
 
 .ggds-progress__bar::-webkit-progress-value {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+  background: var(--ggds-color-action-primary-bg);
+  transition: inline-size var(--ggds-motion-duration-base) linear;
 }
 
 .ggds-progress__bar::-moz-progress-bar {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+  background: var(--ggds-color-action-primary-bg);
+  transition: inline-size var(--ggds-motion-duration-base) linear;
+}
+
+/* A drawn bar (role="progressbar") for when the fill must animate: the same track, with a fill child. */
+.ggds-progress__bar[role="progressbar"] {
+  position: relative;
+}
+
+.ggds-progress__fill {
+  display: block;
+  height: 100%;
+  width: var(--ggds-progress-value, 0%);
+  border-radius: inherit;
+  background: var(--ggds-color-action-primary-bg);
+  transition: width var(--ggds-motion-duration-base) linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-progress__bar::-webkit-progress-value,
+  .ggds-progress__bar::-moz-progress-bar,
+  .ggds-progress__fill {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
   .ggds-progress__bar {
-    border: 1px solid CanvasText;
+    outline: 1px solid CanvasText;
+    outline-offset: 1px;
+  }
+
+  .ggds-progress__bar::-webkit-progress-value,
+  .ggds-progress__bar::-moz-progress-bar,
+  .ggds-progress__fill {
+    background: Highlight;
   }
 }

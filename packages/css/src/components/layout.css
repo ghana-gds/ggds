@@ -84,7 +84,8 @@
     grid-auto-flow: column;
     grid-template-columns: none;
     margin-inline: calc(-1 * var(--ggds-scroll-row-bleed));
-    padding: 0 var(--ggds-scroll-row-bleed) var(--ggds-space-3);
+    padding-block: 0 var(--ggds-space-3);
+    padding-inline: var(--ggds-scroll-row-bleed);
     overflow-x: auto;
     overscroll-behavior-x: contain; /* a swipe moves the row, never back a page */
     scroll-padding-inline: var(--ggds-scroll-row-bleed);
@@ -112,7 +113,7 @@
   /* Stays in view while the main content scrolls, clear of the sticky header. */
   .ggds-sticky {
     position: sticky;
-    top: 6rem; /* the header's height, as scroll-padding-top in base.css */
+    inset-block-start: 6rem; /* the header's height, as scroll-padding-top in base.css */
     align-self: start;
   }
 }
@@ -126,7 +127,7 @@
 /* Children of a cluster or a flex row. */
 .ggds-grow {
   flex: 1 1 0;
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 .ggds-fixed {
@@ -135,7 +136,7 @@
 
 /* Lets a grid or flex child shrink below its content's width, so long words and tables do not widen the page. */
 .ggds-shrink {
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 /* Pushes the last part of a card or column to its bottom edge. */
@@ -161,6 +162,7 @@
 .ggds-gap-6 { --ggds-gap: var(--ggds-space-6); }
 .ggds-gap-8 { --ggds-gap: var(--ggds-space-8); }
 .ggds-gap-12 { --ggds-gap: var(--ggds-space-12); }
+.ggds-gap-24 { --ggds-gap: var(--ggds-space-24); }
 
 /* Space outside: for the few places a stack does not fit. After the stack, so they win over it. */
 .ggds-flush { margin: 0; }
@@ -220,16 +222,16 @@
 
 /* An image or video that fills its box, cropped rather than stretched. */
 .ggds-cover {
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
 }
 
 /* Sizes. */
-.ggds-full { width: 100%; }
+.ggds-full { inline-size: 100%; }
 
-.ggds-width-narrow { max-width: 42rem; }
-.ggds-width-medium { max-width: 56rem; }
+.ggds-width-narrow { max-inline-size: 42rem; }
+.ggds-width-medium { max-inline-size: 56rem; }
 
 /* At least 44px tall, the GGDS touch target, for anything people tap that is not a GGDS button or field. */
 .ggds-target { min-block-size: var(--ggds-size-target); }
@@ -244,7 +246,7 @@
 
 /* Full width on phones only: a button that is easy to reach on a phone and its own size on a computer. */
 @media (max-width: 47.99rem) {
-  .ggds-full-phone { width: 100%; }
+  .ggds-full-phone { inline-size: 100%; }
   .ggds-from-tablet { display: none; }
 }
 

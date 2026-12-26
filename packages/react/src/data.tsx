@@ -1,21 +1,21 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon.js';
 import { cx, t, type StringsProp } from './util.js';
 
 export interface PageHeadingProps {
   /** The page's <h1>. */
   title: ReactNode;
-  /** A short line above the title, such as the business name and number. */
+  /** The quiet line above the title: the service's name, when the page is inside a service. */
   eyebrow?: ReactNode;
   /** One or two sentences under the title. */
   lede?: ReactNode;
-  /** For a warning in force: the danger colour instead of the institution's. */
+  /** For a warning in force: the title in the danger colour. */
   danger?: boolean;
-  /** Anything after the lede, such as <KeyFigures inverse />. */
+  /** Anything after the lede, such as <KeyFigures />. */
   children?: ReactNode;
 }
 
-/** The top of an inner page in the institution's colour, such as an account's welcome or a warning. First in <main>. */
+/** The top of an inner page, such as an account's welcome or a warning: the <h1>, a quiet service line and a lead. First in <main>. */
 export function PageHeading({ title, eyebrow, lede, danger = false, children }: PageHeadingProps) {
   return (
     <div className={cx('ggds-page-heading', danger && 'ggds-page-heading--danger')}>
@@ -116,22 +116,59 @@ export function Meter({ value, max, min = 0, text }: MeterProps) {
 }
 
 export interface Step {
-  /** A GGDS icon name. */
-  icon: IconName;
+  /** A GGDS icon name. Not used by the guide variant. */
+  icon?: IconName;
   /** Starts with a verb: "Move to higher ground". */
   title: ReactNode;
   /** One sentence. */
   text: ReactNode;
+  /** In the guide variant: "and" or "or", between this step and the next. */
+  connector?: string;
 }
 
-/** A few numbered steps with icons. urgent: for what to do in an emergency. */
-export function Steps({ steps, urgent = false, headingLevel = 3 }: { steps: Step[]; urgent?: boolean; headingLevel?: 2 | 3 | 4 }) {
+/**
+ * A few numbered steps with icons. urgent: for what to do in an emergency. variant="guide" is the step by step
+ * layout: numbered circles on one hairline, each step a disclosure, with a button that shows them all.
+ */
+export function Steps({ steps, urgent = false, headingLevel = 3, variant = 'default', strings }: {
+  steps: Step[];
+  urgent?: boolean;
+  headingLevel?: 2 | 3 | 4;
+  variant?: 'default' | 'guide';
+  strings?: StringsProp;
+}) {
   const H = `h${headingLevel}` as 'h3';
+  if (variant === 'guide') {
+    const showAll = t(strings, 'steps.showAll');
+    const hideAll = t(strings, 'steps.hideAll');
+    return (
+      <div data-ggds-steps>
+        <ol className="ggds-steps ggds-steps--guide">
+          {steps.map((s, i) => {
+            // The drawn "and" / "or" is hidden from screen readers, so the next step's title says it instead.
+            const after = i > 0 ? steps[i - 1]?.connector : undefined;
+            return (
+            <Fragment key={i}>
+              <li className="ggds-steps__item">
+                <details className="ggds-steps__details" open={i === 0}>
+                  <summary className="ggds-steps__summary">{after && <span className="ggds-visually-hidden">{after} </span>}{s.title}</summary>
+                  <div className="ggds-steps__body">{s.text}</div>
+                </details>
+              </li>
+              {s.connector && <li className="ggds-steps__connector" aria-hidden="true"><span>{s.connector}</span></li>}
+            </Fragment>
+            );
+          })}
+        </ol>
+        <button className="ggds-button ggds-button--quiet ggds-button--small ggds-steps__all" type="button" data-ggds-steps-toggle data-show-label={showAll} data-hide-label={hideAll} hidden>{showAll}</button>
+      </div>
+    );
+  }
   return (
     <ol className={cx('ggds-steps', urgent && 'ggds-steps--urgent')}>
       {steps.map((s, i) => (
         <li className="ggds-steps__item" key={i}>
-          <span className="ggds-steps__icon"><Icon name={s.icon} className="ggds-icon ggds-icon--lg" /></span>
+          {s.icon && <span className="ggds-steps__icon"><Icon name={s.icon} className="ggds-icon ggds-icon--lg" /></span>}
           <H className="ggds-steps__title">{s.title}</H>
           <p>{s.text}</p>
         </li>

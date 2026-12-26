@@ -7,9 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 get_header();
+echo ggds_page_heading( __( 'Page not found', 'ggds' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 ?>
 <div class="ggds-main ggds-container">
-<h1>Page not found</h1>
 <div class="ggds-measure">
 	<p>If you typed the web address, check it is correct.</p>
 	<p>If you pasted the web address, check you copied the entire address.</p>

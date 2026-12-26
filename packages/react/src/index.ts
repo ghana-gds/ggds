@@ -8,7 +8,7 @@ export { Header, type HeaderProps, type NavItem } from './Header.js';
 export { Hero, type HeroProps, type Task } from './Hero.js';
 export { Footer, type FooterProps, type FooterLink } from './Footer.js';
 export { TabBar, type TabBarProps, type Tab } from './TabBar.js';
-export { TextInput, CodeInput, Textarea, Select, Radios, Checkboxes, type TextInputProps, type CodeInputProps, type TextareaProps, type SelectProps, type ChoicesProps, type Choice } from './fields.js';
+export { TextInput, CodeInput, Textarea, Select, Radios, Checkboxes, FileUpload, type TextInputProps, type CodeInputProps, type TextareaProps, type SelectProps, type ChoicesProps, type Choice, type FileUploadProps, type UploadedFile } from './fields.js';
 export { ErrorSummary, type ErrorSummaryProps } from './ErrorSummary.js';
 export { Button, ButtonGroup, Breadcrumbs, Notice, Tag, Card, CardGrid, type ButtonProps, type BreadcrumbsProps, type NoticeProps, type CardProps } from './content.js';
 export { PageHeading, KeyFigures, Progress, Timeline, Meter, Steps, TaskList, type Task as TaskListItem, type TaskStatus, type PageHeadingProps, type KeyFigure, type ProgressProps, type Stage, type MeterProps, type Step } from './data.js';

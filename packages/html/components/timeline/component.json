@@ -8,7 +8,7 @@
     ],
     [
       ".ggds-timeline__item",
-      "One stage: an <li>, with a dot and a line to the next."
+      "One stage: an <li>, with a 12 px dot on a 1 px hairline to the next."
     ],
     [
       ".ggds-timeline__item--done",
@@ -16,7 +16,7 @@
     ],
     [
       ".ggds-timeline__item--current",
-      "The stage it has reached: a ringed dot in the institution’s colour."
+      "The stage it has reached: a ring in the action colour."
     ],
     [
       ".ggds-timeline__title",
@@ -24,7 +24,7 @@
     ],
     [
       ".ggds-timeline__when",
-      "When: a date, or a promise."
+      "When: a date or a promise, 15 px muted and tabular."
     ]
   ],
   "states": [],

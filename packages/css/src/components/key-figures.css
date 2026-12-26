@@ -1,63 +1,95 @@
 /*
  * Key figures: the few numbers that matter most on a page, each with what it measures. A list (<ul>), so screen
- * readers say how many there are. The value is large; the change, if any, says its direction in words.
+ * readers say how many there are. Flat: no boxes or edges, only 1 px hairlines between the figures, and every
+ * number is tabular so they line up.
  */
 .ggds-key-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--ggds-space-3);
+  column-gap: 0;
+  row-gap: var(--ggds-space-6);
   margin: 0 0 var(--ggds-space-8);
   padding: 0;
   list-style: none;
 }
 
 .ggds-key-figure {
-  padding: var(--ggds-space-4);
-  border: 1px solid var(--ggds-color-border-subtle);
-  border-left: 4px solid var(--ggds-color-institution);
-  border-radius: var(--ggds-radius-md);
-  background: var(--ggds-color-surface);
+  min-width: 0;
+  padding-inline: var(--ggds-space-6);
+  border-inline-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-key-figure:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
 }
 
 .ggds-key-figure > * {
   margin: 0;
 }
 
-.ggds-key-figure--danger {
-  border-left-color: var(--ggds-color-status-danger-strong);
-}
-
 .ggds-key-figure__value {
-  font-size: var(--ggds-font-size-3xl);
-  font-weight: var(--ggds-font-weight-bold);
-  line-height: var(--ggds-line-height-tight);
+  font-size: var(--ggds-font-size-2xl);
+  font-weight: var(--ggds-font-weight-heading);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .ggds-key-figure__label {
+  margin-top: var(--ggds-space-1);
   color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
 }
 
-.ggds-key-figure .ggds-key-figure__change {
+.ggds-key-figure__change {
   margin-top: var(--ggds-space-2);
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
-/* On a page heading or another dark background. */
-.ggds-key-figures--inverse .ggds-key-figure {
-  border-color: currentColor;
-  border-left-color: var(--ggds-color-flag-gold);
-  background: transparent;
+.ggds-key-figure--danger .ggds-key-figure__value {
+  color: var(--ggds-color-status-danger-strong);
+}
+
+/* On a dark background, such as a dark hero band: the text is inherited and the hairlines follow it. */
+.ggds-key-figures--inverse {
   color: var(--ggds-color-text-inverse);
+}
+
+.ggds-key-figures--inverse .ggds-key-figure {
+  border-inline-start-color: currentColor;
 }
 
 .ggds-key-figures--inverse .ggds-key-figure__label {
   color: inherit;
 }
 
+/* Below the 48rem breakpoint the figures stack in one column, divided by hairlines. */
+@media (max-width: 47.99rem) {
+  .ggds-key-figures {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .ggds-key-figure,
+  .ggds-key-figure:first-child {
+    padding: var(--ggds-space-4) 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ggds-color-border-subtle);
+  }
+
+  .ggds-key-figure:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}
+
 @media (forced-colors: active) {
-  .ggds-key-figure {
-    border-left-color: CanvasText;
+  .ggds-key-figures--inverse .ggds-key-figure {
+    border-inline-start-color: CanvasText;
   }
 }
