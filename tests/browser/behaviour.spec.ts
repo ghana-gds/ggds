@@ -741,3 +741,26 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });
+
+test.describe('the documentation\'s phone menu', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('Escape closes it, and focus goes back to the Menu button', async ({ page }) => {
+    await page.goto('/builder.html');
+    const menu = page.locator('.docs-menu');
+    const button = page.locator('.docs-menu__button');
+    await button.click();
+    await expect(menu).toHaveAttribute('open', '');
+    // From a link in the menu.
+    await page.locator('.docs-nav--phone .docs-nav__link').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(button).toBeFocused();
+    await expect(page.locator('.docs-nav--phone')).toBeHidden();
+    // From the button itself, opened from the keyboard.
+    await page.keyboard.press('Enter');
+    await expect(menu).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(button).toBeFocused();
+  });
+});

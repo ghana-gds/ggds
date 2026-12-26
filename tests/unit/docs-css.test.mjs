@@ -216,6 +216,12 @@ test('the font, the documentation\'s scripts and the search index stay within th
   const used = readdirSync(join(site, 'assets', 'previews', 'components')).map((f) => [f, gz(join(site, 'assets', 'previews', 'components', f))]);
   t.diagnostic(`"Where it's used" bundles: ${used.length}, the largest ${Math.max(...used.map(([, n]) => n))} bytes gzip`);
   for (const [f, n] of used) assert.ok(n <= 5_000, `previews/components/${f}: ${n} bytes gzip`);
+  // The website builder's own script loads on builder.html only, with the starter's modules it imports (the code that
+  // makes the website, the same as @ggds/create's). It was 12,081 bytes gzip in 0.6.1; 0.6.2 adds Check your answers,
+  // Remove your answers and the phone folds (14,950).
+  const builder = gz(join(site, 'assets', 'builder', 'builder.js'));
+  t.diagnostic(`builder.js ${builder} bytes gzip`);
+  assert.ok(builder <= 16_000, `builder.js: ${builder} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at
