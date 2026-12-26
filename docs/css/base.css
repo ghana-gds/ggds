@@ -378,6 +378,16 @@ body.docs {
   }
 }
 @media (min-width: 64rem) {
+  /* From here the masthead is one stable bar: pin it so the search and section links stay reachable while reading.
+     Keep anchors below it when a jump link or the browser scrolls a heading into view. */
+  .docs-masthead {
+    position: sticky;
+    top: 0;
+    z-index: var(--ggds-layer-sticky);
+  }
+  html {
+    scroll-padding-top: 8rem;
+  }
   .docs-masthead__row {
     flex-wrap: nowrap;
   }
@@ -510,6 +520,9 @@ body.docs {
   }
 }
 @media print {
+  .docs-masthead {
+    position: static;
+  }
   .docs-sitesearch,
   .docs-menu {
     display: none;

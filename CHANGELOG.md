@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- The documentation site's masthead stays in view while scrolling on desktop and wide screens, keeping search and section links reachable; phones and tablets keep the scrolling header.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
