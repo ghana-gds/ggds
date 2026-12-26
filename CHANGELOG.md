@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Documentation
+
+- The documentation site has a GGDS favicon: a black G over equal red, gold and green bands, in browser tabs and on phone home screens.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
