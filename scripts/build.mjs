@@ -25,6 +25,7 @@ export const NEEDS = {
   wordpress: ['icons', 'themes', 'js', 'css'],
   create: ['icons', 'themes', 'js', 'css'], // copies their dist and the starter's code (docs/starter-bundle.mjs)
   docs: ['strings', 'tokens', 'icons', 'themes', 'js', 'css', 'react'], // copies their dist and the React demo
+  skills: ['docs'], // copies the agent-readable files docs writes into site/
 };
 
 for (const s of Object.keys(NEEDS)) if (!scripts[`build:${s}`]) throw new Error(`package.json has no build:${s} script`);
