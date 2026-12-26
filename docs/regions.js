@@ -31,7 +31,8 @@ function setUp() {
   const heading = doc.getElementById('docs-regionpanel-h');
   const body = panel?.querySelector('.docs-regionpanel__body');
   const links = [...mapEl.querySelectorAll('.docs-map__region')];
-  const order = [...links].sort((x, y) => x.getAttribute('aria-label').localeCompare(y.getAttribute('aria-label')));
+  const nameOf = (l) => l.getAttribute('aria-label').split(',')[0];
+  const order = [...links].sort((x, y) => nameOf(x).localeCompare(nameOf(y), 'en'));
   const keys = mapEl.querySelector('.docs-map__keys');
   if (keys) keys.textContent = panel ? ' On the map, use the arrow keys to move from region to region, and Enter to show the facts.' : ' On the map, use the arrow keys to move from region to region, and Enter to go to the region in the list.';
   if (panel) panel.hidden = false;
@@ -95,7 +96,7 @@ function setUp() {
   const pics = [...mapEl.querySelectorAll('.docs-map__pic, .docs-map__picture .docs-map__label')];
   const listedId = () => {
     if (panel) return rows.find((d) => d.open)?.parentNode.id ?? null;
-    const t = location.hash && doc.getElementById(decodeHash());
+    const t = location.hash ? doc.getElementById(decodeHash()) : null;
     return t?.classList.contains('docs-regionlist__item') ? t.id : null;
   };
   const showListed = () => {
@@ -198,7 +199,7 @@ function setUp() {
 
   // A region link followed to the list (no script, or a shared link) opens that region's row.
   const openEntry = () => {
-    const li = location.hash && doc.getElementById(decodeHash());
+    const li = location.hash ? doc.getElementById(decodeHash()) : null;
     const more = li?.classList.contains('docs-regionlist__item') && li.querySelector('details');
     if (more) more.open = true;
     showListed();

@@ -236,8 +236,11 @@ test('a colour too light to read: the website uses the nearest darker shade, and
 });
 
 test('the homepage leads to the builder, and the builder to GGDS Switch for WordPress websites', async ({ page }) => {
+  // The homepage's four routes lead to Make a website, whose first button is the builder.
   await page.goto('/index.html');
-  await page.locator('.docs-starter').getByRole('link', { name: 'Make your website' }).click();
+  await page.locator('.docs-routes').getByRole('link', { name: 'Make a website' }).click();
+  await expect(page).toHaveURL(/make-a-website\.html$/);
+  await page.getByRole('main').getByRole('link', { name: 'Make your website' }).first().click();
   await expect(page).toHaveURL(/builder\.html$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make your website');
   await page.getByRole('link', { name: 'GGDS Switch' }).click();
