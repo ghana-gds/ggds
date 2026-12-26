@@ -4,70 +4,66 @@
   "classes": [
     [
       ".ggds-reveal",
-      "Rises into place as it comes into view."
+      "Retired: shows in place. It once rose into view as it came into view."
     ],
     [
       ".ggds-reveal--fade",
-      "Fades in instead of rising."
+      "Retired: shows in place. It once faded in instead of rising."
     ],
     [
       ".ggds-reveal--scale",
-      "Grows into place instead of rising."
+      "Retired: shows in place. It once grew into place instead of rising."
     ],
     [
       ".ggds-stagger",
-      "On a list or grid: each child arrives a little after the one before it. It rises without fading, so its words are always at full contrast."
+      "Retired: shows in place. On a list or grid, each child once arrived a little after the one before it."
     ],
     [
       ".ggds-parallax",
-      "A layer that moves a little against the scroll, for depth."
+      "Retired: shows in place. A layer that once moved a little against the scroll, for depth."
     ],
     [
       ".ggds-parallax--near",
-      "Moves more: a layer that seems closer."
+      "Retired: shows in place. It once moved more: a layer that seemed closer."
     ],
     [
       ".ggds-parallax--far",
-      "Moves less: a layer that seems further away."
+      "Retired: shows in place. It once moved less: a layer that seemed further away."
     ],
     [
       ".ggds-draw",
-      "On an SVG: its lines draw themselves as it comes into view. Give each path pathLength=\"1\"."
+      "Retired: shows in place. On an SVG, its lines once drew themselves as it came into view."
     ],
     [
       ".ggds-scene",
-      "A part of the page that tells a story as people scroll. Its parts use its own timeline."
+      "Retired: shows in place. A part of the page that once told a story as people scrolled."
     ],
     [
       ".ggds-scene--pinned",
-      "The scene stays on screen while people scroll through it, and its parts play in order. Only on screens wide and tall enough to hold its words beside its picture; on a phone the picture builds itself as it rises up the screen."
+      "Retired: shows in place. The scene once stayed on screen while people scrolled through it."
     ],
     [
       ".ggds-scene__stage",
-      "What stays on screen in a pinned scene: the words and the picture."
+      "Retired: shows in place. What once stayed on screen in a pinned scene: the words and the picture."
     ],
     [
       ".ggds-scene__part",
-      "One part of the picture, which arrives in its turn: first by default, or --2 to --6 for later turns."
+      "Retired: shows in place. One part of the picture, which once arrived in its turn: first by default, or --2 to --6 for later turns."
     ],
     [
       ".ggds-scene__part--*",
-      "How and when it arrives: --fade, --grow, --from-start, --from-end, --draw (an SVG line drawing itself), and its turn, --2 to --6."
+      "Retired: shows in place. How and when it once arrived: --fade, --grow, --from-start, --from-end, --draw, and its turn, --2 to --6."
     ]
   ],
   "states": [
     [
-      "prefers-reduced-motion: reduce",
-      "Nothing moves: the page is still and finished."
-    ],
-    [
-      "no scroll-driven animations",
-      "A browser without them shows the still, finished page."
+      "retired",
+      "Nothing moves: every class shows its content in place, for everyone."
     ]
   ],
   "astro": null,
   "django": null,
   "tests": [
-    "scroll effects: still and fully visible for people who ask for less motion, and play as people scroll otherwise"
+    "scroll effects: still and fully visible for everyone, with or without reduced motion"
   ]
 }

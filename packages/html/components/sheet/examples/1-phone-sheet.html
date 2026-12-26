@@ -1,0 +1,12 @@
+<!-- title: Choose how to pay; layout: main; height: 420 -->
+<p>Your passport renewal costs GH₵ 450.</p>
+<a class="ggds-button" href="#payment-page" data-ggds-dialog="payment-sheet">Choose how to pay</a>
+<dialog class="ggds-dialog ggds-dialog--sheet" id="payment-sheet" aria-labelledby="payment-sheet-title">
+  <button class="ggds-button ggds-button--icon ggds-dialog__close" type="button" data-ggds-dialog-close aria-label="Close"></button>
+  <h2 class="ggds-dialog__title" id="payment-sheet-title">How do you want to pay?</h2>
+  <div class="ggds-dialog__body"><p>Pay securely by mobile money or card. You can also pay at a bank with your reference number.</p></div>
+  <form class="ggds-dialog__actions" action="#payment-page" method="post">
+    <button class="ggds-button ggds-button--secondary" type="button" data-ggds-dialog-close>Cancel</button>
+    <button class="ggds-button" type="submit">Continue</button>
+  </form>
+</dialog>

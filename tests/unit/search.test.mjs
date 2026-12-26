@@ -101,3 +101,8 @@ test('the index holds the pages\' own words, not controls or the frame around th
   const page = readFileSync(join(site, 'search.html'), 'utf8');
   for (const u of urls) assert.ok(page.includes(`<li><a href="${u}">`), `search.html lists ${u}`);
 });
+
+test('the masthead has its search field on the Search component\'s page too: only the search page goes without', { skip: !built && 'build the site first' }, () => {
+  const has = (f) => readFileSync(join(site, f), 'utf8').includes('id="docs-q"');
+  assert.deepEqual(['components/button.html', 'components/search.html', 'search.html'].map(has), [true, true, false]);
+});

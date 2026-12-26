@@ -20,7 +20,7 @@ const navList = (sections, current, title) => `<ul class="docs-nav__list">${sect
 
 /**
  * The masthead: the flag's colours as one thin line, the name, the draft status, the search field and the menu.
- * search: false on the search page itself, which has its own field.
+ * search: false on the search page itself, which has its own field (the Search component's page keeps this one).
  */
 export function docsMasthead({ base, version, current = '', title = '', search = true }) {
   const sections = docsSections(base);

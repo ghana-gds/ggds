@@ -1,0 +1,72 @@
+{
+  "css": "toast",
+  "javascript": "Needed: ggds.toast({ message, tone, action, timeout }) from @ggds/js returns { dismiss }. React provides ToastProvider and useToast around the same function.",
+  "classes": [
+    [
+      ".ggds-toast-region",
+      "The single fixed, polite status region at the bottom of the page."
+    ],
+    [
+      ".ggds-toast",
+      "One raised message with 15-pixel text, popover radius and elevation 2."
+    ],
+    [
+      ".ggds-toast--success",
+      "Success icon tone."
+    ],
+    [
+      ".ggds-toast--info",
+      "Information icon tone; the default."
+    ],
+    [
+      ".ggds-toast--warning",
+      "Warning icon tone."
+    ],
+    [
+      ".ggds-toast--danger",
+      "Danger icon tone and role=alert; never auto-dismisses."
+    ],
+    [
+      ".ggds-toast__icon",
+      "The decorative status icon mask."
+    ],
+    [
+      ".ggds-toast__message",
+      "The message text."
+    ],
+    [
+      ".ggds-toast__action",
+      "An optional quiet small action, such as Undo."
+    ],
+    [
+      ".ggds-toast__close",
+      "The icon-only dismiss button with an accessible name."
+    ],
+    [
+      ".ggds-toast--entering",
+      "Added by JavaScript for the 200 ms tray entrance."
+    ],
+    [
+      ".ggds-toast--leaving",
+      "Added by JavaScript for the 120 ms exit before removal."
+    ]
+  ],
+  "states": [
+    [
+      ".ggds-toast--entering",
+      "The 200 ms tray entrance from the bottom."
+    ],
+    [
+      ".ggds-toast--leaving",
+      "The 120 ms exit before the toast is removed."
+    ]
+  ],
+  "astro": null,
+  "django": null,
+  "tests": [
+    "one polite region is reused and danger alone uses role=alert",
+    "default timeouts are 6 seconds and 8 seconds with an action, paused on hover and focus",
+    "danger and timeout 0 stay until dismissed and no more than 3 toasts are visible",
+    "dismiss runs the exit motion and reduced motion removes immediately"
+  ]
+}

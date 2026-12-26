@@ -8,12 +8,12 @@ export function loadTokens(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-/** Every token as { path, type, value, description }, with $type inherited from its groups. */
+/** Every token as { path, type, value, description, extensions }, with $type inherited from its groups. */
 export function flatten(tree, path = [], inheritedType) {
   const out = [];
   const type = tree.$type ?? inheritedType;
   if ('$value' in tree) {
-    out.push({ path, type, value: tree.$value, description: tree.$description });
+    out.push({ path, type, value: tree.$value, description: tree.$description, extensions: tree.$extensions });
     return out;
   }
   for (const [key, child] of Object.entries(tree)) {
@@ -25,19 +25,31 @@ export function flatten(tree, path = [], inheritedType) {
 
 const REF = /^\{([^}]+)\}$/;
 
-/** A map from dotted path to resolved token, following {a.b.c} references (cycles are an error). */
+/** A map from dotted path to resolved token, following {a.b.c} references (cycles are an error). A token's dark
+ * value ($extensions.ggds.dark) resolves through references too: `dark` is the raw value, `darkResolved` the final
+ * one and `darkRef` the token it refers to, if any. */
 export function resolveAll(tokens) {
   const byPath = new Map(tokens.map((t) => [t.path.join('.'), t]));
-  const resolve = (t, seen = new Set()) => {
-    const m = typeof t.value === 'string' && t.value.match(REF);
-    if (!m) return t.value;
+  const resolve = (value, label, seen = new Set()) => {
+    const m = typeof value === 'string' && value.match(REF);
+    if (!m) return value;
     const key = m[1];
     if (seen.has(key)) throw new Error(`Token reference cycle at ${key}`);
     const target = byPath.get(key);
-    if (!target) throw new Error(`${t.path.join('.')} refers to unknown token {${key}}`);
-    return resolve(target, new Set([...seen, key]));
+    if (!target) throw new Error(`${label} refers to unknown token {${key}}`);
+    return resolve(target.value, label, new Set([...seen, key]));
   };
-  return new Map(tokens.map((t) => [t.path.join('.'), { ...t, resolved: resolve(t), ref: t.value.match?.(REF)?.[1] }]));
+  return new Map(tokens.map((t) => {
+    const dark = t.extensions?.ggds?.dark;
+    return [t.path.join('.'), {
+      ...t,
+      resolved: resolve(t.value, t.path.join('.')),
+      ref: t.value.match?.(REF)?.[1],
+      dark,
+      darkResolved: dark === undefined ? undefined : resolve(dark, `${t.path.join('.')} (dark)`),
+      darkRef: typeof dark === 'string' ? dark.match(REF)?.[1] : undefined,
+    }];
+  }));
 }
 
 /** CSS custom property name. A trailing "default" is dropped: color.text.default → --ggds-color-text. */

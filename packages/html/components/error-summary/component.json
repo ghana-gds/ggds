@@ -4,15 +4,15 @@
   "classes": [
     [
       ".ggds-error-summary",
-      "The box, with a thick red border. Give it role=\"alert\", aria-labelledby (its title) and tabindex=\"-1\"."
+      "The tinted box, with the danger tint and the surface radius. Give it role=\"alert\", aria-labelledby (its title) and tabindex=\"-1\"."
     ],
     [
       ".ggds-error-summary__title",
-      "\"There is a problem\"."
+      "\"There is a problem\", 20px and 650 weight."
     ],
     [
       ".ggds-error-summary__list",
-      "One link per problem, each to its field."
+      "One link per problem, each to its field, in the danger colour and underlined."
     ]
   ],
   "states": [

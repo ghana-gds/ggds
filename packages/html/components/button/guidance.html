@@ -5,13 +5,13 @@
 <h2>When not to use</h2>
 <ul><li>For links to other pages, except one link that starts a task ("Start now").</li></ul>
 <h2>How to use</h2>
-<ul><li>Use one main (primary) button per page. Use secondary and quiet buttons for other actions, and the warning style only for actions that delete something.</li></ul>
+<ul><li>Use one main (primary) button per page. Use secondary and quiet buttons for other actions, and danger only for actions that delete or withdraw something.</li><li>Use <code>ggds-button--small</code> in toolbars and dense tables, and <code>ggds-button--large</code> for a hero action or a phone's main action. <code>ggds-button--block</code> makes it full width.</li><li>An icon inside a button is 20px (16 in a small button), with 8px between it and the text. Put an icon before the label for a thing it makes (download, search), and after it for a direction (an arrow that moves forward).</li><li>For an icon-only button use <code>ggds-button--icon</code> with an <code>aria-label</code>: the icon alone says nothing to a screen reader.</li><li>When an action waits, use the busy and done labels instead of disabling the button: <code>data-ggds-states</code> with stacked <code>ggds-button__label</code> spans, and <code>setButtonState</code> from @ggds/js. The button keeps focus while it is busy.</li></ul>
 <div class="docs-dodont">
 <div class="docs-dodont__do"><h3>Do</h3><ul><li>Say what will happen: "Send complaint".</li></ul></div>
 <div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Write "Submit" or "Click here".</li><li>Put two primary buttons side by side.</li></ul></div>
 </div>
 <h2>Accessibility</h2>
 <h3>What GGDS does</h3>
-<ul><li>Buttons are at least 44px tall, with the gold focus ring.</li><li>The main button's white text is measured against the contrast minimum every time GGDS is built.</li></ul>
+<ul><li>Buttons are at least 44px tall, with the gold focus ring.</li><li>Disabled and busy buttons use muted colours rather than opacity, and the busy state uses <code>aria-disabled</code> so the button keeps focus.</li><li>A busy or done button's label is announced in a polite live region.</li><li>Every button's text colour is measured against its background every time GGDS is built.</li></ul>
 <h3>What you need to do</h3>
-<ul><li>Use a <code>&lt;button&gt;</code> for actions and a link for going somewhere else.</li><li>Write what will happen: "Send complaint", not "Submit".</li><li>Avoid disabled buttons: people cannot find out why they cannot continue. Let them try, and explain what to fix.</li></ul>
+<ul><li>Use a <code>&lt;button&gt;</code> for actions and a link for going somewhere else.</li><li>Write what will happen: "Send complaint", not "Submit".</li><li>Avoid disabled buttons: people cannot find out why they cannot continue. Let them try, and explain what to fix.</li><li>Give an icon-only button an <code>aria-label</code>.</li></ul>

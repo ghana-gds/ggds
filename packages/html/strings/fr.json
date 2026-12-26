@@ -28,6 +28,29 @@
   "hero.search": "Rechercher",
   "hero.tasks": "Démarches courantes :",
 
+  "search.label": "Rechercher",
+  "search.button": "Rechercher",
+  "search.placeholder": "Rechercher des services publics",
+  "search.suggestions": "{count} suggestions",
+  "search.suggestionsLabel": "Suggestions",
+  "search.recentLabel": "Recherches récentes",
+  "search.clearRecent": "Effacer",
+
+  "steps.showAll": "Afficher toutes les étapes",
+  "steps.hideAll": "Masquer toutes les étapes",
+
+  "fileUpload.dropZone": "Glissez des fichiers ici ou",
+  "fileUpload.choose": "choisissez des fichiers",
+  "fileUpload.wrongType": "{name} n’est pas un fichier que nous pouvons utiliser. Choisissez {accept}.",
+  "fileUpload.tooLarge": "{name} est trop volumineux. La taille maximale est {max}.",
+  "fileUpload.progress": "Progression de l’envoi de {name}",
+  "fileUpload.remove": "Retirer",
+  "fileUpload.removeFile": "Retirer {name}",
+  "fileUpload.chosen": "Fichiers choisis : {names}",
+  "fileUpload.removed": "{name} retiré",
+  "dialog.close": "Fermer",
+  "toast.close": "Fermer",
+
   "breadcrumbs.label": "Fil d’Ariane",
 
   "pagination.label": "Pages",
@@ -51,6 +74,7 @@
   "notice.success": "Réussite :",
   "notice.warning": "Attention :",
   "notice.danger": "Important :",
+  "notice.neutral": "Remarque :",
   "notice.emergency": "Urgence",
 
   "summaryList.notGiven": "Non renseigné",

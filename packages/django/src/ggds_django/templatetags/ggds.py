@@ -79,8 +79,8 @@ def ggds_text(key: str, **values):
 
 
 @register.simple_tag
-def ggds_icon(name: str, cls: str = "ggds-icon"):
-    return icon(name, cls)
+def ggds_icon(name: str, cls: str = "ggds-icon", size: int = 20):
+    return icon(name, cls, size)
 
 
 @register.simple_tag
@@ -153,6 +153,14 @@ def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str 
             "search_label": search_label or _text("hero.searchLabel"), "search_placeholder": search_placeholder,
             "tasks": _links(tasks), "tasks_label": tasks_label or _text("hero.tasks"), "hub": hub, "art": art, "art_decorative": art_decorative,
             "search_icon": icon("search", "ggds-hero__button-icon")}
+
+
+@register.inclusion_tag("ggds/components/search.html")
+def ggds_search(id: str = "q", action: str = "/search", name: str = "q", label: str = "", placeholder: str = "",
+                value: str = "", size: str = ""):
+    """A website search: a plain GET form that @ggds/js's initSearch() can give suggestions. size: "hero" or ""."""
+    return {"id": id, "action": action, "name": name, "label": label, "placeholder": placeholder, "value": value,
+            "size": size}
 
 
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
@@ -436,14 +444,20 @@ def ggds_meter(value, max, min=0, text: str = ""):
 
 
 @register.inclusion_tag("ggds/components/steps.html")
-def ggds_steps(steps, urgent: bool = False, heading_level: int = 3):
-    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence)."""
-    return {"steps": [dict(s) for s in steps], "urgent": urgent, "h": heading_level}
+def ggds_steps(steps, urgent: bool = False, heading_level: int = 3, variant: str = "default"):
+    """Steps as dicts: icon (a GGDS icon name), title (starts with a verb) and text (one sentence).
+    variant="guide": each step opens and closes; a step's "connector" ("and", "or") goes between it and the next, and
+    the next step's title starts with it for screen readers, which skip the drawn one."""
+    items = [dict(s) for s in steps]
+    for before, step in zip(items, items[1:]):
+        step["after"] = before.get("connector", "")
+    return {"steps": items, "urgent": urgent, "h": heading_level, "variant": variant}
 
 
 @register.inclusion_tag("ggds/components/page_heading.html")
 def ggds_page_heading(title: str, eyebrow: str = "", lede: str = "", danger: bool = False):
-    """The top of an inner page in the institution's colour; the title is the page's <h1>."""
+    """The top of an inner page, flat on the page with a hairline below; the title is the page's <h1>. eyebrow: the
+    service's name, only on a page inside a service. danger: a warning in force."""
     return {"title": title, "eyebrow": eyebrow, "lede": lede, "danger": danger}
 
 
@@ -551,11 +565,13 @@ def ggds_task_list(tasks, summary: bool = True, id_prefix: str = "task"):
 
 
 @register.inclusion_tag("ggds/components/dialog.html", takes_context=True)
-def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False):
+def ggds_dialog(context, id: str, title: str, body: str, action: str, confirm: str, cancel: str = "", warning: bool = False,
+                sheet: bool = False):
     """A dialog that confirms an action: its form posts to action, which is also where the opener links without
-    JavaScript. Open it with a link that has data-ggds-dialog="<id>"."""
+    JavaScript. Open it with a link that has data-ggds-dialog="<id>". sheet: a bottom sheet on phones."""
     return {"id": id, "title": title, "body": body, "action": action, "confirm": confirm,
-            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "csrf_token": context.get("csrf_token")}
+            "cancel": cancel or _text("dialog.cancel"), "warning": warning, "sheet": sheet,
+            "csrf_token": context.get("csrf_token")}
 
 
 @register.inclusion_tag("ggds/components/timeout_warning.html")

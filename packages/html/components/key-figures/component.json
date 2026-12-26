@@ -4,27 +4,27 @@
   "classes": [
     [
       ".ggds-key-figures",
-      "The list of figures: a <ul>. As many columns as fit; one on phones."
+      "The list of figures: a <ul>, with as many columns as fit and 1 px hairlines between them; one column on phones."
     ],
     [
       ".ggds-key-figures--inverse",
-      "For a dark background, such as a page heading: white text and outlines."
+      "For a dark background: inherited text and hairlines."
     ],
     [
       ".ggds-key-figure",
-      "One figure: an <li>, with an edge in the institution’s colour."
+      "One figure: an <li>, separated from the one before it by a hairline."
     ],
     [
       ".ggds-key-figure--danger",
-      "A figure that needs action, such as “5 overdue”: a red edge. Say why in the label."
+      "A figure that needs action, such as “5 overdue”: its number in the danger colour. Say why in the label."
     ],
     [
       ".ggds-key-figure__value",
-      "The number, with its unit: large and bold."
+      "The number, with its unit: 32 px, 650, tabular."
     ],
     [
       ".ggds-key-figure__label",
-      "What it measures."
+      "What it measures: 15 px, muted."
     ],
     [
       ".ggds-key-figure__change",

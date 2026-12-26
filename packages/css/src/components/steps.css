@@ -1,11 +1,16 @@
 /*
  * Steps: a few numbered things to do, in order, each with an icon, a short title and one sentence. For what to do
- * in an emergency, or how a service works. An ordered list, so the numbers are real; the big ones are drawn.
+ * in an emergency, or how a service works. An ordered list, so the numbers are real; the small ones are drawn.
+ * Flat: no tinted boxes, only hairlines between the steps.
+ *
+ * --guide is the "step by step" layout: each step is a <details> whose summary is the disclosure button, with a
+ * numbered 32 px circle joined by a 1 px hairline, and an optional "and" / "or" connector between steps.
  */
 .ggds-steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--ggds-space-4);
+  column-gap: 0;
+  row-gap: var(--ggds-space-6);
   margin: 0 0 var(--ggds-space-8);
   padding: 0;
   list-style: none;
@@ -14,59 +19,245 @@
 
 .ggds-steps__item {
   position: relative;
-  padding: var(--ggds-space-6);
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-brand-50);
+  min-width: 0;
+  padding-inline: var(--ggds-space-6);
+  border-inline-start: 1px solid var(--ggds-color-border-subtle);
   counter-increment: ggds-step;
+}
+
+.ggds-steps__item:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
 }
 
 .ggds-steps__item > p {
   margin: 0;
+  color: var(--ggds-color-text-muted);
 }
 
+/* The number, small and quiet, at the inline end of the step's first line. */
 .ggds-steps__item::after {
   content: counter(ggds-step);
   position: absolute;
-  top: var(--ggds-space-4);
-  right: var(--ggds-space-6);
-  color: var(--ggds-color-brand-700);
-  font-size: var(--ggds-font-size-3xl);
+  inset-block-start: 0;
+  inset-inline-end: var(--ggds-space-6);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ggds-steps__item:first-child::after {
+  inset-inline-end: 0;
 }
 
 .ggds-steps__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: 32px;
+  height: 32px;
   margin-bottom: var(--ggds-space-3);
-  border-radius: 50%;
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-round);
+  color: var(--ggds-color-text-default);
 }
 
 .ggds-steps__title {
   margin: 0 0 var(--ggds-space-1);
   font-size: var(--ggds-font-size-lg);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: var(--ggds-line-height-h4);
 }
 
-/* For an emergency: the danger colours. */
+/* For an emergency: the danger colours, still flat. */
 .ggds-steps--urgent .ggds-steps__item {
-  background: var(--ggds-color-status-danger-subtle);
+  border-inline-start-color: var(--ggds-color-status-danger-subtle);
 }
 
-.ggds-steps--urgent .ggds-steps__item::after {
+.ggds-steps--urgent .ggds-steps__item::after,
+.ggds-steps--urgent .ggds-steps__title {
   color: var(--ggds-color-status-danger-strong);
 }
 
 .ggds-steps--urgent .ggds-steps__icon {
-  background: var(--ggds-color-status-danger-strong);
+  border-color: var(--ggds-color-status-danger-strong);
+  color: var(--ggds-color-status-danger-strong);
+}
+
+/* Step by step: numbered circles on one hairline, each step a disclosure. */
+/* isolation keeps the raised circles and connectors inside the guide: they never rise above the rest of the page. */
+.ggds-steps--guide {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  margin: 0;
+  counter-reset: ggds-guide;
+}
+
+.ggds-steps--guide .ggds-steps__item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  counter-increment: ggds-guide;
+}
+
+.ggds-steps--guide .ggds-steps__item::after {
+  content: none;
+}
+
+/* The hairline runs from under each circle to the next one, through the connector's box. */
+.ggds-steps--guide .ggds-steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 38px calc(var(--ggds-space-2) * -1);
+  inset-inline-start: 15.5px;
+  width: 1px;
+  background: var(--ggds-color-border-subtle);
+}
+
+.ggds-steps--guide .ggds-steps__connector::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--ggds-space-2) * -1);
+  inset-inline-start: 15.5px;
+  width: 1px;
+  background: var(--ggds-color-border-subtle);
+}
+
+.ggds-steps--guide .ggds-steps__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ggds-space-4);
+  min-block-size: 44px;
+  margin: 0;
+  padding: 0;
+  color: var(--ggds-color-text-default);
+  font-size: var(--ggds-font-size-lg);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: var(--ggds-line-height-h4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ggds-steps--guide .ggds-steps__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ggds-steps--guide .ggds-steps__summary:hover {
+  color: var(--ggds-color-link-hover);
+}
+
+.ggds-steps--guide .ggds-steps__summary::before {
+  content: counter(ggds-guide);
+  position: relative;
+  z-index: var(--ggds-layer-raised);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ggds-color-text-default);
+  border-radius: var(--ggds-radius-round);
+  background: var(--ggds-color-surface-default);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ggds-steps--guide .ggds-steps__summary::after {
+  content: "";
+  flex: none;
+  margin-inline-start: auto;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
+  mask: var(--ggds-icon-chevron-down) center / contain no-repeat;
+  transition: transform var(--ggds-motion-duration-fast) var(--ggds-motion-easing-exit);
+}
+
+.ggds-steps--guide .ggds-steps__details[open] > .ggds-steps__summary::after {
+  transform: rotate(180deg);
+  transition: transform var(--ggds-motion-duration-base) var(--ggds-motion-easing-enter);
+}
+
+.ggds-steps--guide .ggds-steps__body {
+  padding-block: var(--ggds-space-2) var(--ggds-space-4);
+  padding-inline-start: calc(32px + var(--ggds-space-4));
+}
+
+.ggds-steps--guide .ggds-steps__body > :first-child {
+  margin-block-start: 0;
+}
+
+.ggds-steps--guide .ggds-steps__body > :last-child {
+  margin-block-end: 0;
+}
+
+/* "and" / "or" between two steps: quiet text sitting on the hairline, which its background hides. */
+.ggds-steps--guide .ggds-steps__connector {
+  position: relative;
+  z-index: var(--ggds-layer-raised);
+  display: flex;
+  align-items: center;
+  min-block-size: 28px;
+  margin-block: calc(var(--ggds-space-2) * -1) var(--ggds-space-2);
+  padding-inline-start: 16px;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  line-height: var(--ggds-line-height-small);
+}
+
+.ggds-steps--guide .ggds-steps__connector > span {
+  position: relative;
+  z-index: var(--ggds-layer-raised);
+  padding-inline: var(--ggds-space-1);
+  background: var(--ggds-color-surface-default);
+}
+
+.ggds-steps__all {
+  margin-block-start: var(--ggds-space-4);
+}
+
+/* Below the 48rem breakpoint the steps stack in one column, divided by hairlines. */
+@media (max-width: 47.99rem) {
+  .ggds-steps {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .ggds-steps__item,
+  .ggds-steps__item:first-child {
+    padding: var(--ggds-space-4) 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ggds-color-border-subtle);
+  }
+
+  .ggds-steps__item:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .ggds-steps--guide .ggds-steps__item {
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-steps--guide .ggds-steps__summary::after {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
   .ggds-steps__item {
-    border: 1px solid CanvasText;
+    border-inline-start-color: CanvasText;
+  }
+
+  .ggds-steps--guide .ggds-steps__summary::before {
+    border-color: CanvasText;
   }
 }

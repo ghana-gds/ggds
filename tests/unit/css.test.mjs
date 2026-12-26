@@ -22,17 +22,19 @@ test('no raw colours in component CSS: tokens only', () => {
   }
 });
 
-test('media queries use only the breakpoint tokens (48rem, 64rem, 80rem; 36rem tall, and 35.99rem below it) or user preferences', () => {
-  const allowed = /^\((min-width: (48|64|80)rem|max-width: (47|63|79)\.99rem|min-height: 36rem|max-height: 35\.99rem|prefers-reduced-motion: (reduce|no-preference)|forced-colors: active)\)$|^print$/;
+test('media queries use only the breakpoint tokens (48rem, 64rem, 80rem; 36rem tall, and 35.99rem below it), user preferences or touch (hover: none)', () => {
+  const allowed = /^\((min-width: (48|64|80)rem|max-width: (47|63|79)\.99rem|min-height: 36rem|max-height: 35\.99rem|prefers-reduced-motion: (reduce|no-preference)|prefers-color-scheme: dark|forced-colors: active|hover: none)\)$|^print$/;
   for (const [name, css] of sources) {
     // Conditions may be joined with "and", each one allowed on its own.
     for (const [, q] of strip(css).matchAll(/@media\s+([^{]+?)\s*\{/g)) for (const part of q.split(/\s+and\s+/)) assert.match(part, allowed, `${name}: @media ${q}`);
   }
 });
 
-test('!important only in utilities (visually hidden, print); no raw z-index', () => {
+// The hidden attribute is a utility of the same kind as visually hidden: it must hide whatever display a component or a
+// site gives the element, so it is the one other rule allowed !important.
+test('!important only in utilities (visually hidden, the hidden attribute, print); no raw z-index', () => {
   for (const [name, css] of sources) {
-    const rules = strip(css).replace(/\.ggds-visually-hidden\s*\{[^}]*\}/g, '').replace(/@media print\s*\{[\s\S]*?\n\}/g, '');
+    const rules = strip(css).replace(/\.ggds-visually-hidden\s*\{[^}]*\}/g, '').replace(/\[hidden\]:not\(\[hidden="until-found"\]\)\s*\{\s*display:\s*none\s*!important;\s*\}/g, '').replace(/@media print\s*\{[\s\S]*?\n\}/g, '');
     assert.doesNotMatch(rules, /!important/, name);
     for (const [, v] of strip(css).matchAll(/z-index:\s*([^;]+);/g)) assert.match(v, /^var\(--ggds-layer-/, `${name}: z-index ${v}`);
   }
@@ -49,12 +51,19 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // prefix and suffix (about 1 KB gzipped), then to 88 KB for the feedback component (about 0.5 KB gzipped), then to
   // 94 KB for the scroll effects (motion.css, under 2 KB gzipped), then to 98 KB for tables that stack into cards on
   // phones and scenes that build as they rise on phones instead of pinning (about 0.5 KB gzipped), then to 102 KB for
-  // the picture-book scene on phones (well under 0.5 KB gzipped). Sites can load only the components they use.
-  assert.ok(css.length < 102_000, `ggds.css is ${css.length} bytes`);
+  // the picture-book scene on phones (well under 0.5 KB gzipped), then to 106 KB for dark mode: every colour token
+  // carries its dark value, and the base styles draw their mask icons from @ggds/icons (12.3 KB gzipped in all).
+  // then to 118 KB for the reworked buttons, cards, notices, tags and tables (13.4 KB gzipped in all).
+  // then to 133 KB for the reworked form controls, the drawn radios and checkboxes and the file upload (14.6 KB gzipped in all).
+  // then to 144 KB for the flat key figures, meter, progress, steps, task list and timeline, and the step-by-step guide (15.4 KB gzipped in all).
+  // then to 156 KB for dialogs with a close button and closing motion, the sheet, toasts and the reworked disclosures (16.4 KB gzipped in all).
+  // then to 160 KB for the search form with suggestions and recent searches (17.0 KB gzipped in all).
+  // Sites can load only the components they use.
+  assert.ok(css.length < 160_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 12_500, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 17_400, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {
@@ -65,11 +74,22 @@ test('the layout file is in the utilities layer and core.css declares every laye
 });
 
 // WCAG 2.2.2 (Pause, Stop, Hide): anything that moves on its own must stop within 5 seconds, or have a pause
-// button. GGDS has no pause buttons, so nothing may repeat for ever. (The browser tests also time it.)
+// button. GGDS has no pause buttons, so nothing may repeat for ever. (The browser tests also time it.) One exception:
+// the busy button's spinner, which turns only while people wait for something they started (a payment, an upload) and
+// cannot act meanwhile. WCAG counts that as essential: without it the page looks frozen. It stops under reduced motion.
+const SPINNER = /animation:\s*ggds-button-spin\s+\d+ms\s+linear\s+infinite;/;
+const loops = (name, css) => (name === 'components/button.css' ? css.replace(SPINNER, '') : css);
+test('the busy spinner is the only loop, and reduced motion stops it', () => {
+  const button = strip(sources.find(([name]) => name === 'components/button.css')[1]);
+  assert.match(button, SPINNER);
+  const reduced = button.slice(button.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\[data-state="busy"\]::before\s*\{\s*animation:\s*none;/);
+});
+
 test('no animation repeats for ever', async () => {
   const { homeCss } = await import('../../docs/home.mjs');
   const docs = [...readdirSync(new URL('../../docs/css/', import.meta.url)).map((f) => [`docs/css/${f}`, readFileSync(new URL(`../../docs/css/${f}`, import.meta.url), 'utf8')]),
     ...['examples.css', 'exit-bar.css', 'example-sites.css'].map((f) => [`docs/${f}`, readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8')]),
     ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
-  for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(strip(css), /\binfinite\b/, name);
+  for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(loops(name, strip(css)), /\binfinite\b/, name);
 });

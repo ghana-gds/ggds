@@ -1,0 +1,27 @@
+{
+  "css": "sheet",
+  "javascript": "Needed to open it, with the same @ggds/js dialog module as Dialog: it opens with showModal(), animates close, supports Escape and returns focus.",
+  "classes": [
+    [
+      ".ggds-dialog--sheet",
+      "Add to ggds-dialog: a bottom sheet on phones and a normal centred dialog on wider screens."
+    ]
+  ],
+  "states": [
+    [
+      "[open]",
+      "The sheet is showing over the scrim."
+    ],
+    [
+      ".ggds-dialog--closing",
+      "The 300 ms close transition is running before close()."
+    ]
+  ],
+  "astro": "---\nimport Dialog from '@ggds/astro/Dialog.astro';\n---\n<a class=\"ggds-button\" href=\"/pay/\" data-ggds-dialog=\"payment-sheet\">Choose how to pay</a>\n<Dialog id=\"payment-sheet\" title=\"How do you want to pay?\" sheet action=\"/pay/\">\n  <p>Pay by mobile money or card.</p>\n  <button slot=\"actions\" class=\"ggds-button\" type=\"submit\">Continue</button>\n</Dialog>",
+  "django": "{% load ggds %}\n{% ggds_dialog id=\"payment-sheet\" title=\"How do you want to pay?\" body=\"Pay by mobile money or card.\" action=\"/pay/\" confirm=\"Continue\" sheet=True %}",
+  "tests": [
+    "sheet uses the dialog keyboard behaviour and returns focus to its trigger",
+    "the bottom-edge layout applies only below the tablet breakpoint",
+    "reduced motion closes immediately"
+  ]
+}

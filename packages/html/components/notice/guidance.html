@@ -1,13 +1,13 @@
-<!-- name: Notice; icon: info; status: stable; order: 30; group: Content; related: tag, error-summary; summary: A message box for information, success, a warning or danger, and an urgent notice for the whole site. -->
-<p class="ggds-lead">A message box for information, success, a warning or danger, and an urgent notice for the whole site.</p>
+<!-- name: Notice; icon: info; status: stable; order: 30; group: Content; related: tag, error-summary; summary: A message for information, success, a warning, danger or a neutral note, and an urgent notice for the whole site. -->
+<p class="ggds-lead">A message for information, success, a warning, danger or a neutral note, and an urgent notice for the whole site.</p>
 <h2>When to use</h2>
 <ul><li>For something people must notice on this page.</li><li>The urgent notice: for something that affects everyone right now, such as a service outage.</li></ul>
 <h2>When not to use</h2>
 <ul><li>For form errors. Use the <a href="error-summary.html">error summary</a>.</li><li>For every paragraph. If everything stands out, nothing does.</li></ul>
 <h2>How to use</h2>
-<ul><li>Pick the type that fits: information, success, warning or danger.</li><li>Keep it short. Say what happened and what to do next.</li></ul>
+<ul><li>Pick the type that fits: information, success, warning, danger or neutral.</li><li>Keep it short. Say what happened and what to do next.</li></ul>
 <h2>Accessibility</h2>
 <h3>What GGDS does</h3>
-<ul><li>Each type has its own colour and a thick edge, and every type's text colour is measured against its background every time GGDS is built.</li></ul>
+<ul><li>Each type has its own tint and icon, and every type's text colour is measured against its background every time GGDS is built.</li><li>The icon is decorative and hidden from screen readers.</li></ul>
 <h3>What you need to do</h3>
 <ul><li>Start each notice with a word that says its type, such as "Warning:". It can be hidden on screen, but the meaning must never depend on colour alone.</li><li>Use <code>role="alert"</code> only for a notice that appears after the page has loaded.</li></ul>

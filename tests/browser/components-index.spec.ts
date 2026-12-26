@@ -28,10 +28,10 @@ const openFilters = async (page: Page) => {
   if (isPhone(page)) await page.getByRole('button', { name: /^Show filters/ }).click();
 };
 
-test('the counts are GGDS’s own: 45 components, four groups, three statuses, two that need JavaScript', () => {
-  expect(COMPONENTS).toHaveLength(45);
+test('the counts are GGDS’s own: 48 components, four groups, three statuses, four that need JavaScript', () => {
+  expect(COMPONENTS).toHaveLength(48);
   expect(new Set(COMPONENTS.map((c) => c.group)).size).toBe(4);
-  expect(count((c) => !c.noJs)).toBe(2);
+  expect(count((c) => !c.noJs)).toBe(4);
 });
 
 test('each chip shows its count, and filters to exactly that many; there are no group chips', async ({ page }) => {

@@ -15,10 +15,11 @@ const django = files('packages/django/src/ggds_django/templatetags', '.py') + fi
 test('every text is used: by the Django tags and templates and by @ggds/react', () => {
   // A key in a template literal (`phaseBanner.${phase}`, `notice.${type}`) counts by its prefix.
   const used = (src, key) => src.includes(`'${key}'`) || src.includes(`"${key}"`) || src.includes(`${key.split('.')[0]}.\${`) || src.includes(`f"${key.split('.')[0]}.{`);
-  // Parts React or Django does not have (Django has no notice tag; React has no pagination, summary list or panel,
-  // and its fields take "(optional)" in the label the site writes).
+  // Parts React or Django does not have (Django has no notice tag, and no toast: a page's script calls ggds.toast()
+  // with its own closeLabel; React has no pagination, summary list or panel, and its fields take "(optional)" in the
+  // label the site writes).
   const notInReact = /^(pagination|summaryList|panel)\.|^field\.optional$/;
-  const notInDjango = /^notice\./;
+  const notInDjango = /^(notice|toast)\./;
   for (const key of Object.keys(STRINGS)) {
     if (!notInReact.test(key)) assert.ok(used(react, key), `@ggds/react does not use ${key}`);
     if (!notInDjango.test(key)) assert.ok(used(django, key), `ggds-django does not use ${key}`);

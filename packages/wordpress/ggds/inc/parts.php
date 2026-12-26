@@ -16,7 +16,7 @@ function ggds_icon( string $name, string $cls = 'ggds-icon' ): string {
 		$icons = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	}
 	$path = $icons[ $name ] ?? ( $icons['services'] ?? '' );
-	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
+	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 }
 
 /** A theme setting (Appearance > Customise > GGDS), with its default. */
@@ -180,14 +180,26 @@ function ggds_hero(): string {
     <div class="ggds-hero__body">
       ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
       <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
-      <form class="ggds-hero__search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
+      <form class="ggds-search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
         <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
-        <input class="ggds-hero__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
-        <button class="ggds-hero__button" type="submit">' . ggds_icon( 'search', 'ggds-hero__button-icon' ) . '<span class="ggds-hero__button-label">Search</span></button>
+        ' . ggds_icon( 'search', 'ggds-search__icon' ) . '
+        <input class="ggds-search__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
+        <button class="ggds-button ggds-search__button" type="submit">Search</button>
       </form>' . $list . '
     </div>
   </div>
 </section>';
+}
+
+/** Lane F's page heading: the top of an inner page, with the page's <h1>, an optional lead and optional content above it (such as breadcrumbs). */
+function ggds_page_heading( string $title, string $lede = '', string $before = '' ): string {
+	return '<div class="ggds-page-heading">
+  <div class="ggds-container">' . ( '' !== $before ? '
+    ' . $before : '' ) . '
+    <h1 class="ggds-page-heading__title">' . esc_html( $title ) . '</h1>' . ( '' !== $lede ? '
+    <p class="ggds-page-heading__lede">' . esc_html( $lede ) . '</p>' : '' ) . '
+  </div>
+</div>';
 }
 
 /** The footer: flag band, the institution and its contact details, its sections (menu "Footer") and the bottom bar (menu "Footer links"). */

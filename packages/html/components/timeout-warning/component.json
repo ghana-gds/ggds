@@ -3,7 +3,7 @@
   "javascript": "Needed: @ggds/js counts the inactive time, opens the warning, counts down, extends the session with \"Stay signed in\" and goes to the sign-out page when time runs out.",
   "classes": [
     [".ggds-timeout-warning", "On the dialog: the timeout warning. data-ggds-timeout, -warn, -keep-alive and -sign-out configure it."],
-    [".ggds-timeout-warning__time", "The time left, updated every second."]
+    [".ggds-timeout-warning__time", "The time left, updated every second with tabular numbers; only milestone messages go to the live region."]
   ],
   "states": [],
   "astro": "---\nimport TimeoutWarning from '@ggds/astro/TimeoutWarning.astro';\n---\n<TimeoutWarning timeout={1200} keepAlive=\"/session/keep-alive/\" signOut=\"/signed-out/\" />",
