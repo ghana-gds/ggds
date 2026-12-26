@@ -41,6 +41,22 @@ test('every page has a language, a title and one h1', () => {
   }
 });
 
+test('documentation pages carry the GGDS favicon and no other page does', () => {
+  let docs = 0;
+  for (const p of pages) {
+    const html = readFileSync(p, 'utf8');
+    const name = p.slice(site.length);
+    const icons = /<link rel="icon" href="[^"]*assets\/favicon\.svg" type="image\/svg\+xml">[\s\S]*?<link rel="icon" href="[^"]*assets\/favicon-32\.png" type="image\/png" sizes="32x32">[\s\S]*?<link rel="apple-touch-icon" href="[^"]*assets\/apple-touch-icon\.png">/;
+    if (/<body class="docs(?: |")/.test(html)) {
+      docs += 1;
+      assert.match(html, icons, name);
+    } else {
+      assert.doesNotMatch(html, /rel="(?:icon|apple-touch-icon)"/, name);
+    }
+  }
+  assert.ok(docs > 40, `${docs} documentation pages`);
+});
+
 test('every relative link and asset exists', () => {
   const missing = [];
   for (const p of pages) {

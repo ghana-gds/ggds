@@ -176,6 +176,12 @@ for (const f of ['noto-sans-ggds-docs.woff2', 'OFL.txt']) {
   copyFileSync(join(root, 'docs', 'fonts', f), join(site, 'assets', 'fonts', f));
 }
 
+// The documentation's favicon: SVG for browser tabs, a PNG fallback, and a full-bleed PNG for phone home screens.
+for (const f of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
+  if (!existsSync(join(root, 'docs', f))) throw new Error(`docs: docs/${f} is missing`);
+  copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+}
+
 // The documentation's own text containers and tables, marked with a docs- class, so the docs CSS can style them
 // without a single .ggds- selector: ggds-main, ggds-prose, ggds-measure, ggds-lead and ggds-table, where the
 // documentation uses them for its own text, keep their GGDS class and gain docs-main, docs-prose and so on.
@@ -309,7 +315,7 @@ ${docsFooter({ base, version, groups: [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${bare ? '' : `\n  <script src="${base}assets/theme-pref.js"></script>\n  <link rel="preload" href="${base}assets/fonts/noto-sans-ggds-docs.woff2" as="font" type="font/woff2" crossorigin>`}
+  <title>${esc(title)} | GGDS</title>${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${bare ? '' : `\n  <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">\n  <link rel="icon" href="${base}assets/favicon-32.png" type="image/png" sizes="32x32">\n  <link rel="apple-touch-icon" href="${base}assets/apple-touch-icon.png">\n  <script src="${base}assets/theme-pref.js"></script>\n  <link rel="preload" href="${base}assets/fonts/noto-sans-ggds-docs.woff2" as="font" type="font/woff2" crossorigin>`}
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
