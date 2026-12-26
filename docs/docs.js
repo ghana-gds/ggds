@@ -147,3 +147,14 @@ if (searchField) {
   searchField.addEventListener('input', startSearch);
   if (document.activeElement === searchField) startSearch();
 }
+
+// The masthead's phone menu is a <details>, so it opens and closes without JavaScript. Escape closes it too, and
+// puts focus back on the Menu button, as people expect of a menu.
+const menu = document.querySelector('.docs-menu');
+if (menu) {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
+}
