@@ -58,12 +58,23 @@ createServer((req, res) => {
     res.writeHead(400, headers).end('Bad request');
     return;
   }
+  // /ggds/… is served from site/ as well, as GitHub Pages serves https://ghana-gds.github.io/ggds/, so 404.html (whose
+  // links start at /ggds/) works locally; a missing /ggds/… address gets 404.html, as on GitHub Pages. Every other
+  // path is served as before.
+  const pages = path === '/ggds' || path.startsWith('/ggds/');
+  if (pages) path = path.slice('/ggds'.length) || '/';
   let file = normalize(join(root, path));
   if (file !== root && !file.startsWith(root + sep)) {
     res.writeHead(403, headers).end('Forbidden');
     return;
   }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (!existsSync(file) && pages && existsSync(join(root, '404.html'))) {
+    res.writeHead(404, { ...headers, 'Content-Type': TYPES['.html'] });
+    if (req.method === 'HEAD') res.end();
+    else createReadStream(join(root, '404.html')).pipe(res);
+    return;
+  }
   if (!existsSync(file)) {
     res.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
     return;

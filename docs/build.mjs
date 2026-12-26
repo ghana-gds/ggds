@@ -16,7 +16,7 @@ import { docsFooter, docsMasthead } from './chrome.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
 import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
-import { notFoundBody } from './not-found.mjs';
+import { notFoundBody, rootRelative } from './not-found.mjs';
 import { illustrationsOn, placeSpots } from './spots.mjs';
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
 import { STARTER, starterFiles } from './starter.mjs';
@@ -1707,3 +1707,5 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
 // (docs/illustrations/sign-off.json, or ILLUSTRATIONS=1 for one build): docs/spots.mjs.
 writeFileSync(join(site, '404.html'), shell({ title: 'Page not found', depth: 0, noindex: true, body: notFoundBody() }));
 placeSpots({ root, site, on: illustrationsOn(root) });
+// 404.html is served at any missing address, at any depth, so its links start from the site's root (/ggds/).
+writeFileSync(join(site, '404.html'), rootRelative(readFileSync(join(site, '404.html'), 'utf8')));

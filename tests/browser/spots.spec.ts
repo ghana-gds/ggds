@@ -34,6 +34,45 @@ test.describe('page not found', () => {
   }
 });
 
+test.describe('page not found at a missing address, at any depth, as GitHub Pages serves it', () => {
+  // GitHub Pages serves 404.html at the missing address itself (https://ghana-gds.github.io/ggds/components/old.html),
+  // so its links start at /ggds/; scripts/serve.mjs does the same for /ggds/… addresses.
+  for (const size of SIZES) {
+    test(`/ggds/components/no-such-page.html at ${size.width}: styled, every link resolves, axe 0`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: size });
+      const page = await context.newPage();
+      const csp: string[] = [];
+      const failed: string[] = [];
+      page.on('console', (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
+      page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') failed.push(`${r.status()} ${r.url()}`); });
+      const response = await page.goto('/ggds/components/no-such-page.html');
+      expect(response!.status()).toBe(404);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+      // The documentation's stylesheet loaded: the page is on its warm paper and the heading in the docs typeface.
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(251, 248, 242)');
+      expect(await page.evaluate(() => [...document.styleSheets].filter((s) => s.href && s.cssRules.length > 0).map((s) => new URL(s.href!).pathname))).toEqual(expect.arrayContaining(['/ggds/assets/docs.css', '/ggds/assets/ggds.css']));
+      expect(failed).toEqual([]);
+      expect(csp).toEqual([]);
+      expect(await axe(page)).toEqual([]);
+      const hrefs = await page.locator('a[href]').evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).href).filter((h) => h.startsWith(location.origin)).map((h) => h.split('#')[0]).filter((h) => h !== location.href.split('#')[0]))]);
+      expect(hrefs.length).toBeGreaterThan(20);
+      for (const href of hrefs) expect((await page.request.get(href)).status(), href).toBe(200);
+      const form = page.getByRole('search', { name: 'Search the documentation' });
+      await form.getByLabel('Search the GGDS documentation').fill('button');
+      await form.getByRole('button', { name: 'Search' }).click();
+      await expect(page).toHaveURL(/\/ggds\/search\.html\?q=button$/);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search');
+      await context.close();
+    });
+  }
+
+  test('other missing addresses keep the plain answer', async ({ page }) => {
+    const response = await page.request.get('/components/no-such-page.html');
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toBe('Not found');
+  });
+});
+
 test.describe('spot drawings', () => {
   for (const path of PLACES) {
     for (const size of SIZES) {

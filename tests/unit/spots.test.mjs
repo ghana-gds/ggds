@@ -73,12 +73,23 @@ test('the page-not-found page: a message, a search form that goes to the search 
   const html = readFileSync(join(site, '404.html'), 'utf8');
   assert.match(html, /<h1[^>]*>(<span class="docs-spothead__text">)?Page not found/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(html, /<form class="docs-notfound__search" role="search" aria-label="Search the documentation" action="search.html" method="get">/);
+  assert.match(html, /<form class="docs-notfound__search" role="search" aria-label="Search the documentation" action="\/ggds\/search\.html" method="get">/);
   assert.match(html, /<label class="docs-notfound__label" for="docs-nf-q">/);
   assert.match(html, /<input [^>]*id="docs-nf-q" name="q" type="search"/);
   for (const href of ['get-started.html', 'make-a-website.html', 'components/index.html', 'patterns/index.html', 'foundations.html', 'standards.html', 'contribute.html', 'index.html']) {
-    assert.match(html, new RegExp(`<li><a href="${href.replace('.', '\\.')}">`), href);
+    assert.ok(html.includes(`<li><a href="/ggds/${href}">`), href);
     assert.ok(existsSync(join(site, href)), href);
+  }
+  // GitHub Pages serves it at any missing address, at any depth: every link starts at the site's root, /ggds/, and
+  // points at a file that exists. No other page uses such links.
+  const urls = [...html.matchAll(/\s(?:href|src|action)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|#|mailto:)/.test(u));
+  assert.ok(urls.length > 15);
+  for (const u of urls) {
+    assert.match(u, /^\/ggds\//, `404.html: ${u} is not root-relative`);
+    assert.ok(existsSync(join(site, u.slice('/ggds/'.length).split(/[?#]/)[0])), `404.html: ${u} does not exist`);
+  }
+  for (const f of walk(site).filter((x) => x.endsWith('.html') && !x.endsWith(`${site}/404.html`) && !x.endsWith('/404.html'))) {
+    assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${f.slice(site.length + 1)} uses /ggds/ links`);
   }
   const index = JSON.parse(readFileSync(join(site, 'assets', 'search-index.json'), 'utf8'));
   assert.ok(!index.some((d) => d.url === '404.html'), 'the page-not-found page is not a search result');
