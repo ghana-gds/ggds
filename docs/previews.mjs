@@ -45,6 +45,15 @@ function references(html) {
   return refs;
 }
 
+/** A preview, once the build has checked that it repeats no id and refers to no id it does not have. */
+function checked(name, html) {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  if (ids.size !== [...html.matchAll(/\sid="/g)].length) throw new Error(`previews: ${name} repeats an id`);
+  const broken = references(html).filter((r) => !ids.has(r));
+  if (broken.length) throw new Error(`previews: ${name} refers to ids it does not have: ${broken.join(', ')}`);
+  return html;
+}
+
 /** The first example (sorted) of each component, as a preview, keyed by the component's slug. */
 export function componentPreviews(componentsDir, slugs) {
   const out = {};
@@ -52,12 +61,22 @@ export function componentPreviews(componentsDir, slugs) {
     const dir = join(componentsDir, slug, 'examples');
     const first = readdirSync(dir).filter((f) => f.endsWith('.html')).sort()[0];
     if (!first) throw new Error(`previews: ${slug} has no example`);
-    const html = mini(readFileSync(join(dir, first), 'utf8'), `pv-${slug}-`);
-    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-    if (ids.size !== [...html.matchAll(/\sid="/g)].length) throw new Error(`previews: ${slug} repeats an id`);
-    const broken = references(html).filter((r) => !ids.has(r));
-    if (broken.length) throw new Error(`previews: ${slug} refers to ids it does not have: ${broken.join(', ')}`);
-    out[slug] = html;
+    out[slug] = checked(slug, mini(readFileSync(join(dir, first), 'utf8'), `pv-${slug}-`));
+  }
+  return out;
+}
+
+/** Every step (example) of a pattern, as a preview, keyed by the example's slug, for the pattern page's strip. Steps
+    laid out in the page's main area get GGDS's container, as on their own example page. */
+export function patternPreviews(patternsDir, slug) {
+  const dir = join(patternsDir, slug, 'examples');
+  const out = {};
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.html')).sort()) {
+    const raw = readFileSync(join(dir, f), 'utf8');
+    const bare = /^<!--[^>]*\blayout:\s*bare\b/.test(raw);
+    const body = raw.replace(/^<!--[\s\S]*?-->\n?/, '');
+    const key = f.replace(/\.html$/, '');
+    out[key] = checked(`${slug}/${key}`, mini(bare ? body : `<div class="ggds-container">\n${body}\n</div>`, `pv-${slug}-${key}-`));
   }
   return out;
 }

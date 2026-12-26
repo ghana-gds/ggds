@@ -1,6 +1,6 @@
-// Documentation index pages only (components, and patterns from stage 6): a "Filter by name" box, filter chips, and a
-// small live preview on each card (from 48rem). The markup comes with the page (docs/catalogue.mjs); without JavaScript every item is listed as text and
-// the chips are not shown. Loaded as a module file, so it runs under the strict Content Security Policy.
+// Documentation index pages only (components and patterns): a "Filter by name" box and filter chips. The cards' live
+// previews are docs/previews.js. The markup comes with the page (docs/catalogue.mjs); without JavaScript every item is
+// listed as text and the chips are not shown. Loaded as a module file, so it runs under the strict Content Security Policy.
 
 const hashName = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -129,31 +129,3 @@ try {
     foot.removeAttribute('data-pending');
   }
 } catch { /* the list stays complete, without filters */ }
-
-// Live previews, from 48rem: one JSON bundle of small, safe copies of GGDS markup (docs/previews.mjs), fetched when the
-// first card comes within 600 px of the screen; each card's preview is put in when that card does. On phones the boxes
-// are not drawn (docs/css/index.css), never come near the screen, and nothing is fetched. The boxes have a fixed
-// height, so nothing moves. If the bundle cannot load, each box keeps the component's name.
-try {
-  for (const list of document.querySelectorAll('[data-previews]')) {
-    let bundle;
-    const load = () => (bundle ??= fetch(list.dataset.previews).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
-    const fill = (box) => {
-      const page = box.querySelector('[data-preview]');
-      if (!page) return;
-      const key = page.dataset.preview;
-      page.removeAttribute('data-preview');
-      load().then((all) => {
-        if (typeof all[key] !== 'string') throw new Error(key);
-        page.innerHTML = all[key];
-        box.classList.add('docs-has-preview');
-      }).catch(() => box.classList.add('docs-is-failed'));
-    };
-    const boxes = [...list.querySelectorAll('.docs-card__shot')];
-    if (!('IntersectionObserver' in window)) { boxes.filter((b) => b.offsetWidth).forEach(fill); continue; }
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting && e.target.offsetWidth) { io.unobserve(e.target); fill(e.target); }
-    }, { rootMargin: '600px 0px' });
-    for (const b of boxes) io.observe(b);
-  }
-} catch { /* the cards keep their names */ }

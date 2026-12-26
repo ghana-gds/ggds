@@ -266,7 +266,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "shot" "status" "title" "summary";
+  grid-template-areas: "shot" "status" "title" "summary" "uses";
   align-content: start;
   padding: 0.875rem 0 1rem;
   border-top: 1px solid var(--docs-rule);
@@ -296,6 +296,15 @@
   color: var(--docs-ink-2);
   font-size: 0.875rem;
   font-weight: var(--docs-weight-strong);
+}
+.docs-card__uses {
+  grid-area: uses;
+  max-width: 60ch;
+  margin: 0.375rem 0 0;
+  color: var(--docs-ink-2);
+  font-family: var(--docs-font-text);
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 .docs-card__sr {
   position: absolute;
@@ -330,18 +339,18 @@
   .docs-card:hover .docs-card__shot {
     border-color: var(--docs-ink);
   }
-  /* The link covers the whole card, and the card shows its focus. */
-  .docs-card__link::after {
+  /* A card with a picture: the link covers the whole card, and the card shows its focus. */
+  .docs-card--shot .docs-card__link::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 8px;
   }
-  .docs-card__link:focus-visible {
+  .docs-card--shot .docs-card__link:focus-visible {
     outline: 0;
     box-shadow: none;
   }
-  .docs-card__link:focus-visible::after {
+  .docs-card--shot .docs-card__link:focus-visible::after {
     outline: 3px solid var(--ggds-color-focus-ring);
     outline-offset: 2px;
     box-shadow: 0 0 0 5px var(--ggds-color-focus-halo);
@@ -379,16 +388,16 @@
   }
 }
 @media (scripting: enabled) and (min-width: 48rem) {
-  .docs-cards {
+  .docs-cards--shots {
     row-gap: 1.75rem;
   }
-  .docs-card {
+  .docs-card--shot {
     padding: 0;
     border-top: 0;
   }
 }
 @media (min-width: 80rem) {
-  .docs-cards {
+  .docs-cards--shots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

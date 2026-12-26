@@ -192,8 +192,16 @@ test('the font, the documentation\'s scripts and the search index stay within th
   const catalogue = gz(join(site, 'assets', 'catalogue.js'));
   const previews = gz(join(site, 'assets', 'previews', 'components.json'));
   t.diagnostic(`index pages' script ${catalogue} bytes gzip; components preview bundle ${previews} bytes gzip`);
-  assert.ok(catalogue <= 4_500, `catalogue.js: ${catalogue} bytes gzip`);
+  assert.ok(catalogue <= 3_500, `catalogue.js: ${catalogue} bytes gzip`);
   assert.ok(previews <= 12_000, `previews/components.json: ${previews} bytes gzip`);
+  // The previews and the journey strips (previews.js, stage 6) load on the components index and the pattern pages, and
+  // each pattern page's strip comes in one small bundle.
+  const strips = gz(join(site, 'assets', 'previews.js'));
+  const bundles = readdirSync(join(site, 'assets', 'previews', 'patterns')).map((f) => [f, gz(join(site, 'assets', 'previews', 'patterns', f))]);
+  t.diagnostic(`previews.js ${strips} bytes gzip; pattern bundles ${bundles.map(([f, n]) => `${f} ${n}`).join(', ')}`);
+  assert.ok(strips <= 2_500, `previews.js: ${strips} bytes gzip`);
+  assert.equal(bundles.length, 13);
+  for (const [f, n] of bundles) assert.ok(n <= 4_000, `previews/patterns/${f}: ${n} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at

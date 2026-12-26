@@ -22,8 +22,8 @@ import { starterModules } from './starter-bundle.mjs';
 import { SITE_SCHEMA } from './starter-site.mjs';
 import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
-import { catalogueCard, filterPanel } from './catalogue.mjs';
-import { componentPreviews } from './previews.mjs';
+import { catalogueCard, filterPanel, journeyStrip } from './catalogue.mjs';
+import { componentPreviews, patternPreviews } from './previews.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stacksSection } from './stacks.mjs';
 import { wordpressBody } from './wordpress.mjs';
@@ -682,8 +682,10 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 // its first example (docs/previews.mjs, one JSON bundle; from 48rem only), a "Filter by name" box, and filter chips
 // made from GGDS's own metadata only: the status in each guidance.html, and "No JavaScript needed" from each
 // component.json, whose javascript field is null, or free text that starts "Optional" (works without it) or "Needed".
+// A component needs JavaScript when its component.json says so: javascript is null, or free text that starts
+// "Optional" (works without it) or "Needed" (does not). A pattern needs it when one of its components does.
+const needsJs = (c) => c.ref.javascript != null && !/^Optional/.test(c.ref.javascript);
 {
-  const needsJs = (c) => c.ref.javascript != null && !/^Optional/.test(c.ref.javascript);
   const STATUS_NAMES = { stable: 'Stable', beta: 'Beta', alpha: 'Alpha' };
   const tags = (c) => [c.status, ...(needsJs(c) ? [] : ['no-javascript'])];
   const count = (f) => components.filter(f).length;
@@ -702,12 +704,12 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
     const list = components.filter((c) => c.group === g);
     return `<section class="docs-catalogue__group" data-filter-section="${slugify(g)}">
 <h2 class="docs-catalogue__h" id="${slugify(g)}">${g} <span class="docs-catalogue__n">${list.length}</span></h2>
-<ul class="docs-cards">
+<ul class="docs-cards docs-cards--shots">
 ${list.map((c) => catalogueCard({ name: c.name, href: `${c.slug}.html`, summary: c.summary, status: STATUS_NAMES[c.status], filters: tags(c), preview: c.slug })).join('\n')}
 </ul>
 </section>`;
   }).join('\n');
-  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', scripts: ['assets/catalogue.js'], body: `
+  writeFileSync(join(site, 'components', 'index.html'), shell({ title: 'Components', depth: 1, current: 'Components', scripts: ['assets/catalogue.js', 'assets/previews.js'], body: `
 <h1>Components</h1>
 <p class="ggds-lead ggds-measure">The ${components.length} parts you build pages from. Each page says when to use it, when not to, and how, with live examples, the HTML to copy, the Astro and Django versions, its classes, its accessibility tests and its changes.</p>
 <ul class="docs-jump" aria-label="Groups">
@@ -736,27 +738,66 @@ for (const p of patterns) {
     ${patterns.map((x) => `<li><a class="docs-sidenav__link" href="${x.slug}.html"${x.slug === p.slug ? ' aria-current="page"' : ''}>${esc(x.name)}</a></li>`).join('\n    ')}
   </ul>
 </nav>`;
+  // The page (0.6.2, as the prototype's addresses.html): the name, what it is for and its facts; then "What people see",
+  // every step as a small screen that links to its example; then the guidance, the examples and the components used.
+  const intro = p.guidance.match(/^[\s\S]*?(?=<h2)/)?.[0] ?? '';
+  const js = p.uses.map((u) => components.find((x) => x.slug === u)).filter(needsJs);
+  mkdirSync(join(site, 'assets', 'previews', 'patterns'), { recursive: true });
+  writeFileSync(join(site, 'assets', 'previews', 'patterns', `${p.slug}.json`), `${JSON.stringify(patternPreviews(patternsDir, p.slug))}\n`);
   const body = `<div class="docs-layout">
 ${nav}
 <div class="docs-content">
 <p class="docs-kicker">Pattern</p>
-<h1>${esc(p.name)}</h1>
-${withContents(`<div class="docs-guidance">${p.guidance}</div>
+<h1 class="docs-title">${esc(p.name)}</h1>
+${intro.trim()}
+<dl class="docs-compfacts" aria-label="About this pattern">
+  <div><dt>Components</dt><dd><a href="#components-used">${p.uses.length}<span class="ggds-visually-hidden"> components used</span></a></dd></div>
+  <div><dt>Examples</dt><dd><a href="#ex-${p.examples[0].slug}">${p.examples.length}<span class="ggds-visually-hidden"> ${p.examples.length === 1 ? 'example' : 'examples'}, from the first</span></a></dd></div>
+  <div><dt>JavaScript</dt><dd>${js.length ? `Needed for ${js.map((c) => `<a href="../components/${c.slug}.html">${esc(c.name.toLowerCase())}</a>`).join(' and ')}` : 'Not needed'}</dd></div>
+</dl>
+<section class="docs-journey" aria-labelledby="what-people-see">
+<h2 class="docs-journey__h" id="what-people-see">What people see</h2>
+${journeyStrip({ label: `The ${p.examples.length === 1 ? 'page' : `${p.examples.length} pages`} of “${p.name}”, side by side`, bundle: `../assets/previews/patterns/${p.slug}.json`, items: p.examples.map((e) => ({ key: e.slug, title: e.title, href: `#ex-${e.slug}` })) })}
+</section>
+${withContents(`<div class="docs-guidance">${p.guidance.slice(intro.length)}</div>
 ${examples}
-<h2>Components used</h2>
+<h2 id="components-used">Components used</h2>
 ${cards(p.uses.map((u) => components.find((x) => x.slug === u)), (r) => `../components/${r.slug}.html`)}`)}
 ${pager(near(patterns[i - 1]) ?? { label: 'All patterns', href: 'index.html' }, near(patterns[i + 1]) ?? (EXAMPLES ? { label: 'Example sites', href: '../agencies/index.html' } : { label: 'Showcase', href: '../showcase/index.html' }))}
 </div>
 </div>`;
-  writeFileSync(join(site, 'patterns', `${p.slug}.html`), shell({ title: p.name, depth: 1, body, current: 'Patterns', crumbs: [{ label: 'Patterns', href: 'index.html' }],
+  writeFileSync(join(site, 'patterns', `${p.slug}.html`), shell({ title: p.name, depth: 1, body, current: 'Patterns', scripts: ['assets/previews.js'], crumbs: [{ label: 'Patterns', href: 'index.html' }],
     feedback: { title: `Pattern, ${p.name}: `, source: `packages/html/patterns/${p.slug}/guidance.html` } }));
 }
-writeFileSync(join(site, 'patterns', 'index.html'), shell({ title: 'Patterns', depth: 1, current: 'Patterns', body: `
+// Patterns overview (0.6.2): every pattern, with the components it uses, a "Filter by name" box and chips from the
+// patterns' own metadata: "Uses", a chip for each component that two or more patterns list (by its name up to the
+// first comma), and "No JavaScript needed", every pattern none of whose components needs it.
+{
+  const shortName = (c) => c.name.split(',')[0];
+  const used = components.map((c) => [c, patterns.filter((p) => p.uses.includes(c.slug)).length]).filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1] || shortName(a[0]).localeCompare(shortName(b[0])));
+  const patternJs = (p) => p.uses.some((u) => needsJs(components.find((x) => x.slug === u)));
+  const rows = [
+    ['Uses', used.map(([c, n]) => [slugify(shortName(c)), shortName(c), n])],
+    ['JavaScript', [['no-javascript', 'No JavaScript needed', patterns.filter((p) => !patternJs(p)).length]]],
+  ];
+  const names = rows.flatMap(([, chips]) => chips.map(([n]) => n));
+  if (new Set(names).size !== names.length) throw new Error(`patterns index: two chips share a name (${names.join(', ')})`);
+  const tags = (p) => [...used.filter(([c]) => p.uses.includes(c.slug)).map(([c]) => slugify(shortName(c))), ...(patternJs(p) ? [] : ['no-javascript'])];
+  const uses = (p) => `Uses: ${p.uses.map((u) => components.find((x) => x.slug === u)).map((c) => `<a href="../components/${c.slug}.html">${esc(c.name)}</a>`).join(', ')}.`;
+  writeFileSync(join(site, 'patterns', 'index.html'), shell({ title: 'Patterns', depth: 1, current: 'Patterns', scripts: ['assets/catalogue.js'], body: `
 <h1>Patterns</h1>
-<p class="ggds-lead ggds-measure">Whole tasks people do on government websites, put together from GGDS components: what to do on each page, and why.</p>
-${cards(patterns, (p) => `${p.slug}.html`)}
+<p class="ggds-lead ggds-measure">${patterns.length} whole tasks people do on government websites, put together from GGDS components: what to do on each page, and why.</p>
+${filterPanel({ id: 'pf', heading: 'Filter patterns', noun: ['pattern', 'patterns'], total: patterns.length, rows, byName: { example: 'complant', finds: 'Let people make a complaint' } })}
+<section class="docs-catalogue__group" aria-labelledby="all-patterns">
+<h2 class="docs-card__sr" id="all-patterns">All patterns</h2>
+<ul class="docs-cards docs-cards--text">
+${patterns.map((p) => catalogueCard({ name: p.name, href: `${p.slug}.html`, summary: p.summary, filters: tags(p), uses: uses(p) })).join('\n')}
+</ul>
+</section>
 ${ifExamples('<p class="ggds-measure">The <a href="../agencies/index.html">example sites</a> show these patterns in complete websites.</p>')}
 ${pager({ label: 'Components', href: '../components/index.html' }, EXAMPLES ? { label: 'Example sites', href: '../agencies/index.html' } : { label: 'Showcase', href: '../showcase/index.html' })}` }));
+}
 
 // Foundations: colours with measured contrast, type scale, spacing.
 const tokens = resolveAll(flatten(loadTokens(join(root, 'packages', 'tokens', 'tokens.json'))));
@@ -1713,7 +1754,7 @@ ${az}
 </div>` }));
 }
 
-for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js', 'previews.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
 
 // The documentation's stylesheets (see DOCS_CSS), and each documentation page pointed at its type's file.
 {

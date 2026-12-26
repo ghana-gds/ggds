@@ -61,12 +61,50 @@ test('the chips are counted from guidance.html and component.json, and every car
   for (const g of ['page-structure', 'navigation', 'forms', 'content']) assert.doesNotMatch(page, new RegExp(`data-filter="${g}"`));
   for (const s of ['stable', 'beta', 'alpha']) assert.equal(chip(s), list.filter((c) => (c.status ?? 'beta') === s).length, s);
   assert.equal(chip('no-javascript'), list.filter((c) => c.js === null || /^Optional/.test(c.js)).length);
-  assert.equal((page.match(/<li class="docs-card" /g) ?? []).length, slugs.length);
-  assert.equal((page.match(/<li class="docs-card" [^>]*data-name="[^"]+"/g) ?? []).length, slugs.length);
+  assert.equal((page.match(/<li class="docs-card docs-card--shot" /g) ?? []).length, slugs.length);
+  assert.equal((page.match(/<li class="docs-card[^"]*" [^>]*data-name="[^"]+"/g) ?? []).length, slugs.length);
   assert.match(page, /<label class="docs-filters__namelabel" for="cf-name">Filter by name<\/label>/);
   assert.match(page, new RegExp(`<p class="docs-filters__count" role="status">${slugs.length} components shown</p>`));
   // The old addresses of the groups and the status section still work.
   for (const id of ['page-structure', 'navigation', 'forms', 'content', 'status']) assert.match(page, new RegExp(`id="${id}"`));
   // No query strings: filters live in the hash only.
   assert.doesNotMatch(readFileSync(join(root, 'docs', 'catalogue.js'), 'utf8'), /location\.search\s*=|URLSearchParams/);
+});
+
+// The patterns index and pages (stage 6): chips from each pattern's components: list, and a strip of every step.
+const pdir = join(root, 'packages', 'html', 'patterns');
+const pslugs = readdirSync(pdir).filter((d) => existsSync(join(pdir, d, 'guidance.html')));
+const pmeta = (slug) => {
+  const m = readFileSync(join(pdir, slug, 'guidance.html'), 'utf8').match(/^<!--([\s\S]*?)-->/)[1];
+  return Object.fromEntries(m.split(';').map((p) => [p.slice(0, p.indexOf(':')).trim(), p.slice(p.indexOf(':') + 1).trim()]));
+};
+
+test('the patterns index counts its chips from the patterns\' components: lists', { skip: !built && 'site/ not built' }, () => {
+  const page = readFileSync(join(site, 'patterns', 'index.html'), 'utf8');
+  const uses = pslugs.map((s) => pmeta(s).components.split(',').map((x) => x.trim()));
+  const counts = new Map();
+  for (const list of uses) for (const c of list) counts.set(c, (counts.get(c) ?? 0) + 1);
+  const chips = [...page.matchAll(/data-filter="([^"]+)">[^<]*<span class="docs-chip__n">(\d+)<\/span>/g)].map((m) => [m[1], Number(m[2])]);
+  const usesChips = chips.filter(([n]) => n !== 'no-javascript');
+  assert.deepEqual(usesChips.map(([, n]) => n), [...counts.values()].filter((n) => n >= 2).sort((a, b) => b - a));
+  const needs = (c) => { const j = JSON.parse(readFileSync(join(dir, c, 'component.json'), 'utf8')).javascript; return j != null && !/^Optional/.test(j); };
+  assert.deepEqual(chips.find(([n]) => n === 'no-javascript'), ['no-javascript', uses.filter((l) => !l.some(needs)).length]);
+  assert.equal((page.match(/<li class="docs-card" /g) ?? []).length, pslugs.length);
+});
+
+test('each pattern page has a strip of every step, and a bundle with a preview for each', { skip: !built && 'site/ not built' }, () => {
+  for (const slug of pslugs) {
+    const page = readFileSync(join(site, 'patterns', `${slug}.html`), 'utf8');
+    const steps = readdirSync(join(pdir, slug, 'examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')).sort();
+    const keys = [...page.matchAll(/data-preview="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(keys, steps, slug);
+    for (const s of steps) assert.match(page, new RegExp(`<a class="docs-journey__link" href="#ex-${s}">`), `${slug}: ${s}`);
+    const bundle = JSON.parse(readFileSync(join(site, 'assets', 'previews', 'patterns', `${slug}.json`), 'utf8'));
+    assert.deepEqual(Object.keys(bundle).sort(), steps, slug);
+    const ids = Object.values(bundle).flatMap((h) => [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    assert.equal(new Set(ids).size, ids.length, `${slug}: an id repeats across steps`);
+    for (const id of ids) assert.ok(id.startsWith(`pv-${slug}-`), `${slug}: ${id}`);
+    for (const h of Object.values(bundle)) assert.doesNotMatch(h, /<script|\sstyle=|\shref=|\saction=|<main\b|role="alert"|aria-live/, slug);
+    assert.match(page, /id="components-used"/);
+  }
 });

@@ -32,13 +32,32 @@ ${rows.map(([label, chips], i) => `<div class="docs-filters__row" role="group" a
 </div>`;
 
 /**
- * One card. The preview box is drawn only when scripts run (docs/css/index.css), at a fixed height, and shows the
- * name until docs/catalogue.js puts the preview in it; it is inert and hidden from assistive technology, and the
- * card's link, stretched over the whole card, carries the name. filters: the words the chips match. Phones get a
- * compact list with no preview box, and no preview is fetched there.
+ * One card. With a preview, the box is drawn only from 48rem when scripts run (docs/css/index.css), at a fixed
+ * height, and shows the name until docs/previews.js puts the preview in it; it is inert and hidden from assistive
+ * technology, and the card's link, stretched over the whole card, carries the name. Phones get a compact list with no
+ * preview box, and no preview is fetched there. Without a preview (patterns), the card is text, and uses: the
+ * components it uses, as links (HTML), which is why only cards with a preview stretch their link.
+ * filters: the words the chips match.
  */
-export const catalogueCard = ({ name, href, summary, status, filters, preview }) => `<li class="docs-card" data-filters="${filters.join(' ')}" data-name="${esc(name)}">
+export const catalogueCard = ({ name, href, summary, status, filters, preview = null, uses = '' }) => `<li class="docs-card${preview ? ' docs-card--shot' : ''}" data-filters="${filters.join(' ')}" data-name="${esc(name)}">
 <h3 class="docs-card__title"><a class="docs-card__link" href="${href}">${esc(name)}</a></h3>
 <p class="docs-card__summary">${esc(summary)}</p>
-${status ? `<p class="docs-card__status"><span class="docs-card__sr">Status: </span>${esc(status)}</p>\n` : ''}<div class="docs-card__shot" aria-hidden="true" inert><span class="docs-card__name">${esc(name)}</span><div class="docs-card__page" data-preview="${preview}"></div></div>
-</li>`;
+${status ? `<p class="docs-card__status"><span class="docs-card__sr">Status: </span>${esc(status)}</p>\n` : ''}${uses ? `<p class="docs-card__uses">${uses}</p>\n` : ''}${preview ? `<div class="docs-card__shot" aria-hidden="true" inert><span class="docs-card__name">${esc(name)}</span><div class="docs-card__page" data-preview="${preview}"></div></div>\n` : ''}</li>`;
+
+/**
+ * A strip of small screens, side by side (the journey strip on each pattern page): a list of links, each to the
+ * example lower on the page, above it a picture of that page, inert and hidden from assistive technology, filled in by
+ * docs/previews.js from the page's bundle when the strip comes near the screen. The strip scrolls sideways with
+ * scroll-snap; Previous and Next (in the page from the start, invisible until the script is ready, not shown without
+ * it) and the arrow keys move one screen. label: the scroll region's name, which must differ from the section's
+ * heading. items: [{ key, title, href }].
+ */
+export const journeyStrip = ({ label, bundle, items }) => `<div class="docs-journey__scroller" role="region" aria-label="${esc(label)}" tabindex="0" data-previews="${bundle}" data-preview-group>
+<ul class="docs-journey__list">
+${items.map((it) => `<li class="docs-journey__item">
+<div class="docs-journey__screen" aria-hidden="true" inert><span class="docs-journey__name">${esc(it.title)}</span><div class="docs-journey__page" data-preview="${it.key}"></div></div>
+<a class="docs-journey__link" href="${it.href}">${esc(it.title)}</a>
+</li>`).join('\n')}
+</ul>
+</div>
+<div class="docs-journey__nav" data-pending><button class="docs-journey__button" type="button" data-dir="-1">Previous<span class="docs-journey__sr"> screen</span></button><button class="docs-journey__button" type="button" data-dir="1">Next<span class="docs-journey__sr"> screen</span></button></div>`;
