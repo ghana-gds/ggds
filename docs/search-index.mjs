@@ -43,6 +43,9 @@ export const textOf = (h, code = true) => decode(drop(drop(code ? h : h.replace(
 /** Where a page belongs, shown under each result. */
 export const sectionOf = (url) => (url.startsWith('components/') ? 'Components' : url.startsWith('patterns/') ? 'Patterns' : url.startsWith('get-started') ? 'Get started' : url.startsWith('agencies/') ? 'Example sites' : url.startsWith('showcase/') ? 'Make a website' : 'Guidance');
 
+/** The page's address in a link: index pages use their folder, not index.html. */
+export const pageUrl = (url) => (url === 'index.html' ? './' : url.endsWith('/index.html') ? url.slice(0, -'index.html'.length) : url);
+
 /** The start of a text, cut at a word, for a result's line under its title. */
 const short = (x, n) => (x.length <= n ? x : `${x.slice(0, Math.max(x.lastIndexOf(' ', n), 1))} …`);
 
@@ -60,15 +63,16 @@ export function searchIndex(site, pages, synonyms) {
     // The index pages' filter panels hold their own h2, so they go before the page is cut into sections.
     const main = drop(html.match(/<main[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '', /class="docs-filters"/);
     const c = sectionOf(url);
-    list.push({ url, title, c });
+    const page = pageUrl(url);
+    list.push({ url: page, title, c });
     // Each section starts at an <h2> with an id, so a result can take people straight to it. The page's own entry
     // leaves out its title (shown as the result's link) and its group's name above it.
     const parts = main.split(/(?=<h2\b[^>]*\bid=")/);
-    entries.push({ p: title, s: '', u: url, c, x: textOf(parts[0].replace(/<h1\b[\s\S]*?<\/h1>|<p class="docs-kicker">[\s\S]*?<\/p>/g, ' '), false) });
+    entries.push({ p: title, s: '', u: page, c, x: textOf(parts[0].replace(/<h1\b[\s\S]*?<\/h1>|<p class="docs-kicker">[\s\S]*?<\/p>/g, ' '), false) });
     for (const part of parts.slice(1)) {
       const m = part.match(/^<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/);
       if (!m) continue;
-      entries.push({ p: title, s: textOf(m[2]), u: `${url}#${m[1]}`, c, x: textOf(part.slice(m[0].length), false) });
+      entries.push({ p: title, s: textOf(m[2]), u: `${page}#${m[1]}`, c, x: textOf(part.slice(m[0].length), false) });
     }
   }
   // The first level: one row a page, [title, address, where it belongs, start of its text, [[id, section], …]].

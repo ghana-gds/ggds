@@ -44,7 +44,7 @@ test('every link on every example page works, and stays inside its example', bui
       }
       // The header, the tab bar and the footer link only to the example, the index or the documentation.
       for (const [, url] of html.replace(main, '').matchAll(/\shref="([^"#][^"]*)"/g)) {
-        if (/^\.\.\/(assets|index\.html)/.test(url) || url === 'index.html' || /^https?:/.test(url)) continue;
+        if (/^\.\.\/(assets\/|$)/.test(url) || url === './' || /^https?:/.test(url)) continue;
         assert.ok(own.has(url.split('#')[0]), `${sc.slug}/${p.file} → ${url} (outside main) leads outside "${sc.name}"`);
       }
     }

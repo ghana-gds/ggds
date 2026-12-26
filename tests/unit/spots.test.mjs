@@ -77,7 +77,7 @@ test('the page-not-found page: a message, a search form that goes to the search 
   assert.match(html, /<form class="docs-notfound__search" role="search" aria-label="Search the documentation" action="\/ggds\/search\.html" method="get">/);
   assert.match(html, /<label class="docs-notfound__label" for="docs-nf-q">/);
   assert.match(html, /<input [^>]*id="docs-nf-q" name="q" type="search"/);
-  for (const href of ['get-started.html', 'make-a-website.html', 'components/index.html', 'patterns/index.html', 'foundations.html', 'standards.html', 'contribute.html', 'index.html']) {
+  for (const href of ['get-started.html', 'make-a-website.html', 'components/', 'patterns/', 'foundations.html', 'standards.html', 'contribute.html', '']) {
     assert.ok(html.includes(`<li><a href="/ggds/${href}">`), href);
     assert.ok(existsSync(join(site, href)), href);
   }

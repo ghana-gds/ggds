@@ -964,8 +964,8 @@ export function showcasePages(themes = []) {
   <div class="ggds-container docs-exit__inner">
     <p class="docs-exit__text"><strong>Showcase</strong> built with GGDS. ${esc(sc.org)} is made up: this is not a real service.</p>
     <ul class="docs-exit__links">
-      <li><a href="../index.html">Back to GGDS documentation</a></li>
-      <li><a href="index.html">All showcases</a></li>
+      <li><a href="../">Back to GGDS documentation</a></li>
+      <li><a href="./">All showcases</a></li>
     </ul>
   </div>
 </nav>`;
@@ -977,7 +977,7 @@ ${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', logo:
 <main id="main" tabindex="-1">
 ${p.band ?? ''}${p.body}
 </main>
-${footer({ name: sc.org, purpose: 'A made-up organisation, to show what GGDS can build.', bar: [['About this showcase', 'index.html']] })}
+${footer({ name: sc.org, purpose: 'A made-up organisation, to show what GGDS can build.', bar: [['About this showcase', './']] })}
 ${exit('bottom')}${sc.tabs ? `\n${tabBar(sc.tabs)}` : ''}`;
       out.push({ sc, file: p.file, title: `${p.title}: ${sc.name}`, body });
     }
