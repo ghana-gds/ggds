@@ -1,0 +1,478 @@
+{
+ "examples/back-link/1-default.html": {
+  "phone": 142,
+  "desktop": 142
+ },
+ "examples/banner/1-official.html": {
+  "phone": 57,
+  "desktop": 47
+ },
+ "examples/banner/2-unofficial.html": {
+  "phone": 75,
+  "desktop": 47
+ },
+ "examples/breadcrumbs/1-default.html": {
+  "phone": 122,
+  "desktop": 122
+ },
+ "examples/button/1-variants.html": {
+  "phone": 262,
+  "desktop": 206
+ },
+ "examples/button/2-start-link.html": {
+  "phone": 126,
+  "desktop": 126
+ },
+ "examples/button/3-states.html": {
+  "phone": 630,
+  "desktop": 494
+ },
+ "examples/card/1-grid.html": {
+  "phone": 452,
+  "desktop": 403
+ },
+ "examples/card/2-institution.html": {
+  "phone": 626,
+  "desktop": 559
+ },
+ "examples/card/3-icons.html": {
+  "phone": 876,
+  "desktop": 704
+ },
+ "examples/character-count/1-default.html": {
+  "phone": 387,
+  "desktop": 360
+ },
+ "examples/character-count/2-error.html": {
+  "phone": 359,
+  "desktop": 332
+ },
+ "examples/choices/1-radios.html": {
+  "phone": 339,
+  "desktop": 339
+ },
+ "examples/choices/2-checkboxes.html": {
+  "phone": 340,
+  "desktop": 312
+ },
+ "examples/choices/3-error.html": {
+  "phone": 271,
+  "desktop": 216
+ },
+ "examples/choices/4-states.html": {
+  "phone": 304,
+  "desktop": 277
+ },
+ "examples/code-input/1-sms-code.html": {
+  "phone": 334,
+  "desktop": 307
+ },
+ "examples/code-input/2-error.html": {
+  "phone": 396,
+  "desktop": 342
+ },
+ "examples/contents-list/1-default.html": {
+  "phone": 248,
+  "desktop": 248
+ },
+ "examples/cookie-banner/1-question.html": {
+  "phone": 406,
+  "desktop": 296
+ },
+ "examples/cookie-banner/2-accepted.html": {
+  "phone": 196,
+  "desktop": 168
+ },
+ "examples/date-input/1-date-of-birth.html": {
+  "phone": 251,
+  "desktop": 251
+ },
+ "examples/date-input/2-error.html": {
+  "phone": 313,
+  "desktop": 286
+ },
+ "examples/dialog/1-confirm.html": {
+  "phone": 169,
+  "desktop": 169
+ },
+ "examples/disclosure/1-accordion.html": {
+  "phone": 267,
+  "desktop": 240
+ },
+ "examples/disclosure/2-states.html": {
+  "phone": 230,
+  "desktop": 230
+ },
+ "examples/error-summary/1-form-with-errors.html": {
+  "phone": 668,
+  "desktop": 674
+ },
+ "examples/feedback/1-default.html": {
+  "phone": 282,
+  "desktop": 249
+ },
+ "examples/feedback/2-thanks.html": {
+  "phone": 232,
+  "desktop": 193
+ },
+ "examples/field/1-text-input.html": {
+  "phone": 220,
+  "desktop": 220
+ },
+ "examples/field/2-error.html": {
+  "phone": 282,
+  "desktop": 255
+ },
+ "examples/field/3-textarea.html": {
+  "phone": 356,
+  "desktop": 356
+ },
+ "examples/field/4-select.html": {
+  "phone": 181,
+  "desktop": 181
+ },
+ "examples/field/5-file-upload.html": {
+  "phone": 236,
+  "desktop": 236
+ },
+ "examples/field/6-states.html": {
+  "phone": 527,
+  "desktop": 527
+ },
+ "examples/field/7-prefix-suffix.html": {
+  "phone": 349,
+  "desktop": 322
+ },
+ "examples/footer/1-default.html": {
+  "phone": 959,
+  "desktop": 861
+ },
+ "examples/header/1-default.html": {
+  "phone": 72,
+  "desktop": 72
+ },
+ "examples/header/2-logo.html": {
+  "phone": 72,
+  "desktop": 72
+ },
+ "examples/header/3-themed.html": {
+  "phone": 72,
+  "desktop": 72
+ },
+ "examples/hero/1-default.html": {
+  "phone": 507,
+  "desktop": 387
+ },
+ "examples/hero/2-themed.html": {
+  "phone": 475,
+  "desktop": 387
+ },
+ "examples/hero/3-art.html": {
+  "phone": 443,
+  "desktop": 355
+ },
+ "examples/icon/1-with-words.html": {
+  "phone": 248,
+  "desktop": 225
+ },
+ "examples/icon/2-sizes.html": {
+  "phone": 170,
+  "desktop": 138
+ },
+ "examples/icon/3-button.html": {
+  "phone": 206,
+  "desktop": 150
+ },
+ "examples/key-figures/1-default.html": {
+  "phone": 595,
+  "desktop": 437
+ },
+ "examples/language-switcher/1-default.html": {
+  "phone": 170,
+  "desktop": 126
+ },
+ "examples/layout/1-with-aside.html": {
+  "phone": 431,
+  "desktop": 373
+ },
+ "examples/layout/2-grid.html": {
+  "phone": 416,
+  "desktop": 426
+ },
+ "examples/layout/3-cluster.html": {
+  "phone": 187,
+  "desktop": 158
+ },
+ "examples/meter/1-in-a-table.html": {
+  "phone": 434,
+  "desktop": 382
+ },
+ "examples/motion/1-reveal.html": {
+  "phone": 854,
+  "desktop": 722
+ },
+ "examples/motion/2-scene.html": {
+  "phone": 492,
+  "desktop": 441
+ },
+ "examples/notice/1-types.html": {
+  "phone": 621,
+  "desktop": 540
+ },
+ "examples/notice/2-urgent.html": {
+  "phone": 120,
+  "desktop": 92
+ },
+ "examples/page-heading/1-account.html": {
+  "phone": 502,
+  "desktop": 382
+ },
+ "examples/page-heading/2-warning.html": {
+  "phone": 376,
+  "desktop": 267
+ },
+ "examples/page/1-default.html": {
+  "phone": 1617,
+  "desktop": 1516
+ },
+ "examples/pagination/1-default.html": {
+  "phone": 238,
+  "desktop": 190
+ },
+ "examples/panel/1-confirmation.html": {
+  "phone": 719,
+  "desktop": 566
+ },
+ "examples/password-input/1-sign-in.html": {
+  "phone": 236,
+  "desktop": 184
+ },
+ "examples/password-input/2-new-password.html": {
+  "phone": 334,
+  "desktop": 255
+ },
+ "examples/patterns/addresses/1-question.html": {
+  "phone": 929,
+  "desktop": 843
+ },
+ "examples/patterns/addresses/2-error.html": {
+  "phone": 1186,
+  "desktop": 1045
+ },
+ "examples/patterns/ask-for-information/1-question.html": {
+  "phone": 591,
+  "desktop": 538
+ },
+ "examples/patterns/ask-for-information/2-errors.html": {
+  "phone": 677,
+  "desktop": 602
+ },
+ "examples/patterns/ask-for-information/3-check-answers.html": {
+  "phone": 1024,
+  "desktop": 983
+ },
+ "examples/patterns/ask-for-information/4-confirmation.html": {
+  "phone": 692,
+  "desktop": 593
+ },
+ "examples/patterns/contact-us/1-contact-page.html": {
+  "phone": 2021,
+  "desktop": 1670
+ },
+ "examples/patterns/contact-us/2-service-help.html": {
+  "phone": 460,
+  "desktop": 321
+ },
+ "examples/patterns/find-a-service/1-homepage.html": {
+  "phone": 866,
+  "desktop": 765
+ },
+ "examples/patterns/ghana-card-number/1-question.html": {
+  "phone": 484,
+  "desktop": 399
+ },
+ "examples/patterns/ghana-card-number/2-error.html": {
+  "phone": 767,
+  "desktop": 629
+ },
+ "examples/patterns/going-to-a-national-platform/1-before-you-go.html": {
+  "phone": 1240,
+  "desktop": 1063
+ },
+ "examples/patterns/going-to-a-national-platform/2-back-paid.html": {
+  "phone": 663,
+  "desktop": 564
+ },
+ "examples/patterns/going-to-a-national-platform/3-back-not-paid.html": {
+  "phone": 392,
+  "desktop": 344
+ },
+ "examples/patterns/make-a-complaint/1-start.html": {
+  "phone": 1113,
+  "desktop": 874
+ },
+ "examples/patterns/make-a-complaint/2-what-happened.html": {
+  "phone": 785,
+  "desktop": 726
+ },
+ "examples/patterns/make-a-complaint/3-check-answers.html": {
+  "phone": 1024,
+  "desktop": 1010
+ },
+ "examples/patterns/make-a-complaint/4-confirmation.html": {
+  "phone": 916,
+  "desktop": 733
+ },
+ "examples/patterns/page-not-found-and-errors/1-page-not-found.html": {
+  "phone": 593,
+  "desktop": 546
+ },
+ "examples/patterns/page-not-found-and-errors/2-service-unavailable.html": {
+  "phone": 511,
+  "desktop": 397
+ },
+ "examples/patterns/page-not-found-and-errors/3-problem-with-the-service.html": {
+  "phone": 495,
+  "desktop": 415
+ },
+ "examples/patterns/phone-numbers/1-question.html": {
+  "phone": 413,
+  "desktop": 356
+ },
+ "examples/patterns/phone-numbers/2-error.html": {
+  "phone": 670,
+  "desktop": 558
+ },
+ "examples/patterns/phone-numbers/3-mobile-money.html": {
+  "phone": 836,
+  "desktop": 768
+ },
+ "examples/patterns/publish-a-document/1-notice.html": {
+  "phone": 920,
+  "desktop": 718
+ },
+ "examples/patterns/publish-a-document/2-publication.html": {
+  "phone": 1087,
+  "desktop": 875
+ },
+ "examples/patterns/publish-a-document/3-list.html": {
+  "phone": 831,
+  "desktop": 636
+ },
+ "examples/patterns/search-results/1-results.html": {
+  "phone": 915,
+  "desktop": 787
+ },
+ "examples/patterns/search-results/2-no-results.html": {
+  "phone": 539,
+  "desktop": 518
+ },
+ "examples/patterns/sign-in/1-sign-in.html": {
+  "phone": 624,
+  "desktop": 513
+ },
+ "examples/patterns/sign-in/2-wrong-password.html": {
+  "phone": 748,
+  "desktop": 610
+ },
+ "examples/patterns/sign-in/3-code.html": {
+  "phone": 492,
+  "desktop": 471
+ },
+ "examples/patterns/sign-in/4-signed-out.html": {
+  "phone": 387,
+  "desktop": 300
+ },
+ "examples/patterns/take-a-payment/1-how-to-pay.html": {
+  "phone": 802,
+  "desktop": 808
+ },
+ "examples/patterns/take-a-payment/2-number.html": {
+  "phone": 403,
+  "desktop": 373
+ },
+ "examples/patterns/take-a-payment/3-approve.html": {
+  "phone": 1179,
+  "desktop": 856
+ },
+ "examples/patterns/take-a-payment/4-not-paid.html": {
+  "phone": 482,
+  "desktop": 368
+ },
+ "examples/patterns/take-a-payment/5-receipt.html": {
+  "phone": 1010,
+  "desktop": 969
+ },
+ "examples/phase-banner/1-beta.html": {
+  "phone": 67,
+  "desktop": 43
+ },
+ "examples/progress/1-default.html": {
+  "phone": 196,
+  "desktop": 203
+ },
+ "examples/prose/1-rich-text.html": {
+  "phone": 710,
+  "desktop": 683
+ },
+ "examples/side-navigation/1-default.html": {
+  "phone": 326,
+  "desktop": 326
+ },
+ "examples/skip-link/1-default.html": {
+  "phone": 152,
+  "desktop": 125
+ },
+ "examples/steps/1-urgent.html": {
+  "phone": 946,
+  "desktop": 612
+ },
+ "examples/steps/2-how-it-works.html": {
+  "phone": 892,
+  "desktop": 564
+ },
+ "examples/summary-list/1-check-answers.html": {
+  "phone": 912,
+  "desktop": 888
+ },
+ "examples/summary-list/2-record.html": {
+  "phone": 553,
+  "desktop": 556
+ },
+ "examples/summary-list/3-plain.html": {
+  "phone": 247,
+  "desktop": 247
+ },
+ "examples/tab-bar/1-default.html": {
+  "phone": 180,
+  "desktop": 152
+ },
+ "examples/tab-links/1-default.html": {
+  "phone": 151,
+  "desktop": 151
+ },
+ "examples/table/1-data-table.html": {
+  "phone": 413,
+  "desktop": 341
+ },
+ "examples/table/2-stacked-table.html": {
+  "phone": 937,
+  "desktop": 910
+ },
+ "examples/tag/1-statuses.html": {
+  "phone": 158,
+  "desktop": 128
+ },
+ "examples/task-list/1-application.html": {
+  "phone": 779,
+  "desktop": 544
+ },
+ "examples/timeline/1-what-happens-next.html": {
+  "phone": 531,
+  "desktop": 481
+ },
+ "examples/timeout-warning/1-default.html": {
+  "phone": 180,
+  "desktop": 152
+ }
+}
