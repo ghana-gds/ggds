@@ -1555,7 +1555,7 @@ ${withContents(`<div class="ggds-prose">\n${html.join('\n')}\n</div>`)}` }));
     writeFileSync(join(dir, 'files.json'), `${JSON.stringify({ base: '../../starter/', files: ggdsFiles })}\n`);
     writeFileSync(join(site, 'ggds-site.schema.json'), `${JSON.stringify(SITE_SCHEMA, null, 2)}\n`);
     writeFileSync(join(site, 'builder.html'), shell({ title: 'Make your website', depth: 0, current: 'Make a website', extraCss: ['assets/builder/builder.css'], scripts: ['assets/builder/builder.js'], feedback: { source: 'docs/builder.mjs' },
-      body: builderBody({ themes, defaultTheme: DEFAULT_THEME, starterZip, version }).replace('<div class="wb" data-wb hidden>', `<div class="wb" data-wb data-version="${esc(version)}" data-files="assets/builder/files.json" hidden>`) }));
+      body: builderBody({ themes, defaultTheme: DEFAULT_THEME, starterZip, version }) }));
   }
   const starterKb = Math.round(readFileSync(join(site, 'downloads', starterZip)).length / 1024);
   const starterSection = (base) => `<section class="docs-starter" aria-labelledby="starter-h">
