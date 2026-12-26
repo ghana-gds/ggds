@@ -91,8 +91,10 @@ test('the page-not-found page: a message, a search form that goes to the search 
   for (const f of walk(site).filter((x) => x.endsWith('.html') && !x.endsWith(`${site}/404.html`) && !x.endsWith('/404.html'))) {
     assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${f.slice(site.length + 1)} uses /ggds/ links`);
   }
-  const index = JSON.parse(readFileSync(join(site, 'assets', 'search-index.json'), 'utf8'));
-  assert.ok(!index.some((d) => d.url === '404.html'), 'the page-not-found page is not a search result');
+  // Search (stage 7) lists each page's address in search-titles.json; the page-not-found page must not be one.
+  for (const f of ['search-titles.json', 'search-index.json']) {
+    assert.doesNotMatch(readFileSync(join(site, 'assets', f), 'utf8'), /"404\.html/, `the page-not-found page is in ${f}`);
+  }
 });
 
 test('placeSpots puts each of the seven drawings in its place, decorative, with its CSS, script and the credit', () => {
