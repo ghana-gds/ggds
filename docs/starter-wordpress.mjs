@@ -220,6 +220,7 @@ turns the website you have into a GGDS one, and keeps your pages.
 5. **Your details.** **Appearance > Customise > GGDS** (or, with GGDS Switch, import \`${SITE_FILE}\`):
    - Short name: **${raw.short}**
    - Institution theme: **${/^#/.test(raw.theme) ? `your own colour, ${raw.theme}: see "Your colour" below` : raw.theme}**
+   - Header style: **Institution colour**
    - Official address: **${raw.host}**
    - Footer: what you do: **${raw.purpose}**
    - Footer: address: **${office.lines.join(', ')}**
@@ -232,8 +233,12 @@ and "Footer links". Change them in **Appearance > Menus**.
 ${/^#/.test(raw.theme) ? `
 ## Your colour
 
-Your colour, ${raw.theme}, is not one of the ready-made institution themes. Ask your developer to add it in a child
-theme: \`--ggds-color-institution: ${raw.theme};\` on \`:root\`. Until then, choose the theme nearest to it.
+Your colour, ${raw.theme}, is not one of the ready-made institution themes. Ask your developer to add this in a child
+theme. Until then, choose the theme nearest to it.
+
+\`\`\`css
+${model.assets.themeCss.trim()}
+\`\`\`
 ` : ''}
 ## Forms
 

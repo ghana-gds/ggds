@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { starterFiles } from '../../docs/starter.mjs';
+import { cssLinks } from './css-links.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const pkg = join(root, 'packages', 'create');
@@ -32,6 +33,9 @@ test('from saved settings: the builder’s website, with GGDS, and it will not w
     for (const [file, text] of Object.entries(starterFiles({ version, site: SITE }))) assert.equal(readFileSync(join(out, file), 'utf8'), text, file);
     for (const f of ['ggds/ggds.min.css', 'ggds/auto.js', 'ggds/index.js', 'ggds/themes/nca.css', 'LICENSE', 'LICENSE.md']) assert.ok(existsSync(join(out, f)), f);
     assert.ok(!existsSync(join(out, 'ggds', 'LICENSE')), 'the licences are at the top of the website, not in ggds/');
+    const { links, missing } = cssLinks(out);
+    assert.ok(links > 0, 'the stylesheet links to the coat of arms');
+    assert.deepEqual(missing, [], 'every file the stylesheets link to is in the website');
 
     const again = create(dir, '--from', 'settings.json');
     assert.equal(again.status, 1);

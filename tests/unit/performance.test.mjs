@@ -1,10 +1,13 @@
 // Fast pages: the CSS and icon subset tools give exactly what a site uses, the build runs every step, and every
 // documentation screenshot has its smaller AVIF and WebP copies.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { cssLinks } from './css-links.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cssDist = join(root, 'packages', 'css', 'dist');
@@ -42,6 +45,18 @@ test('ggds-css-subset: --no-tokens leaves the tokens out; an unknown component i
   assert.doesNotMatch(css.subset(['button'], { tokens: false }), /--ggds-color-brand-500:/);
   assert.match(css.subset(['button'], { tokens: false }), /\.ggds-button\{/);
   assert.throws(() => css.subset(['buton']), /no component called buton/);
+});
+
+test('ggds-css-subset: --out puts the coat of arms the CSS shows beside the file', built, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ggds-subset-'));
+  try {
+    execFileSync(process.execPath, [join(root, 'packages', 'css', 'subset.mjs'), 'banner', 'header', 'footer', '--out', join(dir, 'site.min.css')], { stdio: 'pipe' });
+    const { links, missing } = cssLinks(dir);
+    assert.ok(links >= 3, `${links} links: one each in the banner, header and footer`);
+    assert.deepEqual(missing, []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('ggds-icons-subset: finds icons however a site names them, and makes a sprite of only those', { skip: !existsSync(join(root, 'packages', 'icons', 'dist', 'sprite.svg')) && 'run pnpm run build' }, () => {

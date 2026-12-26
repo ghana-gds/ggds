@@ -72,7 +72,8 @@ GGDS_SITE = {
 
 Other blocks: `head` (your own CSS and scripts), `main_class`, `scripts`, and one per part to replace it. A view can
 mark the header link with `ggds_current` and the tab with `ggds_tab` in its context. `npx @ggds/create --stack
-django` makes a whole website this way.
+django` makes a whole website this way. The theme's colour shows in the institution header: add
+`"header_variant": "institution"` to `GGDS_SITE` for the band in its deep shade; without it the header stays white.
 
 ## Forms
 
@@ -132,12 +133,12 @@ the 6-digit code we sent you".
 | `{% ggds_assets theme="<theme>" %}` | Stylesheet, theme and optional script, in `<head>` |
 | `{% ggds_skip_link %}` | First thing in `<body>` |
 | `{% ggds_banner short_name host official %}` | Government website banner |
-| `{% ggds_header name nav %}` | Logo or initials, name, sections, Search |
-| `{% ggds_hero title purpose lede search_action tasks %}` | Homepage hero |
+| `{% ggds_header name nav %}` | Logo or coat of arms, name, sections, Search |
+| `{% ggds_hero title lede search_action links %}` | Homepage hero |
 | `{% ggds_breadcrumbs crumbs %}` | Trail ending with the current page |
 | `{% ggds_summary_list rows %}` | Check answers: rows of `{"key", "value", "href"}`; an empty value shows "Not given", and each Change link says what it changes. `plain=True` for no lines |
 | `{% ggds_panel "Complaint sent" reference=ref %}` | Confirmation panel: the page's `<h1>` and the reference number |
-| `{% ggds_page_heading "Welcome back, Ama" eyebrow="..." lede="..." %}` | Page heading: the top of an inner page in the institution's colour, with the page's `<h1>`. `danger=True` for a warning in force |
+| `{% ggds_page_heading "Welcome back, Ama" eyebrow="..." lede="..." %}` | Page heading: the top of an inner page, with the page's `<h1>`. `danger=True` for a warning in force |
 | `{% ggds_key_figures figures %}` | Key figures: dicts of `{"value", "label"}`, and optionally `"change"` (in words) and `"danger": True`. `inverse=True` on a page heading |
 | `{% ggds_progress 3 4 %}` | Progress: "Question 3 of 4" in words and as a native `<progress>`. `label="Step 2 of 4: your canoe"` to change the words |
 | `{% ggds_timeline stages %}` | Timeline: dicts of `{"title", "when", "state"}`, where state is `"done"`, `"current"` or `""`; each stage says its state to screen readers |

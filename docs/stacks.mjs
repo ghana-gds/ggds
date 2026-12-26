@@ -91,7 +91,7 @@ const nav = [{ label: 'Services', href: '/services/' }, { label: 'About', href: 
 
 export function SiteHeader() {
   const path = usePathname();
-  return <Header name="Example Agency" initials="EA" nav={nav} current={nav.find((n) => path.startsWith(n.href))?.href} />;
+  return <Header name="Example Agency" nav={nav} current={nav.find((n) => path.startsWith(n.href))?.href} />;
 }`)}
 
 <h3 id="vue">Vue and Nuxt</h3>
@@ -159,7 +159,7 @@ ${code('Astro example', `---
 import '@ggds/css/ggds.css';
 import Header from '@ggds/astro/Header.astro';
 ---
-<Header name="Example Agency" initials="EA"
+<Header name="Example Agency"
   nav={[{ label: 'Services', href: '/services/' }]} current={Astro.url.pathname} />
 <script>import '@ggds/js/auto';</script>`)}
 

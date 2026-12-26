@@ -260,7 +260,7 @@ ${KINDS.map((k, i) => radio('kind', k.id, esc(k.label), esc(k.hint), i === 0)).j
 </fieldset>
 </div>
 ${text('name', 'Full name', { hint: 'As people know it, such as National Communications Authority', autocomplete: 'organization' })}
-${text('short', 'Initials', { hint: 'Shown in a round badge until your logo is approved, and in reference numbers. Such as NCA', width: 'short', spellcheck: false })}
+${text('short', 'Initials', { hint: 'Used in reference numbers. Such as NCA', width: 'short', spellcheck: false })}
 ${text('purpose', 'What you do, in one sentence', { hint: 'At the top of the homepage and in search results. Start with "We", such as "We license communications services and protect the people who use them."', textarea: true, rows: 2 })}
 ${text('host', 'Your website\'s address', { hint: 'Such as www.nca.gov.gh. The government banner on every page says this is your official address.', width: 'long', inputmode: 'url', spellcheck: false })}`)}
 
@@ -400,7 +400,7 @@ ${errorLine('logo')}
 </div>
 <div class="ggds-field docs-wb__field" data-field="theme">
 <label class="ggds-label" for="wb-theme">Your colour</label>
-<p class="ggds-hint" id="wb-theme-hint">In the header, the homepage and the footer. Links, buttons and forms stay the same on every government website.</p>
+<p class="ggds-hint" id="wb-theme-hint">A band behind your header, on every page. Links, buttons and forms stay the same on every government website.</p>
 ${errorLine('theme')}
 <select class="ggds-select" id="wb-theme" name="theme" aria-describedby="wb-theme-hint">
 ${themes.map((t) => `<option value="${esc(t.slug)}" data-accent="${esc(t.accent)}" data-deep="${esc(t.deep)}"${t.slug === defaultTheme ? ' selected' : ''}>${esc(t.name)}</option>`).join('\n')}

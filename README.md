@@ -149,9 +149,9 @@ colour.
 
 <p align="center"><img src=".github/assets/themes.svg" alt="12 institution themes" width="100%"></p>
 
-A theme changes one thing, the institution's colour, in five places: the line under the header, the name, the
-homepage hero, the footer and its card in a list. Links, buttons, forms and messages stay the same on every
-government website, so people recognise them wherever they are. Every colour is checked for contrast before it can
+A theme changes one thing, the institution's colour, and shows it in one place: the institution header, a band in a
+deep shade of that colour. Links, buttons, forms and messages stay the same on every government website, so people
+recognise them wherever they are. Every colour is checked for contrast before it can
 be a theme. [Choose your theme](https://ghana-gds.github.io/ggds/themes.html), or make one from your colour.
 
 ## Built to a high bar
@@ -161,8 +161,8 @@ Every claim here is checked automatically on every change:
 - **Everyone can use it.** Every component, pattern and example is tested against WCAG 2.2 AA with
   [axe](https://github.com/dequelabs/axe-core), on desktop and phone. Every colour pair is measured. An audit with
   disabled people in Ghana comes before version 1.0 ([brief](docs/ACCESSIBILITY-AUDIT.md)).
-- **Any phone, any connection.** No page scrolls sideways on a 320px screen, even with a wide font. The whole
-  system is about 8 KB of CSS and under 2 KB of optional JavaScript, gzipped.
+- **Any phone, any connection.** No page scrolls sideways on a 320px screen, even with a wide font. Gzipped, all the
+  CSS is about 21 KB, the optional JavaScript for a page with a header and a form 6 KB, and the coat of arms 25 KB.
 - **Works without JavaScript.** Every part works with the script switched off; the script only adds the phone menu
   and moves focus to errors.
 - **Secure by default.** No inline scripts or styles anywhere, so websites can run a strict Content Security

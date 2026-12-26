@@ -1,12 +1,13 @@
 /**
- * Header behaviour without a framework:
- * - Sticky scrolled elevation (.ggds-header--scrolled) via passive scroll listener + requestAnimationFrame.
- * - Header search panel: opens below the header, moves focus to the search input, closes on Escape / click outside.
- * - Wide screens (>= 80rem): disclosure mega menu; one panel open at a time; switching triggers cross-fades content
- *   in 280 ms without closing the surface; Escape and click outside close; Tab moves through the open panel's links.
- * - Narrow screens (< 80rem): Menu/Close morph button, top-edge tray (460/300 ms tray easing), second-level drill-down
- *   with Back button, focus kept inside the open tray, Escape closes and returns focus.
- * - Language and account disclosure popovers in header chrome.
+ * The header without a framework. Before this runs, Search and the sections are links to their own pages, the
+ * language and account menus are <details>, and the navigation is a list. This adds:
+ * - a shadow once the page has scrolled (.ggds-header--scrolled);
+ * - the search panel: it opens under the header and takes focus. Escape or a click outside closes it;
+ * - from 80rem, a panel under the header for each section that has one, one open at a time. Moving to another section
+ *   changes the content in 280 ms and the panel stays open. Escape or a click outside closes it;
+ * - below 80rem, the Menu button and the menu that drops from the top edge (460/300 ms), with a second level and
+ *   Back. Focus stays inside while it is open; Escape closes it and returns focus;
+ * - language and account menus that close with Escape, with a click or focus outside, and when another part opens.
  */
 const NARROW_QUERY = '(max-width: 79.99rem)';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -30,7 +31,20 @@ function setInert(el: HTMLElement, value: boolean): void {
   }
 }
 
-/** Enhance a whole `.ggds-header` element (sticky scroll, search panel, mega menu, popovers and phone tray). */
+/** Turn a link to a page into the button that opens a panel here instead. A <button> only gets its closed state. */
+function asButton(opener: HTMLElement): void {
+  opener.setAttribute('aria-expanded', 'false');
+  if (opener.tagName !== 'A') return;
+  opener.setAttribute('role', 'button');
+  opener.addEventListener('click', (event) => event.preventDefault());
+  opener.addEventListener('keydown', (event) => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    opener.click();
+  });
+}
+
+/** Enhance a whole `.ggds-header` element (scrolled shadow, search panel, sections, menus and the phone menu). */
 export function initHeader(header: HTMLElement): void {
   if (header.dataset['ggdsReady']) return;
   header.dataset['ggdsReady'] = 'true';
@@ -41,13 +55,13 @@ export function initHeader(header: HTMLElement): void {
   const navId = menuButton?.getAttribute('aria-controls');
   const nav = (navId ? doc.getElementById(navId) : null) ?? header.querySelector<HTMLElement>('.ggds-header__nav');
 
-  const searchButton = header.querySelector<HTMLButtonElement>('button.ggds-header__search[aria-controls]');
+  const searchButton = header.querySelector<HTMLElement>('.ggds-header__search[aria-controls]');
   const searchPanelId = searchButton?.getAttribute('aria-controls');
   const searchPanel = searchPanelId ? doc.getElementById(searchPanelId) : null;
 
   // Mega-menu / phone drill-down triggers inside primary nav
-  const triggers = nav ? Array.from(nav.querySelectorAll<HTMLButtonElement>('.ggds-header__trigger[aria-controls]')) : [];
-  const panelMap = new Map<HTMLButtonElement, HTMLElement>();
+  const triggers = nav ? Array.from(nav.querySelectorAll<HTMLElement>('.ggds-header__trigger[aria-controls]')) : [];
+  const panelMap = new Map<HTMLElement, HTMLElement>();
   const closeTimers = new WeakMap<HTMLElement, number>();
   for (const trigger of triggers) {
     const id = trigger.getAttribute('aria-controls');
@@ -55,14 +69,8 @@ export function initHeader(header: HTMLElement): void {
     if (panel) panelMap.set(trigger, panel);
   }
 
-  // Language & account chrome popovers
-  const chromeTriggers = Array.from(header.querySelectorAll<HTMLButtonElement>('.ggds-header__menu-trigger[aria-controls]'));
-  const popoverMap = new Map<HTMLButtonElement, HTMLElement>();
-  for (const trigger of chromeTriggers) {
-    const id = trigger.getAttribute('aria-controls');
-    const pop = id ? doc.getElementById(id) : null;
-    if (pop) popoverMap.set(trigger, pop);
-  }
+  // Language and account menus
+  const menus = Array.from(header.querySelectorAll<HTMLDetailsElement>('details.ggds-header__dropdown'));
 
   const isNarrow = (): boolean => {
     const width = header.getBoundingClientRect().width;
@@ -74,8 +82,7 @@ export function initHeader(header: HTMLElement): void {
   };
 
   let trayOpen = false;
-  let activeTrigger: HTMLButtonElement | null = null;
-  let activeChromeTrigger: HTMLButtonElement | null = null;
+  let activeTrigger: HTMLElement | null = null;
   let searchOpen = false;
   let returningTimer = 0;
 
@@ -95,7 +102,7 @@ export function initHeader(header: HTMLElement): void {
   updateScroll();
 
   // --- Helpers to close each surface cleanly ---
-  const hidePanelImmediate = (trigger: HTMLButtonElement, panel: HTMLElement): void => {
+  const hidePanelImmediate = (trigger: HTMLElement, panel: HTMLElement): void => {
     const pending = closeTimers.get(panel);
     if (pending !== undefined) {
       window.clearTimeout(pending);
@@ -130,12 +137,8 @@ export function initHeader(header: HTMLElement): void {
     closeTimers.set(panel, timer);
   };
 
-  const closeChromePopover = (): void => {
-    if (!activeChromeTrigger) return;
-    const pop = popoverMap.get(activeChromeTrigger);
-    activeChromeTrigger.setAttribute('aria-expanded', 'false');
-    if (pop) pop.hidden = true;
-    activeChromeTrigger = null;
+  const closeMenus = (except?: HTMLDetailsElement): void => {
+    for (const menu of menus) if (menu !== except) menu.open = false;
   };
 
   const closeSearch = (): void => {
@@ -154,7 +157,7 @@ export function initHeader(header: HTMLElement): void {
     if (!nav || !menuButton) return;
     if (open) {
       closeSearch();
-      closeChromePopover();
+      closeMenus();
     } else {
       window.clearTimeout(returningTimer);
       nav.classList.remove('ggds-header__nav--drilled', 'ggds-header__nav--returning');
@@ -184,12 +187,13 @@ export function initHeader(header: HTMLElement): void {
 
   // --- Search panel ---
   if (searchButton && searchPanel) {
+    asButton(searchButton);
     searchButton.addEventListener('click', () => {
       const next = !searchOpen;
       if (next) {
         if (trayOpen) setTrayOpen(false);
         closeMegaPanel(true);
-        closeChromePopover();
+        closeMenus();
         searchOpen = true;
         searchButton.setAttribute('aria-expanded', 'true');
         searchPanel.hidden = false;
@@ -201,8 +205,9 @@ export function initHeader(header: HTMLElement): void {
     });
   }
 
-  // --- Mega-menu disclosure buttons (desktop) & second-level drill-down (phone) ---
+  // --- Sections: a panel under the header on wide screens, the second level of the menu on phones ---
   for (const [trigger, panel] of panelMap.entries()) {
+    asButton(trigger);
     trigger.addEventListener('click', () => {
       if (isNarrow()) {
         // Phone second-level drill-down
@@ -223,7 +228,7 @@ export function initHeader(header: HTMLElement): void {
 
       // Wide desktop mega menu
       closeSearch();
-      closeChromePopover();
+      closeMenus();
 
       if (activeTrigger === trigger) {
         closeMegaPanel(false);
@@ -267,19 +272,14 @@ export function initHeader(header: HTMLElement): void {
     });
   }
 
-  // --- Chrome popovers (language, account) ---
-  for (const [trigger, pop] of popoverMap.entries()) {
-    trigger.addEventListener('click', () => {
-      const opening = activeChromeTrigger !== trigger;
-      closeChromePopover();
-      if (opening) {
-        if (trayOpen) setTrayOpen(false);
-        closeMegaPanel(true);
-        closeSearch();
-        activeChromeTrigger = trigger;
-        trigger.setAttribute('aria-expanded', 'true');
-        pop.hidden = false;
-      }
+  // --- Language and account menus: <details> opens and closes them; opening one closes the rest of the header ---
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (!menu.open) return;
+      if (trayOpen) setTrayOpen(false);
+      closeMegaPanel(true);
+      closeSearch();
+      closeMenus(menu);
     });
   }
 
@@ -292,11 +292,11 @@ export function initHeader(header: HTMLElement): void {
         searchButton?.focus();
         return;
       }
-      if (activeChromeTrigger) {
-        const trigger = activeChromeTrigger;
+      const openMenu = menus.find((menu) => menu.open);
+      if (openMenu) {
         event.preventDefault();
-        closeChromePopover();
-        trigger.focus();
+        openMenu.open = false;
+        openMenu.querySelector('summary')?.focus();
         return;
       }
       if (isNarrow() && trayOpen) {
@@ -335,7 +335,7 @@ export function initHeader(header: HTMLElement): void {
     }
   });
 
-  // --- Focus leaving an open desktop mega-menu item or chrome dropdown closes it (WCAG 2.4.11 Focus Not Obscured) ---
+  // --- Focus leaving an open section or menu closes it (WCAG 2.4.11 Focus Not Obscured) ---
   doc.addEventListener('focusin', (event) => {
     const target = event.target as Node | null;
     if (!target) return;
@@ -343,16 +343,10 @@ export function initHeader(header: HTMLElement): void {
     if (!isNarrow() && activeTrigger && nav && !nav.contains(target)) {
       closeMegaPanel(false);
     }
-
-    if (activeChromeTrigger) {
-      const dropdown = activeChromeTrigger.closest('.ggds-header__dropdown');
-      if (dropdown && !dropdown.contains(target)) {
-        closeChromePopover();
-      }
-    }
+    closeMenus(menus.find((menu) => menu.contains(target)));
   });
 
-  // --- Click outside closes open mega menu, search panel, popovers or phone tray ---
+  // --- Click outside closes an open section, search panel, menu or the phone menu ---
   doc.addEventListener('click', (event) => {
     const target = event.target as Node | null;
     if (!target) return;
@@ -361,12 +355,7 @@ export function initHeader(header: HTMLElement): void {
       closeSearch();
     }
 
-    if (activeChromeTrigger) {
-      const dropdown = activeChromeTrigger.closest('.ggds-header__dropdown');
-      if (dropdown && !dropdown.contains(target)) {
-        closeChromePopover();
-      }
-    }
+    closeMenus(menus.find((menu) => menu.contains(target)));
 
     if (!isNarrow() && activeTrigger) {
       const item = activeTrigger.closest('.ggds-header__item');

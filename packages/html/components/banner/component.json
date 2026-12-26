@@ -4,39 +4,47 @@
   "classes": [
     [
       ".ggds-banner",
-      "The banner: a strip above the header."
+      "The banner: one thin row above the header. It scrolls away with the page."
     ],
     [
       ".ggds-banner--unofficial",
-      "For a website not served from its official address: says so and names the real one."
+      "For a copy not served from its official address: a test, preview or copied site."
     ],
     [
       ".ggds-banner__details",
-      "The <details> element that opens and closes the explanation."
+      "The <details> that opens the explanation, without JavaScript."
     ],
     [
       ".ggds-banner__summary",
-      "The always-visible line: the flag, the sentence and the toggle."
+      "The row itself: the coat of arms, the sentence and \"How to tell\"."
+    ],
+    [
+      ".ggds-banner__mark",
+      "The coat of arms."
     ],
     [
       ".ggds-banner__flag",
-      "The small Ghana flag, drawn in CSS."
+      "Deprecated: another name for .ggds-banner__mark."
     ],
     [
       ".ggds-banner__flag-red",
-      "The flag's red stripe."
+      "Deprecated: no longer shown."
     ],
     [
       ".ggds-banner__flag-gold",
-      "The flag's gold stripe."
+      "Deprecated: no longer shown."
     ],
     [
       ".ggds-banner__flag-green",
-      "The flag's green stripe."
+      "Deprecated: no longer shown."
     ],
     [
       ".ggds-banner__flag-star",
-      "The flag's black star."
+      "Deprecated: no longer shown."
+    ],
+    [
+      ".ggds-banner__short",
+      "The short label for phones, \"Official government website\", straight before the sentence. Screen readers skip it. Leave it out of an unofficial copy."
     ],
     [
       ".ggds-banner__text",
@@ -44,11 +52,11 @@
     ],
     [
       ".ggds-banner__toggle",
-      "\"Here's how you know\", with an arrow that turns when the banner is open."
+      "The words \"How to tell\", with an arrow."
     ],
     [
       ".ggds-banner__content",
-      "The explanation shown when open: two items side by side from 48rem."
+      "The explanation: three columns from 48rem."
     ],
     [
       ".ggds-banner__item",
@@ -61,12 +69,16 @@
   ],
   "states": [
     [
-      "[open] on .ggds-banner__details",
-      "Open: the explanation shows and the arrow points up."
+      "open on .ggds-banner__details",
+      "The explanation shows and the arrow points up."
+    ],
+    [
+      "aria-expanded=\"true\" on .ggds-banner__toggle or .ggds-banner__summary",
+      "The same, for a button of your own instead of <details>."
     ]
   ],
-  "astro": "<Banner official shortName=\"NCA\" host=\"nca.org.gh\" />",
-  "django": "{% ggds_banner short_name=\"NCA\" host=\"nca.org.gh\" official=True %}",
+  "astro": "<Banner official shortName=\"MoT\" host=\"mot.gov.gh\" />",
+  "django": "{% ggds_banner short_name=\"MoT\" host=\"mot.gov.gh\" official=True %}",
   "tests": [
     "the identification banner opens"
   ]

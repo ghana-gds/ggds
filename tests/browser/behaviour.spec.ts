@@ -55,6 +55,33 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.ggds-header__menu-button')).toBeHidden();
   });
 
+  test('Search and the sections of the header are links to their own pages', async ({ page }) => {
+    for (const name of ['Search', 'Services', 'Guidance', 'About']) {
+      await page.goto('/examples/header/3-mega-menu.html');
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(name.toLowerCase()));
+    }
+  });
+
+  test('the language and account menus of the header open, so Sign out always works', async ({ page }) => {
+    await page.goto('/examples/header/1-default.html');
+    await page.locator('.ggds-header__menu-trigger').click();
+    await expect(page.getByRole('link', { name: 'Twi' })).toBeVisible();
+    await page.goto('/examples/header/2-signed-in.html');
+    await page.locator('.ggds-header__menu-trigger').click();
+    await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
+  });
+
+  test('no header shows a button that does nothing', async ({ page }) => {
+    let headers = 0;
+    for (const path of PAGES.filter((p) => /^\/(examples\/(header|page)|starter|showcase)\//.test(p))) {
+      await page.goto(path);
+      headers += await page.locator('.ggds-header').count();
+      expect(await page.locator('.ggds-header button:visible').count(), path).toBe(0);
+    }
+    expect(headers).toBeGreaterThan(10);
+  });
+
   test('the identification banner opens', async ({ page }) => {
     await page.goto('/examples/banner/1-official.html');
     await page.locator('.ggds-banner__summary').click();
@@ -94,6 +121,93 @@ for (const [i, paths] of NARROW_GROUPS.entries()) test(`no horizontal scrolling 
     expect(overflow, `${path} with a wide font`).toBeLessThanOrEqual(0);
   }
   await context.close();
+});
+
+// The buttons give way to the name, never the other way round: they are icons beside a language or account menu, and
+// move to a second row when the longest word still does not fit. Checked with a wide font too, as above.
+test('the header keeps every word of the name whole, at every width', async ({ browser }) => {
+  const context = await browser.newContext({ bypassCSP: true });
+  const page = await context.newPage();
+  for (const example of ['1-default', '2-signed-in', '3-mega-menu', '4-institution', '5-service']) {
+    await page.goto(`/examples/header/${example}.html`);
+    const name = page.locator('.ggds-header__name');
+    const names = [await name.innerText(), 'Ministry of Telecommunications'];
+    for (const css of ['', '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}']) {
+      if (css) await page.addStyleTag({ content: css });
+      for (const text of names) {
+        await name.evaluate((el, t) => { el.textContent = t; }, text);
+        for (const width of [320, 340, 360, 390, 430, 480, 600, 768]) {
+          await page.setViewportSize({ width, height: 800 });
+          const broken = await name.evaluate((el) => {
+            const node = el.firstChild as Text;
+            return [...node.data.matchAll(/\S+/g)].filter((word) => {
+              const range = document.createRange();
+              range.setStart(node, word.index);
+              range.setEnd(node, word.index + word[0].length);
+              return range.getClientRects().length > 1;
+            }).map((word) => word[0]);
+          });
+          const where = `${example}, "${text}" at ${width}px${css ? ' with a wide font' : ''}`;
+          expect(broken, where).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  }
+  await context.close();
+});
+
+test('on a phone the language and account buttons are icons that keep their names', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const [example, name] of [['1-default', 'English'], ['2-signed-in', 'Kwame Asante']] as const) {
+    await page.goto(`/examples/header/${example}.html`);
+    const buttons = page.locator('.ggds-header__actions').locator('.ggds-header__search, .ggds-header__menu-trigger, .ggds-header__menu-button');
+    await expect(buttons).toHaveCount(3);
+    for (const button of await buttons.all()) expect(await button.boundingBox()).toMatchObject({ width: 44, height: 44 });
+    await expect(page.locator('.ggds-header__menu-trigger')).toHaveAccessibleName(name);
+    await expect(page.locator('.ggds-header__menu-button')).toHaveAccessibleName('Menu');
+  }
+});
+
+test('with text twice as large, the header buttons still hold their icons and the menus stay on the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const example of ['1-default', '2-signed-in', '4-institution']) {
+    await page.goto(`/examples/header/${example}.html`);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    // What each button draws: its glyphs or initials, or the icon drawn after its words.
+    const cut = await page.locator('.ggds-header__menu-trigger, .ggds-header__menu-button').evaluateAll((buttons) => buttons.filter((button) => {
+      const box = button.getBoundingClientRect();
+      const drawn = button.querySelector('.ggds-header__avatar, .ggds-header__menu-glyphs');
+      const end = drawn
+        ? drawn.getBoundingClientRect().right - box.left
+        : parseFloat(getComputedStyle(button).paddingInlineStart) + parseFloat(getComputedStyle(button, '::after').inlineSize);
+      return end > box.width + 0.5;
+    }).map((button) => button.textContent?.trim()));
+    expect(cut, `${example}: buttons too narrow for their icon`).toEqual([]);
+    await page.locator('.ggds-header__menu-trigger').click();
+    const menu = (await page.locator('.ggds-header__popover').boundingBox())!;
+    expect(menu.x, `${example}: menu`).toBeGreaterThanOrEqual(0);
+    expect(menu.x + menu.width, `${example}: menu`).toBeLessThanOrEqual(390);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${example}: page`).toBeLessThanOrEqual(390);
+  }
+});
+
+test('on a phone held sideways the header menus end inside the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 230 });
+  for (const [example, button, menu] of [
+    ['1-default', '.ggds-header__menu-trigger', '.ggds-header__popover'],
+    ['2-signed-in', '.ggds-header__menu-trigger', '.ggds-header__popover'],
+    ['3-mega-menu', '.ggds-header__menu-button', '.ggds-header__nav'],
+  ] as const) {
+    await page.goto(`/examples/header/${example}.html`);
+    // A long page, scrolled, so the header is stuck to the top and only the menu itself can scroll.
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; window.scrollTo(0, 400); });
+    await page.locator(button).click();
+    await expect(page.locator(menu)).toBeVisible();
+    const last = page.locator(menu).getByRole('link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last, example).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test.describe('header layout, as on the MoCDTI platform', () => {
@@ -244,6 +358,15 @@ test.describe('documentation features', () => {
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(menu).toBeFocused();
+
+    const search = page.locator('.ggds-header__search');
+    await expect(search).toHaveRole('button');
+    await search.press('Space');
+    await expect(page.locator('.ggds-header__search-panel input')).toBeFocused();
+    await expect(page).toHaveURL(/\/examples\/react\/index\.html$/);
+    await page.keyboard.press('Escape');
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(search).toBeFocused();
   });
 
   test('code switches between HTML and JSX, on every block, and the choice carries to the next page', async ({ page }) => {
@@ -436,7 +559,7 @@ test.describe('ggds-django example site', () => {
 test.describe('moving drawings', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const onItsOwn = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline);
-  for (const [path, movesAtFirst] of [['/examples/hero/3-art.html', true], ['/index.html', false]] as const) {
+  for (const [path, movesAtFirst] of [['/index.html', false]] as const) {
     test(`everything on ${path} stops moving within 5 seconds`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(path);
@@ -716,7 +839,6 @@ test('feedback: an answer sends the page address, and the thank-you is announced
   await expect(page.getByRole('link', { name: 'Report a problem with this page' })).toBeVisible(); // its address: the unit tests
 });
 
-// DESIGN-FIDELITY.md 9: scroll-effect compatibility classes are still and fully visible for everyone.
 test('scroll effects: still and fully visible for everyone, with or without reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
   for (const reducedMotion of ['reduce', 'no-preference'] as const) {
@@ -734,6 +856,25 @@ test('scroll effects: still and fully visible for everyone, with or without redu
     expect(await page.locator('.ggds-scene__part--5').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
     expect(await page.locator('.ggds-scene__part--5').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   }
+});
+
+test('hero art is still without reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/components/hero.html');
+  // No built page carries the drawing in this build (it is on the agencies' example sites), so add one with the
+  // classes that used to orbit, float and pulse on load.
+  await page.evaluate(() => {
+    const art = document.createElement('div');
+    art.className = 'ggds-hero__art';
+    art.innerHTML = '<svg viewBox="0 0 560 500"><circle class="ggds-hero-art__orbit" cx="280" cy="250" r="200"/><circle class="ggds-hero-art__orbit ggds-hero-art__orbit--reverse" cx="280" cy="250" r="160"/><g class="ggds-hero-art__plane"><rect width="10" height="10"/></g><g class="ggds-hero-art__plane ggds-hero-art__plane--front"><rect width="10" height="10"/></g><g><circle class="ggds-hero-art__pulse" r="8"/><circle class="ggds-hero-art__pulse" r="8"/></g></svg>';
+    (document.querySelector('.ggds-hero') ?? document.body).append(art);
+  });
+  const art = page.locator('.ggds-hero__art *');
+  expect(await art.count()).toBeGreaterThan(0);
+  const moving = await art.evaluateAll((elements) => elements
+    .filter((el) => getComputedStyle(el).animationName !== 'none')
+    .map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''}: ${getComputedStyle(el).animationName}`));
+  expect(moving).toEqual([]);
 });
 
 test.describe('on a phone', () => {
@@ -953,6 +1094,7 @@ test.describe('search suggestions', () => {
     const button = (await page.locator('.ggds-search__button').boundingBox())!;
     expect(icon.x).toBeGreaterThan(button.x + button.width - 1);
   });
+
 });
 
 test.describe('search without JavaScript', () => {
@@ -1069,6 +1211,41 @@ test.describe('accordion without JavaScript', () => {
     await page.locator('.ggds-disclosure__summary').nth(1).click();
     await expect(bodies.nth(1)).toBeVisible();
     await expect(page.locator('.ggds-accordion__show-all')).toBeHidden();
+  });
+});
+
+test.describe('hero', () => {
+  test('the seal is hidden from screen readers and hidden under 64rem', async ({ page }) => {
+    await page.goto('/examples/hero/1-default.html');
+    const seal = page.locator('.ggds-hero__seal');
+    await expect(seal).toHaveAttribute('alt', '');
+    await page.setViewportSize({ width: 800, height: 800 });
+    await expect(seal).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(seal).toBeVisible();
+  });
+
+  test('words on a photo have no box behind them, and the photo’s credit can be read', async ({ page }) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/examples/hero/3-photo.html');
+      await page.evaluate((scheme) => document.documentElement.setAttribute('data-ggds-scheme', scheme), colorScheme);
+      await expect(page.locator('.ggds-hero__body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      const credit = await page.locator('.ggds-hero__credit').evaluate((e) => getComputedStyle(e).color.match(/\d+/g)!.map(Number));
+      expect(Math.min(...credit), `${colorScheme}: ${credit}`).toBeGreaterThan(150); // light words, on the dark foot of the photo
+    }
+  });
+
+  test('every hero works at 320px with a wide font', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 800 }, bypassCSP: true });
+    const page = await context.newPage();
+    for (const file of ['1-default', '2-service', '3-photo', '4-deadline', '5-urgent', '6-page-heading']) {
+      await page.goto(`/examples/hero/${file}.html`);
+      await page.addStyleTag({ content: 'html{font-size:125% !important}' });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${file} at 320px with a wide font`).toBeLessThanOrEqual(0);
+    }
+    await context.close();
   });
 });
 
@@ -1217,6 +1394,112 @@ test.describe('toast', () => {
     const instant = page.locator('.ggds-toast', { hasText: 'Gone at once' });
     await instant.getByRole('button', { name: 'Close' }).click();
     await expect(instant).toBeHidden();
+  });
+});
+
+test.describe('header mega menu', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the mega menu opens one panel at a time and switches panels without closing', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const services = page.getByRole('button', { name: 'Services' });
+    const guidance = page.getByRole('button', { name: 'Guidance' });
+    await services.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeVisible();
+    await expect(services).toHaveAttribute('aria-expanded', 'true');
+    await guidance.click();
+    await expect(page.locator('#mega-nav-panel-1')).toBeVisible();
+    await expect(page.locator('#mega-nav-panel-1')).toHaveClass(/ggds-header__panel--switching/);
+    await expect(page.locator('#mega-nav-panel-0')).toBeHidden();
+    await expect(services).toHaveAttribute('aria-expanded', 'false');
+    await expect(guidance).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('Escape closes the mega menu and returns focus to its trigger', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const services = page.getByRole('button', { name: 'Services' });
+    await services.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeVisible();
+    await page.locator('#mega-nav-panel-0').getByRole('link', { name: 'Passports' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mega-nav-panel-0')).toBeHidden();
+    await expect(services).toBeFocused();
+  });
+
+  test('the header search panel takes focus and Escape returns it to the Search button', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const search = page.getByRole('button', { name: 'Search' });
+    await search.click();
+    await expect(page.locator('#mega-nav-search')).toBeVisible();
+    await expect(page.locator('#mega-nav-search-input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mega-nav-search')).toBeHidden();
+    await expect(search).toBeFocused();
+  });
+
+  test('the header menus close with Escape, from outside and when Search opens', async ({ page }) => {
+    await page.goto('/examples/header/2-signed-in.html');
+    const account = page.locator('.ggds-header__menu-trigger');
+    const signOut = page.getByRole('link', { name: 'Sign out' });
+    await account.click();
+    await signOut.focus();
+    await page.keyboard.press('Escape');
+    await expect(signOut).toBeHidden();
+    await expect(account).toBeFocused();
+    await account.click();
+    await expect(signOut).toBeVisible();
+    await page.mouse.click(20, 700);
+    await expect(signOut).toBeHidden();
+    await account.click();
+    await expect(signOut).toBeVisible();
+    await page.getByRole('button', { name: 'Search' }).press('Space');
+    await expect(page.locator('#signed-in-nav-search')).toBeVisible();
+    await expect(signOut).toBeHidden();
+    await account.click();
+    await expect(signOut).toBeVisible();
+    await expect(page.locator('#signed-in-nav-search')).toBeHidden();
+  });
+});
+
+test.describe('header on a phone', () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  test('on a phone a section drills down, Back returns, and Tab stays inside the open menu', async ({ page }) => {
+    await page.goto('/examples/header/3-mega-menu.html');
+    const menu = page.locator('.ggds-header__menu-button');
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    const services = page.getByRole('button', { name: 'Services' });
+    await services.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeVisible();
+    const back = page.getByRole('button', { name: 'Back' });
+    await expect(back).toBeFocused();
+    await back.click();
+    await expect(page.locator('#mega-nav-panel-0')).toBeHidden();
+    await expect(services).toBeFocused();
+    await page.getByRole('link', { name: 'News' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(menu).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('link', { name: 'News' })).toBeFocused();
+  });
+});
+
+test.describe('header scrolled edge', () => {
+  test('the header gains its scrolled edge once the page scrolls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/examples/header/1-default.html');
+    const header = page.locator('.ggds-header');
+    await expect(header).not.toHaveClass(/ggds-header--scrolled/);
+    await page.evaluate(() => {
+      const spacer = document.createElement('div');
+      spacer.style.height = '200vh';
+      document.body.append(spacer);
+    });
+    await page.evaluate(() => window.scrollTo(0, 5));
+    await expect(header).toHaveClass(/ggds-header--scrolled/);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(header).not.toHaveClass(/ggds-header--scrolled/);
   });
 });
 

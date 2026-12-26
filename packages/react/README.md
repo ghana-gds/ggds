@@ -39,7 +39,7 @@ export default function Apply({ errors }) {
     <>
       <SkipLink />
       <Banner shortName="Example Agency" host="www.example.gov.gh" official />
-      <Header name="Example Agency" initials="EA" nav={[{ label: 'Services', href: '/services/' }]} current="/services/" />
+      <Header name="Example Agency" nav={[{ label: 'Services', href: '/services/' }]} current="/services/" />
       <main className="ggds-main ggds-container" id="main" tabIndex={-1}>
         <ErrorSummary errors={[
           errors.fullName && { href: '#fullName', text: errors.fullName },
@@ -78,7 +78,7 @@ const nav = [{ label: 'Services', href: '/services/' }, { label: 'About', href: 
 
 export function SiteHeader() {
   const path = usePathname();
-  return <Header name="Example Agency" initials="EA" nav={nav} current={nav.find((n) => path.startsWith(n.href))?.href} />;
+  return <Header name="Example Agency" nav={nav} current={nav.find((n) => path.startsWith(n.href))?.href} />;
 }
 ```
 
@@ -90,7 +90,7 @@ export function SiteHeader() {
 | `SkipLink` | "Skip to main content", first on every page |
 | `Banner` | "An official website of the Government of Ghana", and how to tell |
 | `Header` | The institution's name and main sections; a menu on phones (client component) |
-| `Hero` | The top of a homepage: a question, a search and common tasks |
+| `Hero` | The top of a homepage: a question, a search and links to common tasks |
 | `Footer` | Who runs the website, contact details, sections and required links |
 | `TabBar` | Quick links fixed to the bottom of the screen on phones |
 | `Breadcrumbs` | Where the page sits in the website |
@@ -108,7 +108,7 @@ export function SiteHeader() {
 | `TaskList` | The sections of a long application, each with its status, and how many are complete |
 | `Dialog` | A box over the page to confirm an action, with Cancel first (client component) |
 | `TimeoutWarning` | Warns before people are signed out, counts down and lets them stay signed in (client component) |
-| `PageHeading`, `KeyFigures` | The top of an inner page in the institution's colour, and figures that matter |
+| `PageHeading`, `KeyFigures` | The top of an inner page, and figures that matter |
 | `Progress`, `Timeline`, `Steps`, `Meter` | How far through a task, what happens next, what to do, an amount as a bar |
 | `BackLink`, `SideNav`, `Contents` | Back to the previous page, the pages of a section, and "On this page" |
 | `PhaseBanner`, `CookieBanner`, `LanguageSwitcher` | A new service, the cookie question, and the page in other languages |

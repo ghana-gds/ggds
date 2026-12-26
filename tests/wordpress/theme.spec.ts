@@ -75,11 +75,13 @@ test('header, banner, footer and tab bar have the documentation\'s markup', asyn
 test('the institution theme, the script and the official banner', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('link[href*="/assets/themes/nca.css"]')).toHaveCount(1);
+  // A theme alone keeps the white header: its colour shows only when the header style is the institution band.
+  await expect(page.locator('header.ggds-header')).not.toHaveClass(/ggds-header--institution/);
   await expect(page.locator('script[type="module"][src*="/assets/js/auto.js"]')).toHaveCount(1);
   // Served from localhost, not the official address: the banner says this copy is not official.
   await expect(page.locator('.ggds-banner')).toHaveClass(/ggds-banner--unofficial/);
   await expect(page.locator('.ggds-hero__title')).toHaveText('What do you need help with?');
-  await expect(page.locator('.ggds-hero__task')).toHaveCount(2);
+  await expect(page.locator('.ggds-hero__link')).toHaveCount(2); // the home hero's action links (tasks are a 0.6 alias)
   await expect(page.locator('meta[name="generator"]')).toHaveCount(0);
 });
 

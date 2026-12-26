@@ -107,3 +107,20 @@ test('every icon on GGDS\'s own website is from @ggds/icons, drawn exactly as th
   assert.ok(used > least, `${used} icons found; is the site built?`);
   assert.deepEqual([...new Set(strays)], []);
 });
+
+test('every CSS mask icon is the pack\'s drawing: the sources name it, and the build draws it from @ggds/icons', () => {
+  const src = join(root, 'packages', 'css', 'src');
+  const sources = ['base.css', ...readdirSync(join(src, 'components')).map((f) => `components/${f}`)];
+  // A 24 px drawing is an icon and comes from the pack; a mark drawn on another grid (the banner's arms) may be inline.
+  for (const f of sources) {
+    const drawn = [...readFileSync(join(src, f), 'utf8').matchAll(/data:image\/svg\+xml,([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    assert.deepEqual(drawn.filter((svg) => /viewBox=['"]0 0 24 24['"]/.test(svg)), [], `${f}: name the icon as url("ggds-icon:<name>") instead of drawing it`);
+  }
+  const built = join(root, 'packages', 'css', 'dist', 'ggds.css');
+  if (!existsSync(built)) return;
+  const pack = json(join(dist, 'icons.json'));
+  const drawn = [...readFileSync(built, 'utf8').matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map((m) => decodeURIComponent(m[1])).filter((svg) => /viewBox=['"]0 0 24 24['"]/.test(svg)).map((svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/'/g, '"'));
+  assert.ok(drawn.length >= 13, `ggds.css draws ${drawn.length} mask icons`);
+  const bodies = new Set(Object.values(pack));
+  assert.deepEqual(drawn.filter((d) => !bodies.has(d)), []);
+});

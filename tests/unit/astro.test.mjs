@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as parts from '../../docs/parts.mjs';
+import { HEADERS, words } from './header-examples.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const pkg = join(root, 'packages', 'astro');
@@ -64,10 +65,12 @@ import Feedback from '../../../src/Feedback.astro';
 const TASK_LIST = ${JSON.stringify(TASK_LIST)};
 const NAV = ${JSON.stringify(NAV)}, SECTIONS = ${JSON.stringify(SECTIONS)}, TASKS = ${JSON.stringify(TASKS)}, TABS = ${JSON.stringify(TABS)};
 const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTENTS = ${JSON.stringify(CONTENTS)}, LANGS = ${JSON.stringify(LANGS)};
+const HEADERS = ${JSON.stringify(HEADERS)};
 ---
 <div id="part-skip"><SkipLink /></div>
 <div id="part-banner"><Banner shortName="EA" host="example.gov.gh" register={{ href: '/register/', label: 'register' }} /></div>
 <div id="part-header"><Header name="Example Agency" initials="EA" nav={NAV} current="/services/" /></div>
+${Object.keys(HEADERS).map((file) => `<div id="part-header-${file}"><Header {...HEADERS['${file}']} /></div>`).join('\n')}
 <div id="part-hero"><Hero title="What do you need?" purpose="We help." lede="Find a service." search={{ action: '/search/', label: 'Search', placeholder: 'e.g. fees' }} tasks={TASKS} /></div>
 <div id="part-footer"><Footer name="Example Agency" purpose="We help." contact={{ address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }} sections={SECTIONS} bar={[{ label: 'Privacy', href: '/privacy/' }]} year={2026}><span slot="logo" class="ggds-header__monogram" aria-hidden="true">EA</span></Footer></div>
 <div id="part-tabbar"><TabBar tabs={TABS} /></div>
@@ -111,16 +114,24 @@ test('the Astro page parts match the documentation\'s canonical markup', ready, 
   assert.deepEqual(shape(part('banner')), shape(parts.banner({ unofficial: true, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' })), 'Banner');
   assert.deepEqual(shape(part('header')), shape(parts.header({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' })), 'Header');
   assert.deepEqual(shape(part('hero')), shape(parts.hero({ purpose: 'We help.', title: 'What do you need?', lede: 'Find a service.', search: { action: '/search/', label: 'Search', placeholder: 'e.g. fees' }, tasks: TASKS })), 'Hero');
-  assert.deepEqual(shape(part('footer')), shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
+  assert.deepEqual(shape(part('footer')), shape(parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact: { address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })), 'Footer');
   assert.deepEqual(shape(part('tabbar')), shape(parts.tabBar(TABS)), 'TabBar');
+});
+
+test('the Astro header matches its examples: menus, panels and inside a service', ready, () => {
+  for (const file of Object.keys(HEADERS)) {
+    const [header, wanted] = [part(`header-${file}`), example(`header/examples/${file}.html`)];
+    assert.deepEqual(shape(header), shape(wanted), file);
+    assert.equal(words(header), words(wanted), file);
+  }
 });
 
 test('the Astro strings prop translates GGDS\'s own text and keeps its HTML safe', ready, () => {
   const marked = part('marked');
-  assert.match(marked, /<span class="ggds-visually-hidden">\[x\] Menu<\/span>/);
+  assert.match(marked, /<span class="ggds-header__menu-label ggds-header__menu-label--open">\[x\] Menu<\/span>/);
   assert.match(marked, /\[x\] <strong>&lt;b&gt;x&lt;\/b&gt;<\/strong> is ours\./, 'the address is escaped, the <strong> kept');
   assert.match(marked, /aria-label="\[x\] Quick links"/);
-  assert.match(marked, /<span class="ggds-header__search-label">Search<\/span>/, 'English where the strings do not say');
+  assert.match(marked, /<span class="ggds-header__menu-label ggds-header__menu-label--close">Close<\/span>/, 'English where the strings do not say');
   assert.match(part('banner'), /Most government websites end in <strong>\.gov\.gh<\/strong>/);
 });
 
@@ -155,7 +166,7 @@ test('the Astro Page puts the page parts around <main> in GGDS order, and Feedba
     + parts.banner({ unofficial: false, shortName: 'EA', host: 'example.gov.gh', registerHref: '/register/' })
     + parts.header({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), nav: NAV, current: '/services/', search: '/search/' })
     + '<main id="main" tabindex="-1" class="ggds-container ggds-main"><h1>Services</h1></main>'
-    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
+    + parts.footer({ name: 'Example Agency', logo: parts.mark({ initials: 'EA', cls: 'ggds-footer__logo' }), purpose: 'We help.', contact, sections: SECTIONS, bar: [['Privacy', '/privacy/']] })
     + parts.tabBar(TABS);
   assert.deepEqual(shape(part('page')), shape(want), 'Page');
   const logo = part('page-logo');

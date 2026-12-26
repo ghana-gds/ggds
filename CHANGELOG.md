@@ -2,12 +2,19 @@
 
 ## Unreleased
 
+### Changes you need to make
+
+- If you copy `ggds.css` to your own server, copy its `marks/` folder too. The coat of arms is in it. <!-- components: banner, header, footer -->
+- A theme now shows in one place, the institution header. To keep your colour, turn that header on: `institution` in React and Astro, `"header_variant": "institution"` in Django's `GGDS_SITE`, or "Header style" in WordPress. In HTML, add `ggds-header--institution` and `data-ggds-scheme="dark"` to the header. Websites from the website builder and `npx @ggds/create` have it on already. <!-- components: header -->
+- The footer no longer takes your institution's colour. Remove any rule of yours that painted it. <!-- components: footer -->
+- The hero no longer shows its purpose line (`.ggds-hero__purpose`). Move that sentence into the lede. <!-- components: hero -->
+
 ### Tokens and base styles
 
 - New: dark mode. Every colour token now has a light and a dark value, and the browser picks one from `color-scheme`. Put `data-ggds-scheme="auto"` on `<html>` to follow the visitor's phone or computer, or `"dark"` or `"light"` to choose one. On any other element it makes a dark or light island, such as a dark band on a light page. A site without the attribute stays light, exactly as in 0.6. For other tools, `@ggds/tokens/tokens.flat.json` has a new `dark` key holding the dark values: a tool that reads every key as a token should skip it.
 - Motion is calmer. The `spring` easing no longer overshoots: `motion.easing.spring` and `motion.easing.standard` are deprecated and now equal `motion.easing.enter`. New: `motion.easing.exit`, for things leaving. `motion.duration.slow` is 300 ms (was 360), and the new `motion.duration.base` is 200 ms.
 - The scroll effects no longer move anything. `ggds-reveal`, `ggds-stagger`, `ggds-parallax`, `ggds-draw` and `ggds-scene` still work and show their content in place, for everyone, so no page breaks. Remove them when you next edit a page. <!-- components: motion -->
-- Headings have their own line heights, h1 and h2 are set a little tighter, and h1 to h3 have a 650 weight. New classes give the type scale to text that is not a heading: `ggds-display`, `ggds-h1` to `ggds-h4`, `ggds-small`, `ggds-caption` and `ggds-tabular` (numbers that keep their width). `ggds-icon-mask` draws an icon in the colour of the text around it. <!-- components: page -->
+- Headings have their own line heights, h1 and h2 are set a little tighter, and h1 to h3 have a 650 weight. New classes give the type scale to text that is not a heading: `ggds-display`, `ggds-h1` to `ggds-h4`, `ggds-small`, `ggds-caption` and `ggds-tabular` (numbers that keep their width). `ggds-icon-mask` draws an icon in the colour of the text around it, in contrast themes too. <!-- components: page -->
 - Links in running text are told apart by colour and weight, and underlined on hover and focus (WCAG technique G182). In forced colours mode they are always underlined. A link inside a heading or bold text keeps that text's weight.
 - New tokens for the components that follow: the action colours (primary, secondary, quiet, neutral, danger), `color.surface.selected`, `color.text.placeholder`, `color.scrim`, `radius.control` (8 px) and `radius.surface` (16 px). `radius.sm`, `radius.md`, `radius.lg` and `radius.sheet` are deprecated.
 - The `hidden` attribute always hides, whatever `display` a component or a site gives the element.
@@ -42,7 +49,7 @@
 - Prefixes and suffixes move the border onto the wrapper: put `data-g-field` on `ggds-input-wrapper` and the input inside drops its own border. The password Show button moves inside the field's end as a quiet small button. <!-- components: field, password-input -->
 - New: a file upload drop zone. `ggds-file-upload` with `data-ggds-module="file-upload"` shows a dashed zone that takes dropped files and lists each file with its name, size, a progress bar and a Remove button naming the file. Files of the wrong type or over `data-ggds-max-size` get an error row saying why. Without JavaScript the native file input is the whole control. The script sends nothing itself: the site listens for `ggds:file-upload` and reports progress with `ggds:file-upload-progress`. <!-- components: field -->
 - Date boxes are sized in `ch`, so they hold their digits as text grows: 7 ch for day and month, 10 ch for the year, in tabular figures. <!-- components: date-input -->
-- The error summary is a tinted box with no border, and its title is 20 px. Its links keep their underline at rest, unlike every other link, so each one reads as a jump target. Stacked links get an 8 px gap between them. <!-- components: error-summary -->
+- The error summary is a tinted box with no border, and its title is 20 px. Its links keep their underline at rest, so each one reads as a jump target. Stacked links get an 8 px gap between them. <!-- components: error-summary -->
 - The character count message is 15 px muted. The textarea is at least 128 px tall. <!-- components: character-count, field -->
 
 ### Data and progress
@@ -79,7 +86,7 @@
 
 - The back link's arrow is drawn in the CSS as a mask, so it flips in right-to-left text and nudges on hover; never draw the arrow yourself. New: `ggds-back-link--small`, 15 px with a 16 px arrow, for header chrome. <!-- components: back-link -->
 - Breadcrumbs use chevrons between steps instead of drawn arrows. On narrow phones only the parent step shows, as a back link; the full trail shows on wider screens. New: Astro `<Breadcrumbs>`. <!-- components: breadcrumbs -->
-- Pagination Previous and Next take `ggds-pagination__link--prev` and `--next`, with arrow masks before and after. The current page uses the secondary style, not a filled brand block. Where the pagination is under 400 px wide, the numbers hide and a "Page 2 of 9" summary shows instead (a container query, so it follows the component's width, not the screen's). New: Astro `<Pagination>`. <!-- components: pagination -->
+- Pagination Previous and Next take `ggds-pagination__link--prev` and `--next`, with arrow masks before and after. The current page uses the secondary style, not a filled brand block. Where the pagination is under 400 px wide, the numbers hide and a "Page 2 of 9" line (`ggds-pagination__summary`) shows instead. That is a container query, so it follows the component's width, not the screen's. Without that line, the numbers stay. New: Astro `<Pagination>`. <!-- components: pagination -->
 - Tab links are muted 15 px at rest and the current tab keeps a 2 px bar (was 4 px). On phones the row scrolls sideways with a fade at the end. New: Astro `<TabLinks>` and a Django `{% ggds_tab_links %}` tag. <!-- components: tab-links -->
 - Side navigation links are 15 px in the text colour, and the current page is marked by a 2 px bar at its inline start, with no tint. The contents list gains a hairline above it and marks the section on screen with `aria-current="location"`. <!-- components: side-navigation, contents-list -->
 - New: the language switcher opens from a button showing the current language with a globe and a chevron. Without JavaScript the button stays hidden and the list of links shows. <!-- components: language-switcher -->
@@ -87,6 +94,19 @@
 - The phase banner loses its band: the phase word is a neutral pill, with no uppercase. <!-- components: phase-banner -->
 - The skip link looks like a primary button at the top inline start. Tab bar tabs are 56 px tall with a 24 px icon over a 13 px label, and the current tab is bold in the primary colour. <!-- components: skip-link, tab-bar -->
 - The header script is now `initHeader`: sticky scrolled state, header search panel, one-open mega menu on wide screens, a Menu tray with drill-down on phones, and language and account popovers. `initMenu` stays as a wrapper, so existing imports keep working.
+
+### Header, banner, hero and footer
+
+- New: the banner, header and footer show the real coat of arms. `.ggds-banner__flag` is another name for the new `.ggds-banner__mark`, and its red, gold, green and star pieces are hidden. To use another picture, set `--ggds-banner-arms`, `--ggds-header-arms` or `--ggds-footer-arms`. <!-- components: banner, header, footer -->
+- On phones the banner is one thin row with a short label (`.ggds-banner__short`). Screen readers still get the full sentence, and an unofficial copy keeps its full warning. <!-- components: banner -->
+- The header is white, with a 1 px line in the flag's colours at the top, and a thin grey line below in place of the 3 px one in the institution's colour. On phones it is one row: beside a language or account menu the buttons are icons, and they move to a second row when a long word in the name needs the room. `.ggds-header__mark` shows the coat of arms until you add a logo. `.ggds-header__country` no longer shows, and `.ggds-header__monogram` is deprecated. <!-- components: header -->
+- New: a section can open a panel of grouped links, which is the second level of the menu on phones. Search opens a panel under the header, and there are small language and account menus. Escape closes each of them and returns focus. Without JavaScript, Search and the sections are links to their own pages, and the two menus still open. <!-- components: header -->
+- New: `.ggds-header--institution`, the header on your institution's colour, and `.ggds-header--service`, the header inside a service. <!-- components: header -->
+- The hero is white. Deprecated: `.ggds-hero__search`, `.ggds-hero__input` and `.ggds-hero__button` still work, but use `form.ggds-search` in new pages. `.ggds-hero__tasks` and `.ggds-hero__task` are other names for the new `.ggds-hero__links` and `.ggds-hero__link`, and `.ggds-hero--hub` looks like the default hero. <!-- components: hero -->
+- New in the hero: the start of a service, a closing date, an urgent message, a photo behind the text, and Ghana's seal beside the heading on wide screens. The old drawing (`.ggds-hero--art`) no longer moves. <!-- components: hero -->
+- The footer is navy in light and dark mode, with the coat of arms faint behind it in place of the woven band. It no longer shows the initials. With a mouse its links are closer together. On phones and touch screens every link is at least 44px tall, not only those in the lists. New: `.ggds-footer--service`, one row of links for services. <!-- components: footer -->
+- New: the page components take `scheme`: `light`, `auto` (follows the device) or `dark`. In Django it is `"scheme"` in `GGDS_SITE`. <!-- components: page -->
+- The WordPress settings for the badge's initials and the line under the name are gone, because nothing shows them any more.
 
 ## Version 0.6.2 (draft, 26 December 2026)
 

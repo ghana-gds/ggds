@@ -29,10 +29,11 @@
   .ggds-tidy__table td { padding-top: 0; }
   .ggds-tidy__do select { width: 100%; }
 }
-/* Links in the screen's notes are underlined, so they never depend on colour alone (WCAG 1.4.1). */
-.ggds-tidy__table a, .ggds-tidy__locked a, .ggds-tidy .description a { text-decoration: underline; }
-/* GGDS > Switch to GGDS: links in its tables are underlined too. */
-.ggds-switch td a, .ggds-switch .description a { text-decoration: underline; }
+/* Links in the screen's notes never depend on colour alone (WCAG 1.4.1): weight 600 tells them apart at rest, and
+   hover and focus bring the underline back. */
+:is(.ggds-tidy__table, .ggds-tidy__locked, .ggds-tidy .description, .ggds-switch td, .ggds-switch .description) a { font-weight: 600; text-decoration: none; }
+:is(.ggds-tidy__table, .ggds-tidy__locked, .ggds-tidy .description, .ggds-switch td, .ggds-switch .description) a:hover,
+:is(.ggds-tidy__table, .ggds-tidy__locked, .ggds-tidy .description, .ggds-switch td, .ggds-switch .description) a:focus-visible { text-decoration: underline; }
 .ggds-switch__import { margin: 16px 0 0; padding: 4px 16px 8px; background: #fff; border: 1px solid #c3c4c7; max-width: 60em; }
 .ggds-switch__import h2 { margin-top: 12px; }
 /* The button says what it will do, which can be long: it wraps rather than run off a phone's screen. */

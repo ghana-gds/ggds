@@ -194,7 +194,7 @@ function ggds_switch_todo( array $scan, array $details, array $menus ): array {
 		$todo[] = 'Set your official address (such as example.gov.gh) in Appearance > Customise > GGDS. Until then the banner says this copy is not the official website.';
 	}
 	if ( ! $scan['logo'] ) {
-		$todo[] = 'Add your approved logo in Appearance > Customise > Site identity. Until then a badge shows your initials.';
+		$todo[] = 'Add your approved logo in Appearance > Customise > Site identity. Until then the header shows the coat of arms.';
 	}
 	if ( empty( $menus['tasks'] ) ) {
 		$todo[] = 'Add 3 to 6 common tasks, the things people most often come to do, to a menu in the "Common tasks" place (Appearance > Menus). They show under the homepage search.';

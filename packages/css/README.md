@@ -24,7 +24,7 @@ release also lists a checksum and an `integrity` value for every file.
 
 ## Use
 
-Everything in one file (198 KB; minified, 21 KB with gzip):
+Everything in one file (210 KB; minified, 21 KB with gzip):
 
 ```css
 @import "@ggds/css/ggds.css";
@@ -69,7 +69,7 @@ unbuilt sources are in `src/`.
 | `skip-link.css` | Skip link |
 | `header.css` | Header, with the phone menu |
 | `hero.css` | Homepage hero |
-| `page-heading.css` | Page heading: the top of an inner page in the institution's colour |
+| `page-heading.css` | Page heading: the top of an inner page |
 | `footer.css` | Footer |
 | `tab-bar.css` | Tab bar for phones |
 | `navigation.css` | Breadcrumbs, pagination, tab links |
@@ -111,8 +111,8 @@ npx --package=@ggds/css ggds-css-subset --scan templates --out static/ggds/site.
 npx --package=@ggds/css ggds-css-subset header footer button field > site.min.css         # or name the components
 ```
 
-`--no-tokens` leaves the tokens out (for sites that load `@ggds/tokens`), `--readable` writes unminified CSS, and
-`--help` lists everything. Run it again when the site starts using another component. In a build script:
+`--out` also puts the coat of arms the CSS shows in `marks/` beside the file: keep them together. `--no-tokens` leaves
+the tokens out (for sites that load `@ggds/tokens`), `--readable` writes unminified CSS, and `--help` lists everything. Run it again when the site starts using another component. In a build script:
 `import { scan, subset } from '@ggds/css/subset'`. A form page (skip link, banner, header, footer, buttons,
 fields, error summary, tab bar) is about half of `ggds.min.css`, compressed. See [Fast pages](https://ghana-gds.github.io/ggds/performance.html) for caching and compression.
 

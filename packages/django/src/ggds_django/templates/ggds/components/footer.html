@@ -1,4 +1,13 @@
-{% load ggds %}<footer class="ggds-footer">
+{% load ggds %}{% if service %}
+<footer class="ggds-footer ggds-footer--service">
+  <ul class="ggds-container ggds-footer__service">
+    {% for l in links %}<li><a href="{{ l.href }}">{{ l.label }}</a></li>
+    {% endfor %}
+    <li class="ggds-footer__service-name">{{ name }}</li>
+  </ul>
+</footer>
+{% else %}
+<footer class="ggds-footer">
   <div class="ggds-container ggds-footer__main">
     <div>
       <p class="ggds-footer__identity">{% if logo_url %}<img class="ggds-footer__logo" src="{{ logo_url }}" alt="{{ logo_alt }}" width="48" height="48">{% elif initials %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}<span>{{ name }}</span></p>
@@ -41,3 +50,4 @@
     </ul>
   </div>
 </footer>
+{% endif %}

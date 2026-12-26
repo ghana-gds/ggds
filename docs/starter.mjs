@@ -715,7 +715,8 @@ export function starterModel({ version, theme, site } = {}) {
   const footerAddress = (lines) => (lines.length > 2 ? `${lines.slice(0, -1).join(', ')} · ${lines.at(-1)}` : lines.join(', '));
   const frame = {
     banner: { unofficial: false, shortName: raw.short, host: raw.host, registerHref: 'https://ghana-gds.github.io/ggds/register.html' },
-    header: { name: raw.name, logo, nav: only(has, NAV, (n) => n.href), navId: 'site-nav', home: 'index.html', search: 'search.html' },
+    // The institution header: the band is where the institution's colour shows.
+    header: { name: raw.name, institution: true, logo, nav: only(has, NAV, (n) => n.href), navId: 'site-nav', home: 'index.html', search: 'search.html' },
     /** The header link a page marks as current. */
     current: (p) => SECTION[p.section],
     footer: {
@@ -833,7 +834,7 @@ const siteCss = (name) => `/* ${name.replace(/\*\//g, '')}: the layout this webs
 .st-layout > * { min-width: 0; }
 @media (min-width: 64rem) { .st-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 .st-narrow { max-width: 40rem; }
-.st-aside { padding: var(--ggds-space-6); border-top: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-surface-sunken); }
+.st-aside { padding: var(--ggds-space-6); border-radius: var(--ggds-radius-lg); background: var(--ggds-color-surface-sunken); }
 .st-aside > :last-child { margin-bottom: 0; }
 .st-aside__title { display: flex; align-items: center; gap: var(--ggds-space-2); margin-top: 0; font-size: var(--ggds-font-size-xl); }
 .st-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ggds-space-2); margin: 0 0 var(--ggds-space-2); color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }
@@ -848,7 +849,7 @@ const siteCss = (name) => `/* ${name.replace(/\*\//g, '')}: the layout this webs
 .st-org, .st-org__list { margin: 0; padding: 0; list-style: none; }
 .st-org__list { margin-left: var(--ggds-space-4); padding-left: var(--ggds-space-4); border-left: 2px solid var(--ggds-color-border-subtle); }
 .st-org__item { margin: var(--ggds-space-3) 0; }
-.st-org__name { display: inline-block; margin: 0; padding: var(--ggds-space-2) var(--ggds-space-3); border-left: 4px solid var(--ggds-color-institution); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); font-weight: 700; }
+.st-org__name { display: inline-block; margin: 0; padding: var(--ggds-space-2) var(--ggds-space-3); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); font-weight: 700; }
 .st-org__does { margin: var(--ggds-space-1) 0 0; color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }
 `;
 
@@ -1008,7 +1009,7 @@ Everything works without a server, without JavaScript, and under a strict Conten
    them, open https://ghana-gds.github.io/ggds/builder.html, open \`${SITE_FILE}\` there ("Made a website here
    before?"), change what you need, and download the website again. Or, with Node.js:
    \`npx @ggds/create --from ${SITE_FILE}\`.
-2. **Your logo.** Until your logo is approved, your initials (${site.short}) are shown in a round badge.
+2. **Your logo.** Until your logo is approved, the header shows Ghana's coat of arms.
 3. **Your words.** Write them in the website builder: your services, each with its own page, your homepage, about
    us, fees, news, documents and jobs. ${(() => { const left = exampleWords(site); return left.length ? `These are still the example's:\n${left.map((x) => `   - ${x.where}: ${x.what}`).join('\n')}\n  ` : 'They are all your own.'; })()} https://ghana-gds.github.io/ggds/get-started/content.html helps you write them.
 4. **Your documents.** Put them in \`assets/files/\` and link to them from the page they belong to.

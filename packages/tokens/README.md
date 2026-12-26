@@ -75,9 +75,9 @@ No code to write? Use `npx @ggds/themes '#006e35'`, or the
 [theme builder](https://ghana-gds.github.io/ggds/themes.html#make-a-theme). Both use this file. It has no Node
 imports, so it also runs in the browser.
 
-The colour must have at least 4.5:1 contrast on white, because the header shows the institution's name in it. The
-deep shade, used behind white text in the footer, is darkened only as far as 7:1 contrast needs, so it keeps the
-colour's hue. Put the CSS in a stylesheet, not an inline style: GGDS pages run under a Content Security Policy that
+The colour must have at least 4.5:1 contrast on white, so the institution's name can be written in it. The deep
+shade, used behind white text in the institution header, is darkened only as far as 7:1 contrast needs, so it keeps
+the colour's hue. Put the CSS in a stylesheet, not an inline style: GGDS pages run under a Content Security Policy that
 blocks inline styles.
 
 ## API
@@ -87,7 +87,7 @@ blocks inline styles.
 | Export | What it does |
 |---|---|
 | `institutionColourProblems(hex)` | Why a `#rrggbb` colour cannot be an institution colour, as an array of messages; `[]` when it can |
-| `institutionPalette(hex)` | `{ accent, deep }`: the colour, and a deep shade of it for the footer. Throws for a colour that fails the rule |
+| `institutionPalette(hex)` | `{ accent, deep }`: the colour, and a deep shade of it for the institution header. Throws for a colour that fails the rule |
 | `checkInstitutionColour(hex)` | Everything about a candidate colour, without throwing: `{ ok, colour, problems, suggestion, accent, deep, checks }`. Each check is `{ id, label, fg, bg, ratio, min, pass }` |
 | `suggestInstitutionColour(hex)` | The lightest shade with the same hue that passes the rule (the colour itself when it passes) |
 | `institutionCss(hex, { slug, name })` | A stylesheet that sets the institution colour: for the whole site, or with `slug` only for elements marked `data-ggds-theme="<slug>"` |

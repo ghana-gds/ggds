@@ -11,8 +11,8 @@ banner, header, homepage hero, footer and tab bar, readable pages and news, sear
   real WordPress.
 - **Secure by default**: the front end has no inline scripts or styles, so it runs under a strict Content Security
   Policy. Comments are off, and WordPress does not announce its version.
-- **Fast**: about 22 KB of CSS and 5 KB of JavaScript, compressed, all served from your website. No fonts or other files to
-  download.
+- **Fast**: about 22 KB of CSS, 5 KB of JavaScript and the 25 KB coat of arms, compressed, all served from your
+  website. No fonts to download.
 
 Needs WordPress 6.5 or later and PHP 8.1 or later. A classic theme, so it works with the block editor for
 content and gives GGDS full control of the page.
@@ -36,8 +36,8 @@ then open **GGDS > Switch to GGDS**.
 2. **Appearance > Customise > GGDS**: your short name, your institution theme (its colour), your official address
    (such as `example.gov.gh`), the register of official websites, the homepage question, and your contact details for
    the footer.
-3. **Appearance > Customise > Site identity**: your approved logo. Until you add one, a round badge shows your
-   initials.
+3. **Appearance > Customise > Site identity**: your approved logo. Until you add one, the header shows Ghana's
+   coat of arms.
 4. **Appearance > Menus**: four menus.
 
    | Menu location | What goes in it |

@@ -49,8 +49,8 @@ class EnglishTests(SimpleTestCase):
 
     def test_a_site_can_still_reword_a_part(self):
         self.assertIn(">Skip to content<", render('{% ggds_skip_link label="Skip to content" %}'))
-        self.assertIn('<span class="ggds-header__country">Accra</span>', render('{% ggds_header name="A" country="Accra" %}'))
-        self.assertNotIn("ggds-header__country", render('{% ggds_header name="A" country="" %}'))
+        self.assertIn('<span class="ggds-header__name">A</span>', render('{% ggds_header name="A" country="Accra" %}'))
+        self.assertNotIn("ggds-header__country", render('{% ggds_header name="A" country="Accra" %}'))
 
     def test_the_languages_are_listed_and_marked_unchecked_until_a_speaker_checks_them(self):
         codes = [lang["code"] for lang in LANGUAGES]
@@ -84,8 +84,8 @@ class TranslationTests(SimpleTestCase):
 
     def test_the_active_language_is_used_and_english_fills_the_gaps(self):
         with override_settings(LOCALE_PATHS=[self.dir.name], LANGUAGES=[("en", "English"), ("tw", "Twi")]), translation.override("tw"):
-            header = render('{% ggds_header name="Example Agency" %}')
-            self.assertIn('<span class="ggds-visually-hidden">[tw] Menu</span>', header)
+            header = render('{% ggds_header name="Example Agency" nav=nav %}', nav=[{"label": "Services", "href": "/services/"}])
+            self.assertIn('ggds-header__menu-label--open">[tw] Menu<', header, "the menu button shows when there is navigation")
             self.assertIn(">Search<", header, "a text with no translation shows the English")
 
     def test_the_same_english_word_is_translated_by_its_place(self):

@@ -11,13 +11,22 @@ def render(src, path="/", **ctx):
 
 
 class ComponentTests(SimpleTestCase):
+    def test_header_section_with_a_panel_and_no_page_of_its_own(self):
+        nav = [{"label": "Services", "panel": {"columns": []}}, {"label": "News", "href": "/news/"}]
+        html = render("{% ggds_header name=\"A\" nav=nav %}", "/news/today/", nav=nav)
+        self.assertEqual(html.count('aria-current="page"'), 1)
+        self.assertInHTML('<a class="ggds-header__link" href="/news/" aria-current="page">News</a>', html)
+        self.assertIn('<button type="button" class="ggds-header__link ggds-header__trigger" aria-expanded="false"', html)
+
     def test_header_marks_the_section_the_page_is_in(self):
         html = render('{% ggds_header name="National Communications Authority" nav=nav %}', "/services/fees/", nav=NAV)
         self.assertIn('href="/services/" aria-current="page"', html)
         self.assertNotIn('href="/regulation/" aria-current', html)
-        self.assertIn('<span class="ggds-header__monogram" aria-hidden="true">NATI</span>', html)
-        self.assertIn('class="ggds-header__menu-button"', html)
-        self.assertIn('<span class="ggds-header__search-label">Search</span>', html)
+        self.assertIn('<span class="ggds-header__mark" aria-hidden="true"></span>', html)
+        self.assertIn('ggds-header__menu-button', html)
+        self.assertIn('ggds-header__menu-labels', html)
+        self.assertIn('<a class="ggds-button ggds-button--icon ggds-header__search" href="/search/" aria-label="Search"', html)
+        self.assertIn('class="ggds-header__search-panel"', html)
 
     def test_long_names_get_the_long_modifier(self):
         html = render('{% ggds_header name=n nav=nav %}', n="Ministry of Communication, Digital Technology and Innovations", nav=NAV)

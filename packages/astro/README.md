@@ -38,7 +38,7 @@ const nav = [
 ---
 <SkipLink />
 <Banner official shortName="EA" host="example.gov.gh" />
-<Header name="Example Agency" initials="EA" nav={nav} current={Astro.url.pathname} />
+<Header name="Example Agency" nav={nav} current={Astro.url.pathname} />
 <main id="main" tabindex="-1">…</main>
 <Footer name="Example Agency" purpose="What the agency does, in one sentence." />
 
@@ -76,7 +76,7 @@ The government website banner. It opens without JavaScript (`<details>`) and is 
 
 ### `Header`
 
-The flag-colour line, then one row with the logo, name and country, the main navigation and Search. Below 80rem
+The flag-colour line, then one row with the logo, the name, the main navigation and Search. Below 80rem
 the navigation sits behind a menu button (with `@ggds/js`); without JavaScript it shows as a list.
 
 | Prop | Type | Default | What it is |
@@ -84,36 +84,31 @@ the navigation sits behind a menu button (with `@ggds/js`); without JavaScript i
 | `name` | `string` | required | The institution's name |
 | `nav` | `{ label, href, attrs? }[]` | required | The main sections |
 | `current` | `string` | — | The `href` of the current section, marked `aria-current="page"` |
-| `initials` | `string` | — | Initials for the round badge, used until a logo is approved |
-| `country` | `string` | `'Republic of Ghana'` | The line under the name |
+| `institution` | `boolean` | `false` | The institution header: a band in a deep shade of your theme's colour |
 | `home` | `string` | `'/'` | Where the name links to |
 | `search` | `{ href } \| false` | `{ href: '/search/' }` | The search page, or `false` for none |
 | `navId` | `string` | `'ggds-header-nav'` | The navigation's `id` |
 
-Slot `logo`: the institution's logo, in place of the initials.
+Slot `logo`: the institution's logo. Without one, Ghana's coat of arms shows.
 
 ### `Hero`
 
-The top of a homepage, in the institution's dark shade. It leads with what the visitor came to do.
+The top of a homepage. It leads with what the visitor came to do.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|
 | `title` | `string` | required | A question about the visitor's need |
-| `purpose` | `string` | — | One sentence on what the institution does |
 | `lede` | `string` | — | A short paragraph under the title |
 | `search` | `{ action, label, placeholder?, … }` | — | A search form; it works without JavaScript |
-| `tasks` | `{ label, href, tag?, attrs? }[]` | `[]` | Up to six common tasks |
-| `tasksLabel` | `string` | `'Common tasks:'` | The label before the tasks |
-| `hub` | `boolean` | `false` | A ministry hero searching all its agencies; tag each task with its agency |
-| `artDecorative` | `boolean` | `true` | Set to `false` if the drawing has links |
+| `links` | `{ label, href, attrs? }[]` | `[]` | Links to common tasks, under the search |
+| `home` | `boolean` | `false` | A larger title, for the homepage |
+| `seal` | `string` | — | The address of Ghana's seal, shown on wide screens only |
 
-Slots: `art` (a drawing beside the text on wide screens, hidden on phones) and `after` (anything below the tasks,
-such as a hotline card).
+Slot `after`: anything below the links, such as a hotline card.
 
 ### `Footer`
 
-The woven flag band, then the institution, its main sections and a bottom bar with the copyright line and the
-required links.
+The institution, its main sections and a bottom bar with the licence, the copyright line and the required links.
 
 | Prop | Type | Default | What it is |
 |---|---|---|---|

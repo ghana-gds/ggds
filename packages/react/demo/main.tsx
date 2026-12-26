@@ -50,7 +50,7 @@ function App() {
     <>
       <SkipLink />
       <Banner shortName="Example Agency" host="www.example.gov.gh" official />
-      <Header name="Example Agency" initials="EA" nav={NAV} current="#services" home="#" search={false} />
+      <Header name="Example Agency" nav={NAV} current="#services" home="#" search={{ href: '#search' }} />
       <main className="ggds-main ggds-container" id="main" tabIndex={-1}>
         <Breadcrumbs items={[{ label: 'Home', href: '#' }, { label: 'Services', href: '#services' }]} current={title} />
         {sent ? (

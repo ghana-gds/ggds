@@ -48,6 +48,17 @@ test('the documentation draws focus exactly as GGDS does', () => {
   assert.match(docs, /\.ggds-input\.docs-state-focus \{\s*border-color: var\(--ggds-color-focus-halo\);/);
 });
 
+test('every example has a measured height, or opens something over the page and keeps its own', () => {
+  // Without one its frame is the wrong height, and the page moves as the example loads: run docs/measure-frames.mjs.
+  const measured = Object.keys(JSON.parse(readFileSync(join(root, 'docs', 'example-heights.json'), 'utf8'))).sort();
+  const examples = ['components', 'patterns'].flatMap((kind) => readdirSync(join(root, 'packages', 'html', kind), { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => {
+    const dir = join(root, 'packages', 'html', kind, d.name, 'examples');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.html') && !/^<!--[^>]*\boverlay: true\b/.test(readFileSync(join(dir, f), 'utf8')));
+    return files.map((f) => `examples/${kind === 'patterns' ? 'patterns/' : ''}${d.name}/${f}`);
+  }));
+  assert.deepEqual(measured, examples.sort());
+});
+
 test('changelog component tags name real components', () => {
   const tags = [...readFileSync(join(root, 'CHANGELOG.md'), 'utf8').matchAll(/<!--\s*components:\s*([^>]*?)\s*-->/g)].flatMap((m) => m[1].split(',').map((s) => s.trim()));
   assert.ok(tags.length > 0);

@@ -152,7 +152,7 @@ ${code('After: plain content that GGDS styles', `<h2>About the Authority</h2>
   <li><strong>Accessible:</strong> every page the theme makes, and every page the switch cleans, passes the automated WCAG 2.2 AA checks (axe) in a real WordPress, at desktop and phone widths.</li>
   <li><strong>Secure:</strong> the public pages have no inline scripts or styles, so they run under a strict Content Security Policy. Comments are off, and WordPress does not announce its version.</li>
   <li><strong>Official:</strong> the banner says the website is official only when it is served from the official address you set. On a test server it says "This copy is not the official website".</li>
-  <li><strong>Light:</strong> about 40 KB of styles and 4 KB of script, served from your own website. No fonts or other files to download.</li>
+  <li><strong>Light:</strong> about 22 KB of styles, 5 KB of script and the 25 KB coat of arms, compressed and served from your own website. No fonts to download.</li>
 </ul>
 <p class="ggds-measure">Serve the public pages with a strict policy, for example in your web server. The admin area (<code>/wp-admin/</code>) needs a looser one, because WordPress's editor uses inline scripts.</p>
 ${code('Content Security Policy for the public pages', `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'`)}

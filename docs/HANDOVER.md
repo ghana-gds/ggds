@@ -168,7 +168,7 @@ Only the check that `docs/example-sites.json` is up to date needs the platform, 
   the agencies' platform settings made by `pnpm run sync:examples` (run it when a setting changes; a unit test
   fails while the copy is out of date). They keep the agencies' names, colours, sections and tasks, and leave out
   everything that would pass them off as the real sites: logos, contact details, web addresses and the
-  identification banner. Each page says "Example built with GGDS" in its header, has an "Example site" bar at the
+  identification banner. Each page says "(example)" after the name in its header, has an "Example site" bar at the
   top and bottom, and is kept out of search engines.
 - **Example sites' drawings.** The agencies' hero drawings copied from the platform (`docs/scenes/`) still move
   without end, as on the live platform sites. Give them the same 5-second limit as `ggds-hero-art`, on the platform.

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { cssLinks } from './css-links.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const site = join(root, 'site');
@@ -40,6 +41,7 @@ test('the download: one folder, every page and file, no documentation in it, and
         if (hash && target.endsWith('.html')) assert.match(readFileSync(target, 'utf8'), new RegExp(`\\sid="${hash}"`), `${p} → ${url}: no #${hash}`);
       }
     }
+    assert.deepEqual(cssLinks(pack).missing, [], 'every file the stylesheets link to is in the download');
     // Search lists real pages.
     for (const { url } of JSON.parse(readFileSync(join(pack, 'search-index.json'), 'utf8'))) assert.ok(pages.includes(url), `search-index.json: ${url}`);
   } finally {

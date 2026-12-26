@@ -324,7 +324,7 @@ export function writeAgencyPages({ siteDir, agencies, platformDirectory, shell }
       return `
 <a class="ggds-skip-link" href="#main">Skip to main content</a>
 ${exit('top')}
-${header({ name: identity.legalName, country: 'Example built with GGDS', logo: markFor(a, 'ggds-header__logo', 44), nav: nav.map((s) => ({ ...s, href: link(s.href) })), current: current ? link(current) : undefined, navId: 'agency-nav', home: link('/'), search: link('/search/') })}
+${header({ name: `${identity.legalName} (example)`, institution: true, logo: markFor(a, 'ggds-header__logo', 44), nav: nav.map((s) => ({ ...s, href: link(s.href) })), current: current ? link(current) : undefined, navId: 'agency-nav', home: link('/'), search: link('/search/') })}
 <main id="main" tabindex="-1">
 ${main}
 </main>
@@ -370,7 +370,7 @@ ${tabBar([
   search: { action: link('/search/'), label: home.heading ?? `Search the ${short} website`, placeholder: a.site?.search?.example ? `e.g. ${a.site.search.example}` : `Search the ${short} website` },
   tasksLabel: hub ? 'Most asked for:' : 'Common tasks:',
   tasks: tasks.map((t) => ({ ...t, href: link(t.href) })),
-  art: hub ? '' : scene ? scene.replace(/\shref="(\/[^"]*)"/g, (m, h) => ` href="${esc(link(h))}"`) : HERO_ART,
+  art: hub ? '' : scene ? `<div class="docs-scene">\n${scene.replace(/\shref="(\/[^"]*)"/g, (m, h) => ` href="${esc(link(h))}"`)}\n</div>` : HERO_ART,
   artDecorative: !scene,
 })}
 <div class="ggds-container">
@@ -388,7 +388,7 @@ ${tabBar([
       <p class="ggds-notice__title"><span class="ggds-visually-hidden">Warning:</span> Example only. This is not the ${esc(short)} website.</p>
       <p>A website built with GGDS from the ${esc(short)}'s name, colour, sections and common tasks${UNVERIFIED ? ', logo and contact details' : ''}. The ${esc(short)} has not yet confirmed these details${UNVERIFIED ? '' : ', so its logo, contact details and web address are left out, and so is the banner that marks official government websites'}. Every link opens an example page with placeholder words.</p>
     </div>
-    <p>Theme: <code>themes/${a.slug}.css</code>. Name on white: ${ratio(a.ggds.accent, '#ffffff')}:1. White on the hero and footer: ${ratio('#ffffff', a.ggds.deep)}:1.</p>
+    <p>Theme: <code>themes/${a.slug}.css</code>. Name on white: ${ratio(a.ggds.accent, '#ffffff')}:1. White on the header band: ${ratio('#ffffff', a.ggds.deep)}:1.</p>
   </section>
 </div>`;
     writeFileSync(join(out, `${a.slug}.html`), shell({ title: `${short} with GGDS (example)`, depth: 1, scripts: scene && existsSync(join(SCENES, `${a.slug}.js`)) ? [`assets/scenes/${a.slug}.js`] : [], body: frame({ inner: false, main: homeMain }), bareCss: ['assets/examples.css', 'assets/example-sites.css', 'assets/starter-preview.css'], extraCss: [`../assets/themes/${a.slug}.css`, '../assets/themes/themes.css', ...(scene ? [`../assets/scenes/${a.slug}.css`] : [])], bare: true, noindex: true }));
@@ -402,7 +402,7 @@ ${tabBar([
     a.innerPages = list.length;
   }
 
-  // Index: every example as an institution card in its own colour.
+  // Index: every example as an institution card.
   const cards = agencies.map((a) => agencyCard(a, `${a.slug}.html`)).join('');
   return {
     title: 'Example sites',

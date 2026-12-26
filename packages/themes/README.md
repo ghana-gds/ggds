@@ -6,9 +6,9 @@
 **Documentation:** [ghana-gds.github.io/ggds](https://ghana-gds.github.io/ggds/) · [Themes](https://ghana-gds.github.io/ggds/themes.html)
 
 Ready-made example institution themes for GGDS, the Ghana Government Design System. A theme changes an institution's
-colour in five places only: the line under the header, the institution's name, the homepage hero, the footer and
-its card in a list. Links, buttons, form fields and messages stay the same on every government website, so people
-recognise them wherever they are.
+colour, and shows it in one place only: the institution header (`ggds-header--institution`), a band in a deep shade of
+that colour. Heroes, footers, links, buttons, form fields and messages stay the same on every government website, so
+people recognise them wherever they are.
 
 > **Draft, version 0.1.** Each institution still has to confirm its colour before its theme is final. Changes are
 > listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).

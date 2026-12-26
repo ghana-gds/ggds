@@ -1,5 +1,5 @@
 /* The example sites (site/agencies/, built with GGDS_AGENCY_SITES=1) only: the documentation rules their pages
-   use, copied unchanged from docs.css, so they look exactly as they did. */
+   use, copied from docs.css, and the panel behind their drawings. */
 
 /* Homepage-style sections: a heading, an optional "All …" link, then cards. */
 .docs-home-section {
@@ -37,6 +37,13 @@
 .docs-evidence {
   padding-top: var(--ggds-space-8);
   border-top: 1px solid var(--ggds-color-border-subtle);
+}
+
+/* The live sites' drawings are white lines on the institution's colour, so each gets a panel of that colour. */
+.docs-scene {
+  padding: var(--ggds-space-6);
+  border-radius: var(--ggds-radius-surface);
+  background: var(--ggds-color-institution-deep);
 }
 
 /* Example sites: inner pages */

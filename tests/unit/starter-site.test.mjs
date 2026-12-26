@@ -58,7 +58,7 @@ test("an institution's own settings: nothing of the example is left", () => {
   }
   const home = files['index.html'];
   assert.match(home, /<title>Ghana Roads &amp; Bridges Authority<\/title>/);
-  assert.match(home, /<span class="ggds-header__monogram" aria-hidden="true">GRBA<\/span>/);
+  assert.match(home, /<span class="ggds-header__mark" aria-hidden="true"><\/span>/, 'with no logo yet, the header shows the arms mark');
   assert.match(home, /The official address of this website is <strong>www\.grba\.gov\.gh<\/strong>/);
   assert.match(home, /href="ggds\/themes\/nca\.css"/);
   assert.match(home, /5 Main Street, Tamale · NT-123-4567/);

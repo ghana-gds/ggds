@@ -193,7 +193,7 @@ function ggds_switch_screen_before(): void {
 		<tbody>
 			<tr><th scope="row">Theme now</th><td><?php echo esc_html( $scan['theme']['name'] ); ?></td></tr>
 			<tr><th scope="row">Pages and posts</th><td><?php echo esc_html( sprintf( '%d. %s', $scan['posts'], $built ? 'Built with a page builder: ' . implode( ', ', $built ) . '. Each one is turned into plain, readable content.' : 'None use a page builder.' ) ); ?><?php echo $scan['styled'] ? esc_html( sprintf( ' %d have their own colours or styles, which are taken out so every page keeps its contrast.', $scan['styled'] ) ) : ''; ?></td></tr>
-			<tr><th scope="row">Logo</th><td><?php echo $scan['logo'] ? wp_get_attachment_image( $scan['logo'], array( 44, 44 ) ) . ' ' . esc_html( 'Carried over.' ) : esc_html( 'None yet. A badge with your initials shows until you add one.' ); ?></td></tr>
+			<tr><th scope="row">Logo</th><td><?php echo $scan['logo'] ? wp_get_attachment_image( $scan['logo'], array( 44, 44 ) ) . ' ' . esc_html( 'Carried over.' ) : esc_html( 'None yet. The header shows the coat of arms until you add one.' ); ?></td></tr>
 			<tr><th scope="row">Homepage</th><td><?php echo esc_html( $scan['front'] ? sprintf( '"%s" becomes the GGDS homepage: your question, search, common tasks and main sections. Its old layout is kept as a draft.', get_the_title( $scan['front'] ) ) : 'Your latest posts. GGDS shows its homepage instead, and the posts stay on your news page.' ); ?></td></tr>
 			<tr><th scope="row">Sidebars and comments</th><td><?php echo esc_html( sprintf( '%d widgets and %d comments. GGDS has no sidebars and no comments: both are kept, but not shown.', $scan['widgets'], $scan['comments'] ) ); ?></td></tr>
 			<?php if ( function_exists( 'ggds_tidy_count' ) && ggds_tidy_count() > 0 ) : ?>
@@ -224,7 +224,7 @@ function ggds_switch_screen_before(): void {
 			$fields = array(
 				'short_name'    => array( 'Short name', 'Such as NCA. Shown in the official banner.', 'text' ),
 				'official_host' => array( 'Official address', 'Such as nca.gov.gh. The banner says the website is official only when it is served from this address.', 'text' ),
-				'theme'         => array( 'Institution colour', 'Used in the header line, the homepage and the footer.', 'select' ),
+				'theme'         => array( 'Institution colour', 'It shows in the header when its style is "Institution colour" (Customise, GGDS).', 'select' ),
 				'purpose'       => array( 'What you do', 'One sentence, for the footer.', 'text' ),
 				'address'       => array( 'Address', 'For the footer.', 'text' ),
 				'email'         => array( 'Email', 'For the footer.', 'email' ),

@@ -44,7 +44,7 @@
     ],
     [
       ".ggds-card--institution",
-      "An institution card, with its logo, names, what it does and its common tasks (data-ggds-theme selects its theme)."
+      "An institution card, with its logo, names, what it does and its common tasks."
     ],
     [
       ".ggds-card__head",

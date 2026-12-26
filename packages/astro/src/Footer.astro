@@ -1,8 +1,11 @@
 ---
 /**
- * GGDS footer: the woven flag band, then the institution (logo, name, purpose, contact details), its main sections
- * with up to five of their most-used pages, and a bottom bar with the copyright line and the required links.
- * Slots: "logo", "contact" (more contact lines, social links) and "bar" (more <li> items in the bottom bar).
+ * GGDS footer: who runs the website, how to contact them, the main sections
+ * with up to five of their most-used pages, and a bottom bar with the licence,
+ * the copyright and the required links. service: a lighter touch for service
+ * pages, one row of links and the institution's name.
+ * Slots: "logo", "contact" (more contact lines, social links) and "bar" (more
+ * <li> items in the bottom bar).
  */
 interface Link { label: string; href: string; attrs?: Record<string, unknown> | undefined }
 import { STRINGS, fillHtml } from './strings.mjs';
@@ -18,12 +21,23 @@ interface Props {
   social?: Link[] | undefined;
   bar?: Link[] | undefined;
   year?: number | undefined;
+  /** A lighter touch for service pages: one row of links and the institution's name. */
+  service?: boolean | undefined;
   class?: string | undefined;
   [attr: string]: unknown;
 }
-const { name, purpose, contact, sections = [], social = [], bar = [], year = new Date().getFullYear(), strings, class: extra = '', ...rest } = Astro.props;
+const { name, purpose, contact, sections = [], social = [], bar = [], year = new Date().getFullYear(), service = false, strings, class: extra = '', ...rest } = Astro.props;
 const s = { ...STRINGS, ...strings };
 ---
+{service ? (
+<footer class:list={['ggds-footer ggds-footer--service', extra]} {...rest}>
+  <ul class="ggds-container ggds-footer__service">
+    {bar.map((l) => <li><a href={l.href} {...(l.attrs ?? {})}>{l.label}</a></li>)}
+    <slot name="bar" />
+    <li class="ggds-footer__service-name">{name}</li>
+  </ul>
+</footer>
+) : (
 <footer class:list={['ggds-footer', extra]} {...rest}>
   <div class="ggds-container ggds-footer__main">
     <div>
@@ -66,3 +80,4 @@ const s = { ...STRINGS, ...strings };
     </ul>
   </div>
 </footer>
+)}

@@ -453,7 +453,6 @@ const staff = {
   name: 'A staff tool',
   title: 'Applications to review',
   org: 'Example Lands Office',
-  tagline: 'Staff tool · Example built with GGDS',
   colour: '#1f3a5f',
   icon: 'clipboard',
   summary: 'The other side of every service: the queue staff work through, and the page where an officer decides on one application.',
@@ -973,7 +972,7 @@ export function showcasePages(themes = []) {
 ${exit('top')}
 ${picker}
 ${p.urgent ?? ''}
-${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', logo: `<span class="ggds-header__monogram" aria-hidden="true">${esc(sc.org.replace(/^Example /, '').split(/[\s:]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join(''))}</span>`, nav: sc.nav.map(([label, href]) => ({ label, href })), current: sc.nav[0][1], navId: 'sc-nav', home: sc.pages[0].file })}
+${header({ name: sc.org, institution: true, nav: sc.nav.map(([label, href]) => ({ label, href })), current: sc.nav[0][1], navId: 'sc-nav', home: sc.pages[0].file })}
 <main id="main" tabindex="-1">
 ${p.band ?? ''}${p.body}
 </main>
@@ -1005,10 +1004,10 @@ export function showcaseCss() {
   .sc-layout--filters { grid-template-columns: 16rem minmax(0, 1fr); }
 }
 .sc-narrow { max-width: 34rem; }
-.sc-aside { background: var(--ggds-color-surface-sunken); border-radius: var(--ggds-radius-lg); padding: var(--ggds-space-6); border-top: 4px solid var(--ggds-color-institution); }
+.sc-aside { background: var(--ggds-color-surface-sunken); border-radius: var(--ggds-radius-lg); padding: var(--ggds-space-6); }
 .sc-aside > :last-child { margin-bottom: 0; }
 .sc-layout .ggds-disclosure { margin-bottom: var(--ggds-space-8); }
-.sc-aside--alert { border-top-color: var(--ggds-color-status-danger-strong); }
+.sc-aside--alert { background: var(--ggds-color-status-danger-subtle); }
 .sc-aside__title { display: flex; align-items: center; gap: var(--ggds-space-2); margin-top: 0; font-size: var(--ggds-font-size-xl); }
 .sc-ticks, .sc-downloads, .sc-messages { list-style: none; padding: 0; margin: 0 0 var(--ggds-space-6); }
 .sc-ticks li { display: flex; align-items: center; gap: var(--ggds-space-2); margin-bottom: var(--ggds-space-2); }
@@ -1023,8 +1022,8 @@ export function showcaseCss() {
 
 /* The forecast. */
 .sc-forecast { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--ggds-space-3); list-style: none; padding: 0; margin: 0 0 var(--ggds-space-8); }
-.sc-forecast__day { text-align: center; padding: var(--ggds-space-4); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); color: var(--ggds-color-institution); }
-.sc-forecast__day p { margin: 0; color: var(--ggds-color-text); }
+.sc-forecast__day { text-align: center; padding: var(--ggds-space-4); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); color: var(--ggds-color-text); }
+.sc-forecast__day p { margin: 0; }
 .sc-forecast__day .sc-forecast__name { font-weight: 700; margin-bottom: var(--ggds-space-2); }
 .sc-forecast__mm { font-weight: 700; font-size: var(--ggds-font-size-lg); }
 
@@ -1032,8 +1031,7 @@ export function showcaseCss() {
 .sc-call__number { font-size: var(--ggds-font-size-2xl); font-weight: 700; }
 
 /* Messages. */
-.sc-messages__item { padding: var(--ggds-space-3) 0 var(--ggds-space-3) var(--ggds-space-4); border-bottom: 1px solid var(--ggds-color-border-subtle); border-left: 4px solid transparent; }
-.sc-messages__item--new { border-left-color: var(--ggds-color-institution); }
+.sc-messages__item { padding: var(--ggds-space-3) 0; border-bottom: 1px solid var(--ggds-color-border-subtle); }
 .sc-messages__item--new .sc-messages__title { font-weight: 700; }
 .sc-messages__title, .sc-messages__meta { margin: 0; }
 .sc-messages__meta { color: var(--ggds-color-text-muted); font-size: var(--ggds-font-size-sm); }

@@ -1,6 +1,6 @@
-// The institution colour rule. Each institution keeps its own colour on identity surfaces only: the header rule,
-// its name and the footer. Links, buttons, form controls and status colours stay shared, so every government
-// website works the same way.
+// The institution colour rule. Each institution keeps its own colour in one place only: the institution header, a band
+// in a deep shade of it. Links, buttons, form controls and status colours stay shared, so every government website
+// works the same way.
 //
 // Use: write institutionCss('#006e35') into a stylesheet loaded after ggds.css (never an inline style: GGDS
 // pages run under a CSP without 'unsafe-inline'). Or run `npx @ggds/themes '#006e35'`, or use the theme builder
@@ -12,9 +12,9 @@ import { channels, contrast, isHex, toHex } from './color.mjs';
 const WHITE = '#ffffff';
 // Kept equal to color.flag.gold in tokens.json (a unit test checks it).
 export const GOLD = '#fcd116';
-/** The institution colour is used as text on white (its name in the header). */
+/** The institution colour can be used as text on white, for the institution's name (.ggds-text-institution). */
 export const MIN_ON_WHITE = 4.5;
-/** The deep shade carries white body text in the footer and gold accents. */
+/** The deep shade carries the institution header's white text, and passes with the flag's gold. */
 export const MIN_WHITE_ON_DEEP = 7;
 export const MIN_GOLD_ON_DEEP = 4.5;
 
@@ -37,7 +37,7 @@ export function institutionColourProblems(hex) {
   if (!isHex(hex)) return ['institution colour must be #rrggbb'];
   const ratio = contrast(hex, WHITE);
   return ratio < MIN_ON_WHITE
-    ? [`${hex} has ${ratio.toFixed(2)}:1 contrast on white; the header sets the institution name in it, which needs ${MIN_ON_WHITE}:1 (use a darker shade)`]
+    ? [`${hex} has ${ratio.toFixed(2)}:1 contrast on white; it can be used as text, which needs ${MIN_ON_WHITE}:1 (use a darker shade)`]
     : [];
 }
 
@@ -51,7 +51,7 @@ export function suggestInstitutionColour(hex) {
 }
 
 /**
- * The institution colour and a deep shade of it for the hero and footer. The shade darkens the colour only as far
+ * The institution colour and a deep shade of it for the institution header's band. The shade darkens the colour only as far
  * as contrast needs (scaling the channels keeps its hue).
  */
 export function institutionPalette(hex) {
@@ -80,9 +80,9 @@ export function checkInstitutionColour(hex) {
     return { id, label, fg, bg, ratio: Math.round(ratio * 100) / 100, min, pass: ratio >= min };
   };
   const checks = [
-    check('name-on-white', 'Your colour on white: the institution name in the header', colour, WHITE, MIN_ON_WHITE),
-    check('white-on-deep', 'White text on the deep shade: the hero and footer', WHITE, deep, MIN_WHITE_ON_DEEP),
-    check('gold-on-deep', 'Gold on the deep shade: the purpose line on the hero', GOLD, deep, MIN_GOLD_ON_DEEP),
+    check('name-on-white', 'Your colour on white: the institution name in text', colour, WHITE, MIN_ON_WHITE),
+    check('white-on-deep', 'White text on the deep shade: the institution header', WHITE, deep, MIN_WHITE_ON_DEEP),
+    check('gold-on-deep', 'The flag’s gold on the deep shade', GOLD, deep, MIN_GOLD_ON_DEEP),
   ];
   return { ok, colour, problems, suggestion, accent, deep, checks };
 }
@@ -116,12 +116,12 @@ export function institutionCss(hex, { slug, name } = {}) {
 export function institutionTokens(hex, { name } = {}) {
   const { accent, deep } = institutionPalette(hex);
   return {
-    $description: `GGDS institution theme${name ? `: ${name}` : ''}. Use these colours only on the header line, the institution name, the homepage hero, the footer and the institution's card in a list.`,
+    $description: `GGDS institution theme${name ? `: ${name}` : ''}. Use the deep shade only for the institution header's band, and the colour itself only for the institution's name in text.`,
     color: {
       $type: 'color',
       institution: {
-        default: { $value: accent, $description: `The institution colour (${contrast(accent, WHITE).toFixed(1)}:1 on white). Header line, institution name, cards.` },
-        deep: { $value: deep, $description: `The deep shade for the hero and footer (${contrast(WHITE, deep).toFixed(1)}:1 under white text).` },
+        default: { $value: accent, $description: `The institution colour (${contrast(accent, WHITE).toFixed(1)}:1 on white). Only for the institution's name in text.` },
+        deep: { $value: deep, $description: `The deep shade for the institution header's band (${contrast(WHITE, deep).toFixed(1)}:1 under white text).` },
       },
     },
   };

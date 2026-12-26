@@ -8,15 +8,15 @@
 //   npx --package=@ggds/css ggds-css-subset --scan templates --out static/ggds.css --no-tokens --readable
 //
 //   --scan <path>   a file or folder to look in (more than once is fine); node_modules, .git and CSS are skipped
-//   --out <file>    write here instead of to standard output
+//   --out <file>    write here instead of to standard output, with the coat of arms the CSS shows in marks/ beside it
 //   --no-tokens     leave the design tokens out (for a site that loads @ggds/tokens or a theme's tokens itself)
 //   --readable      the unminified CSS, for reading; production sites want the default, minified
 //
 // A site built with @ggds/react has no ggds-* classes in its own files: name its components instead, or scan the
 // built pages (--scan dist). Scan again, or add the name, whenever the site starts using another component.
 // No dependencies: it reads the files @ggds/css ships (dist/components.json and the CSS beside it).
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // The built files: dist/ in the npm package; the same folder in the release download (ggds/subset.mjs).
@@ -75,8 +75,14 @@ export function subset(components, { tokens = true, minify = true } = {}) {
   const note = `/* GGDS subset: ${chosen.join(', ') || 'base only'}. Made by ggds-css-subset; make it again when the site uses another component. */\n`;
   const first = read(tokens ? 'core' : 'base');
   const banner = first.match(/^\/\*![^\n]*\*\/\n/)?.[0] ?? '';
-  return banner + note + body(first).trimEnd() + '\n' + chosen.map((c) => body(read(`components/${c}`)).trimEnd()).join('\n') + '\n';
+  const out = banner + note + body(first).trimEnd() + '\n' + chosen.map((c) => body(read(`components/${c}`)).trimEnd()).join('\n') + '\n';
+  // A subset replaces ggds.css and sits beside marks/, not one folder down like dist/components/.
+  // The minifier drops the quotes, so match with or without them.
+  return out.replace(/url\((["']?)\.\.\/marks\//g, 'url($1marks/');
 }
+
+/** The pictures a stylesheet links to, such as marks/ghana-arms-mark.svg. */
+const marksIn = (css) => [...new Set([...css.matchAll(/url\(["']?(marks\/[^"')]+)/g)].map((m) => m[1]))];
 
 function cli(argv) {
   const scanPaths = [];
@@ -102,9 +108,18 @@ function cli(argv) {
   const css = subset(components, { tokens, minify });
   const all = manifest().components.length;
   const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-  if (out) writeFileSync(out, css);
-  else process.stdout.write(css);
+  const marks = marksIn(css);
+  if (out) {
+    writeFileSync(out, css);
+    for (const mark of marks) {
+      const [from, to] = [join(dist, mark), join(dirname(resolve(out)), mark)];
+      if (resolve(from) === to) continue; // in the release download it is there already
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(from, to);
+    }
+  } else process.stdout.write(css);
   process.stderr.write(`ggds-css-subset: ${components.length} of ${all} components (${kb(Buffer.byteLength(css))})${out ? ` → ${out}` : ''}: ${manifest().components.filter((c) => components.includes(c)).join(', ') || 'none found'}\n`);
+  for (const mark of marks) process.stderr.write(out ? `ggds-css-subset: keep ${mark} beside it\n` : `ggds-css-subset: copy ${join(dist, mark)} to ${mark} beside the file\n`);
 }
 
 // Run as a command (npx links bin files, so compare real paths).

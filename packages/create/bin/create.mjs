@@ -160,7 +160,7 @@ if (logoFile) {
   logo = { path: `assets/logo${ext}`, from: resolve(logoFile) };
   site = { ...site, logo: logo.path };
 } else if (site.logo) {
-  console.warn(`warning: your settings name a logo (${site.logo}), but ${SITE_FILE} does not hold it: give it again with --logo, or the initials are shown`);
+  console.warn(`warning: your settings name a logo (${site.logo}), but ${SITE_FILE} does not hold it: give it again with --logo, or the header shows the coat of arms`);
   site = { ...site, logo: '' };
 }
 

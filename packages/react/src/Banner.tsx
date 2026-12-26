@@ -27,7 +27,8 @@ export function Banner({ shortName, host, official = false, addressNote = '', re
     <section className={cx('ggds-banner', !official && 'ggds-banner--unofficial', className)} aria-label={t(s, 'banner.label')} {...rest}>
       <details className="ggds-banner__details ggds-container">
         <summary className="ggds-banner__summary">
-          <svg className="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect className="ggds-banner__flag-red" width="30" height="6.67" /><rect className="ggds-banner__flag-gold" y="6.67" width="30" height="6.67" /><rect className="ggds-banner__flag-green" y="13.33" width="30" height="6.67" /><polygon className="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99" /></svg>
+          <span className="ggds-banner__mark" aria-hidden="true" />
+          {official && <span className="ggds-banner__short" aria-hidden="true">{t(s, 'banner.label')}</span>}
           <span className="ggds-banner__text">{official ? t(s, 'banner.official') : t(s, 'banner.unofficial', { shortName })}</span>
           {' '}<span className="ggds-banner__toggle">{t(s, 'banner.howToTell')}</span>
         </summary>

@@ -364,7 +364,7 @@ export const SITE_SCHEMA = {
     $schema: { type: 'string' },
     ggds: { type: 'string', description: 'The GGDS version the website was made with' },
     name: { type: 'string', minLength: 1, description: "The institution's full name" },
-    short: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9&]{0,5}$', description: 'Its initials, in the badge and in reference numbers' },
+    short: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9&]{0,5}$', description: 'Its initials, used in reference numbers' },
     purpose: { type: 'string', description: 'What it does, in one sentence' },
     host: { type: 'string', description: "The website's address, such as www.example.gov.gh" },
     theme: { type: 'string', description: 'A ready-made theme, such as nca, or the institution\'s colour as #rrggbb' },

@@ -1,17 +1,17 @@
-<!-- name: Hero; icon: home; status: beta; order: 7; group: Page structure; related: header, card; summary: The top of a homepage, in your institution's colour. It asks visitors what they need. -->
-<p class="ggds-lead">The top of a homepage, in your institution's colour. It asks visitors what they need.</p>
+<!-- name: Hero; icon: home; status: beta; order: 7; group: Page structure; related: header, card; summary: The top of a homepage or a service. It asks visitors what they need. -->
+<p class="ggds-lead">The top of a homepage or a service. It asks visitors what they need.</p>
 <h2>When to use</h2>
-<ul><li>Once, on the homepage.</li></ul>
+<ul><li>Once, on the homepage or at the start of a service.</li></ul>
 <h2>When not to use</h2>
-<ul><li>On inner pages. They start with breadcrumbs and a heading.</li><li>For announcements. Use a <a href="notice.html">notice</a>.</li></ul>
+<ul><li>On inner pages. They start with the <a href="page-heading.html">page heading</a>.</li><li>For announcements. Use a <a href="notice.html">notice</a>.</li></ul>
 <h2>How to use</h2>
-<ul><li><strong>Purpose line</strong> (gold): one sentence on what your institution does.</li><li><strong>Heading</strong>: a question about the visitor's need.</li><li><strong>Search</strong>: a normal search form. It works without JavaScript.</li><li><strong>Common tasks</strong>: up to six links. On phones they form one row that scrolls sideways.</li><li>A ministry that searches all its agencies can use <code>ggds-hero--hub</code>, and tag each task with the agency that handles it.</li><li><strong>Drawing</strong> (optional): add <code>ggds-hero--art</code> and put an SVG in <code>ggds-hero__art</code> with <code>aria-hidden="true"</code>. Use the shared animated drawing (<code>ggds-hero-art</code>, below) or your institution's own. It shows beside the text on wide screens and is hidden on phones. It only moves for people who have not asked their device for less motion.</li></ul>
+<ul><li><strong>Heading</strong>: a question about the visitor's need, and at most one short sentence under it.</li><li><strong>Search</strong>: a normal search form. It works without JavaScript.</li><li><strong>Links</strong>: up to six common tasks.</li><li><strong>Seal</strong> (homepage only): Ghana's seal beside the heading on wide screens. Leave it out if you have no file.</li><li><strong>Start of a service</strong>: a "Start now" button, and "Before you start" with what people need first.</li><li><strong>Deadline</strong>: a short label such as "Closes soon", and the closing date beside the button.</li><li><strong>Urgent</strong>: when a service stops or changes suddenly.</li><li><strong>Photo</strong>: a photo of the place or the people you serve, with its source.</li></ul>
 <div class="docs-dodont">
-<div class="docs-dodont__do"><h3>Do</h3><ul><li>Write tasks as things people do: "Make a complaint".</li></ul></div>
-<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Use department names as tasks.</li><li>Add a photo slideshow.</li></ul></div>
+<div class="docs-dodont__do"><h3>Do</h3><ul><li>Write links as things people do: "Renew a passport".</li></ul></div>
+<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Use department names as links.</li><li>Add a photo slideshow.</li></ul></div>
 </div>
 <h2>Accessibility</h2>
 <h3>What GGDS does</h3>
-<ul><li>Every theme is checked so white text and the gold purpose line stay readable.</li><li>The search works without JavaScript, and its button keeps the word "Search" for screen readers when only the icon shows.</li><li>The drawing is hidden from screen readers, is left out on phones, and moves only for people who have not asked for less motion.</li></ul>
+<ul><li>The search works without JavaScript, and its button keeps the word "Search" for screen readers.</li><li>The seal is hidden from screen readers, and left out on narrow screens.</li><li>A photo is darkened behind the text, so the text stays readable.</li></ul>
 <h3>What you need to do</h3>
-<ul><li>Write the heading as a real <code>&lt;h1&gt;</code>.</li><li>Give the search box a label (it can be visually hidden).</li><li>Add <code>aria-hidden="true"</code> to your own drawing.</li></ul>
+<ul><li>Write the heading as a real <code>&lt;h1&gt;</code>.</li><li>Give the search box a label (it can be visually hidden).</li><li>Describe a photo that says something in its <code>alt</code> text. Leave it empty for decoration.</li></ul>

@@ -42,7 +42,7 @@ export const relinkPages = (files, assetBase) => Object.fromEntries(Object.entri
 const componentSite = (site) => ({
   name: site.name, purpose: site.purpose, live: site.live, logo: site.logo,
   banner: { shortName: site.banner.shortName, host: site.banner.host, official: site.banner.official, register: { href: site.banner.registerHref } },
-  header: { name: site.header.name, initials: site.header.initials, nav: site.header.nav, navId: site.header.navId, home: site.header.home, search: { href: site.header.search } },
+  header: { name: site.header.name, initials: site.header.initials, institution: site.header.institution, nav: site.header.nav, navId: site.header.navId, home: site.header.home, search: { href: site.header.search } },
   footer: site.footer,
   tabs: site.tabs,
 });
@@ -58,7 +58,7 @@ function frameFor(model, assetBase) {
     live: raw.live,
     logo: raw.logo ? u(raw.logo) : '',
     banner: { shortName: frame.banner.shortName, host: frame.banner.host, official: !frame.banner.unofficial, registerHref: frame.banner.registerHref },
-    header: { name: frame.header.name, initials: raw.short, nav: frame.header.nav.map(link), navId: frame.header.navId, home: u(frame.header.home), search: u(frame.header.search) },
+    header: { name: frame.header.name, initials: raw.short, institution: frame.header.institution, nav: frame.header.nav.map(link), navId: frame.header.navId, home: u(frame.header.home), search: u(frame.header.search) },
     footer: {
       name: frame.footer.name,
       purpose: frame.footer.purpose,
@@ -154,7 +154,7 @@ ${logo ? `
 SITE.header.logo = <img className="ggds-header__logo" src="${logo}" alt="" width={44} height={44} />;
 SITE.footer.logo = <img className="ggds-footer__logo" src="${logo}" alt="" width={48} height={48} />;
 ` : `
-// Until your logo is approved, your initials are shown in a round badge. Then add, with the file in public/assets/:
+// Until your logo is approved, the header shows Ghana's coat of arms. Then add, with the file in public/assets/:
 // SITE.header.logo = <img className="ggds-header__logo" src="/assets/logo.svg" alt="" width={44} height={44} />;
 // SITE.footer.logo = <img className="ggds-footer__logo" src="/assets/logo.svg" alt="" width={48} height={48} />;
 `}`;
@@ -327,7 +327,8 @@ export default defineConfig({
 });
 `;
   files['src/data/site.js'] = `// ${raw.name.replace(/\n/g, ' ')}: the parts around every page. Change your details here, once.
-// logo: your logo's address (put the file in public/assets/); until it is approved, your initials are shown.
+// logo: your logo's address (put the file in public/assets/); until it is approved, the header shows Ghana's
+// coat of arms.
 export const SITE = ${js(componentSite(site))};
 `;
   files['src/layouts/Site.astro'] = `---
@@ -429,6 +430,7 @@ function djangoFiles(model, { version }) {
     register_href: site.banner.registerHref,
     noindex: !site.live,
     theme: isTheme(raw.theme) ? raw.theme : '',
+    header_variant: site.header.institution ? 'institution' : '',
     nav: site.header.nav,
     nav_id: site.header.navId,
     home: site.header.home,
@@ -628,7 +630,7 @@ copy them by hand. The words of each page are GGDS markup, ready for you to rewr
 ## Make it yours
 
 1. **Your name, address, contact details and colour** are in one file (above). Change them there.
-2. **Your logo.** Until your logo is approved, your initials (${raw.short}) are shown in a round badge.
+2. **Your logo.** Until your logo is approved, the header shows Ghana's coat of arms.
 3. **Your content.** The words on each page are an example: rewrite each page in plain words for your own
    services. https://ghana-gds.github.io/ggds/get-started/content.html helps.
 

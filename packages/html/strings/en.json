@@ -18,7 +18,8 @@
   "banner.pinHeading": "We will never ask for your PIN",
   "banner.pin": "Government officials will never ask for your PIN, password or mobile money code, by phone, by SMS or on a website.",
 
-  "header.country": "Republic of Ghana",
+  "header.close": "Close",
+  "header.signOut": "Sign out",
   "header.home": " – home",
   "header.navLabel": "Main",
   "header.search": "Search",
@@ -26,6 +27,8 @@
 
   "hero.searchLabel": "Search this website",
   "hero.search": "Search",
+  "hero.beforeYouStart": "Before you start",
+  "hero.closingDate": "Closing date",
   "hero.tasks": "Common tasks:",
 
   "search.label": "Search",
@@ -48,6 +51,7 @@
   "fileUpload.removeFile": "Remove {name}",
   "fileUpload.chosen": "Chosen: {names}",
   "fileUpload.removed": "{name} removed",
+
   "dialog.close": "Close",
   "toast.close": "Close",
 

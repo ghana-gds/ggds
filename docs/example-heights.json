@@ -144,8 +144,8 @@
   "desktop": 330
  },
  "examples/footer/1-default.html": {
-  "phone": 967,
-  "desktop": 869
+  "phone": 1091,
+  "desktop": 707
  },
  "examples/header/1-default.html": {
   "phone": 80,
@@ -232,8 +232,8 @@
   "desktop": 275
  },
  "examples/page/1-default.html": {
-  "phone": 1625,
-  "desktop": 1524
+  "phone": 1707,
+  "desktop": 1331
  },
  "examples/pagination/1-default.html": {
   "phone": 246,

@@ -1,10 +1,22 @@
 {
   "css": "header",
-  "javascript": "Optional. With the GGDS script, below 80rem the sections go behind a menu button that opens the list in place and closes with Escape, returning focus to the button. Without it, the sections show as a list under the name.",
+  "javascript": "Optional. Without it, Search and the sections are links to their own pages, the language and account menus still open, and the navigation is a list. The script adds the search panel, the panels of links, the Menu button on phones, and Escape to close.",
   "classes": [
     [
       ".ggds-header",
-      "The header. Sticky, white, with the flag colours as a thin line above and a line in the institution's colour below."
+      "The header: white, with a thin line in the flag's colours at the top. It stays at the top as the page scrolls."
+    ],
+    [
+      ".ggds-header--scrolled",
+      "Added by the GGDS script once the page has scrolled: adds a shadow."
+    ],
+    [
+      ".ggds-header--institution",
+      "In your institution's deep shade. Use it with data-ggds-scheme=\"dark\"."
+    ],
+    [
+      ".ggds-header--service",
+      "Inside a service: its name, Sign out, progress and a Back link."
     ],
     [
       ".ggds-header__inner",
@@ -12,23 +24,27 @@
     ],
     [
       ".ggds-header__identity",
-      "The link home: logo or initials, name and country."
+      "The link home: the coat of arms or your logo, and the name."
+    ],
+    [
+      ".ggds-header__mark",
+      "The coat of arms, shown until you add a logo."
     ],
     [
       ".ggds-header__logo",
-      "An approved logo, 44px, drawn round."
+      "Your approved logo."
     ],
     [
       ".ggds-header__monogram",
-      "The institution's initials in a round badge, until it has an approved logo."
+      "The initials on an institution's card. In a header, use the mark or a logo."
     ],
     [
       ".ggds-header__text",
-      "The name and country."
+      "Holds the name."
     ],
     [
       ".ggds-header__name",
-      "The institution's name, in its colour."
+      "The institution's or service's name."
     ],
     [
       ".ggds-header__name--long",
@@ -36,35 +52,87 @@
     ],
     [
       ".ggds-header__country",
-      "\"Republic of Ghana\" under the name, on wide screens."
+      "Deprecated: no longer shown."
     ],
     [
-      ".ggds-header__nav",
-      "The main navigation."
-    ],
-    [
-      ".ggds-header__nav--collapsible",
-      "Added by the GGDS script: the navigation can be hidden behind the menu button."
-    ],
-    [
-      ".ggds-header__list",
-      "The list of sections."
-    ],
-    [
-      ".ggds-header__link",
-      "A section link."
+      ".ggds-header__actions",
+      "The buttons at the end of the row."
     ],
     [
       ".ggds-header__search",
-      "The link to the search page, with its icon."
+      "The Search button: it opens the search panel. Without JavaScript it is a link to the search page."
     ],
     [
       ".ggds-header__search-label",
-      "The word \"Search\": shown on wide screens, otherwise kept for screen readers only."
+      "Deprecated: the word \"Search\" from 0.6, now only for screen readers."
+    ],
+    [
+      ".ggds-header__search-panel",
+      "The panel under the header that holds the search form."
+    ],
+    [
+      ".ggds-header__search-inner",
+      "The search form inside the page width."
+    ],
+    [
+      ".ggds-header__action",
+      "A small button or link: language, account or Sign out."
+    ],
+    [
+      ".ggds-header__dropdown",
+      "The language or account menu (details)."
+    ],
+    [
+      ".ggds-header__menu-trigger",
+      "The button that opens the menu (summary), with an arrow."
+    ],
+    [
+      ".ggds-header__avatar",
+      "The initials of the person signed in."
+    ],
+    [
+      ".ggds-header__account-name",
+      "Their name. On narrow phones it is only for screen readers."
+    ],
+    [
+      ".ggds-header__popover",
+      "The menu's content: languages or account links."
+    ],
+    [
+      ".ggds-header__popover-header",
+      "The top of the account menu: who is signed in."
+    ],
+    [
+      ".ggds-header__popover-name",
+      "Their full name."
+    ],
+    [
+      ".ggds-header__popover-meta",
+      "A line that identifies them, such as a masked Ghana Card number."
+    ],
+    [
+      ".ggds-header__popover-divider",
+      "A line between groups of links."
+    ],
+    [
+      ".ggds-header__popover-list",
+      "A group of links."
+    ],
+    [
+      ".ggds-header__popover-link",
+      "One link. The current one has a tick."
+    ],
+    [
+      ".ggds-header__sign-out",
+      "The Sign out link or button."
     ],
     [
       ".ggds-header__menu-button",
-      "The menu button. Has hidden until the GGDS script shows it."
+      "The Menu button, below 80rem. It has hidden until the GGDS script shows it."
+    ],
+    [
+      ".ggds-header__menu-glyphs",
+      "Holds the menu and close icons in one place."
     ],
     [
       ".ggds-header__icon",
@@ -77,29 +145,178 @@
     [
       ".ggds-header__icon--close",
       "The close icon, shown while the menu is open."
+    ],
+    [
+      ".ggds-header__menu-labels",
+      "Holds \"Menu\" and \"Close\", so the button keeps its width."
+    ],
+    [
+      ".ggds-header__menu-label",
+      "One of the two words."
+    ],
+    [
+      ".ggds-header__menu-label--open",
+      "\"Menu\", shown while the menu is closed."
+    ],
+    [
+      ".ggds-header__menu-label--close",
+      "\"Close\", shown while the menu is open."
+    ],
+    [
+      ".ggds-header__nav",
+      "The main navigation: a row from 80rem, a list below that."
+    ],
+    [
+      ".ggds-header__nav--collapsible",
+      "Added by the GGDS script: the navigation opens from the Menu button."
+    ],
+    [
+      ".ggds-header__nav--drilled",
+      "Added by the script while one section's links fill the phone menu."
+    ],
+    [
+      ".ggds-header__nav--returning",
+      "Added by the script on the way back to the sections."
+    ],
+    [
+      ".ggds-header__list",
+      "The list of sections."
+    ],
+    [
+      ".ggds-header__item",
+      "One section."
+    ],
+    [
+      ".ggds-header__link",
+      "A section's link."
+    ],
+    [
+      ".ggds-header__trigger",
+      "A section that opens its links. Without JavaScript it is a link to the section's page."
+    ],
+    [
+      ".ggds-header__panel",
+      "A section's links: a panel under the header, or the next level of the phone menu."
+    ],
+    [
+      ".ggds-header__panel--switching",
+      "Added by the script when one panel replaces another."
+    ],
+    [
+      ".ggds-header__panel-inner",
+      "The panel's content inside the page width."
+    ],
+    [
+      ".ggds-header__drill-header",
+      "On phones, the top of a section's links: Back and its name."
+    ],
+    [
+      ".ggds-header__back",
+      "Goes back to the sections."
+    ],
+    [
+      ".ggds-header__drill-title",
+      "The section's name."
+    ],
+    [
+      ".ggds-header__columns",
+      "The groups of links, side by side from 80rem."
+    ],
+    [
+      ".ggds-header__column",
+      "One group."
+    ],
+    [
+      ".ggds-header__column-heading",
+      "The group's heading."
+    ],
+    [
+      ".ggds-header__column-list",
+      "The group's links."
+    ],
+    [
+      ".ggds-header__panel-link",
+      "One link."
+    ],
+    [
+      ".ggds-header__panel-link-text",
+      "The link's text."
+    ],
+    [
+      ".ggds-header__panel-hint",
+      "A line under a link that says more. Optional."
+    ],
+    [
+      ".ggds-header__all-link",
+      "The link to the whole section, such as \"All services\". Optional."
+    ],
+    [
+      ".ggds-header__progress",
+      "The service header's progress line."
+    ],
+    [
+      ".ggds-header__service-bar",
+      "The row under the service header: Back and the step."
+    ],
+    [
+      ".ggds-header__back-link",
+      "The Back link in the service header."
+    ],
+    [
+      ".ggds-header__step",
+      "The step, such as \"Step 1 of 4\"."
     ]
   ],
   "states": [
     [
       "aria-current=\"page\" on .ggds-header__link",
-      "The section the visitor is in: marked with a line in the link colour, and underlined on wide screens."
+      "The section the visitor is in: bolder, with a line under it, or beside it on phones."
+    ],
+    [
+      "aria-expanded=\"true\" on .ggds-header__trigger",
+      "Its links are open."
+    ],
+    [
+      "aria-expanded=\"true\" on .ggds-header__search",
+      "The search panel is open."
     ],
     [
       "aria-expanded=\"true\" on .ggds-header__menu-button",
-      "The menu is open: the close icon shows."
+      "The menu is open: the button says Close."
     ],
     [
-      "hidden on .ggds-header__nav",
-      "The menu is closed (set by the GGDS script)."
+      "open on .ggds-header__dropdown",
+      "The language or account menu is open."
+    ],
+    [
+      ".is-open on .ggds-header__nav--collapsible",
+      "The phone menu is open (set by the GGDS script)."
+    ],
+    [
+      "data-ggds-scheme=\"dark\" on .ggds-header--institution",
+      "Buttons, links and menus in the header use their dark mode colours."
     ]
   ],
-  "astro": "<Header name=\"National Communications Authority\" initials=\"NCA\"\n  nav={[{ label: 'Services', href: '/services/' }, { label: 'About', href: '/about/' }]}\n  current={Astro.url.pathname} />",
-  "django": "{% ggds_header name=\"National Communications Authority\" initials=\"NCA\" nav=nav %}",
+  "astro": "<Header name=\"Ministry of Transport\"\n  nav={[{ label: 'Services', href: '/services/' }, { label: 'About', href: '/about/' }]}\n  current={Astro.url.pathname} />",
+  "django": "{% ggds_header name=\"Ministry of Transport\" nav=nav %}",
   "tests": [
     "opens in place, closes with Escape and returns focus",
     "navigation is visible and the menu button is not",
+    "Search and the sections of the header are links to their own pages",
+    "the language and account menus of the header open, so Sign out always works",
+    "no header shows a button that does nothing",
     "one row from 80rem: name, navigation and Search side by side",
     "a menu button below 80rem",
-    "the header row fits inside the page at 1280px and 1440px, even with six sections"
+    "the header row fits inside the page at 1280px and 1440px, even with six sections",
+    "the mega menu opens one panel at a time and switches panels without closing",
+    "Escape closes the mega menu and returns focus to its trigger",
+    "the header search panel takes focus and Escape returns it to the Search button",
+    "on a phone a section drills down, Back returns, and Tab stays inside the open menu",
+    "the header gains its scrolled edge once the page scrolls",
+    "the header menus close with Escape, from outside and when Search opens",
+    "the header keeps every word of the name whole, at every width",
+    "on a phone the language and account buttons are icons that keep their names",
+    "with text twice as large, the header buttons still hold their icons and the menus stay on the screen",
+    "on a phone held sideways the header menus end inside the screen"
   ]
 }

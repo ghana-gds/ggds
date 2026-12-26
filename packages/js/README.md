@@ -10,8 +10,8 @@ moves focus to the error summary, counts characters, adds the Show button to pas
 the timeout warning. Every GGDS part works without it except a dialog and the timeout warning, which need it: a
 dialog's opener is a link to a confirmation page, so the task still works.
 
-ES modules, no dependencies, TypeScript types included. `auto.js` loads only the modules a page uses: about 5 KB with
-gzip for a page with a header and a form, about 17 KB if a page used every component it starts. No inline scripts, so
+ES modules, no dependencies, TypeScript types included. `auto.js` loads only the modules a page uses: about 6 KB with
+gzip for a page with a header and a form, about 18 KB if a page used every component it starts. No inline scripts, so
 it runs under a strict Content Security Policy (`script-src 'self'`).
 
 > **Draft, version 0.1.** Changes are listed in the

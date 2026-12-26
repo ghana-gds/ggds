@@ -188,6 +188,11 @@ const markDocsText = (html) => html.replace(/ class="([^"]*)"/g, (whole, value) 
 
 // Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
+// The national marks (packages/icons/marks): the stylesheet links to the coat of arms, and the examples show the seal.
+mkdirSync(join(site, 'assets', 'marks'), { recursive: true });
+for (const f of readdirSync(join(root, 'packages', 'icons', 'marks')).filter((f) => f.endsWith('.svg'))) {
+  copyFileSync(join(root, 'packages', 'icons', 'marks', f), join(site, 'assets', 'marks', f));
+}
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
   copyFileSync(join(root, 'packages', 'js', 'dist', f), join(site, 'assets', 'js', f));
 }
@@ -482,11 +487,11 @@ ${r.django ? `<p>With <code>ggds-django</code> (<code>{% load ggds %}</code>):</
 const REACT = {
   'skip-link': ['SkipLink', '<SkipLink />'],
   banner: ['Banner', '<Banner shortName="Example Agency" host="www.example.gov.gh" official />'],
-  header: ['Header', `<Header name="Example Agency" initials="EA" current="/services/"
+  header: ['Header', `<Header name="Example Agency" current="/services/"
   nav={[{ label: 'Services', href: '/services/' }, { label: 'About', href: '/about/' }]} />`],
-  hero: ['Hero', `<Hero title="What do you need to do?" purpose="We license businesses and protect consumers."
+  hero: ['Hero', `<Hero title="What do you need to do?" lede="We license businesses and protect consumers."
   search={{ action: '/search/', label: 'Search Example Agency' }}
-  tasks={[{ label: 'Apply for a licence', href: '/services/licence/' }]} />`],
+  links={[{ label: 'Apply for a licence', href: '/services/licence/' }]} />`],
   footer: ['Footer', `<Footer name="Example Agency" purpose="We license businesses and protect consumers."
   contact={{ email: 'info@example.gov.gh', moreHref: '/contact/' }}
   bar={[{ label: 'Accessibility', href: '/accessibility/' }, { label: 'Privacy', href: '/privacy/' }]} />`],
@@ -878,18 +883,18 @@ const letterLine = `${LETTERS.map(([s]) => s).join(' ')} ${LETTERS.slice(0, 8).m
 const letterRows = ['3xl', 'xl', 'base', 'xs'].map((s) => `<p class="docs-type-sample docs-type--${s}"><span class="docs-type-sample__size">${s}</span> ${letterLine}</p>`).join('\n');
 writeFileSync(join(site, 'colour.html'), shell({ title: 'Colour', depth: 0, page: 'colour.html', current: 'Foundations', toc: true, feedback: { title: 'Colour: ' }, body: `
 <h1>Colour</h1>
-<p class="ggds-lead ggds-measure">One government blue for links, buttons and focus, your institution’s colour on a few parts, and every colour pair measured for contrast.</p>
+<p class="ggds-lead ggds-measure">One government blue for links, buttons and focus, your institution’s colour in the header, and every colour pair measured for contrast.</p>
 <h2 id="how-ggds-uses-colour">How GGDS uses colour</h2>
 <div class="ggds-prose">
-<p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts: the line under the header, its name, the homepage hero, the footer and its card in a list.</p>
-<p>The red, gold and green are the flag colours. They appear only as thin lines and bands, and as gold text on dark backgrounds. Their exact values will be updated when an official specification is published.</p>
+<p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour in one place only, through its <a href="themes.html">theme</a>: the institution header, a band in a deep shade of the colour.</p>
+<p>The red, gold and green are the flag colours. They appear only in the thin line at the top of the header. Their exact values will be updated when an official specification is published.</p>
 </div>
 <h2 id="contrast">Can people read it?</h2>
 <p class="ggds-measure"><strong>Contrast</strong> is how much a colour stands out from what is behind it, written as a ratio: 1 to 1 is invisible, 21 to 1 is black on white. People with low vision, old screens or bright sunlight need enough of it.</p>
 <ul class="ggds-measure">
 <li>Text needs at least <strong>4.5 to 1</strong> (WCAG 2.2 level AA).</li>
 <li>Borders of form fields and the focus outline need at least <strong>3 to 1</strong>, so people can see where to type and where they are.</li>
-<li>White text on the hero and footer needs <strong>7 to 1</strong>, because it carries your institution\u2019s colour on every page.</li>
+<li>White text on the deep shade needs <strong>7 to 1</strong>, because the institution header carries it on every page.</li>
 </ul>
 <h2 id="pairs">Every pair, measured</h2>
 <p class="ggds-measure">These are all the colour combinations GGDS uses, measured when this page was built. If a change made any of them too faint, the build would stop.</p>
@@ -933,7 +938,7 @@ writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', dept
 <h1>Foundations</h1>
 <p class="ggds-lead ggds-measure">The colours, text, spacing, layout, sizes, motion and icons that every GGDS component uses. They are called design tokens: named values such as <code>--ggds-color-link</code>, so a website never has to repeat a colour code.</p>
 <h2>Colour</h2>
-<p class="ggds-measure">GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts.</p>
+<p class="ggds-measure">GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour in one place only, the header, through its <a href="themes.html">theme</a>.</p>
 <p class="ggds-measure" id="contrast">Every colour pair GGDS uses is measured for contrast when this website is built. <a href="colour.html">Colour: how GGDS uses it, every pair measured, and all colour tokens</a>.</p>
 <h2>Text</h2>
 <p class="ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections. <a href="typography.html">Typography: the fonts, sizes, Ghanaian letters and text tokens</a>.</p>
@@ -963,7 +968,7 @@ ${tokenTable('size-caption', 'Size tokens', ['size.target', 'size.icon'])}
 ${tokenTable('radius-caption', 'Corner tokens', ['radius'], 'radius')}
 ${tokenTable('shadow-caption', 'Shadow tokens', ['shadow'], 'shadow')}
 <h2>Motion</h2>
-<p class="ggds-measure">Movement is short and explains a change, such as a menu opening. Nothing flashes. The only thing that moves on its own is the optional hero drawing, only for people who have not asked for less motion, and it stops within 5 seconds.</p>
+<p class="ggds-measure">Movement is short and explains a change, such as a menu opening. Nothing flashes, and nothing moves on its own except the spinner on a busy button.</p>
 <ul class="ggds-measure">
 <li>Animate only inside <code>@media (prefers-reduced-motion: no-preference)</code>, so people who ask their device for less motion get none.</li>
 <li>Use the duration and easing tokens, so movement feels the same everywhere.</li>
@@ -1042,7 +1047,7 @@ const themeBuilder = `
 <figcaption class="docs-builder__caption" id="tb-preview-caption">Preview</figcaption>
 <div class="docs-theme" id="tb-preview">
   <div class="docs-theme__header"><span class="docs-theme__name" id="tb-preview-name">Your institution</span></div>
-  <div class="docs-theme__hero"><p class="docs-theme__purpose" id="tb-preview-purpose">Your purpose line</p><p class="docs-theme__title">What do you need help with?</p></div>
+  <div class="docs-theme__hero"><p class="docs-theme__title">What do you need help with?</p></div>
   <div class="docs-theme__body"><a class="ggds-button docs-theme__button" href="#make-a-theme">Start now</a> <a href="#make-a-theme">A link</a></div>
   <div class="docs-theme__footer">Footer</div>
 </div>
@@ -1113,7 +1118,7 @@ writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, page
 <p class="ggds-lead ggds-measure">A theme gives a website its institution's colour. Everything else stays the same on every government website.</p>
 <div class="ggds-prose">
 <h2>What a theme changes</h2>
-<p>A theme is one colour. GGDS works out a deeper shade of it and uses the two in five places only: the line under the header, the institution's name, the homepage <a href="components/hero.html">hero</a>, the footer, and the institution's card in a list.</p>
+<p>A theme is one colour. GGDS works out a deeper shade of it for the <a href="components/header.html#ex-4-institution">institution header</a>: a band in that shade behind the institution's name and menus. Heroes, footers and every other part stay the same.</p>
 <p>Links, buttons, form fields and messages never change colour. Someone who has used one government website can then use any other. In the previews below, the button and the link look the same in every theme.</p>
 </div>
 ${themeSection(themes)}
@@ -1132,20 +1137,22 @@ ${themeBuilder}
 ${ifExamples('<p class="ggds-measure">See whole homepages in each theme on the <a href="agencies/index.html">example sites</a>.</p>')}
 <div class="ggds-prose">
 <h2 id="on-your-website">Use a theme on your website</h2>
-<p>The default theme, MoCDTI's, comes with <code>ggds.css</code>: you need nothing else. For any other theme, load its stylesheet after <code>ggds.css</code>. A ready-made theme has a name from the table above. A theme you made is the file you downloaded.</p>
+<p>The default theme, MoCDTI's, comes with <code>ggds.css</code>. For any other theme, load its stylesheet after <code>ggds.css</code>. A ready-made theme has a name from the table above. A theme you made is the file you downloaded. Then use the <a href="components/header.html#ex-4-institution">institution header</a>, where the colour shows.</p>
 <h3>Any website</h3>
-${themeCode('HTML', '<link rel="stylesheet" href="ggds/ggds.min.css">\n<link rel="stylesheet" href="ggds/themes/<theme>.css">')}
+${themeCode('HTML', '<link rel="stylesheet" href="ggds/ggds.min.css">\n<link rel="stylesheet" href="ggds/themes/<theme>.css">\n\n<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">…</header>')}
 <h3>React, Astro, Vite and other builds with npm</h3>
 ${themeCode('Shell', 'npm install @ggds/css @ggds/themes')}
 ${themeCode('app.js', "import '@ggds/css/ggds.css';\nimport '@ggds/themes/<theme>.css';   // or your own file: import './theme.css';")}
+<p>In React and Astro, the header takes it as a prop: <code>&lt;Header institution …&gt;</code>.</p>
 <h3>Django</h3>
 <p>Name the theme in <code>{% ggds_assets %}</code>. For a theme you made, save the file as <code>static/ggds/themes/&lt;name&gt;.css</code> in your project and use that name.</p>
 ${themeCode('Django template', '{% load ggds %}\n{% ggds_assets theme="<theme>" %}')}
+<p>For the institution header, add <code>"header_variant": "institution"</code> to <code>GGDS_SITE</code>, or give <code>{% ggds_header %}</code> <code>variant="institution"</code>.</p>
 <h3>WordPress</h3>
-<p>In <strong>Appearance &gt; Customise &gt; GGDS</strong>, choose your institution's theme.</p>
+<p>In <strong>Appearance &gt; Customise &gt; GGDS</strong>, choose your institution's theme, and <strong>Institution colour</strong> as the header style.</p>
 <h3>Several institutions on one page</h3>
-<p>For a page that shows several institutions, such as a list of a ministry's agencies, load <code>themes.css</code> and mark each one with <code>data-ggds-theme</code>. For an institution without a ready-made theme, give it a theme name in the builder (or <code>--slug</code> on the command line): its file then themes only the parts marked with that name.</p>
-${themeCode('HTML', '<link rel="stylesheet" href="ggds/themes/themes.css">\n\n<li class="ggds-card ggds-card--institution" data-ggds-theme="nca">…</li>\n<li class="ggds-card ggds-card--institution" data-ggds-theme="gmet">…</li>')}
+<p>For a page that shows several institutions, such as a list of a ministry's agencies, load <code>themes.css</code> and mark each one's name with <code>data-ggds-theme</code>. For an institution without a ready-made theme, give it a theme name in the builder (or <code>--slug</code> on the command line): its file then themes only the parts marked with that name.</p>
+${themeCode('HTML', '<link rel="stylesheet" href="ggds/themes/themes.css">\n\n<strong class="ggds-text-institution" data-ggds-theme="nca">National Communications Authority</strong>\n<strong class="ggds-text-institution" data-ggds-theme="gmet">Ghana Meteorological Agency</strong>')}
 <p>Themes are stylesheets, never inline styles, so they work on websites with a strict Content Security Policy. Never set the colours in a <code>style</code> attribute.</p>
 <h2 id="in-code">Make a theme in code</h2>
 <p>The command line makes the same files as the builder, with no code to write. It needs Node.js.</p>
@@ -1166,13 +1173,13 @@ institutionTokens('#006e35');        // design tokens (W3C format)`)}
 <ol>
 <li>Download the tokens: <strong>Figma tokens</strong> in the table of ready-made themes, or <strong>Download theme.tokens.json</strong> in the builder.</li>
 <li>In Figma, open <strong>Local variables</strong> and choose <strong>Import</strong>. Choose the file. For several institutions, import each file as a mode of the same collection, then switch modes to see a design in each theme.</li>
-<li>Use <code>color/institution/default</code> for the header line, the institution name and cards, and <code>color/institution/deep</code> for the hero and footer. Nowhere else.</li>
+<li>Use <code>color/institution/deep</code> for the institution header's band, and <code>color/institution/default</code> only for the institution's name in text. Nowhere else.</li>
 </ol>
 <p>The files also work with Tokens Studio and Style Dictionary. The other GGDS colours, sizes and spacing are on <a href="foundations.html">Foundations</a>.</p>
 <h2>The rules every theme keeps</h2>
 <ul>
-<li>The colour has at least 4.5:1 contrast on white, because the institution's name is written in it.</li>
-<li>The deep shade has at least 7:1 contrast under white text and 4.5:1 under the gold purpose line. GGDS darkens your colour only as far as that needs, so it keeps its hue.</li>
+<li>The colour has at least 4.5:1 contrast on white, so the institution's name can be written in it.</li>
+<li>The deep shade has at least 7:1 contrast under white text and 4.5:1 against the flag's gold. GGDS darkens your colour only as far as that needs, so it keeps its hue.</li>
 <li>A theme cannot change links, buttons, focus, form fields or messages.</li>
 </ul>
 <p>The builder, the command line and the website build all use the same rule, so a theme that passes in one passes in all of them.</p>
@@ -1327,6 +1334,7 @@ ${whereToGetIt()}
 <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Needed?</th></tr></thead>
 <tbody>
 <tr><td><code>ggds.min.css</code></td><td>All the styles, with the default theme. <code>ggds.css</code> is the same, readable</td><td>Yes</td></tr>
+<tr><td><code>marks/</code></td><td>The coat of arms, which the styles show in the banner, header and footer</td><td>Yes. Keep it beside the stylesheet</td></tr>
 <tr><td><code>themes/&lt;theme&gt;.css</code></td><td>Your institution's theme</td><td>Only for a theme other than the default</td></tr>
 <tr><td><code>auto.js</code> and the other <code>.js</code> files</td><td>The small script: the phone menu, error summary, character count, password Show button, dialogs and timeout warning</td><td>No. Every part works without it, except a dialog or timeout warning. Keep the <code>.js</code> files together</td></tr>
 <tr><td><code>core.min.css</code> and <code>components/</code></td><td>The same styles in parts, to load only what you use</td><td>No</td></tr>
@@ -1361,7 +1369,7 @@ initAll();
 
 // or, to start it on every page without writing code:
 import '@ggds/js/auto';</code></pre>
-<p>Without a bundler, copy the files you need from <code>node_modules/@ggds/css/dist/</code>, <code>node_modules/@ggds/themes/dist/</code> and <code>node_modules/@ggds/js/dist/</code> into your website\u2019s static files.</p>
+<p>Without a bundler, copy the files you need from <code>node_modules/@ggds/css/dist/</code>, <code>node_modules/@ggds/themes/dist/</code> and <code>node_modules/@ggds/js/dist/</code> into your website\u2019s static files. Keep the <code>marks/</code> folder beside the stylesheet: the coat of arms is in it.</p>
 <p>Until version 1.0, a new minor version can change components. Keep to one minor version (<code>"@ggds/css": "~${version}"</code>), and read <a href="../changelog.html">What\u2019s new</a> before you update.</p>
 <p>Before the website goes live, follow <a href="../performance.html">Fast pages</a>: caching, compression and loading only the components the website uses. Then run <code>npx @ggds/check https://your-address.gov.gh</code> to see what it still needs: page parts, accessibility, security headers, email domain and speed.</p>
 <h2 id="start-from-a-page">Step 3: Start from a complete page</h2>
@@ -1450,7 +1458,11 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   if (existsSync(reactDemo)) cpSync(reactDemo, join(site, 'examples', 'react'), { recursive: true });
   for (const slug of demoThemes) {
     const themed = { ...demo, head: `${demo.head}\n  <link rel="stylesheet" href="../../assets/themes/${slug}.css">` };
-    writeFileSync(join(demoDir, `index-${slug}.html`), tutorialFiles(themed)['index.html']);
+    // Step 6 makes the header the institution header, which is where a theme shows.
+    const page = tutorialFiles(themed)['index.html'];
+    const band = '<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">';
+    if (!page.includes('<header class="ggds-header">')) throw new Error('tutorial demo: no header to make the institution header');
+    writeFileSync(join(demoDir, `index-${slug}.html`), page.replace('<header class="ggds-header">', band));
   }
 }
 
@@ -1537,6 +1549,7 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
       }
       mkdirSync(join(dir, 'ggds', 'themes'), { recursive: true });
       copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'), join(dir, 'ggds', 'ggds.min.css'));
+      cpSync(join(root, 'packages', 'css', 'dist', 'marks'), join(dir, 'ggds', 'marks'), { recursive: true }); // the pictures the stylesheet links to
       for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) copyFileSync(join(root, 'packages', 'js', 'dist', f), join(dir, 'ggds', f));
       for (const f of readdirSync(join(root, 'packages', 'themes', 'dist')).filter((f) => f.endsWith('.css'))) copyFileSync(join(root, 'packages', 'themes', 'dist', f), join(dir, 'ggds', 'themes', f));
       for (const f of ['LICENSE', 'LICENSE.md']) copyFileSync(join(root, f), join(dir, f));

@@ -123,7 +123,7 @@ test('no example site page could pass for the real site: no official banner, web
     assert.doesNotMatch(html, /class="ggds-banner/, `${f}: identification banner`);
     assert.doesNotMatch(html, /Republic of Ghana|An official website/, `${f}: official wording`);
     assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\b[\w-]+\.(?:gov|org|com)\.gh\b/, `${f}: a web address`);
-    if (f !== 'index.html') assert.match(html, /Example built with GGDS/, `${f}: example label in the header`);
+    if (f !== 'index.html') assert.match(html, /<span class="ggds-header__name[^"]*">[^<]+ \(example\)<\/span>/, `${f}: example label in the header, which stays on the screen`);
   }
 });
 

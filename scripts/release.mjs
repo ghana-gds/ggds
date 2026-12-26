@@ -5,6 +5,7 @@
 //   ggds/ggds-components(.min).css      for sites that load the tokens separately
 //   ggds/core(.min).css                 then one file per part from components/
 //   ggds/components/<name>(.min).css
+//   ggds/marks/ghana-arms-mark.svg      the coat of arms the CSS shows: keep it beside the CSS
 //   ggds/tokens.css
 //   ggds/themes/<slug>.css, themes.css  institution themes
 //   ggds/auto.js, index.js and the other .js files   the optional script: keep them together (auto.js loads the rest)

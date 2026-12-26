@@ -55,6 +55,18 @@ test('every framework is a stack the starter knows, and plain HTML is the defaul
   assert.throws(() => starterFiles({ ...SITES.example, stack: 'vue' }), /unknown stack "vue"/);
 });
 
+// A theme shows in one place, the institution header. The plain header is white, so a website that has a theme and the
+// plain header would show its institution's colour nowhere. The pages of each framework are compared with these below.
+test('every website has the institution header, which is where its colour shows', () => {
+  for (const site of Object.values(SITES)) {
+    const pages = Object.entries(starterFiles(site)).filter(([, text]) => text.includes('<header class="ggds-header'));
+    assert.ok(pages.length >= 15, `${pages.length} pages with a header`);
+    for (const [file, html] of pages) assert.ok(html.includes('<header class="ggds-header ggds-header--institution" data-ggds-scheme="dark">'), file);
+    assert.match(starterProject({ ...site, stack: 'django' }).files['config/settings.py'], /"header_variant": "institution"/);
+    assert.match(starterProject({ ...site, stack: 'wordpress' }).files['README.md'], /Header style: \*\*Institution colour\*\*/);
+  }
+});
+
 test('pages move to clean addresses, and no link still names an .html file', () => {
   assert.equal(route('index.html'), '/');
   assert.equal(route('apply-for-a-licence.html'), '/apply-for-a-licence/');

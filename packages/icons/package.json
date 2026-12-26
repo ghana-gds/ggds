@@ -29,6 +29,7 @@
   "files": [
     "dist",
     "src",
+    "marks",
     "catalogue.json",
     "subset.mjs"
   ],

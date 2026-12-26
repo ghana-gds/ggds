@@ -134,6 +134,8 @@ test('from kind of institution to website: their own services and words, in the 
   // The default colour passes too: wait for the one typed.
   await expect(page.locator('#wb-colour-status')).toContainText('#7a1fa2 passes every contrast check');
   await expect.poll(() => preview.evaluate((el) => el.style.getPropertyValue('--ggds-color-institution'))).toBe('#7a1fa2');
+  // Their colour shows in the preview's header.
+  await expect.poll(() => preview.locator('.ggds-header').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(122, 31, 162)');
   await next(page, 3);
 
   // Step 5: every answer, to check.

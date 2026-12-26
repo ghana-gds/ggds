@@ -36,6 +36,10 @@ const AFTER: [string, string, (page: Page) => Promise<unknown>][] = [
     await page.locator('#docs-q').fill('error summary');
     await expect(page.locator('#docs-preview .docs-results a').first()).toBeVisible();
   }],
+  // On a phone its buttons are icons: their hidden words must not be read against the page behind the header.
+  ['an institution header with an account menu', '/examples/header/2-signed-in.html', async (page) => {
+    await page.locator('.ggds-header').evaluate((header: HTMLElement) => { header.classList.add('ggds-header--institution'); header.dataset['ggdsScheme'] = 'dark'; });
+  }],
   ['the phone menu, open', '/components/button.html', async (page) => {
     if (await page.locator('.docs-menu__button').isVisible()) await page.locator('.docs-menu__button').click();
   }],

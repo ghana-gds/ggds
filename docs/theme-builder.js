@@ -23,7 +23,6 @@ if (root) {
   const preview = $('tb-preview');
   const previewCaption = $('tb-preview-caption');
   const previewName = $('tb-preview-name');
-  const previewPurpose = $('tb-preview-purpose');
   const cssCode = $('tb-css').querySelector('code');
   const tokensCode = $('tb-tokens').querySelector('code');
   const cli = $('tb-cli').querySelector('code');
@@ -79,12 +78,12 @@ if (root) {
     const body = document.createElement('p');
     if (c.ok) {
       title.textContent = `${hex} can be your institution's colour`;
-      body.textContent = `Its deep shade for the hero and footer is ${c.deep}. Copy or download the theme below.`;
+      body.textContent = `Its deep shade, for the institution header, is ${c.deep}. Copy or download the theme below.`;
       status.append(title, body);
     } else {
       const ratio = c.checks.find((k) => k.id === 'name-on-white').ratio;
       title.textContent = `${hex} is too light to read on white`;
-      body.textContent = `It has ${ratio.toFixed(2)}:1 contrast on white; your institution's name in the header needs 4.5:1. The nearest shade with the same hue that passes is ${c.suggestion}.`;
+      body.textContent = `It has ${ratio.toFixed(2)}:1 contrast on white; text needs 4.5:1. The nearest shade with the same hue that passes is ${c.suggestion}.`;
       const use = document.createElement('button');
       use.type = 'button';
       use.className = 'ggds-button ggds-button--secondary docs-builder__use';
@@ -123,7 +122,6 @@ if (root) {
     valueDeep.textContent = c.deep;
     previewCaption.textContent = c.ok ? `Preview of ${hex}` : `Preview of the suggested shade, ${c.suggestion}`;
     previewName.textContent = nameValue || 'Your institution';
-    previewPurpose.textContent = nameValue ? 'Who we are and what we do' : 'Your purpose line';
 
     // The files.
     const opts = { name: nameValue || undefined, slug: slugOk && slugValue ? slugValue : undefined };

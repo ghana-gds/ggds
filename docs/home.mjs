@@ -1,7 +1,7 @@
 // The documentation homepage's interactive sections: GGDS shows what it promises instead of saying it.
 //
-//   themeSection   Choose an institution and the whole page takes its colours: the header line, the hero, the
-//                  drawing and the footer. Buttons, links and fields stay the same. Radio buttons and CSS :has()
+//   themeSection   Choose an institution and the documentation takes its colour: the line under the masthead, the
+//                  line above the footer and the preview's header. Buttons, links and fields stay the same. Radio buttons and CSS :has()
 //                  only, so it works without JavaScript; the colours glide between themes through registered custom
 //                  properties (@property), except under prefers-reduced-motion. With JavaScript, home.js saves
 //                  the choice and theme-pref.js applies it to every documentation page ([data-ggds-theme] on <html>);
@@ -39,9 +39,9 @@ export function themeSection(themes) {
 <div class="home-theme__compare">
 <div class="docs-theme home-theme__preview">
   <div class="docs-theme__header"><span class="docs-theme__name">Your institution</span></div>
-  <div class="docs-theme__hero"><p class="docs-theme__purpose">Changes with the theme</p><p class="docs-theme__title">What do you need help with?</p></div>
-  <div class="docs-theme__body"><span class="ggds-button docs-theme__button">Start now</span> <span class="home-theme__link">Never changes</span></div>
-  <div class="docs-theme__footer">The footer changes too</div>
+  <div class="docs-theme__hero"><p class="docs-theme__title">What do you need help with?</p></div>
+  <div class="docs-theme__body"><span class="ggds-button docs-theme__button">Start now</span> <span class="home-theme__link">A link</span></div>
+  <div class="docs-theme__footer">Only the header changes</div>
 </div>
 </div>
 </div>
