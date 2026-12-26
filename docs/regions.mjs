@@ -123,7 +123,7 @@ const factsCredit = (R, base) => (R.details
 export function mapBlock(R, { skipTo }) {
   const hint = R.details ? 'Choose a region to see its capital, languages and festivals.' : 'Choose a region to see its capital.';
   return `<div class="docs-hero__map">
-<figure class="docs-map docs-map--draw">
+<figure class="docs-map docs-map--draw" id="docs-regions-map" tabindex="-1" aria-label="Map of Ghana’s 16 regions">
 <svg class="docs-map__defs" aria-hidden="true" focusable="false" width="0" height="0"><defs>${R.map.regions.map((r) => `<path id="shape-${slugOf(r.name)}" pathLength="1" d="${shortPath(r.d)}"/>`).join('')}</defs></svg>
 <p class="docs-map__skip"><a href="#${skipTo}">Skip the map and the list of regions</a></p>
 <p class="docs-map__hint" id="docs-map-hint">${hint}<span class="ggds-visually-hidden docs-map__keys"></span></p>
@@ -152,7 +152,7 @@ ${R.details ? `<div class="docs-regionpanel" id="docs-regionpanel" role="region"
     drawing (unless withheld) and its facts. Without: the number on the map, the name and the capital. */
 function row(R, r) {
   const label = `<span class="docs-regionlist__num" aria-hidden="true">${r.n}</span><span class="docs-regionlist__label"><span class="docs-regionlist__name">${esc(r.name)}</span><span class="docs-sr-inline">, capital</span> <span class="docs-regionlist__capital">${esc(r.capital)}</span></span>`;
-  const back = `<p class="docs-regionlist__back"><a href="#map-${r.id}">Back to the map<span class="ggds-visually-hidden">, ${esc(r.name)}</span></a></p>`;
+  const back = `<p class="docs-regionlist__back"><a class="docs-regionlist__back-wide" href="#map-${r.id}">Back to the map<span class="ggds-visually-hidden">, ${esc(r.name)}</span></a><a class="docs-regionlist__back-narrow" href="#docs-regions-map">Back to the map<span class="ggds-visually-hidden"> from ${esc(r.name)}</span></a></p>`;
   if (!R.details) return `<li class="docs-regionlist__item" id="${r.id}"><div class="docs-regionlist__row">${label}</div>${back}</li>`;
   const m = r.more;
   const art = r.drawing

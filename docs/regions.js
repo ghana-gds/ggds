@@ -207,15 +207,22 @@ function setUp() {
   addEventListener('hashchange', openEntry);
   openEntry();
 
+  doc.querySelectorAll('.docs-regionlist__back-narrow').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (!wide.matches) mapEl.focus({ preventScroll: true });
+    });
+  });
+
   // On phones the map is a picture: a tap on a region goes to its row. No tab stops: the list is the control.
   mapEl.querySelector('.docs-map__picture')?.addEventListener('click', (ev) => {
     const shape = ev.target.closest?.('[data-region]');
     const li = shape && doc.getElementById(shape.getAttribute('data-region'));
-    if (!li) return;
+    if (!li || wide.matches) return;
     const more = li.querySelector('details');
     if (!more) { location.hash = li.id; return; } // the row is marked as the address's target, and the map follows
     more.open = true;
     showListed();
+    more.querySelector('summary').focus({ preventScroll: true });
     li.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
   });
 }
