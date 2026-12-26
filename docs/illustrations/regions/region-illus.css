@@ -1,0 +1,4 @@
+/* GGDS region drawings: 160 x 120 line drawings that draw on when a region's row is opened.
+   Builds on illustration.css (draw-on, accent fade, forced colours). Without JavaScript, or with
+   reduced motion, the drawing is simply shown finished. */
+.illus-region { --illus-dur: .8s; --illus-step: 30ms; width: var(--illus-size, 160px); max-width: 100%; }
