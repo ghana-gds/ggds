@@ -39,9 +39,10 @@ test('Phone or desktop: the switch shows the example 390 px wide, and back', asy
 
 test('"Where it\'s used" links to the step of each pattern that uses the component', async ({ page }) => {
   await page.goto('/components/button.html');
-  const list = page.locator('.docs-usedin');
-  expect(await list.locator('li').count()).toBeGreaterThan(5);
-  const href = await list.locator('a').first().getAttribute('href');
+  // A strip of small screens since stage 9 (tests/browser/guides.spec.ts); each item's link goes to the step.
+  const list = page.locator('#used-in ~ .docs-journey');
+  expect(await list.locator('.docs-journey__item').count()).toBeGreaterThan(5);
+  const href = await list.locator('.docs-journey__link').first().getAttribute('href');
   expect(href).toMatch(/^\.\.\/patterns\/[a-z-]+\.html#ex-[a-z0-9-]+$/);
   await page.goto(`/components/${href}`);
   const id = href!.split('#')[1]!;

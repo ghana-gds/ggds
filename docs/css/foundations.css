@@ -232,3 +232,43 @@
 }
 
 .docs-icons__count:empty { display: none; }
+
+/* Specimens show GGDS as government websites get it: in GGDS's own fonts, not the documentation's, now that these
+   pages' text is set in the docs font (0.6.2). The theme builder too: its GGDS fields take the font around them. */
+.docs-type-sample,
+.docs-pair,
+.docs-theme,
+.docs-builder,
+.docs-glyph {
+  font-family: var(--ggds-font-family-sans);
+}
+
+/* Typography: each specimen line names its size; the letters are large enough to compare. */
+.docs-type-sample__size {
+  display: inline-block;
+  min-width: 3rem;
+  color: var(--docs-muted);
+  font-family: var(--docs-font-text);
+  font-size: var(--docs-size-small);
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-glyph {
+  font-size: var(--ggds-font-size-xl);
+}
+
+.docs-fontstack {
+  max-width: var(--ggds-measure);
+  padding: var(--ggds-space-3) var(--ggds-space-4);
+  border: 1px solid var(--docs-rule);
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-surface);
+  overflow-wrap: anywhere;
+}
+
+.docs-fontstack > code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}

@@ -80,3 +80,18 @@ export function patternPreviews(patternsDir, slug) {
   }
   return out;
 }
+
+/**
+ * "Where it's used" on a component page: the step of each pattern that shows the component, with the first element
+ * that has its block class outlined (docs-outline, docs/css/component.css), keyed by the pattern's slug.
+ * steps: [{ key, body, bare }], the step's example markup and whether it is a whole page.
+ */
+export function usedInPreviews(slug, block, steps) {
+  const out = {};
+  const first = block && new RegExp(`class="((?:[^"]*\\s)?${block.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s"])[^"]*)"`);
+  for (const { key, body, bare } of steps) {
+    const marked = block ? body.replace(first, 'class="$1 docs-outline"') : body;
+    out[key] = checked(`${slug} in ${key}`, mini(bare ? marked : `<div class="ggds-container">\n${marked}\n</div>`, `pv-${slug}-${key}-`));
+  }
+  return out;
+}

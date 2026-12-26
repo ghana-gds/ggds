@@ -82,6 +82,20 @@ body.docs {
   background: var(--docs-paper);
 }
 
+/* Jump links (the skip link, "On this page", Back to top, a version or a section) glide to their place, for people who
+   have not asked their device for less motion (D18: CSS only, no wheel or touch handling). GGDS's own CSS already
+   glides on html; here it does so only while something on the page has focus, as after a click or a key press, so a
+   page opened at an address with # (What's new at #v0-2-0) lands on its place at once instead of gliding there. */
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within {
+    scroll-behavior: smooth;
+  }
+
+  html:not(:focus-within) {
+    scroll-behavior: auto;
+  }
+}
+
 /* Masthead: the flag's colours as one thin line, as on every government website; nothing else carries them. */
 .docs-masthead {
   position: relative;
@@ -479,6 +493,8 @@ body.docs {
 }
 .docs-layout {
   display: grid;
+  /* minmax(0, 1fr): a wide table or code block scrolls inside its own box and never widens the page's column. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ggds-space-8);
 }
 

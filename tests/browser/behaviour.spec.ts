@@ -50,7 +50,7 @@ test.describe('without JavaScript', () => {
 
 // Every example (so each component page can say it was checked at 320px), and the main documentation pages.
 const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
-  '/foundations.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
+  '/foundations.html', '/colour.html', '/typography.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
 
 // Both checks visit every example, so they grow with the components: they run in groups of pages, side by side, so
 // each test stays short in every browser.

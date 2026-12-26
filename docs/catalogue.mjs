@@ -56,7 +56,7 @@ export const journeyStrip = ({ label, bundle, items }) => `<div class="docs-jour
 <ul class="docs-journey__list">
 ${items.map((it) => `<li class="docs-journey__item">
 <div class="docs-journey__screen" aria-hidden="true" inert><span class="docs-journey__name">${esc(it.title)}</span><div class="docs-journey__page" data-preview="${it.key}"></div></div>
-<a class="docs-journey__link" href="${it.href}">${esc(it.title)}</a>
+<a class="docs-journey__link" href="${it.href}">${esc(it.title)}</a>${it.note ? `<span class="docs-journey__note">${esc(it.note)}</span>` : ''}
 </li>`).join('\n')}
 </ul>
 </div>

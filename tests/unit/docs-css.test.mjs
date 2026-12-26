@@ -98,7 +98,7 @@ async function docsSources() {
   const { BUILDER_CSS } = await import('../../docs/builder.mjs');
   const { themes } = await import('../../packages/themes/index.mjs');
   const dir = join(root, 'docs', 'css');
-  // The one exception, until stage 9 restyles it: the institution picker (on themes.html since stage 3, D19) sets
+  // The one exception (D19, kept as it is in stage 9): the institution picker (on themes.html since stage 3) sets
   // GGDS's institution colours (and registers them, to animate them), as a theme does. Those declarations are left out
   // here, with each institution's dot in its own colour; everything else in home.css is held to the same rules.
   const picker = (css) => css.replace(/@property --ggds-color-institution(?:-deep)? \{[^}]*\}/g, '')
@@ -201,6 +201,10 @@ test('the font, the documentation\'s scripts and the search index stay within th
   assert.ok(strips <= 2_500, `previews.js: ${strips} bytes gzip`);
   assert.equal(bundles.length, 13);
   for (const [f, n] of bundles) assert.ok(n <= 4_000, `previews/patterns/${f}: ${n} bytes gzip`);
+  // "Where it's used" on component pages (stage 9): one small bundle for each component that a pattern uses.
+  const used = readdirSync(join(site, 'assets', 'previews', 'components')).map((f) => [f, gz(join(site, 'assets', 'previews', 'components', f))]);
+  t.diagnostic(`"Where it's used" bundles: ${used.length}, the largest ${Math.max(...used.map(([, n]) => n))} bytes gzip`);
+  for (const [f, n] of used) assert.ok(n <= 5_000, `previews/components/${f}: ${n} bytes gzip`);
 });
 
 // Contrast, measured (WCAG 2.2 relative luminance), not judged by eye: every docs colour pair used for text has at

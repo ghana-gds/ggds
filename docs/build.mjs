@@ -24,7 +24,7 @@ import { SITE_SCHEMA } from './starter-site.mjs';
 import { BUILDER_CSS, builderBody } from './builder.mjs';
 import { highlightCode } from './highlight.mjs';
 import { catalogueCard, filterPanel, journeyStrip } from './catalogue.mjs';
-import { componentPreviews, patternPreviews } from './previews.mjs';
+import { componentPreviews, patternPreviews, usedInPreviews } from './previews.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stackLogoFile, stacksSection } from './stacks.mjs';
 import { wordpressBody } from './wordpress.mjs';
@@ -158,7 +158,7 @@ function docsType(url) {
   if (url === 'changelog.html') return 'changelog';
   if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
   if (/^(components|patterns)\/[^/]+\.html$/.test(url) || url === 'get-started/tutorial.html') return 'component';
-  if (/^(foundations|themes|icons)\.html$/.test(url)) return 'foundations';
+  if (/^(foundations|colour|typography|themes|icons)\.html$/.test(url)) return 'foundations';
   return 'page';
 }
 const stripCss = (css) => `${css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.trimEnd()).filter(Boolean).join('\n')}\n`;
@@ -637,10 +637,19 @@ for (const c of components) {
   const firstExample = first.replace('<details class="ggds-disclosure docs-example__code">', '<details class="ggds-disclosure docs-example__code" open>');
   // Where it's used: each pattern that names it, at the first step whose markup has its block class.
   const block = c.ref.classes?.[0]?.[0]?.replace(/^\./, '');
+  // As a strip (0.6.2, as the prototype's button.html): each step a small screen with the component outlined, in one
+  // bundle for the page (assets/previews/components/<slug>.json). Without JavaScript, a list of links.
   const usedIn = patterns.filter((p) => p.uses.includes(c.slug)).sort((x, y) => x.name.localeCompare(y.name)).map((p) => {
     const step = block && p.examples.find((e) => new RegExp(`class="(?:[^"]*\\s)?${block}(?=[\\s"])`).test(e.body));
-    return `<li><a href="../patterns/${p.slug}.html${step ? `#ex-${step.slug}` : ''}">${esc(p.name)}</a>${step ? `<span class="docs-usedin__step">Step: ${esc(step.title)}</span>` : ''}</li>`;
+    return { p, step };
   });
+  if (usedIn.length) {
+    mkdirSync(join(site, 'assets', 'previews', 'components'), { recursive: true });
+    writeFileSync(join(site, 'assets', 'previews', 'components', `${c.slug}.json`), `${JSON.stringify(usedInPreviews(c.slug, block, usedIn.map(({ p, step }) => {
+      const e = step ?? p.examples[0];
+      return { key: p.slug, body: e.body, bare: e.layout === 'bare' };
+    })))}\n`);
+  }
   const body = `<div class="docs-layout">
 ${sidenav(c.slug)}
 <div class="docs-content">
@@ -661,7 +670,7 @@ ${sidenav(c.slug)}
   ${tests.html}
   ${usedIn.length ? `<h2 id="used-in">Where it’s used</h2>
   <p>${usedIn.length} of GGDS’s ${patterns.length} patterns use ${esc(c.name.toLowerCase())}. Each link goes to the step where it appears.</p>
-  <ul class="docs-usedin">${usedIn.join('')}</ul>` : ''}
+  <div class="docs-journey">${journeyStrip({ label: `The ${usedIn.length === 1 ? 'pattern' : `${usedIn.length} patterns`} that use ${c.name.toLowerCase()}, side by side`, bundle: `../assets/previews/components/${c.slug}.json`, items: usedIn.map(({ p, step }) => ({ key: p.slug, title: p.name, note: step ? `Step: ${step.title}` : '', href: `../patterns/${p.slug}.html${step ? `#ex-${step.slug}` : ''}` })) })}</div>` : ''}
   <h2 id="changes">Changes</h2>
   ${changes.length ? `<div class="ggds-table-wrap" role="region" tabindex="0" aria-labelledby="changes-caption">
 <table class="ggds-table ggds-table--stack">
@@ -679,7 +688,7 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 </div>
 </div>`;
   mkdirSync(join(site, 'components'), { recursive: true });
-  writeFileSync(join(site, 'components', `${c.slug}.html`), shell({ title: c.name, depth: 1, body, current: 'Components', crumbs: [{ label: 'Components', href: 'index.html' }],
+  writeFileSync(join(site, 'components', `${c.slug}.html`), shell({ title: c.name, depth: 1, body, current: 'Components', crumbs: [{ label: 'Components', href: 'index.html' }], scripts: usedIn.length ? ['assets/previews.js'] : [],
     feedback: { title: `${c.name}: `, source: `packages/html/components/${c.slug}/guidance.html` } }));
 }
 
@@ -841,38 +850,75 @@ const tokenTable = (id, caption, prefixes, sample) => `<div class="ggds-table-wr
 const iconCount = Object.keys(ICONS).length;
 const typeRows = ['3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'].map((s) => `<p class="docs-type-sample docs-type--${s}">Font size ${s}: Apply for a licence</p>`).join('\n');
 const typeCss = ['3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'].map((s) => `.docs-type--${s} { font-size: var(--ggds-font-size-${s}); }`);
-writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', depth: 0, current: 'Foundations', toc: true, body: `
-<h1>Foundations</h1>
-<p class="ggds-lead ggds-measure">The colours, text, spacing, layout, sizes, motion and icons that every GGDS component uses. They are called design tokens: named values such as <code>--ggds-color-link</code>, so a website never has to repeat a colour code.</p>
-<h2>Colour</h2>
+// Colour and Typography (0.6.2): the colour and text sections of Foundations, each a page of its own. Foundations keeps
+// a section for each, with the same ids, that says what it is and links to it.
+const fontStack = (tokens.get('font.family.sans')?.resolved ?? []).map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(', ');
+// The letters of Ghana's languages that are not in English, small and capital, with their Unicode names.
+const LETTERS = [['ɛ', 'Ɛ', 'open e'], ['ɔ', 'Ɔ', 'open o'], ['ŋ', 'Ŋ', 'eng'], ['ɖ', 'Ɖ', 'd with tail (African d)'], ['ƒ', 'Ƒ', 'f with hook'], ['ɣ', 'Ɣ', 'gamma'], ['ʋ', 'Ʋ', 'v with hook'], ['ʒ', 'Ʒ', 'ezh'], ['ɓ', 'Ɓ', 'b with hook'], ['ɗ', 'Ɗ', 'd with hook'], ['ƙ', 'Ƙ', 'k with hook'], ['ƴ', 'Ƴ', 'y with hook']];
+const codePoint = (ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+const letterLine = `${LETTERS.map(([s]) => s).join(' ')} ${LETTERS.slice(0, 8).map(([, c]) => c).join(' ')} ã GH₵ 1,250.50`;
+const letterRows = ['3xl', 'xl', 'base', 'xs'].map((s) => `<p class="docs-type-sample docs-type--${s}"><span class="docs-type-sample__size">${s}</span> ${letterLine}</p>`).join('\n');
+writeFileSync(join(site, 'colour.html'), shell({ title: 'Colour', depth: 0, page: 'colour.html', current: 'Foundations', toc: true, feedback: { title: 'Colour: ' }, body: `
+<h1>Colour</h1>
+<p class="ggds-lead ggds-measure">One government blue for links, buttons and focus, your institution’s colour on a few parts, and every colour pair measured for contrast.</p>
+<h2 id="how-ggds-uses-colour">How GGDS uses colour</h2>
 <div class="ggds-prose">
 <p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts: the line under the header, its name, the homepage hero, the footer and its card in a list.</p>
 <p>The red, gold and green are the flag colours. They appear only as thin lines and bands, and as gold text on dark backgrounds. Their exact values will be updated when an official specification is published.</p>
 </div>
-<h3 id="contrast">Can people read it?</h3>
+<h2 id="contrast">Can people read it?</h2>
 <p class="ggds-measure"><strong>Contrast</strong> is how much a colour stands out from what is behind it, written as a ratio: 1 to 1 is invisible, 21 to 1 is black on white. People with low vision, old screens or bright sunlight need enough of it.</p>
 <ul class="ggds-measure">
 <li>Text needs at least <strong>4.5 to 1</strong> (WCAG 2.2 level AA).</li>
 <li>Borders of form fields and the focus outline need at least <strong>3 to 1</strong>, so people can see where to type and where they are.</li>
 <li>White text on the hero and footer needs <strong>7 to 1</strong>, because it carries your institution\u2019s colour on every page.</li>
 </ul>
+<h2 id="pairs">Every pair, measured</h2>
 <p class="ggds-measure">These are all the colour combinations GGDS uses, measured when this page was built. If a change made any of them too faint, the build would stop.</p>
 ${pairGroups}
-<h3>All colours</h3>
+<h2 id="all-colours">All colour tokens</h2>
 <div class="ggds-table-wrap" role="region" aria-labelledby="colours-caption" tabindex="0"><table class="ggds-table ggds-table--stack">
 <caption class="ggds-table__caption" id="colours-caption">Colour tokens</caption>
 <thead><tr><th scope="col">Swatch</th><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th></tr></thead>
 <tbody>${colourRows}</tbody></table></div>
-<h2>Text</h2>
-<p class="ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections.</p>
+${pager({ label: 'Foundations', href: 'foundations.html' }, { label: 'Typography', href: 'typography.html' })}` }));
+writeFileSync(join(site, 'typography.html'), shell({ title: 'Typography', depth: 0, page: 'typography.html', current: 'Foundations', toc: true, feedback: { title: 'Typography: ' }, body: `
+<h1>Typography</h1>
+<p class="ggds-lead ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections.</p>
+<h2 id="fonts">The fonts</h2>
+<p class="ggds-measure">Each device uses the first font in this list that it has: San Francisco on Apple devices, Segoe UI on Windows, Roboto or Noto Sans on Android.</p>
+<p class="docs-fontstack"><code>${esc(fontStack)}</code></p>
+<h2 id="sizes">Sizes</h2>
+<p class="ggds-measure">Seven sizes, shown here in the fonts above, as a government website shows them.</p>
 ${typeRows}
+<h2 id="how-to-use-them">How to use them</h2>
 <ul class="ggds-measure">
 <li>Body text is 17px (<code>--ggds-font-size-base</code>), larger than most websites, because many people read on small phones in bright light. Do not set body text smaller.</li>
 <li>The two largest sizes grow with the screen, so headings fit a 320px phone without breaking words.</li>
 <li>Use two weights only: regular for text, bold for headings and emphasis. Lines of text are at most 68 characters wide (<code>--ggds-measure</code>, the class <code>ggds-measure</code>).</li>
 <li>Sizes are in <code>rem</code>, so they follow the text size people choose on their device.</li>
 </ul>
+<h2 id="ghanaian-letters">Ghanaian letters and the cedi</h2>
+<p class="ggds-measure">People’s names, towns and languages use letters that some fonts do not have. Then a word switches font halfway through. Before you launch, check that your pages show every one of these in one font, at every size you use, on the phones and computers people use.</p>
+${letterRows}
+<div class="ggds-table-wrap" role="region" aria-labelledby="letters-caption" tabindex="0"><table class="ggds-table">
+<caption class="ggds-table__caption" id="letters-caption">Letters to check, with their Unicode names</caption>
+<thead><tr><th scope="col">Small</th><th scope="col">Capital</th><th scope="col">Code points</th><th scope="col">Unicode name</th></tr></thead>
+<tbody>${LETTERS.map(([small, cap, name]) => `<tr><td class="docs-glyph">${small}</td><td class="docs-glyph">${cap}</td><td><code>${codePoint(small)}</code>, <code>${codePoint(cap)}</code></td><td>${name}</td></tr>`).join('')}</tbody></table></div>
+<p class="ggds-measure">A linguist should confirm this set is complete. Tone marks and the tilde (as in ã) are combining marks, and need the same check.</p>
+<h2 id="text-tokens">Text tokens</h2>
 ${tokenTable('type-caption', 'Text tokens', ['font', 'line-height', 'measure'])}
+<h2 id="docs-type">This documentation’s own type</h2>
+<p class="ggds-measure">The words of this documentation are set in Noto Sans, under the SIL Open Font License, served from this website. It is not part of GGDS: GGDS’s components on these pages, and every example, use the fonts above.</p>
+${pager({ label: 'Colour', href: 'colour.html' }, { label: 'Themes', href: 'themes.html' })}` }));
+writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', depth: 0, page: 'foundations.html', current: 'Foundations', toc: true, body: `
+<h1>Foundations</h1>
+<p class="ggds-lead ggds-measure">The colours, text, spacing, layout, sizes, motion and icons that every GGDS component uses. They are called design tokens: named values such as <code>--ggds-color-link</code>, so a website never has to repeat a colour code.</p>
+<h2>Colour</h2>
+<p class="ggds-measure">GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts.</p>
+<p class="ggds-measure" id="contrast">Every colour pair GGDS uses is measured for contrast when this website is built. <a href="colour.html">Colour: how GGDS uses it, every pair measured, and all colour tokens</a>.</p>
+<h2>Text</h2>
+<p class="ggds-measure">GGDS uses the fonts already on each phone and computer, so nothing extra downloads on slow or costly connections. <a href="typography.html">Typography: the fonts, sizes, Ghanaian letters and text tokens</a>.</p>
 <h2>Spacing</h2>
 <p class="ggds-measure">One spacing scale for padding, margins and gaps, in steps of 4px. Use the scale, not values in between, so pages line up and keep the same rhythm on every government website.</p>
 <ul class="ggds-measure">
@@ -919,7 +965,7 @@ ${tokenTable('layer-caption', 'Layer tokens', ['layer'])}
 <li>Hide icons from screen readers (<code>aria-hidden="true"</code> and <code>focusable="false"</code>), because the words already say it.</li>
 <li>Use the icon size tokens, and the text colour (<code>currentColor</code>), so icons keep their contrast in every theme.</li>
 </ul>
-${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Themes', href: 'themes.html' })}` }));
+${pager({ label: 'Get started as a service owner', href: 'get-started/service-owners.html' }, { label: 'Colour', href: 'colour.html' })}` }));
 
 docsGenerated.component = () => [...heights].sort((a, b) => a - b).map((h) => `.docs-frame--h${h} { height: ${h}px; }`).join('\n');
 docsGenerated.foundations = () => [...swatchCss, ...typeCss, ...pairCss, ...tokenCss].join('\n');
@@ -1008,7 +1054,7 @@ ${themeCode('Command', `npx @ggds/themes '${builderStart.accent}' --out theme.cs
 <h2 id="icons-${slugify(c.name)}">${esc(c.name)}</h2>
 <ul class="docs-icons">${Object.entries(c.icons).map(([n, tags]) => item(n, tags)).join('')}</ul>
 </section>`).join('\n');
-  writeFileSync(join(site, 'icons.html'), shell({ title: 'Icons', depth: 0, current: 'Foundations', crumbs: [{ label: 'Foundations', href: 'foundations.html' }], scripts: ['assets/icons.js'], feedback: { title: 'Icons: ' }, body: `
+  writeFileSync(join(site, 'icons.html'), shell({ title: 'Icons', depth: 0, page: 'icons.html', current: 'Foundations', scripts: ['assets/icons.js'], feedback: { title: 'Icons: ' }, body: `
 <h1>Icons</h1>
 <p class="ggds-lead ggds-measure">${iconCount} icons for Government of Ghana websites, drawn for GGDS so they look like one set: the same grid, the same line, the same corners. Free to use under the Apache-2.0 licence.</p>
 <ul class="ggds-measure">
@@ -1040,7 +1086,7 @@ ${sections}
 ${pager({ label: 'Foundations', href: 'foundations.html' }, { label: 'Themes', href: 'themes.html' })}` }));
 }
 
-writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, current: 'Foundations', toc: true, extraCss: ['assets/themes/themes.css', 'assets/home.css'], scripts: ['assets/theme-builder.js', 'assets/home.js'], feedback: { title: 'Themes: ' }, body: `
+writeFileSync(join(site, 'themes.html'), shell({ title: 'Themes', depth: 0, page: 'themes.html', current: 'Foundations', toc: true, extraCss: ['assets/themes/themes.css', 'assets/home.css'], scripts: ['assets/theme-builder.js', 'assets/home.js'], feedback: { title: 'Themes: ' }, body: `
 <h1>Themes</h1>
 <p class="ggds-lead ggds-measure">A theme gives a website its institution's colour. Everything else stays the same on every government website.</p>
 <div class="ggds-prose">

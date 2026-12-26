@@ -227,26 +227,6 @@
   margin-inline: auto;
 }
 
-/* Where it's used: the patterns that use the component, each with the step it appears in. */
-.docs-usedin {
-  max-width: var(--docs-measure);
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-.docs-usedin li {
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--docs-rule);
-}
-.docs-usedin a {
-  font-weight: var(--docs-weight-strong);
-}
-.docs-usedin__step {
-  display: block;
-  color: var(--docs-muted);
-  font-size: var(--docs-size-small);
-}
-
 /* ---- "What people see" on pattern pages: every step as a small screen, side by side (docs/catalogue.mjs,
    journeyStrip; behaviour in docs/previews.js). The screens are GGDS's markup at half size, inert and hidden from
    assistive technology; each step's link carries its name. Without JavaScript the screens are not drawn, and the
@@ -420,4 +400,18 @@
   .docs-journey__scroller {
     scroll-behavior: smooth;
   }
+}
+
+/* "Where it's used" on component pages: the same strip, each screen the step of a pattern that shows the component,
+   outlined, with the step's name under the link. */
+.docs-journey__note {
+  display: block;
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+
+.docs-outline {
+  outline: 4px solid var(--ggds-color-focus-ring);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px var(--docs-ink);
 }

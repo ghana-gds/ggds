@@ -47,7 +47,7 @@ export function guideLayout({ url, base, pager }) {
     crumbs: front && front[0] !== url ? [{ label: section.name, href: `${base}${front[0]}` }] : [],
     wrap(body) {
       // The section's name above the title, as on component pages (Get started's row of links already names it).
-      const kicker = menu && !section.tabs ? `<p class="docs-kicker">${esc(section.name)}</p>\n` : '';
+      const kicker = menu && !section.tabs && front?.[0] !== url ? `<p class="docs-kicker">${esc(section.name)}</p>\n` : '';
       const content = body.replace(/^\s*(?=<h1)/, kicker);
       const end = menu && !/class="docs-pager"/.test(body) ? `\n${pager(near(at - 1), near(at + 1))}` : '';
       return menu
