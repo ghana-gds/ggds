@@ -27,6 +27,12 @@ A documentation release. Nothing that government websites receive has changed: `
 templates and `@ggds/create` are the same as in 0.6.0 apart from the version number, and a new script,
 `scripts/compare-docs.mjs`, checks this against the previous release.
 
+### Components
+
+- Hero: the search button shows when it has focus. Before, moving from the search box to the button changed nothing on screen (WCAG 2.4.7). <!-- components: hero -->
+- Tab bar: on phones, links and focused elements scroll clear of the bar, as they already do of the sticky header, so tabbing down the page never hides the focused element behind it (WCAG 2.4.11). <!-- components: tab-bar -->
+- Tab links and the hero's common tasks: the focus ring is no longer cut off by the row that scrolls sideways. <!-- components: tab-links, hero -->
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.
