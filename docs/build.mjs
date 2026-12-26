@@ -679,16 +679,17 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 }
 
 // Components overview (0.6.2): every component in its GGDS group and order, each card with a small live preview of
-// its first example (docs/previews.mjs, one JSON bundle), and filter chips made from GGDS's own metadata only: the
-// group and status in each guidance.html, and "No JavaScript needed" from each component.json, whose javascript field
-// is null, or free text that starts "Optional" (works without it) or "Needed" (does not).
+// its first example (docs/previews.mjs, one JSON bundle; from 48rem only), a "Filter by name" box, and filter chips
+// made from GGDS's own metadata only: the status in each guidance.html, and "No JavaScript needed" from each
+// component.json, whose javascript field is null, or free text that starts "Optional" (works without it) or "Needed".
 {
   const needsJs = (c) => c.ref.javascript != null && !/^Optional/.test(c.ref.javascript);
   const STATUS_NAMES = { stable: 'Stable', beta: 'Beta', alpha: 'Alpha' };
-  const tags = (c) => [slugify(c.group), c.status, ...(needsJs(c) ? [] : ['no-javascript'])];
+  const tags = (c) => [c.status, ...(needsJs(c) ? [] : ['no-javascript'])];
   const count = (f) => components.filter(f).length;
+  // No Group row: the jump links above show the groups and their counts, and #forms is the Forms heading (the
+  // prototype's UX review, S2). The chips are what the groups do not already show.
   const rows = [
-    ['Group', GROUPS.map((g) => [slugify(g), g, count((c) => c.group === g)])],
     ['Status', Object.keys(STATUS).map((s) => [s, STATUS_NAMES[s], count((c) => c.status === s)])],
     ['JavaScript', [['no-javascript', 'No JavaScript needed', count((c) => !needsJs(c))]]],
   ];
@@ -712,7 +713,7 @@ ${list.map((c) => catalogueCard({ name: c.name, href: `${c.slug}.html`, summary:
 <ul class="docs-jump" aria-label="Groups">
 ${GROUPS.map((g) => `<li class="docs-jump__item"><a class="docs-jump__link" href="#${slugify(g)}">${g} <span class="docs-jump__n">${count((c) => c.group === g)}</span></a></li>`).join('\n')}
 </ul>
-${filterPanel({ id: 'cf', heading: 'Filter components', noun: ['component', 'components'], total: components.length, rows })}
+${filterPanel({ id: 'cf', heading: 'Filter components', noun: ['component', 'components'], total: components.length, rows, byName: { example: 'buton', finds: 'Button' } })}
 <div class="docs-catalogue" data-previews="../assets/previews/components.json">
 ${groups}
 </div>

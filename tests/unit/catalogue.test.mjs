@@ -57,10 +57,13 @@ test('the chips are counted from guidance.html and component.json, and every car
   const page = readFileSync(join(site, 'components', 'index.html'), 'utf8');
   const chip = (name) => Number(page.match(new RegExp(`data-filter="${name}">[^<]*<span class="docs-chip__n">(\\d+)</span>`))?.[1]);
   const list = slugs.map((s) => ({ ...meta(s), js: JSON.parse(readFileSync(join(dir, s, 'component.json'), 'utf8')).javascript }));
-  for (const g of ['Page structure', 'Navigation', 'Forms', 'Content']) assert.equal(chip(g.toLowerCase().replace(' ', '-')), list.filter((c) => (c.group ?? 'Content') === g).length, g);
+  // No group chips: the jump links show the groups (the prototype's UX review, S2).
+  for (const g of ['page-structure', 'navigation', 'forms', 'content']) assert.doesNotMatch(page, new RegExp(`data-filter="${g}"`));
   for (const s of ['stable', 'beta', 'alpha']) assert.equal(chip(s), list.filter((c) => (c.status ?? 'beta') === s).length, s);
   assert.equal(chip('no-javascript'), list.filter((c) => c.js === null || /^Optional/.test(c.js)).length);
   assert.equal((page.match(/<li class="docs-card" /g) ?? []).length, slugs.length);
+  assert.equal((page.match(/<li class="docs-card" [^>]*data-name="[^"]+"/g) ?? []).length, slugs.length);
+  assert.match(page, /<label class="docs-filters__namelabel" for="cf-name">Filter by name<\/label>/);
   assert.match(page, new RegExp(`<p class="docs-filters__count" role="status">${slugs.length} components shown</p>`));
   // The old addresses of the groups and the status section still work.
   for (const id of ['page-structure', 'navigation', 'forms', 'content', 'status']) assert.match(page, new RegExp(`id="${id}"`));
