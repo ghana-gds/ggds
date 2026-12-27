@@ -1,0 +1,96 @@
+/* Guides and other pages (assets/docs.css): the role tabs, the showcase page, the framework logos. */
+
+/* Get started: the cards for each role. */
+.docs-roles-grid {
+  margin-bottom: var(--ggds-space-12);
+}
+
+/* The showcase page: each example with what it is built from, what is behind it, its pages and its HTML. */
+.docs-scx {
+  padding: var(--ggds-space-8) 0;
+  border-top: 1px solid var(--ggds-color-border-subtle);
+}
+
+.docs-scx__title { margin-top: 0; }
+
+.docs-scx__grid {
+  display: grid;
+  gap: var(--ggds-space-6);
+}
+
+@media (min-width: 64rem) {
+  .docs-scx__grid { grid-template-columns: 22rem minmax(0, 1fr); align-items: start; }
+}
+
+.docs-scx__info { min-width: 0; }
+.docs-scx__info h4 { margin: 0 0 var(--ggds-space-2); font-size: var(--ggds-font-size-base); }
+.docs-scx__info p, .docs-scx__info ul, .docs-scx__info ol { margin-top: 0; }
+
+.docs-section-head--sub {
+  margin-top: var(--ggds-space-12);
+}
+
+.docs-section-head--sub h3 {
+  margin: 0 0 var(--ggds-space-2);
+}
+
+@media (min-width: 64rem) {
+  .docs-shots--small {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* "Find your setup": each framework's logo in its own colours, on a light tile (React's on its dark one). */
+.docs-stack-logo {
+  border: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface);
+}
+
+.docs-stack-logo > img {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .docs-stack-logo > img {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+}
+
+.docs-stack-card:has(.docs-stack-card__link:hover) .docs-stack-logo {
+  border-color: currentColor;
+  background: var(--ggds-color-surface);
+}
+
+.docs-stack-logo--react,
+.docs-stack-card:has(.docs-stack-card__link:hover) .docs-stack-logo--react {
+  border-color: #20232a;
+  background: #20232a;
+}
+
+.docs-logo-credit {
+  margin-top: calc(-1 * var(--ggds-space-4));
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+}
+
+/* Page not found (404.html): a search form that goes to the search page, then the main sections. The field and
+   button are the masthead's (base.css). */
+.docs-notfound__search {
+  max-width: 32rem;
+  margin: var(--ggds-space-6) 0 var(--ggds-space-8);
+  font-family: var(--docs-font-text);
+}
+
+.docs-notfound__label {
+  display: block;
+  margin-bottom: var(--ggds-space-2);
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-notfound__row {
+  display: flex;
+}

@@ -1,0 +1,56 @@
+/* GGDS illustration: line drawings in currentColor, one gold accent behind the lines, printed 4 units down and right
+   of its own outline (the "print registration" signature). The gold prints first (150 ms), then the lines draw over it.
+   Complete and visible with no JavaScript. illustration.js adds .illus--pending to drawings
+   below the fold and swaps it for .illus--play once, when each enters the viewport. */
+.illus { display: block; width: var(--illus-size, 96px); height: auto; overflow: visible; color: inherit; }
+.illus-a { fill: var(--illus-accent, #fcd116); }
+.illus-t { fill: var(--illus-tint, #dceff9); }
+
+/* Draw on: only with no motion preference, only once */
+@media (prefers-reduced-motion: no-preference) {
+  .illus--pending [pathLength], .illus--play [pathLength] { stroke-dasharray: 1 2; stroke-dashoffset: 1.05; }
+  .illus--pending .illus-a, .illus--pending .illus-t, .illus--play .illus-a, .illus--play .illus-t { opacity: 0; }
+  .illus--play [pathLength] { animation: illus-draw var(--illus-dur, 1.2s) cubic-bezier(.22,.61,.36,1) forwards; animation-delay: calc(var(--illus-print, 150ms) + var(--illus-step, 70ms) * var(--n, 0)); }
+  .illus--play .illus-a { animation: illus-fade var(--illus-print, 150ms) ease-out forwards; }
+  .illus--play .illus-t { animation: illus-fade .6s ease-out forwards; animation-delay: calc(var(--illus-dur, 1.2s) * .6); }
+  .illus--play > :nth-child(2) { --n: 0 } .illus--play > :nth-child(3) { --n: 1 } .illus--play > :nth-child(4) { --n: 2 }
+  .illus--play > :nth-child(5) { --n: 3 } .illus--play > :nth-child(6) { --n: 4 } .illus--play > :nth-child(7) { --n: 5 }
+  .illus--play > :nth-child(8) { --n: 6 } .illus--play > :nth-child(9) { --n: 7 } .illus--play > :nth-child(10) { --n: 8 }
+  .illus--play > :nth-child(11) { --n: 9 } .illus--play > :nth-child(n+12) { --n: 10 }
+  .illus--play > g > [pathLength] { --n: var(--g, 4); }
+}
+@keyframes illus-draw { to { stroke-dashoffset: 0; } }
+@keyframes illus-fade { to { opacity: 1; } }
+
+/* Dark grounds: lines follow the text colour; the accents step down so light lines keep their contrast */
+.illus-dark { --illus-accent: #00496e; --illus-tint: #2e3a52; }
+@media (prefers-color-scheme: dark) { .illus-auto { --illus-accent: #00496e; --illus-tint: #2e3a52; } }
+
+/* Windows high contrast and other forced colours: lines in the system text colour, fills removed */
+@media (forced-colors: active) {
+  .illus { color: CanvasText; }
+  .illus [pathLength] { stroke: CanvasText; }
+  .illus-a, .illus-t { fill: none; }
+  .illus-f { fill: CanvasText; }
+}
+
+/* Scenes: people and places on a 360 x 240 grid. Skin tones, hair and ground knockouts are fills that follow the ground. */
+.illus-scene { --illus-step: 200ms; --illus-dur: 1.4s; width: var(--illus-size, 480px); }
+.illus-g { fill: var(--illus-ground, #fbf8f2); }
+.illus-h { fill: var(--illus-hair, #14213d); }
+.illus-s1 { fill: var(--illus-skin-1, #b07752); } .illus-s2 { fill: var(--illus-skin-2, #a8704f); } .illus-s3 { fill: var(--illus-skin-3, #9c6645); }
+@media (prefers-reduced-motion: no-preference) {
+  .illus--pending .illus-s, .illus--pending .illus-h { opacity: 0; }
+  .illus--play .illus-s, .illus--play .illus-h { opacity: 0; animation: illus-fade .6s ease-out forwards; animation-delay: calc(var(--illus-step) * var(--n, 0) + var(--illus-dur) * .5); }
+}
+.illus-dark { --illus-ground: #14213d; --illus-hair: #0b0c0c; }
+@media (prefers-color-scheme: dark) { .illus-auto { --illus-ground: #14213d; --illus-hair: #0b0c0c; } }
+@media (forced-colors: active) { .illus-g { fill: Canvas; } .illus-s, .illus-h { fill: none; } }
+/* Limbs: an outline stroke with a skin or cloth stroke inside */
+.illus-l-g { stroke: var(--illus-ground, #fbf8f2); } .illus-l-t { stroke: var(--illus-tint, #dceff9); }
+.illus-l-s1 { stroke: var(--illus-skin-1, #b07752); } .illus-l-s2 { stroke: var(--illus-skin-2, #a8704f); } .illus-l-s3 { stroke: var(--illus-skin-3, #9c6645); }
+@media (prefers-reduced-motion: no-preference) {
+  .illus--pending .illus-l { opacity: 0; }
+  .illus--play .illus-l { opacity: 0; animation: illus-fade .5s ease-out forwards; animation-delay: calc(var(--illus-step) * var(--n, 0) + var(--illus-dur) * .5); }
+}
+@media (forced-colors: active) { .illus .illus-l { stroke: Canvas; } }

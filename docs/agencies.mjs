@@ -201,6 +201,12 @@ function defaultLede(modules) {
 }
 
 /** Writes site/agencies/: one evidence page per agency, shaped like that agency's homepage, and an index. */
+/** The GGDS footer marked docs-exit-host, so its bottom space gives way to the exit bar below it (docs/exit-bar.css). */
+function exitHost(html) {
+  if (!html.startsWith('<footer class="ggds-footer">')) throw new Error('agencies: the footer no longer starts <footer class="ggds-footer">');
+  return html.replace('<footer class="ggds-footer">', '<footer class="ggds-footer docs-exit-host">');
+}
+
 export function writeAgencyPages({ siteDir, agencies, platformDirectory, shell }) {
   const out = join(siteDir, 'agencies');
   mkdirSync(out, { recursive: true });
@@ -322,7 +328,7 @@ ${header({ name: identity.legalName, country: 'Example built with GGDS', logo: m
 <main id="main" tabindex="-1">
 ${main}
 </main>
-${footer({
+${exitHost(footer({
   name: identity.legalName,
   logo: markFor(a, 'ggds-footer__logo', 48),
   purpose: identity.purposeStatement,
@@ -330,7 +336,7 @@ ${footer({
     : { address: 'Address, email and phone appear here once the agency confirms them.', moreHref: link('/about/contact/') },
   sections: nav.filter((s) => s.children.length).map((s) => ({ label: s.label, href: link(s.href), links: s.children.map((c) => ({ ...c, href: link(c.href) })) })),
   bar: bar.map(([l, h]) => [l, link(h)]),
-})}
+}))}
 ${exit('bottom')}
 ${tabBar([
   { label: 'Home', href: link('/'), icon: 'home', current: !current },
@@ -385,13 +391,13 @@ ${tabBar([
     <p>Theme: <code>themes/${a.slug}.css</code>. Name on white: ${ratio(a.ggds.accent, '#ffffff')}:1. White on the hero and footer: ${ratio('#ffffff', a.ggds.deep)}:1.</p>
   </section>
 </div>`;
-    writeFileSync(join(out, `${a.slug}.html`), shell({ title: `${short} with GGDS (example)`, depth: 1, scripts: scene && existsSync(join(SCENES, `${a.slug}.js`)) ? [`assets/scenes/${a.slug}.js`] : [], body: frame({ inner: false, main: homeMain }), extraCss: [`../assets/themes/${a.slug}.css`, '../assets/themes/themes.css', ...(scene ? [`../assets/scenes/${a.slug}.css`] : [])], bare: true, noindex: true }));
+    writeFileSync(join(out, `${a.slug}.html`), shell({ title: `${short} with GGDS (example)`, depth: 1, scripts: scene && existsSync(join(SCENES, `${a.slug}.js`)) ? [`assets/scenes/${a.slug}.js`] : [], body: frame({ inner: false, main: homeMain }), bareCss: ['assets/examples.css', 'assets/example-sites.css', 'assets/starter-preview.css'], extraCss: [`../assets/themes/${a.slug}.css`, '../assets/themes/themes.css', ...(scene ? [`../assets/scenes/${a.slug}.css`] : [])], bare: true, noindex: true }));
 
     // Inner pages
     const list = [...pages.values()];
     for (const pg of list) {
       const main = `<div class="ggds-main ggds-container">\n${innerMain(pg, { short, link: linker(true), pages: list, contact, unverified: UNVERIFIED, nav })}\n</div>`;
-      writeFileSync(join(dir, fileFor(pg.path)), shell({ title: `${pg.label} | ${short} (example)`, depth: 2, body: frame({ inner: true, current: pg.section?.href ?? pg.path, main }), extraCss: [`../../assets/themes/${a.slug}.css`], bare: true, noindex: true }));
+      writeFileSync(join(dir, fileFor(pg.path)), shell({ title: `${pg.label} | ${short} (example)`, depth: 2, body: frame({ inner: true, current: pg.section?.href ?? pg.path, main }), bareCss: ['assets/examples.css', 'assets/example-sites.css', 'assets/starter-preview.css'], extraCss: [`../../assets/themes/${a.slug}.css`], bare: true, noindex: true }));
     }
     a.innerPages = list.length;
   }

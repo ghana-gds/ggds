@@ -1,0 +1,8 @@
+[
+ {"file":"01-pay-at-market","name":"Take a payment at the market","pattern":"Take a payment (mobile money)","alt":"A woman in a kaba and slit pays a stallholder at a market by mobile money. A close-up of her phone shows an amount in Ghana cedis, GH₵, and a pay button."},
+ {"file":"02-ghana-card-at-counter","name":"Ghana Card number at the district assembly","pattern":"Ghana Card number","alt":"An older man in a northern smock hands his identity card across a district assembly counter to a young officer, who reaches out to take it."},
+ {"file":"03-address-delivery","name":"Finding an address","pattern":"Addresses","alt":"A young dispatch rider stands by his motorbike, checking an address on his phone. A map pin marks the gate of a savannah compound with round thatched houses."},
+ {"file":"04-complaint-at-desk","name":"Writing to a public office","pattern":"Make a complaint, contact us","alt":"A woman in a hijab types on a laptop at her office desk. A speech bubble rises from the laptop: she is sending a message."},
+ {"file":"05-bus-stop","name":"Checking a service at the trotro stop","pattern":"Sign in, find a service","alt":"A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter."},
+ {"file":"06-fork-in-the-path","name":"A fork in the path","pattern":"Page not found","alt":"A fisherman holding a canoe paddle stands on a beach where the path splits in two. Between the paths stands a signpost with two blank arrows."}
+]
