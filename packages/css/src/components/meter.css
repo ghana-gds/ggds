@@ -25,12 +25,12 @@
 .ggds-meter::-webkit-meter-suboptimum-value,
 .ggds-meter::-webkit-meter-even-less-good-value {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+  background: var(--ggds-color-institution-text, var(--ggds-color-institution));
 }
 
 .ggds-meter::-moz-meter-bar {
   border-radius: var(--ggds-radius-pill);
-  background: var(--ggds-color-institution);
+  background: var(--ggds-color-institution-text, var(--ggds-color-institution));
 }
 
 @media (forced-colors: active) {

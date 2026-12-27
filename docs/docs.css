@@ -812,7 +812,7 @@
 
 /* Example sites: a way back to the documentation, above the banner and after the footer. */
 .docs-exit {
-  background: var(--ggds-color-text);
+  background: var(--ggds-color-overlay); /* the text colour in light mode; stays dark in dark mode */
   color: var(--ggds-color-text-inverse);
   font-size: var(--ggds-font-size-sm);
 }

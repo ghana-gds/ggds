@@ -27,6 +27,7 @@
   "type": "module",
   "files": [
     "tokens.json",
+    "tokens.dark.json",
     "lib.mjs",
     "color.mjs",
     "institution.mjs",
@@ -34,6 +35,8 @@
   ],
   "exports": {
     "./tokens.json": "./tokens.json",
+    "./tokens.dark.json": "./tokens.dark.json",
+    "./tokens.dark.flat.json": "./dist/tokens.dark.json",
     "./tokens.css": "./dist/tokens.css",
     "./tokens.flat.json": "./dist/tokens.json",
     "./compat-site.css": "./dist/compat-site.css",

@@ -649,7 +649,8 @@ const colours = [...tokens.values()].filter((t) => t.type === 'color');
 const swatchCss = colours.map((t) => `.docs-swatch--${t.path.slice(1).join('-')} { background: var(${cssName(t.path)}); }`);
 const colourRows = colours.map((t) => `<tr><td><span class="docs-swatch docs-swatch--${t.path.slice(1).join('-')}"></span></td><th scope="row"><code>${cssName(t.path)}</code></th><td><code>${esc(t.resolved)}</code></td><td>${esc(t.description ?? '')}</td></tr>`).join('\n');
 // Colour pairs, grouped by where they appear, each with a live sample. Borders and focus are drawn as lines, not text.
-const pairs = tokenFile.$extensions.ggds.contrastPairs.map((p, i) => ({ ...p, i, ratio: contrast(tokens.get(p.fg).resolved, tokens.get(p.bg).resolved), line: /^color\.(border|focus)\./.test(p.fg) }));
+// The pairs measured in light mode; dark mode's are checked by the unit tests (tests/unit/tokens.test.mjs).
+const pairs = tokenFile.$extensions.ggds.contrastPairs.filter((p) => !p.modes || p.modes.includes('light')).map((p, i) => ({ ...p, i, ratio: contrast(tokens.get(p.fg).resolved, tokens.get(p.bg).resolved), line: /^color\.(border|focus)\./.test(p.fg) }));
 const tok = (path) => cssName(path.split('.'));
 const pairCss = pairs.map((p) => p.line
   ? `.docs-pair--${p.i} { background: var(${tok(p.bg)}); } .docs-pair--${p.i} .docs-pair__line { border-color: var(${tok(p.fg)}); }`
@@ -686,6 +687,7 @@ writeFileSync(join(site, 'foundations.html'), shell({ title: 'Foundations', dept
 <div class="ggds-prose">
 <p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts: the line under the header, its name, the homepage hero, the footer and its card in a list.</p>
 <p>The red, gold and green are the flag colours. They appear only as thin lines and bands, and as gold text on dark backgrounds. Their exact values will be updated when an official specification is published.</p>
+<p><strong>Dark mode</strong> is there for websites that choose it: add <code>data-ggds-mode="auto"</code> to <code>&lt;html&gt;</code> to follow the setting on each person’s device, or <code>data-ggds-mode="dark"</code> for dark always. Without the attribute a website stays light, so its own colours never meet a dark page it did not ask for. In dark mode your institution’s colour is lightened just enough to read, and every colour pair below is checked again, to the same minimums.</p>
 </div>
 <h3 id="contrast">Can people read it?</h3>
 <p class="ggds-measure"><strong>Contrast</strong> is how much a colour stands out from what is behind it, written as a ratio: 1 to 1 is invisible, 21 to 1 is black on white. People with low vision, old screens or bright sunlight need enough of it.</p>

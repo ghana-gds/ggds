@@ -54,7 +54,7 @@
 }
 
 .ggds-card:has(.ggds-card__link:hover) {
-  border-color: var(--ggds-color-brand-600);
+  border-color: var(--ggds-color-accent);
   box-shadow: var(--ggds-shadow-2);
 }
 
@@ -72,12 +72,12 @@
 
 .ggds-card__link,
 .ggds-card__link:visited {
-  color: var(--ggds-color-brand-800);
+  color: var(--ggds-color-accent-strong);
   text-decoration: none;
 }
 
 .ggds-card__link:hover {
-  color: var(--ggds-color-brand-900);
+  color: var(--ggds-color-link-hover);
   text-decoration: underline;
 }
 
@@ -116,9 +116,9 @@
   inline-size: 2.75rem;
   block-size: 2.75rem;
   border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-brand-50);
-  background: color-mix(in srgb, var(--ggds-color-institution) 10%, var(--ggds-color-surface-raised));
-  color: var(--ggds-color-institution);
+  background: var(--ggds-color-accent-subtle);
+  background: color-mix(in srgb, var(--ggds-color-institution-text, var(--ggds-color-institution)) 10%, var(--ggds-color-surface-raised));
+  color: var(--ggds-color-institution-text, var(--ggds-color-institution));
 }
 
 .ggds-card__icon > svg {
@@ -181,7 +181,7 @@
   gap: var(--ggds-space-3);
   padding: var(--ggds-space-4);
   background:
-    linear-gradient(var(--ggds-color-institution) 0 0) top / 100% 4px no-repeat,
+    linear-gradient(var(--ggds-color-institution-text, var(--ggds-color-institution)) 0 0) top / 100% 4px no-repeat,
     var(--ggds-color-surface-raised);
 }
 

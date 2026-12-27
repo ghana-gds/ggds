@@ -1,0 +1,52 @@
+{
+  "$description": "GGDS dark mode: the colour tokens whose value changes on a dark page, in the same groups as tokens.json. Every other token keeps its tokens.json value. build.mjs writes these under [data-ggds-mode=\"dark\"], and under [data-ggds-mode=\"auto\"] when the device asks for dark. The brand scale and the flag colours do not change: components use the roles (accent, action, status text), which do.",
+  "color": {
+    "$type": "color",
+    "institution": {
+      "text": { "$value": "{color.institution.light}", "$description": "Dark mode only. Light mode has no value, so component CSS falls back to the institution colour itself." }
+    },
+    "text": {
+      "default": { "$value": "#e8edf3" },
+      "muted": { "$value": "#aab5c4" }
+    },
+    "link": {
+      "default": { "$value": "#6ec1f0" },
+      "hover": { "$value": "#b0def8" },
+      "visited": { "$value": "#c9a8ee" }
+    },
+    "accent": {
+      "default": { "$value": "#6ec1f0" },
+      "strong": { "$value": "#b0def8" },
+      "subtle": { "$value": "#0f2b3d" },
+      "muted": { "$value": "#16405a" }
+    },
+    "action": {
+      "default": { "$value": "{color.brand.600}" },
+      "hover": { "$value": "{color.brand.700}" }
+    },
+    "border": {
+      "subtle": { "$value": "#2a3644" },
+      "strong": { "$value": "#4b5a6c" },
+      "control": { "$value": "#8593a7" }
+    },
+    "surface": {
+      "default": { "$value": "#101820" },
+      "sunken": { "$value": "#0a1016" },
+      "raised": { "$value": "#161f29" }
+    },
+    "overlay": { "$value": "#000000" },
+    "status": {
+      "success": { "strong": { "$value": "#1d7a4a" }, "text": { "$value": "#7fd8a6" }, "subtle": { "$value": "#10291c" } },
+      "warning": { "strong": { "$value": "#8f5e00" }, "text": { "$value": "#f3c56b" }, "subtle": { "$value": "#2d220d" } },
+      "danger": { "strong": { "$value": "#c73a30" }, "text": { "$value": "#ff9a90" }, "subtle": { "$value": "#3a1614" }, "hover": { "$value": "#9b2a22" } },
+      "info": { "strong": { "$value": "#1f6db5" }, "text": { "$value": "#8cc3f5" }, "subtle": { "$value": "#0f2338" } },
+      "neutral": { "strong": { "$value": "#5b6779" }, "text": { "$value": "#c3ccd8" }, "subtle": { "$value": "#232d39" } }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "1": { "$value": "0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3)" },
+    "2": { "$value": "0 4px 12px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3)" },
+    "sheet": { "$value": "0 -8px 32px rgb(0 0 0 / 0.6)" }
+  }
+}

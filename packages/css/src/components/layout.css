@@ -199,7 +199,7 @@
 .ggds-text-regular { font-weight: var(--ggds-font-weight-regular); }
 .ggds-text-bold { font-weight: var(--ggds-font-weight-bold); }
 .ggds-text-muted { color: var(--ggds-color-text-muted); }
-.ggds-text-institution { color: var(--ggds-color-institution); }
+.ggds-text-institution { color: var(--ggds-color-institution-text, var(--ggds-color-institution)); }
 .ggds-text-mono { font-family: var(--ggds-font-family-mono); }
 .ggds-text-tight { line-height: var(--ggds-line-height-tight); }
 .ggds-nowrap { white-space: nowrap; }
@@ -208,7 +208,7 @@
 .ggds-surface { background: var(--ggds-color-surface); }
 .ggds-surface-raised { background: var(--ggds-color-surface-raised); }
 .ggds-surface-sunken { background: var(--ggds-color-surface-sunken); }
-.ggds-surface-brand { background: var(--ggds-color-brand-50); }
+.ggds-surface-brand { background: var(--ggds-color-accent-subtle); }
 .ggds-border { border: 1px solid var(--ggds-color-border-subtle); }
 .ggds-border-top { border-block-start: 1px solid var(--ggds-color-border-subtle); }
 .ggds-border-bottom { border-block-end: 1px solid var(--ggds-color-border-subtle); }

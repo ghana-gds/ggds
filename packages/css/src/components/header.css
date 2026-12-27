@@ -16,7 +16,7 @@
   top: 0;
   z-index: var(--ggds-layer-sticky);
   background: var(--ggds-color-surface);
-  border-bottom: 3px solid var(--ggds-color-institution);
+  border-bottom: 3px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
 }
 
 /* National colours as a thin rule only, never as text. */
@@ -93,7 +93,7 @@
 .ggds-header__name {
   display: block;
   overflow-wrap: break-word;
-  color: var(--ggds-color-institution);
+  color: var(--ggds-color-institution-text, var(--ggds-color-institution));
   font-size: 0.95rem;
   font-weight: var(--ggds-font-weight-bold);
   letter-spacing: -0.01em;
@@ -137,7 +137,7 @@
 
 .ggds-header__search:hover,
 .ggds-header__menu-button:hover {
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-link-hover);
 }
 
@@ -218,12 +218,12 @@
 }
 
 .ggds-header__link:hover {
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-brand-800);
+  background: var(--ggds-color-accent-subtle);
+  color: var(--ggds-color-accent-strong);
 }
 
 .ggds-header__link[aria-current] {
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-link);
   box-shadow: inset 3px 0 0 var(--ggds-color-link);
 }

@@ -24,6 +24,6 @@
 
 .ggds-error-summary__list a,
 .ggds-error-summary__list a:visited {
-  color: var(--ggds-color-status-danger-strong);
+  color: var(--ggds-color-status-danger-text);
   font-weight: var(--ggds-font-weight-bold);
 }

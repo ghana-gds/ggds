@@ -62,7 +62,7 @@
     margin-bottom: var(--ggds-space-3);
     padding: var(--ggds-space-3) var(--ggds-space-4);
     border: 1px solid var(--ggds-color-border-subtle);
-    border-inline-start: 4px solid var(--ggds-color-institution);
+    border-inline-start: 4px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
     border-radius: var(--ggds-radius-md);
     background: var(--ggds-color-surface);
   }

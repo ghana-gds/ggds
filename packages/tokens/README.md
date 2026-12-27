@@ -26,6 +26,8 @@ npm install @ggds/tokens
 |---|---|
 | `@ggds/tokens/tokens.css` | Every token as a CSS custom property, such as `--ggds-color-brand-700` |
 | `@ggds/tokens/tokens.json` | The source, in the W3C design tokens format (DTCG) |
+| `@ggds/tokens/tokens.dark.json` | The colours dark mode changes, in the same format and groups |
+| `@ggds/tokens/tokens.dark.flat.json` | Those colours resolved to their final values, for other tools |
 | `@ggds/tokens/tokens.flat.json` | Every token resolved to its final value, for other tools |
 | `@ggds/tokens/compat-site.css` | Aliases for older token names, for sites moving to GGDS |
 | `@ggds/tokens/institution.mjs` | The institution colour rule, as code |
@@ -45,6 +47,28 @@ npm install @ggds/tokens
 
 Every name starts with `--ggds-`. Tokens that refer to other tokens are written as `var()`, so overriding one
 token also updates the tokens that depend on it.
+
+Use the colour roles, not the brand scale, in your own CSS: `--ggds-color-accent` for blue text and lines,
+`--ggds-color-accent-subtle` for a blue tint, `--ggds-color-action` for a filled control, and
+`--ggds-color-status-<name>-text` for status text. They have the same values as the brand scale in light mode, and
+the right ones in dark mode.
+
+## Dark mode
+
+Dark mode is opt-in. Add `data-ggds-mode` to `<html>`:
+
+```html
+<html lang="en" data-ggds-mode="auto">   <!-- follow each person's device setting -->
+<html lang="en" data-ggds-mode="dark">   <!-- dark always -->
+```
+
+Without the attribute a website stays light, so its own colours never meet a dark page it did not ask for. Before
+you turn it on, check that your own CSS uses GGDS tokens rather than fixed colours. The attribute also works on one
+element, for a dark section of a light page.
+
+Every colour pair GGDS uses is checked in dark mode too, to the same minimums. The institution colour is replaced,
+where it is text or a line on the page, by a light shade of it (`--ggds-color-institution-light`, which every theme
+sets). The hero and the footer keep the institution's deep shade.
 
 ## Make a theme from an institution's colour
 
@@ -73,14 +97,15 @@ blocks inline styles.
 | Export | What it does |
 |---|---|
 | `institutionColourProblems(hex)` | Why a `#rrggbb` colour cannot be an institution colour, as an array of messages; `[]` when it can |
-| `institutionPalette(hex)` | `{ accent, deep }`: the colour, and a deep shade of it for the footer. Throws for a colour that fails the rule |
-| `checkInstitutionColour(hex)` | Everything about a candidate colour, without throwing: `{ ok, colour, problems, suggestion, accent, deep, checks }`. Each check is `{ id, label, fg, bg, ratio, min, pass }` |
+| `institutionPalette(hex)` | `{ accent, deep, light }`: the colour, a deep shade of it for the footer, and a light shade for dark mode. Throws for a colour that fails the rule |
+| `checkInstitutionColour(hex)` | Everything about a candidate colour, without throwing: `{ ok, colour, problems, suggestion, accent, deep, light, checks }`. Each check is `{ id, label, fg, bg, ratio, min, pass }` |
 | `suggestInstitutionColour(hex)` | The lightest shade with the same hue that passes the rule (the colour itself when it passes) |
 | `institutionCss(hex, { slug, name })` | A stylesheet that sets the institution colour: for the whole site, or with `slug` only for elements marked `data-ggds-theme="<slug>"` |
-| `institutionTokens(hex, { name })` | The colours as W3C design tokens (DTCG), named `color.institution.default` and `color.institution.deep` |
+| `institutionTokens(hex, { name })` | The colours as W3C design tokens (DTCG), named `color.institution.default`, `color.institution.deep` and `color.institution.light` |
 | `SLUG` | The pattern a theme name must match: lower-case letters, digits and hyphens |
 | `MIN_ON_WHITE` | `4.5`: the contrast the colour needs on white |
 | `MIN_WHITE_ON_DEEP`, `MIN_GOLD_ON_DEEP` | `7` and `4.5`: the contrast white text and the gold accent need on the deep shade |
+| `DARK_SURFACE`, `MIN_LIGHT_ON_DARK` | The lightest dark mode surface, `#161f29`, and `4.5`: the contrast the light shade needs on it |
 | `GOLD` | The flag gold, `#fcd116` (a placeholder until the flag colours are officially specified) |
 
 ### `@ggds/tokens/lib.mjs`
@@ -92,6 +117,7 @@ For build tools in Node. No dependencies.
 | `loadTokens(path)` | Reads a DTCG token file |
 | `flatten(tree)` | Every token as `{ path, type, value, description }` |
 | `resolveAll(tokens)` | A map from dotted path to resolved token, following `{a.b.c}` references |
+| `withMode(tokens, mode)` | The flattened tokens with a mode's values (such as `tokens.dark.json`) in place: `{ tokens, changed }` |
 | `cssName(path)` | The custom property name: `color.text.default` → `--ggds-color-text` |
 | `cssValue(token, all)` | A token's value written as CSS |
 | `contrast(a, b)` | The WCAG 2.2 contrast ratio between two `#rrggbb` colours (also in `@ggds/tokens/color.mjs`, which has no imports and runs in the browser, with `normaliseHex()`) |

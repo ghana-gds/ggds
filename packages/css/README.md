@@ -115,6 +115,12 @@ outside a layer always win, so you never need `!important` to override GGDS. To 
 :root { --ggds-color-institution: #006e35; }
 ```
 
+## Dark mode
+
+Opt-in: `data-ggds-mode="auto"` on `<html>` follows each person's device setting, and `data-ggds-mode="dark"` is
+dark always. Without it, nothing changes. See [`@ggds/tokens`](../tokens/README.md#dark-mode) for what changes and
+how it is checked.
+
 ## Accessibility
 
 - Every page part meets WCAG 2.2 AA in GGDS's automated tests (axe), at desktop and phone widths.

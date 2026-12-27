@@ -63,13 +63,13 @@
 }
 
 .ggds-pagination__link:hover {
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
 }
 
 .ggds-pagination__link[aria-current="page"],
 .ggds-pagination__link[aria-current="page"]:visited {
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
   text-decoration: none;
 }
 
@@ -107,7 +107,7 @@
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
-  box-shadow: inset 0 -4px 0 var(--ggds-color-brand-700);
+  box-shadow: inset 0 -4px 0 var(--ggds-color-accent);
 }
 
 /* Back link: to the previous page of a task, above the content. Only where the browser's back button might not
@@ -158,8 +158,8 @@
 
 .ggds-side-nav__link[aria-current="page"],
 .ggds-side-nav__link[aria-current="page"]:visited {
-  border-inline-start-color: var(--ggds-color-brand-700);
-  background: var(--ggds-color-brand-50);
+  border-inline-start-color: var(--ggds-color-accent);
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-text);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;

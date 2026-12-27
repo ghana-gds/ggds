@@ -9,6 +9,13 @@
 - **Release notifications**: each release sends a `ggds-release` event to the repositories in `consumers.json`, starting with the MoCDTI agency platform, so they can update, test and deploy straight away. It needs the "GGDS updates" GitHub App (see `.github/workflows/release.yml`); without it the release goes ahead and says it skipped.
 - "Stay up to date" in Versions and support: how each kind of website gets new versions.
 
+### Dark mode
+
+- **Dark mode, for websites that choose it.** `data-ggds-mode="auto"` on `<html>` follows each person's device setting; `data-ggds-mode="dark"` is dark always; it also works on one element, for a dark section. Without the attribute nothing changes: every colour of every component example and starter page is the same as before. Every colour pair GGDS uses is checked in dark mode too, to the same minimums, and axe passes on every component example and starter page in dark mode. It adds about 0.4 KB to `ggds.min.css`, gzipped. <!-- components: button, card, cookie-banner, dialog, error-summary, feedback, field, header, key-figures, layout, meter, pagination, phase-banner, progress, side-navigation, steps, tab-links, table, tag, timeline -->
+- New colour roles in `@ggds/tokens`, with the same values as before in light mode: `--ggds-color-accent` (with `-strong`, `-subtle` and `-muted`) for the government blue as text, lines and tints; `--ggds-color-action` (with `-hover` and `-text`) for filled controls; `--ggds-color-status-<name>-text` for status text; `--ggds-color-status-danger-hover`; and `--ggds-color-overlay` behind a dialog. Components now use these instead of the brand scale. Use them in your own CSS too, so it works in dark mode.
+- `tokens.dark.json` (DTCG) and `tokens.dark.flat.json` hold the dark values, for Figma and other tools; `withMode()` in `lib.mjs` reads them.
+- Every institution theme now has a light shade, `--ggds-color-institution-light`, that reads on a dark page at 4.5:1 or more. In dark mode it takes the institution colour's place where that is text or a line on the page; the hero and the footer keep the deep shade. `institutionPalette()` and `checkInstitutionColour()` return it as `light`, `institutionTokens()` as `color.institution.light`, and the theme builder checks it.
+
 ### Windows
 
 - `pnpm run build` works on Windows. It no longer needs the `zip` command (the agency starter download is written by GGDS's own zip writer, now able to compress), runs TypeScript with Node instead of a shell script, and sets the search path Windows reads. CI now builds on Windows too.

@@ -47,8 +47,8 @@
 }
 
 .ggds-timeline__item--current::before {
-  border-color: var(--ggds-color-institution);
-  box-shadow: 0 0 0 4px var(--ggds-color-brand-100);
+  border-color: var(--ggds-color-institution-text, var(--ggds-color-institution));
+  box-shadow: 0 0 0 4px var(--ggds-color-accent-muted);
 }
 
 .ggds-timeline__title {

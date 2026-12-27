@@ -23,6 +23,23 @@ export function flatten(tree, path = [], inheritedType) {
   return out;
 }
 
+/**
+ * The tokens of a mode (tokens.dark.json): the base tokens with the mode's values in place of theirs. A mode may add
+ * a token the base does not have (color.institution.text, dark only). Returns { tokens, changed }, where changed is
+ * the set of dotted paths the mode sets, so a build writes only those under the mode's selector.
+ */
+export function withMode(base, mode) {
+  const byPath = new Map(base.map((t) => [t.path.join('.'), t]));
+  const changed = new Set();
+  for (const t of flatten(mode)) {
+    const key = t.path.join('.');
+    const was = byPath.get(key);
+    byPath.set(key, { ...was, ...t, type: t.type ?? was?.type, description: t.description ?? was?.description });
+    changed.add(key);
+  }
+  return { tokens: [...byPath.values()], changed };
+}
+
 const REF = /^\{([^}]+)\}$/;
 
 /** A map from dotted path to resolved token, following {a.b.c} references (cycles are an error). */
