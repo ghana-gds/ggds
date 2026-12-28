@@ -32,7 +32,10 @@
     "surface": {
       "default": { "$value": "#101820" },
       "sunken": { "$value": "#0a1016" },
-      "raised": { "$value": "#161f29" }
+      "raised": { "$value": "#161f29" },
+      "page": { "$value": "{color.surface.sunken}" },
+      "page-sunken": { "$value": "{color.surface.raised}" },
+      "inverse": { "$value": "#000000" }
     },
     "overlay": { "$value": "#000000" },
     "status": {
