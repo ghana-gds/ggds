@@ -27,8 +27,20 @@
       "A cluster aligned on the first line of text."
     ],
     [
+      ".ggds-cluster--nowrap",
+      "A cluster that never wraps: an icon beside its text, a title beside its chevron. The text shrinks instead."
+    ],
+    [
+      ".ggds-column",
+      "Things one above the other in a flex column. Unlike a stack, it keeps its children's margins and stretches them to its width: cards, list rows, a title over a line of text. No space between them unless a gap class says so."
+    ],
+    [
       ".ggds-grid",
       "As many columns of at least 16rem as fit; one column on phones (gap 4). Set --ggds-grid-min to change the width."
+    ],
+    [
+      ".ggds-grid--fit",
+      "A grid whose columns close up when there are fewer items than fit, so two cards share the row instead of leaving empty columns."
     ],
     [
       ".ggds-grid--2",

@@ -39,12 +39,33 @@
   align-items: baseline;
 }
 
+/* A cluster that never wraps: an icon beside its text, a title beside its chevron. The text shrinks instead. */
+.ggds-cluster--nowrap {
+  flex-wrap: nowrap;
+}
+
+/* Column: things one above the other in a flex column. Unlike a stack it keeps its children's own margins and
+   stretches them to its width, which cards, list rows and short text blocks need. No space between them unless a
+   gap class (or --ggds-gap) gives one. */
+.ggds-column {
+  --ggds-gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ggds-gap);
+}
+
 /* Grid: as many columns of at least 16rem as fit, one column on phones. --ggds-grid-min changes the width. */
 .ggds-grid {
   --ggds-gap: var(--ggds-space-4);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--ggds-grid-min, 16rem), 100%), 1fr));
   gap: var(--ggds-gap);
+}
+
+/* A grid whose columns close up when there are fewer items than fit: two cards share the row instead of leaving
+   empty columns. */
+.ggds-grid--fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--ggds-grid-min, 16rem), 100%), 1fr));
 }
 
 /* A set number of columns: one on phones, two from tablets, the full number from desktops. */
