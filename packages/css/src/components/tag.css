@@ -2,6 +2,9 @@
 .ggds-tag {
   --ggds-tag-strong: var(--ggds-color-status-neutral-strong);
   display: inline-block;
+  /* As wide as its words, also in a flex column or a grid, which would otherwise stretch it across. */
+  width: fit-content;
+  max-width: 100%;
   padding: 0.125rem var(--ggds-space-2);
   border: 1px solid currentColor;
   border-radius: var(--ggds-radius-sm);

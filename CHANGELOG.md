@@ -16,6 +16,8 @@ websites are rebuilt on it.
 ### The app frame, for phones (`ggds-app.css`)
 
 - `<body class="ggds-app">` makes a site work like an app on a phone, the same on every government website: the **app bar** at the top in place of the header (the institution's name, or Back and the page's title, and the language), the tab bar at the bottom, and **sheets** that rise from the bottom for Call us, Language, More and a results page's filters. From 48rem the header shows as before. <!-- components: app-bar, sheet, tab-bar -->
+- The app bar shows an institution's full name on up to two lines, so a long name is not cut off mid-word. <!-- components: app-bar -->
+- On a phone in the app frame, the app bar's Language button takes the place of the banner's languages, so they are not shown twice. <!-- components: app-bar, banner -->
 - A page in the app frame with no footer leaves room at its end for the tab bar, so its last line is never behind the bar. <!-- components: app-bar, tab-bar -->
 - A sheet is the browser's own `<dialog>`, opened by `@ggds/js` from a link to a page with the same content, so it works without JavaScript. It closes with its Close button, Escape or a tap above it, and focus goes back to what opened it. <!-- components: sheet -->
 - The **install card** ("Add to your home screen") is run by `@ggds/js`: it shows only when the browser offers to install the site, Add asks the browser, and Not now is remembered on the device. <!-- components: install -->
@@ -26,6 +28,7 @@ websites are rebuilt on it.
 - Every new part has its React, Astro and Django version, each tested to give exactly the markup of its example.
 - **Search** (`ggds-search`): one box and its button as one control, for a results page, the Search tab and the hero. **Chips** (`ggds-chips`, `ggds-chip`): a few task links under a search, one row people swipe on phones. <!-- components: search, chips -->
 - Buttons: `ggds-button--large` for a page's one main action, and `ggds-button--inverse` on a coloured band. <!-- components: button -->
+- Tags stay as wide as their words inside a flex column or a grid, where they used to stretch across. <!-- components: tag -->
 - Tags: `ggds-tag--strong` for the one state in a list that must stand out, and `ggds-tag--institution`. <!-- components: tag -->
 - Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
 - The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->

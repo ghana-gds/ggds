@@ -57,13 +57,17 @@
   font-weight: var(--ggds-font-weight-bold);
 }
 
-/* The full name, under it. One line: the full name is also on the home page. */
+/* The full name, under it: two lines at most, so a long name such as a ministry's is read whole on a phone rather
+   than cut off mid-word, and the bar keeps one height. */
 .ggds-app-bar__full {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--ggds-color-text-muted);
   font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 
 /* An inner page's title, beside Back. It is not the page's <h1>, which is in the page. */
@@ -121,8 +125,9 @@
 }
 
 @media (max-width: 47.99rem) {
-  /* The app bar takes the header's place on a phone. */
-  .ggds-app .ggds-header {
+  /* The app bar takes the header's place on a phone, and its Language button the banner's list of languages. */
+  .ggds-app .ggds-header,
+  .ggds-app .ggds-banner__languages {
     display: none;
   }
 
