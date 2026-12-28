@@ -1,4 +1,5 @@
-// The homepage's map of Ghana's 16 regions and the list under it (0.6.2, decision D16), and the page of sources.
+// The map of Ghana's 16 regions and the list under it (0.6.2, decision D16), on a page of their own, regions.html,
+// which the homepage and the footer link to, and the page of sources.
 // All 16 regions are drawn the same and listed alphabetically: none stands for the whole country.
 //
 // What is shown depends on one setting, REGION_DETAILS (docs/map/region-review.json, or REGION_DETAILS=1 for one
@@ -167,15 +168,15 @@ ${back}
 </div></div></details></li>`;
 }
 
-/** The alphabetical list below the hero: the no-JavaScript target of every region link. */
+/** The alphabetical list below the map: the no-JavaScript target of every region link. */
 export function regionList(R) {
   const intro = R.details
     ? '<span class="docs-regionband__wide">Choose a region on the map, or open one here, to see its capital, languages, festivals and one thing it is known for.</span><span class="docs-regionband__narrow">Tap a region on the map, or open one here, to see its capital, languages, festivals and one thing it is known for.</span>'
     : '';
-  return `<section class="docs-band docs-regionband${R.details ? '' : ' docs-regionband--plain'}" aria-labelledby="home-regions">
+  return `<section class="docs-band docs-regionband${R.details ? '' : ' docs-regionband--plain'}" aria-labelledby="regions-list">
 <div class="ggds-container">
 <div class="docs-regionband__head">
-<h2 class="docs-h2" id="home-regions">The 16 regions and their capitals</h2>
+<h2 class="docs-h2" id="regions-list" tabindex="-1">The 16 regions and their capitals</h2>
 <p class="docs-regionband__intro">${intro}${intro ? ' ' : ''}Government websites serve people in all 16 regions, on equal terms: no region, people or language stands for the whole country.</p>
 </div>
 <div class="docs-regionlist"><ol class="docs-regionlist__col">${R.regions.slice(0, 8).map((r) => row(R, r)).join('')}</ol><ol class="docs-regionlist__col" start="9">${R.regions.slice(8).map((r) => row(R, r)).join('')}</ol></div>
@@ -185,13 +186,32 @@ export function regionList(R) {
 </section>`;
 }
 
-/** The sources page: for every region, the sources of what the homepage shows (only the capital until the details
+/** The regions page: what it is for and the map, then the list. The map's skip link goes to the list. */
+export function regionsHero(R) {
+  const what = R.details
+    ? 'each one’s capital, and, as a draft for people from the regions to check, its languages, festivals and one thing it is known for'
+    : 'each one with its capital';
+  return `<section class="docs-hero docs-hero--regions" aria-labelledby="regions-h1">
+<div class="ggds-container docs-hero__grid">
+<div class="docs-hero__text">
+<p class="docs-hero__purpose">Who government websites serve</p>
+<h1 class="docs-display" id="regions-h1">The 16 regions</h1>
+<p class="docs-lead">Government of Ghana websites serve people in all 16 regions, on equal terms. Here are all 16, drawn the same and listed alphabetically: ${what}.</p>
+<ul class="docs-next"><li><a href="patterns/addresses.html">Ask for a region in a form</a></li><li><a href="region-sources.html">Where the facts come from</a></li></ul>
+</div>
+${mapBlock(R, { skipTo: 'regions-list' })}
+</div>
+</section>
+${regionList(R)}`;
+}
+
+/** The sources page: for every region, the sources of what the regions page shows (only the capital until the details
     are published), each with its publisher and what it says. */
 export function regionSourcesBody(R) {
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   return `<h1>Sources for the regions</h1>
-<p class="ggds-lead ggds-measure">Where the homepage’s ${R.details ? 'facts about each region' : 'regional capitals'} come from. Every source is an official Government of Ghana website or state media, read on the date given.</p>
-<p class="ggds-measure">${R.details ? LICENCE_LINE : 'Capitals from official Government of Ghana sources and state media. Part of GGDS, Apache-2.0.'} The map’s boundaries are credited under it on the homepage: ${MAP_CREDIT_HTML}</p>
+<p class="ggds-lead ggds-measure">Where the <a href="regions.html">regions page</a>’s ${R.details ? 'facts about each region' : 'regional capitals'} come from. Every source is an official Government of Ghana website or state media, read on the date given.</p>
+<p class="ggds-measure">${R.details ? LICENCE_LINE : 'Capitals from official Government of Ghana sources and state media. Part of GGDS, Apache-2.0.'} The map’s boundaries are credited under it on the regions page: ${MAP_CREDIT_HTML}</p>
 ${R.regions.map((r) => `<section class="docs-sources" aria-labelledby="sources-${r.slug}">
 <h2 id="sources-${r.slug}">${esc(r.name)}</h2>
 <dl class="docs-sources__list">${r.sources.map(([what, list]) => `<dt>${esc(what)}</dt>${list.map((e) => `<dd><a href="${esc(e.url)}">${esc(e.publisher)}</a> <span class="docs-sources__host">(${esc(host(e.url))}, read ${esc(e.read)})</span>: ${esc(e.says)}</dd>`).join('')}`).join('')}</dl>

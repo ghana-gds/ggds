@@ -1,5 +1,5 @@
-/* The homepage (0.6.2, Direction A): the statement and the routes, the map of the 16 regions, the list of regions,
-   then three short sections divided by hairlines. Docs classes only. Joined after base.css by docs/build.mjs. */
+/* The homepage (0.6.2, Direction A): the statement and the routes, then three short sections divided by hairlines; and the regions page (regions.html): the map of the 16 regions and the
+   list of them. Docs classes only. Joined after base.css by docs/build.mjs. */
 
 /* Type: one family, regular weight, hierarchy by size; tight tracking on the large sizes. */
 .docs-hero,
@@ -931,5 +931,30 @@
   }
   .docs-figures > div {
     border-top-color: CanvasText;
+  }
+}
+
+/* The homepage hero: the link to the regions page, under the lead. */
+.docs-hero__regions {
+  margin: 0 0 1.5rem;
+  font-size: var(--docs-size-small);
+}
+
+/* From 64rem: the words on the left, the four routes on the right, one under another. */
+@media (min-width: 64rem) {
+  .docs-hero__grid--routes {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto;
+    align-items: end;
+  }
+  .docs-hero__grid--routes .docs-hero__routes {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .docs-hero__grid--routes .docs-hero__routes .docs-routes {
+    grid-template-columns: 1fr;
+  }
+  .docs-hero__grid--routes .docs-hero__routes .docs-routes > li:nth-last-child(2) {
+    border-bottom: 0;
   }
 }

@@ -1,4 +1,4 @@
-// The homepage's map of the 16 regions (docs/regions.mjs). Without this script every region is a link to its row
+// The map of the 16 regions on regions.html (docs/regions.mjs). Without this script every region is a link to its row
 // in the list below the map, so everything still works. With it, from 64rem:
 //   - hovering or focusing a region shows its name and capital beside it (it stays while the pointer is on it, and
 //     Escape hides it: WCAG 1.4.13);

@@ -17,7 +17,7 @@ import { guideLayout } from './guide.mjs';
 import { indexedPages, searchIndex } from './search-index.mjs';
 import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
-import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from './regions.mjs';
+import { loadRegions, mapCss, regionSourcesBody, regionsHero } from './regions.mjs';
 import { notFoundBody, rootRelative } from './not-found.mjs';
 import { illustrationsOn, placeSpots } from './spots.mjs';
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
@@ -156,7 +156,7 @@ const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-index.c
 const DOCS_PARTS = { page: ['base', 'guide', 'page'], home: ['base', 'home'], index: ['base', 'index'], component: ['base', 'guide', 'component'], foundations: ['base', 'guide', 'foundations'], search: ['base', 'search'], changelog: ['base', 'guide', 'changelog'] };
 /** A documentation page's type, from its path under site/. */
 function docsType(url) {
-  if (url === 'index.html') return 'home';
+  if (url === 'index.html' || url === 'regions.html') return 'home';
   if (url === 'search.html') return 'search';
   if (url === 'changelog.html' || url === 'changelog-earlier.html') return 'changelog';
   if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
@@ -271,7 +271,7 @@ function breadcrumbs(crumbs, title, base) {
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
  * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
-function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '' }) {
+function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '', home = title === 'Home' }) {
   const base = '../'.repeat(depth);
   // A guide page (docs/guide.mjs): page is its path from site/. Its section's side menu, title, lead and pager.
   const guide = !bare && page ? guideLayout({ url: page, base, pager }) : null;
@@ -313,7 +313,7 @@ ${docsFooter({ base, version, groups: [
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
-<body${bare ? '' : ` class="docs${title === 'Home' ? ' docs-home' : ''}"`}>
+<body${bare ? '' : ` class="docs${home ? ' docs-home' : ''}"`}>
 ${content}
 </body>
 </html>
@@ -1729,17 +1729,19 @@ ${hubCards([
   ])}
 ${inUse}
 ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing licence: an example GGDS service page' })}` }));
-  // The homepage (0.6.2, decision D16): the statement and four routes beside the map of the 16 regions, the list of
-  // regions, then three short sections. What the old homepage showed lives on: the theme picker on the Themes page
-  // (D19), the showcase, the form to try and the page to resize on Make a website, WordPress on its own page.
+  // The homepage (0.6.2, decision D16): the statement beside four routes, then three short sections. The map of the
+  // 16 regions and their list have a page of their own, regions.html, linked from the hero and the footer,
+  // so the homepage leads with the ways in. What the old homepage showed lives on: the theme picker on the Themes
+  // page (D19), the showcase, the form to try and the page to resize on Make a website, WordPress on its own page.
   const days = Math.ceil((Date.parse('2027-03-31T23:59:59Z') - Date.now()) / 86400000);
   const R = loadRegions(join(root, 'docs', 'map'), { details: REGION_DETAILS });
-  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, scripts: ['assets/home.js', 'assets/regions.js'], lead: `<section class="docs-hero" aria-labelledby="home-h1">
-<div class="ggds-container docs-hero__grid">
+  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, scripts: ['assets/home.js'], lead: `<section class="docs-hero" aria-labelledby="home-h1">
+<div class="ggds-container docs-hero__grid docs-hero__grid--routes">
 <div class="docs-hero__text">
 <p class="docs-hero__purpose">The design system for Government of Ghana websites</p>
 <h1 class="docs-display" id="home-h1">Build government websites people can trust</h1>
 <p class="docs-lead">Tested page parts, their code, and guidance on using them, for ministries, departments, agencies and their suppliers. Free, and made for any phone and any connection.</p>
+<p class="docs-hero__regions"><a href="regions.html">Government websites serve people in all 16 regions<span class="docs-arrow" aria-hidden="true"> →</span></a></p>
 </div>
 <nav class="docs-hero__routes" aria-labelledby="home-routes">
 <h2 class="docs-label" id="home-routes">Start here</h2>
@@ -1750,10 +1752,8 @@ ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing lice
     ['Follow a pattern', 'patterns/index.html', `${patterns.length} tasks, such as asking for an address.`],
   ].map(([t, h, d]) => `<li><a class="docs-routes__link" href="${h}">${t}<span class="docs-arrow" aria-hidden="true">→</span></a><p>${d}</p></li>`).join('')}</ul>
 </nav>
-${mapBlock(R, { skipTo: 'home-dev' })}
 </div>
 </section>
-${regionList(R)}
 <section class="docs-band" aria-labelledby="home-dev">
 <div class="ggds-container docs-split">
 <div class="docs-split__head">
@@ -1800,8 +1800,10 @@ ${days > 0 ? `<div data-days-until="2027-03-31"><p class="docs-count"><span clas
 </div>
 </div>
 </section>`, body: '' }));
+  // The regions: the map of the 16 regions and the list of them, on a page of their own (the homepage's type, for the
+  // map's styles), then the sources of what it says: only what is published.
+  writeFileSync(join(site, 'regions.html'), shell({ title: 'The 16 regions', depth: 0, home: true, scripts: ['assets/regions.js'], feedback: { source: 'docs/regions.mjs' }, lead: regionsHero(R), body: '' }));
   docsGenerated.home = () => mapCss(R);
-  // The sources of what the homepage says about the regions: only what is published.
   writeFileSync(join(site, 'region-sources.html'), shell({ title: 'Sources for the regions', depth: 0, page: 'region-sources.html', crumbs: [], body: regionSourcesBody(R) }));
   if (R.details) {
     mkdirSync(join(site, 'regions'), { recursive: true });
