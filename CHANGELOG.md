@@ -33,6 +33,7 @@ websites are rebuilt on it.
 - Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
 - The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->
 - Layout: `ggds-column`, `ggds-cluster--nowrap` and `ggds-grid--fit`. <!-- components: layout -->
+- A chip with `aria-current="page"` is filled, so chips that filter a page show which list is shown. <!-- components: chips -->
 - New `ggds-with-aside--start`: the side column on the left from desktops, for a section's menu or filters. <!-- components: layout -->
 - Space classes have the same steps above and below as gaps: new `ggds-mt-1` and `ggds-mt-3`, and `ggds-mb-1` to `ggds-mb-8` beside `ggds-mb-0`. <!-- components: layout -->
 - Logos wider than tall, such as a wordmark, keep their shape: `ggds-header__logo--wide`, `ggds-footer__logo--wide` and `ggds-app-bar__logo--wide`, at the usual height and up to three times as wide, not cut into a circle. Django takes `logo_wide=True` (and `GGDS_SITE["logo_wide"]`); WordPress picks it from the logo's own size. <!-- components: header, footer, app-bar -->

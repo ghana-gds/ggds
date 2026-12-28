@@ -57,6 +57,15 @@
   color: var(--ggds-color-link-hover);
 }
 
+/* The chip for the list now shown, when the chips filter a page (aria-current="page"). */
+.ggds-chip[aria-current],
+.ggds-chip[aria-current]:visited,
+.ggds-chip[aria-current]:hover {
+  border-color: var(--ggds-color-action);
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-text-inverse);
+}
+
 /* Who answers it (an agency, on a ministry hub). */
 .ggds-chip__tag {
   font-size: var(--ggds-font-size-xs);
@@ -86,5 +95,9 @@
 @media (forced-colors: active) {
   .ggds-chip {
     border: 1px solid CanvasText;
+  }
+
+  .ggds-chip[aria-current] {
+    border-width: 3px;
   }
 }

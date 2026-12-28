@@ -27,7 +27,12 @@
       "Who answers it (an agency, on a ministry hub)."
     ]
   ],
-  "states": [],
+  "states": [
+    [
+      "[aria-current=\"page\"] on .ggds-chip",
+      "The chip for the list now shown, when the chips filter a page: filled."
+    ]
+  ],
   "astro": null,
   "django": null,
   "tests": []
