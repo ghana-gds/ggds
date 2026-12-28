@@ -5,8 +5,9 @@
  * Its layout follows the header's own width, not the screen's (container queries): on a website the two are the same,
  * and in a preview, a phone frame or a narrow column the header still lays itself out for the room it has.
  *
- * Below 80rem the navigation does not fit beside the name. Without JavaScript it is a visible list under the row.
- * With @ggds/js a menu button shows and hides it in place: the menu pushes the page down instead of covering it,
+ * Without JavaScript the navigation is one row from 80rem and a visible list under the name below that. With @ggds/js
+ * the header measures itself and keeps one row whenever the sections fit, at any width; when they do not, a menu
+ * button shows and hides them in place: the menu pushes the page down instead of covering it,
  * so keyboard focus can never land on content hidden behind it (WCAG 2.4.11 Focus Not Obscured;
  * a full-screen drawer fails this).
  */
@@ -185,7 +186,7 @@
   background: var(--ggds-color-surface-sunken);
 }
 
-/* Navigation: a list under the row on narrow screens, inline from 80rem. */
+/* Navigation: a list under the row by default; one row when it fits (below). */
 .ggds-header__nav {
   flex: 1 0 100%;
   order: 1;
@@ -242,58 +243,53 @@
   }
 }
 
-/* Narrow screens with JavaScript: collapsed until the menu button opens it; long menus scroll inside it. */
+/*
+ * One row or a menu. Without JavaScript the header's width decides: one row from 80rem, a list under the name below.
+ * With @ggds/js the header measures whether its sections fit and says so in data-ggds-nav, and that decides instead:
+ * a short menu stays on one row on a tablet, and a long one goes behind the menu button rather than run off the page.
+ * On one row the sections keep their width and the name gives way: it stays on one line when there is room and
+ * wraps to two when there is not. The one-row rules are written twice, once for each case, because a container query
+ * cannot be combined with a selector.
+ */
+
+/* The menu, collapsed until the menu button opens it; long menus scroll inside it. */
 @container ggds-header (max-width: 79.99rem) {
-  .ggds-header__nav--collapsible:not(.is-open) {
+  .ggds-header:not([data-ggds-nav]) .ggds-header__nav--collapsible:not(.is-open) {
     display: none;
-  }
-
-  .ggds-header__nav--collapsible.is-open {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
 
+.ggds-header[data-ggds-nav="menu"] .ggds-header__nav--collapsible:not(.is-open) {
+  display: none;
+}
+
+.ggds-header__nav--collapsible.is-open {
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* One row, without JavaScript: from 80rem. */
 @container ggds-header (min-width: 80rem) {
-  .ggds-header__inner {
-    flex-wrap: nowrap;
-  }
-
-  .ggds-header__identity {
-    flex: none;
-    margin-inline-end: var(--ggds-space-3);
-  }
-
-  .ggds-header__name {
-    max-width: 14rem;
-  }
-
-  .ggds-header__nav {
-    flex: 1 1 auto;
-    order: 0;
-    min-width: 0;
-    border-top: 0;
-  }
-
-  .ggds-header__list {
-    flex-direction: row;
-    gap: var(--ggds-space-1);
-    padding: 0;
-  }
-
-  .ggds-header__link {
-    padding-inline: 0.625rem;
-  }
-
-  .ggds-header__link[aria-current] {
-    box-shadow: inset 0 -3px 0 var(--ggds-color-link);
-  }
-
-  .ggds-header__menu-button {
-    display: none;
-  }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__inner { flex-wrap: nowrap; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__identity { flex: 0 1 auto; margin-inline-end: var(--ggds-space-3); }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__name { max-width: 20rem; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__nav { flex: 1 0 auto; order: 0; border-top: 0; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__list { flex-direction: row; gap: var(--ggds-space-1); padding: 0; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__link { padding-inline: 0.625rem; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__link[aria-current] { box-shadow: inset 0 -3px 0 var(--ggds-color-link); }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__menu-button { display: none; }
 }
+
+/* One row, with JavaScript: whenever it fits. */
+.ggds-header[data-ggds-nav="inline"] .ggds-header__inner { flex-wrap: nowrap; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__identity { flex: 0 1 auto; margin-inline-end: var(--ggds-space-3); }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__name { max-width: 20rem; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__nav { flex: 1 0 auto; order: 0; border-top: 0; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__list { flex-direction: row; gap: var(--ggds-space-1); padding: 0; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__link { padding-inline: 0.625rem; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__link[aria-current] { box-shadow: inset 0 -3px 0 var(--ggds-color-link); }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__menu-button { display: none; }
 
 @media (forced-colors: active) {
   .ggds-header__link[aria-current] {
