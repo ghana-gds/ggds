@@ -90,7 +90,7 @@ test.describe('without JavaScript', () => {
 });
 
 // Every example (so each component page can say it was checked at 320px), and the main documentation pages.
-const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
+const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/regions.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
   '/foundations.html', '/colour.html', '/typography.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
 
 // Both checks visit every example, so they grow with the components: they run in groups of pages, side by side, so
@@ -584,7 +584,7 @@ test('a unit sits right beside a short answer', async ({ page }) => {
 test.describe('moving drawings', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const onItsOwn = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline);
-  for (const [path, movesAtFirst] of [['/index.html', false]] as const) {
+  for (const [path, movesAtFirst] of [['/index.html', false], ['/regions.html', false]] as const) {
     test(`everything on ${path} stops moving within 5 seconds`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(path);

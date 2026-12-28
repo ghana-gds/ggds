@@ -58,7 +58,7 @@ export function docsFooter({ base, version, groups }) {
 <div class="docs-footer__about">
 <p class="docs-footer__name"><span class="docs-brand__mark" aria-hidden="true">GGDS</span> Ghana Government Design System</p>
 <p>Ready-made styles and page parts for Government of Ghana websites, maintained by the National Information Technology Agency (NITA).</p>
-<p class="docs-footer__place">Government of Ghana websites serve people in all 16 regions: ${regions}.</p>
+<p class="docs-footer__place">Government of Ghana websites serve people in <a href="${base}regions.html">all 16 regions</a>: ${regions}.</p>
 <p class="docs-footer__langs">English is the official language. GGDS’s own words are ready to be translated into Dagbani, Ewe, Ga, Hausa and Twi by people who speak them, and more of Ghana’s languages can be added. <a href="${base}get-started/developers.html#languages">Languages in GGDS</a></p>
 </div>
 <nav class="docs-footer__nav" aria-label="Footer">
