@@ -30,7 +30,7 @@ const tokensCss = join(here, '..', 'tokens', 'dist', 'tokens.css');
 // Order matters only within a layer; keep it stable and readable.
 export const COMPONENTS = [
   'skip-link', 'cookie-banner', 'banner', 'phase-banner', 'header', 'footer', 'navigation', 'button', 'field', 'password-input', 'error-summary',
-  'date-input', 'progress', 'summary-list', 'panel', 'notice', 'tag', 'icon', 'card', 'table', 'meter', 'key-figures',
+  'date-input', 'progress', 'summary-list', 'panel', 'notice', 'tag', 'icon', 'illustration', 'card', 'table', 'meter', 'key-figures',
   'timeline', 'steps', 'task-list', 'dialog', 'disclosure', 'prose', 'feedback', 'search', 'chips', 'hero', 'page-heading', 'tab-bar', 'layout',
 ];
 // Layout classes go in their own layer after the components, so a layout class on a component wins over the

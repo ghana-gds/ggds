@@ -11,6 +11,7 @@
     "build:strings": "node packages/html/strings/build.mjs",
     "build:tokens": "node packages/tokens/build.mjs",
     "build:icons": "node packages/icons/build.mjs",
+    "build:illustrations": "node packages/illustrations/build.mjs",
     "build:themes": "node packages/themes/build.mjs",
     "build:css": "node packages/css/build.mjs",
     "build:js": "tsc -p packages/js && node packages/js/build.mjs",

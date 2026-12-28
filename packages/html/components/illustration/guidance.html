@@ -1,0 +1,26 @@
+<!-- name: Illustration; icon: map; status: alpha; order: 38; group: Content; related: icon, page-heading, motion; summary: A small line drawing beside a heading or a message, to make a page easier to recognise and kinder to land on. -->
+<p class="ggds-lead">A small line drawing beside a heading or a message, to make a page easier to recognise and kinder to land on.</p>
+<p>GGDS's drawings are in <code>@ggds/illustrations</code>: 10 drawings for common moments in a service (paying, a Ghana Card, a form, a receipt, an address, a deadline, searching, a wrong turn, feedback, an office) and drawings of 14 of Ghana's regions. Each one is a few hundred bytes. Only drawings signed off by the GGDS owner are in the package.</p>
+<h2>When to use</h2>
+<ul><li>Beside the heading of a page people land on when something has gone differently from what they expected: page not found, no search results, an empty list.</li><li>On a confirmation page, beside the reference number, or on a contact page.</li><li>For a region, beside its name, on a page about that region.</li></ul>
+<h2>When not to use</h2>
+<ul><li>Inside a service's questions, check your answers, errors or payment. People are concentrating there; a drawing is one more thing to look at.</li><li>More than once on a page, or to fill space.</li><li>Instead of words. A drawing never carries the only copy of an instruction.</li></ul>
+<h2>How to use</h2>
+<ul><li>Put the drawing beside the heading or message it goes with: after it on wide screens, as in "Page not found", or before it in a short message.</li><li>Use a drawing only for the moment it was drawn for (see <code>use</code> in <code>drawings.json</code>). The search drawing means "searching", wherever it is.</li><li>Keep the default size. Set <code>--ggds-illustration-size</code> only for a larger drawing on a page of its own.</li><li>Do not change a drawing's lines, colours or shapes, or add your own drawings in another style. If you need one GGDS does not have, <a href="../contribute.html">ask for it</a>: new drawings follow the illustration brief and are signed off before they ship.</li><li>To have the lines draw themselves as the drawing comes into view, load <a href="motion.html">ggds-motion.css</a> and add <code>ggds-draw</code>. It plays only for people who have not asked for less motion, and needs no script.</li></ul>
+<h2>Adding drawings to your website</h2>
+<h3>With npm</h3>
+<pre><code>import { signpost, svg } from '@ggds/illustrations';
+
+heading.insertAdjacentHTML('afterend', svg(signpost));</code></pre>
+<p>Import only the drawings you use: your bundler leaves out the rest. Templates that pick drawings by name can use <code>illustration(name)</code> from <code>@ggds/illustrations/all</code>; Python and PHP can read <code>@ggds/illustrations/illustrations.json</code>. Each drawing is also a file in <code>@ggds/illustrations/svg/</code>, for an <code>&lt;img&gt;</code> or a CMS, where it shows in GGDS's text colour with its gold.</p>
+<h3>Credit</h3>
+<p>The drawings are licensed CC BY 4.0. Credit them once on your site, for example on its accessibility or about page: "Illustrations by Gemini-DNA, CC BY 4.0".</p>
+<div class="docs-dodont">
+<div class="docs-dodont__do"><h3>Do</h3><ul><li>Put the signpost beside "Page not found".</li><li>Keep to one drawing on a page.</li></ul></div>
+<div class="docs-dodont__dont"><h3>Don't</h3><ul><li>Put a drawing above a form or between its questions.</li><li>Recolour a drawing in your institution's colour.</li></ul></div>
+</div>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li><code>svg()</code> and <code>illustration()</code> hide a drawing from screen readers (<code>aria-hidden="true"</code>) and keep it out of the tab order, because the words beside it already say it.</li><li>The lines take the colour of the text around them, so they keep its contrast on every ground, in dark mode and in Windows high contrast mode, where the gold is left out and the drawing becomes a plain line drawing.</li><li>The lines are at least 3:1 against the gold in light and dark mode (<code>--ggds-color-illustration-accent</code> steps down in dark mode).</li><li>Without a stylesheet or a script, every drawing is complete. The drawing-on effect never hides anything waiting for it, and is still for anyone who asks for less motion.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>If the drawing says something the words beside it do not, give it alt text: <code>svg(receipt, { alt: receipt.alt.en })</code>, or your own. Each drawing has alt text in English and French.</li><li>In an <code>&lt;img&gt;</code>, write <code>alt=""</code> for a decorative drawing.</li></ul>

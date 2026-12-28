@@ -1,0 +1,22 @@
+{
+  "css": "illustration",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-illustration",
+      "A drawing from @ggds/illustrations: 64px on phones and 88px from 48rem, or the size in --ggds-illustration-size. Its lines are the colour of the text around it."
+    ],
+    [
+      ".ggds-illustration--region",
+      "A region drawing, 160px wide (it is drawn on a 160 by 120 grid)."
+    ],
+    [
+      ".ggds-illustration__accent",
+      "The one gold shape behind a drawing's lines. It steps down to a dark blue in dark mode, and is left out in forced colours."
+    ]
+  ],
+  "states": [],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

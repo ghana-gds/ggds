@@ -29,6 +29,7 @@ websites are rebuilt on it.
 - Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
 - The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->
 - Layout: `ggds-column`, `ggds-cluster--nowrap` and `ggds-grid--fit`. <!-- components: layout -->
+- **Drawings** (`@ggds/illustrations`, new package): the 10 signed-off drawings for moments in a service and 14 region drawings, as tree-shakeable JavaScript, JSON and SVG files, with alt text in English and French, and the **Illustration** component (`ggds-illustration`) that sizes them. Their gold is a token, `--ggds-color-illustration-accent`, that steps down in dark mode; they become plain line drawings in forced colours, and `ggds-draw` draws them on with `ggds-motion.css`. CC BY 4.0: credit "Illustrations by Gemini-DNA, CC BY 4.0". The download has them in `illustrations/`. <!-- components: illustration -->
 - Tokens: `--ggds-color-surface-page` and `-page-sunken`, a warm page ground, and `--ggds-color-surface-inverse`, the banner's dark band, each with its dark-mode value and contrast checks.
 
 ### Changed: what to do

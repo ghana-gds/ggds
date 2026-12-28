@@ -1,0 +1,39 @@
+/*
+ * Illustration: a line drawing from @ggds/illustrations beside the words it goes with. The lines are the text colour
+ * (currentColor), so they keep its contrast on every ground; the one gold accent sits behind them and steps down in
+ * dark mode (--ggds-color-illustration-accent). Set the size with --ggds-illustration-size. With ggds-motion.css,
+ * add ggds-draw and the lines draw themselves as the drawing comes into view; without it the drawing is still.
+ */
+.ggds-illustration {
+  display: block;
+  flex: none;
+  width: var(--ggds-illustration-size, 64px);
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@media (min-width: 48rem) {
+  .ggds-illustration {
+    width: var(--ggds-illustration-size, 88px);
+  }
+}
+
+.ggds-illustration--region {
+  --ggds-illustration-size: 160px;
+}
+
+.ggds-illustration__accent {
+  fill: var(--ggds-color-illustration-accent);
+}
+
+/* Windows high contrast and other forced colours: a plain line drawing in the system text colour */
+@media (forced-colors: active) {
+  .ggds-illustration {
+    color: CanvasText;
+  }
+
+  .ggds-illustration__accent {
+    fill: none;
+  }
+}

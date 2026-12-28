@@ -1,0 +1,53 @@
+{
+  "name": "@ggds/illustrations",
+  "version": "0.6.2",
+  "description": "Drawings for the Ghana Government Design System (GGDS): signed-off line drawings for government services and Ghana's regions, as SVG files, tree-shakeable JavaScript and JSON. Drawings CC BY 4.0.",
+  "author": "Ghana Government Design System (GGDS) contributors",
+  "keywords": [
+    "ghana",
+    "government",
+    "design-system",
+    "ggds",
+    "accessibility",
+    "gov",
+    "illustrations",
+    "svg"
+  ],
+  "license": "(CC-BY-4.0 AND Apache-2.0)",
+  "homepage": "https://github.com/ghana-gds/ggds/tree/main/packages/illustrations#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghana-gds/ggds.git",
+    "directory": "packages/illustrations"
+  },
+  "bugs": {
+    "url": "https://github.com/ghana-gds/ggds/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "drawings.json",
+    "LICENCE-DRAWINGS.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./all": {
+      "types": "./dist/all.d.ts",
+      "default": "./dist/all.js"
+    },
+    "./illustrations.json": "./dist/illustrations.json",
+    "./svg/*": "./dist/svg/*",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "prepack": "node ../../scripts/package-files.mjs && cp ../../docs/illustrations/LICENCE.md LICENCE-DRAWINGS.md"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

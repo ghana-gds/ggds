@@ -356,7 +356,9 @@ const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.en
 // A bare <pre><code> in a component's guidance (icon's) becomes a documentation code block, like every other one: it
 // scrolls inside itself, so the page never scrolls sideways at 320 px, and gets Copy and Wrap lines.
 const docsPre = (html, name) => html.replace(/<pre><code>/g, `<pre class="docs-code" tabindex="0" aria-label="Code for ${esc(name)}"><code>`);
-const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
+// The illustration page shows the drawings, so it is built only while they are switched on (docs/illustrations/sign-off.json).
+const drawingsOn = illustrationsOn(root);
+const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && (d.name !== 'illustration' || drawingsOn)).map((d) => {
   const dir = join(componentsDir, d.name);
   const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
   const refFile = join(dir, 'component.json');
@@ -1882,6 +1884,6 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
 // so it is not a search result. Then the spot drawings, which go into finished pages, only when they are switched on
 // (docs/illustrations/sign-off.json, or ILLUSTRATIONS=1 for one build): docs/spots.mjs.
 writeFileSync(join(site, '404.html'), shell({ title: 'Page not found', depth: 0, noindex: true, body: notFoundBody() }));
-placeSpots({ root, site, on: illustrationsOn(root) });
+placeSpots({ root, site, on: drawingsOn });
 // 404.html is served at any missing address, at any depth, so its links start from the site's root (/ggds/).
 writeFileSync(join(site, '404.html'), rootRelative(readFileSync(join(site, '404.html'), 'utf8')));

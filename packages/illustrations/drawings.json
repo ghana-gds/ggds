@@ -1,0 +1,43 @@
+{
+  "$description": "The drawings @ggds/illustrations ships, and only these: each one is signed off in docs/illustrations/SIGNED-OFF.md, and tests/unit/illustrations-package.test.mjs fails if one is not, or if one is withheld. The drawings themselves stay in docs/illustrations, where the illustration brief's tests check them. Alt text: English, and French drafts not yet checked by a French speaker (frChecked).",
+  "frChecked": false,
+  "spots": [
+    { "name": "mobile-money", "source": "spots/01-mobile-money.svg", "use": "Take a payment",
+      "alt": { "en": "A mobile phone showing an amount in Ghana cedis, GH₵, with a button to pay.", "fr": "Un téléphone portable affichant un montant en cedis ghanéens, GH₵, avec un bouton pour payer." } },
+    { "name": "id-card", "source": "spots/02-id-card.svg", "use": "Ghana Card number",
+      "alt": { "en": "An identity card with a photo outline and lines of details.", "fr": "Une carte d'identité avec le contour d'une photo et des lignes d'informations." } },
+    { "name": "form", "source": "spots/03-form.svg", "use": "Ask for information",
+      "alt": { "en": "A form on a clipboard with two of three boxes ticked.", "fr": "Un formulaire sur un porte-bloc, avec deux cases cochées sur trois." } },
+    { "name": "receipt", "source": "spots/04-receipt.svg", "use": "Confirmation pages",
+      "alt": { "en": "A receipt with a tick at the top: the payment or application went through.", "fr": "Un reçu avec une coche en haut : le paiement ou la demande a abouti." } },
+    { "name": "address", "source": "spots/05-address.svg", "use": "Addresses",
+      "alt": { "en": "A map pin over one plot on a simple street grid.", "fr": "Un repère de carte sur une parcelle, dans un simple plan de rues." } },
+    { "name": "deadline", "source": "spots/06-deadline.svg", "use": "Dates and deadlines",
+      "alt": { "en": "A calendar page with one day ringed and ticked: the deadline.", "fr": "Une page de calendrier avec un jour entouré et coché : la date limite." } },
+    { "name": "search", "source": "spots/07-search.svg", "use": "Search results, no results",
+      "alt": { "en": "A magnifying glass held over a page of text.", "fr": "Une loupe tenue au-dessus d'une page de texte." } },
+    { "name": "signpost", "source": "spots/08-signpost.svg", "use": "Page not found",
+      "alt": { "en": "A signpost with two blank arrows pointing different ways.", "fr": "Un panneau indicateur avec deux flèches vides pointant dans des directions différentes." } },
+    { "name": "feedback", "source": "spots/09-feedback.svg", "use": "Make a complaint, give feedback",
+      "alt": { "en": "A speech bubble with a pen writing beside it.", "fr": "Une bulle de dialogue avec un stylo qui écrit à côté." } },
+    { "name": "office", "source": "spots/10-office.svg", "use": "Contact us, find a service",
+      "alt": { "en": "A plain two-storey office building with a shade tree beside the entrance.", "fr": "Un simple bâtiment de bureaux à deux étages, avec un arbre d'ombrage près de l'entrée." } }
+  ],
+  "regions": "Every region in docs/illustrations/regions/regions.json that is not withheld, named region-<slug>. Alt text is built from the region's name and caption there; French drafts below.",
+  "regionsFr": {
+    "ahafo": "le site de conservation du picatharte de l'Asumura, près d'Akrodie",
+    "ashanti": "l'impression du tissu adinkra à Ntonso, où le tissu est teint et estampé à la main",
+    "bono": "le site archéologique de Hani, avec les vestiges de Begho",
+    "bono-east": "le sanctuaire de singes de Boabeng-Fiema",
+    "central": "les drapeaux des compagnies Asafo, montrés lors de fêtes comme l'Aboakyer",
+    "eastern": "la fabrication des perles de verre krobo",
+    "greater-accra": "les cercueils figuratifs fabriqués à Teshie et Nungua",
+    "north-east": "le mur de défense de Nalerigu",
+    "northern": "le tissage du smock (fugu), partagé dans tout le nord",
+    "oti": "Shiare, un village de colline aux maisons en terrasses de pierre et d'argile",
+    "upper-east": "la vannerie de Bolga, centrée sur Bolgatanga",
+    "volta": "les chutes de Wli, à Wli, dans la municipalité de Hohoe, réputées être la plus haute cascade du Ghana",
+    "western": "Nzulezu, un village bâti sur pilotis au-dessus d'un lac",
+    "western-north": "le parc national de Bia, qui fait partie d'une réserve de biosphère de l'UNESCO"
+  }
+}

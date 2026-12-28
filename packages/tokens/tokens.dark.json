@@ -24,6 +24,9 @@
       "default": { "$value": "{color.brand.600}" },
       "hover": { "$value": "{color.brand.700}" }
     },
+    "illustration": {
+      "accent": { "$value": "{color.accent.muted}" }
+    },
     "border": {
       "subtle": { "$value": "#2a3644" },
       "strong": { "$value": "#4b5a6c" },

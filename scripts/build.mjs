@@ -17,6 +17,7 @@ export const NEEDS = {
   strings: [], // writes GGDS's own text into react/src, astro/src and the Django app
   tokens: [],
   icons: [],
+  illustrations: [], // reads the signed-off drawings in docs/illustrations
   themes: [],
   js: [],
   css: ['tokens'], // tokens/dist/tokens.css
@@ -24,7 +25,7 @@ export const NEEDS = {
   django: ['strings', 'tokens', 'icons', 'themes', 'js', 'css'], // copies their dist; strings.json and locale/
   wordpress: ['icons', 'themes', 'js', 'css'],
   create: ['icons', 'themes', 'js', 'css'], // copies their dist and the starter's code (docs/starter-bundle.mjs)
-  docs: ['strings', 'tokens', 'icons', 'themes', 'js', 'css', 'react'], // copies their dist and the React demo
+  docs: ['strings', 'tokens', 'icons', 'illustrations', 'themes', 'js', 'css', 'react'], // copies their dist and the React demo; the illustration page's drawings
 };
 
 for (const s of Object.keys(NEEDS)) if (!scripts[`build:${s}`]) throw new Error(`package.json has no build:${s} script`);
