@@ -36,7 +36,8 @@ h4 {
   margin: 0 0 var(--ggds-space-4);
   line-height: var(--ggds-line-height-tight);
   font-weight: var(--ggds-font-weight-bold);
-  color: var(--ggds-color-text);
+  /* The colour of what the heading sits on: the text colour on a page, white on a coloured band. */
+  color: inherit;
   text-wrap: balance;
 }
 

@@ -1,37 +1,31 @@
 /*
- * Footer in the institution's deep colour: a woven band in the flag colours, the
+ * Footer in the institution's deep colour under a gold line: the
  * institution (logo, name, purpose, contact details), its main sections with their most-used pages, and a bottom
  * bar with the links NITA's Systems and Applications Standard expects on every public website (6.4.18:
- * disclaimer, privacy, copyright) plus accessibility. White text on the deep shade is at 7:1 or more.
+ * disclaimer, privacy, copyright) plus accessibility. All its text is full white, at 7:1 or more on the deep shade,
+ * and its links are underlined, as links everywhere else. It starts where the page ends: the page gives the space.
  */
 .ggds-footer {
-  margin-top: var(--ggds-space-16);
+  border-top: 4px solid var(--ggds-color-flag-gold);
   background: var(--ggds-color-institution-deep);
   color: var(--ggds-color-text-inverse);
-}
-
-/* The flag colours as a woven band (a kente band). Decoration only, never text. */
-.ggds-footer::before {
-  content: "";
-  display: block;
-  height: 8px;
-  background: repeating-linear-gradient(90deg,
-    var(--ggds-color-flag-gold) 0 14px,
-    var(--ggds-color-flag-green) 14px 20px,
-    var(--ggds-color-flag-gold) 20px 34px,
-    var(--ggds-color-flag-red) 34px 40px,
-    var(--ggds-color-flag-black) 40px 44px);
 }
 
 .ggds-footer a,
 .ggds-footer a:visited {
   color: var(--ggds-color-text-inverse);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .ggds-footer a:hover {
-  color: var(--ggds-color-text-inverse);
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* A section heading that is a link reads as a heading. */
+.ggds-footer__heading a,
+.ggds-footer__heading a:visited {
+  text-decoration: none;
 }
 
 .ggds-footer__main {
@@ -62,7 +56,6 @@
 .ggds-footer__purpose {
   max-width: 24rem;
   margin: var(--ggds-space-2) 0 0;
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
 }
 
 .ggds-footer__contact {
@@ -108,17 +101,27 @@
   list-style: none;
 }
 
-.ggds-footer__list a,
-.ggds-footer__list a:visited {
+.ggds-footer__list a {
   display: inline-flex;
   align-items: center;
   min-height: var(--ggds-size-target);
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 88%, transparent);
   line-height: var(--ggds-line-height-tight);
 }
 
-.ggds-footer__list a:hover {
-  color: var(--ggds-color-text-inverse);
+/* Links side by side: the partners line, the required links. */
+.ggds-footer__list--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ggds-space-2) var(--ggds-space-6);
+}
+
+/* The bodies the institution works with: a line of links under the sections. */
+.ggds-footer__partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ggds-space-2) var(--ggds-space-6);
+  padding-bottom: var(--ggds-space-6);
 }
 
 /* Bottom bar: copyright and the required links. */
@@ -135,7 +138,6 @@
   margin-block: 0;
   padding-block: var(--ggds-space-3);
   list-style: none;
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
 }
 
 .ggds-footer__bar > li {
@@ -153,6 +155,16 @@
 @media (min-width: 64rem) {
   .ggds-footer__main {
     grid-template-columns: 1.05fr 2.2fr;
+  }
+
+  /* With a mouse to point, the lists close up; on phones and tablets each link keeps its 44px target. */
+  .ggds-footer__list {
+    gap: 0.375rem;
+  }
+
+  .ggds-footer__list a {
+    min-height: 0;
+    line-height: var(--ggds-line-height-body);
   }
 }
 

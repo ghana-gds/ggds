@@ -21,6 +21,14 @@
     [
       ".ggds-button-group",
       "Buttons side by side, wrapping on narrow screens."
+    ],
+    [
+      ".ggds-button--large",
+      "The one main action of a page (Start now): 52px tall, in larger text."
+    ],
+    [
+      ".ggds-button--inverse",
+      "On a coloured band (a hero, a contact strip): white, in the link colour."
     ]
   ],
   "states": [

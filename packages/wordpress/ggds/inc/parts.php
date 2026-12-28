@@ -166,11 +166,11 @@ function ggds_hero(): string {
 	if ( $tasks ) {
 		$links = array();
 		foreach ( array_slice( $tasks, 0, 6 ) as $t ) {
-			$links[] = '<li><a class="ggds-hero__task" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
+			$links[] = '<li><a class="ggds-chip" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
 		}
 		$list = '
-      <p class="ggds-hero__tasks-label" id="hero-tasks">Common tasks:</p>
-      <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
+      <p class="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">Common tasks:</p>
+      <ul class="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
         ' . implode( "\n        ", $links ) . '
       </ul>';
 	}
@@ -180,10 +180,10 @@ function ggds_hero(): string {
     <div class="ggds-hero__body">
       ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
       <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
-      <form class="ggds-hero__search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
+      <form class="ggds-search ggds-search--inverse" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
         <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
-        <input class="ggds-hero__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
-        <button class="ggds-hero__button" type="submit">' . ggds_icon( 'search', 'ggds-hero__button-icon' ) . '<span class="ggds-hero__button-label">Search</span></button>
+        <input class="ggds-search__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
+        <button class="ggds-search__button" type="submit">' . ggds_icon( 'search', 'ggds-search__icon' ) . '<span class="ggds-search__label">Search</span></button>
       </form>' . $list . '
     </div>
   </div>

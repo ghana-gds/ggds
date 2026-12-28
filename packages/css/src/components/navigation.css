@@ -227,3 +227,20 @@
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
 }
+
+/* One language a row, the whole row the target: the Language sheet on a phone. A tick after the current one is
+   decoration: aria-current says which it is. */
+.ggds-language-switcher--rows .ggds-language-switcher__list {
+  flex-direction: column;
+  gap: 0;
+}
+
+.ggds-language-switcher--rows .ggds-language-switcher__link {
+  display: flex;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: var(--ggds-space-1);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  font-size: var(--ggds-font-size-base);
+  text-decoration: none;
+}

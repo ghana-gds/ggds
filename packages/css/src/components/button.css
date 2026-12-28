@@ -7,7 +7,7 @@
   min-height: var(--ggds-size-target);
   padding: var(--ggds-space-2) var(--ggds-space-6);
   border: 2px solid transparent;
-  border-radius: var(--ggds-radius-sm);
+  border-radius: var(--ggds-radius-md);
   background: var(--ggds-color-action);
   color: var(--ggds-color-action-text);
   font-weight: var(--ggds-font-weight-bold);
@@ -65,6 +65,26 @@
 
 .ggds-button--warning:hover {
   background: var(--ggds-color-status-danger-hover);
+}
+
+/* The one main action of a page (Start now, Search): taller, in larger text. */
+.ggds-button--large {
+  min-height: 52px;
+  padding-inline: var(--ggds-space-8);
+  font-size: 1.125rem;
+}
+
+/* On a coloured band (a hero, a contact strip): white, in the link colour. */
+.ggds-button--inverse,
+.ggds-button--inverse:visited {
+  border-color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-link);
+}
+
+.ggds-button--inverse:hover {
+  background: var(--ggds-color-accent-subtle);
+  color: var(--ggds-color-link-hover);
 }
 
 .ggds-button:disabled,

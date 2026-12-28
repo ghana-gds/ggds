@@ -57,6 +57,14 @@
     [
       ".ggds-footer__bar",
       "The required links: Accessibility, Privacy, Disclaimer and others."
+    ],
+    [
+      ".ggds-footer__list--inline",
+      "A list of links side by side."
+    ],
+    [
+      ".ggds-footer__partners",
+      "The bodies the institution works with: a line of links under the sections."
     ]
   ],
   "states": [],

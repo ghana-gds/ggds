@@ -79,7 +79,7 @@ test('the institution theme, the script and the official banner', async ({ page 
   // Served from localhost, not the official address: the banner says this copy is not official.
   await expect(page.locator('.ggds-banner')).toHaveClass(/ggds-banner--unofficial/);
   await expect(page.locator('.ggds-hero__title')).toHaveText('What do you need help with?');
-  await expect(page.locator('.ggds-hero__task')).toHaveCount(2);
+  await expect(page.locator('.ggds-chip')).toHaveCount(2);
   await expect(page.locator('meta[name="generator"]')).toHaveCount(0);
 });
 

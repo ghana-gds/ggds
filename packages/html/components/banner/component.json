@@ -57,6 +57,14 @@
     [
       ".ggds-banner__heading",
       "An item's heading."
+    ],
+    [
+      ".ggds-banner__row",
+      "Inside the container: the details and the site's languages on one row. Optional; the languages wrap under on a narrow screen."
+    ],
+    [
+      ".ggds-banner__languages",
+      "On the language switcher, at the end of the banner's row: the current language in gold."
     ]
   ],
   "states": [

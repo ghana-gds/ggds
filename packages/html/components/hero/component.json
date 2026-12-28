@@ -35,42 +35,6 @@
       "A short sentence under the heading."
     ],
     [
-      ".ggds-hero__search",
-      "The search form."
-    ],
-    [
-      ".ggds-hero__input",
-      "The search box."
-    ],
-    [
-      ".ggds-hero__button",
-      "The search button."
-    ],
-    [
-      ".ggds-hero__button-icon",
-      "The search button's icon."
-    ],
-    [
-      ".ggds-hero__button-label",
-      "The search button's word, hidden on narrow screens but kept for screen readers."
-    ],
-    [
-      ".ggds-hero__tasks-label",
-      "\"Common tasks:\" before the task links."
-    ],
-    [
-      ".ggds-hero__tasks",
-      "The task links: one row that scrolls sideways on phones."
-    ],
-    [
-      ".ggds-hero__task",
-      "A task link."
-    ],
-    [
-      ".ggds-hero__task-tag",
-      "On a hub, the agency that handles the task."
-    ],
-    [
       ".ggds-hero__art",
       "Holds the drawing (aria-hidden). Hidden on phones."
     ],

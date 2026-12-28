@@ -1,0 +1,90 @@
+/*
+ * Chips: a few links to the tasks people come for, under a search (the hero's "Common tasks", "People also ask").
+ * One row people swipe on phones, so they never push the page down; they wrap from 48rem. A <ul> with a label
+ * (ggds-chips__label) that names it through aria-labelledby.
+ */
+.ggds-chips__label {
+  margin: var(--ggds-space-4) 0 var(--ggds-space-2);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.ggds-chips {
+  display: flex;
+  gap: var(--ggds-space-2);
+  margin: 0 calc(-1 * var(--ggds-size-gutter));
+  padding: 0 var(--ggds-size-gutter) var(--ggds-space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* a swipe moves the row, never back a page */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--ggds-size-gutter);
+  list-style: none;
+  font-size: var(--ggds-font-size-sm);
+}
+
+.ggds-chips > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48rem) {
+  .ggds-chips {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.ggds-chip,
+.ggds-chip:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  min-height: var(--ggds-size-target);
+  padding-inline: 0.875rem;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-link);
+  font-weight: var(--ggds-font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ggds-chip:hover {
+  border-color: currentColor;
+  color: var(--ggds-color-link-hover);
+}
+
+/* Who answers it (an agency, on a ministry hub). */
+.ggds-chip__tag {
+  font-size: var(--ggds-font-size-xs);
+}
+
+/* On a coloured band (the hero): white on a faint white ground. 90% white for the tag: 60% would be below 4.5:1. */
+.ggds-chips__label--inverse {
+  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
+}
+
+.ggds-chips--inverse .ggds-chip {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ggds-color-text-inverse) 10%, transparent);
+  color: var(--ggds-color-text-inverse);
+  font-weight: var(--ggds-font-weight-regular);
+}
+
+.ggds-chips--inverse .ggds-chip:hover {
+  background: color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent);
+}
+
+.ggds-chips--inverse .ggds-chip__tag {
+  color: color-mix(in srgb, var(--ggds-color-text-inverse) 90%, transparent);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+@media (forced-colors: active) {
+  .ggds-chip {
+    border: 1px solid CanvasText;
+  }
+}
