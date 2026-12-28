@@ -126,8 +126,9 @@ def ggds_banner(short_name: str = "", host: str = "", official: bool = False, ad
 @register.inclusion_tag("ggds/components/header.html", takes_context=True)
 def ggds_header(context, name: str, nav=None, current: str | None = None, country: str | None = None,
                 logo_url: str = "", logo_alt: str = "", initials: str = "", home: str = "/",
-                search_url: str = "/search/", nav_id: str = "ggds-header-nav"):
-    """The header. The current section is the nav link the page's address starts with (or current=)."""
+                search_url: str = "/search/", nav_id: str = "ggds-header-nav", logo_wide: bool = False):
+    """The header. The current section is the nav link the page's address starts with (or current=).
+    logo_wide: the logo is wider than tall (a wordmark), so it keeps its shape instead of a 44px circle."""
     items = _links(nav)
     if current is None:
         path = _path(context)
@@ -136,7 +137,7 @@ def ggds_header(context, name: str, nav=None, current: str | None = None, countr
     for i in items:
         i["current"] = i["href"] == current
     return {"name": name, "long": len(name) > 45, "country": _text("header.country") if country is None else country,
-            "items": items, "logo_url": logo_url,
+            "items": items, "logo_url": logo_url, "logo_wide": logo_wide,
             "logo_alt": logo_alt, "initials": initials or (_initials(name) if not logo_url else ""), "home": home,
             "search_url": search_url, "nav_id": nav_id,
             "search_icon": icon("search", "ggds-header__icon"),
@@ -193,7 +194,7 @@ def ggds_pagination(context, page_obj, label: str = "", param: str = "page"):
 @register.inclusion_tag("ggds/components/footer.html")
 def ggds_footer(name: str, purpose: str = "", address: str = "", email: str = "", phone: str = "",
                 contact_url: str = "", sections=None, links=None, logo_url: str = "", logo_alt: str = "",
-                initials: str = "", year: int | None = None, social=None):
+                initials: str = "", year: int | None = None, social=None, logo_wide: bool = False):
     """The footer. sections: each {"label", "href", "links": [...]} (up to five links shown). links: the
     bottom bar after the copyright line; include at least Accessibility, Privacy and Disclaimer. social: the
     institution's verified official social media accounts, each {"label", "href"} (Volume III D1.4)."""
@@ -203,7 +204,7 @@ def ggds_footer(name: str, purpose: str = "", address: str = "", email: str = ""
         secs.append(s)
     return {"name": name, "purpose": purpose, "address": address, "email": email, "phone": phone,
             "contact_url": contact_url, "has_contact": bool(address or email or phone), "sections": secs,
-            "links": _links(links), "social": _links(social), "logo_url": logo_url, "logo_alt": logo_alt,
+            "links": _links(links), "social": _links(social), "logo_url": logo_url, "logo_alt": logo_alt, "logo_wide": logo_wide,
             "initials": initials or (_initials(name) if not logo_url else ""), "year": year or date.today().year}
 
 

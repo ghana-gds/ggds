@@ -71,13 +71,20 @@ function ggds_banner(): string {
 </section>';
 }
 
-/** The institution's mark: its logo (Appearance > Customise > Site identity), or its initials until there is one. */
+/**
+ * The institution's mark: its logo (Appearance > Customise > Site identity), or its initials until there is one.
+ * A logo wider than tall (a wordmark) keeps its shape: it gets the class's --wide form and no fixed width.
+ */
 function ggds_mark( string $cls = 'ggds-header__logo' ): string {
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
 	if ( $logo_id ) {
-		$src = wp_get_attachment_image_url( $logo_id, 'medium' );
-		if ( $src ) {
-			return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $src ) . '" alt="" width="44" height="44">';
+		$img = wp_get_attachment_image_src( $logo_id, 'medium' );
+		if ( $img && $img[0] ) {
+			$size = 'ggds-footer__logo' === $cls ? 48 : 44;
+			$wide = ! empty( $img[1] ) && ! empty( $img[2] ) && $img[1] > $img[2] * 1.2;
+			$cls  = $wide ? $cls . ' ' . $cls . '--wide' : $cls;
+			$w    = $wide ? '' : ' width="' . $size . '"';
+			return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $img[0] ) . '" alt=""' . $w . ' height="' . $size . '">';
 		}
 	}
 	$initials = trim( (string) ggds_mod( 'initials' ) );

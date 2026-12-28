@@ -53,6 +53,14 @@
   object-fit: contain;
 }
 
+/* A logo wider than tall, such as a wordmark: 48px tall and up to three times as wide. */
+.ggds-footer__logo--wide {
+  width: auto;
+  max-width: 144px;
+  border-radius: 0;
+  background: none;
+}
+
 .ggds-footer__purpose {
   max-width: 24rem;
   margin: var(--ggds-space-2) 0 0;

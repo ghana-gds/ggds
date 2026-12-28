@@ -1,7 +1,7 @@
 {% load ggds %}<footer class="ggds-footer">
   <div class="ggds-container ggds-footer__main">
     <div>
-      <p class="ggds-footer__identity">{% if logo_url %}<img class="ggds-footer__logo" src="{{ logo_url }}" alt="{{ logo_alt }}" width="48" height="48">{% elif initials %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}<span>{{ name }}</span></p>
+      <p class="ggds-footer__identity">{% if logo_url %}<img class="ggds-footer__logo{% if logo_wide %} ggds-footer__logo--wide{% endif %}" src="{{ logo_url }}" alt="{{ logo_alt }}"{% if not logo_wide %} width="48"{% endif %} height="48">{% elif initials %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}<span>{{ name }}</span></p>
       {% if purpose %}<p class="ggds-footer__purpose">{{ purpose }}</p>{% endif %}
       {% if has_contact %}
       <address class="ggds-footer__contact">

@@ -19,6 +19,10 @@
       "An approved logo, 44px, drawn round."
     ],
     [
+      ".ggds-header__logo--wide",
+      "A logo wider than tall, such as a wordmark: 44px tall, its own shape, up to 132px wide."
+    ],
+    [
       ".ggds-header__monogram",
       "The institution's initials in a round badge, until it has an approved logo."
     ],

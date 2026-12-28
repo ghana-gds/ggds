@@ -4,7 +4,7 @@ from django.conf import settings
 DEFAULTS = {
     "name": "", "short_name": "", "purpose": "", "host": "", "official": True, "address_note": "",
     "register_href": "", "noindex": False, "theme": "", "nav": [], "nav_id": "ggds-header-nav", "home": "/",
-    "search_url": "/search/", "country": None, "logo_url": "", "logo_alt": "", "initials": "", "address": "",
+    "search_url": "/search/", "country": None, "logo_url": "", "logo_alt": "", "logo_wide": False, "initials": "", "address": "",
     "email": "", "phone": "", "contact_url": "", "sections": [], "links": [], "tabs": [],
 }
 

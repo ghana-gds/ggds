@@ -70,6 +70,14 @@
   object-fit: contain;
 }
 
+/* A logo wider than tall, such as a wordmark: its own shape, 44px tall and up to three times as wide. */
+.ggds-header__logo--wide {
+  width: auto;
+  max-width: 132px;
+  border-radius: 0;
+  background: none;
+}
+
 /* No approved logo yet: the institution's initials in a round badge keep the layout. */
 .ggds-header__monogram {
   display: grid;

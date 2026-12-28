@@ -23,6 +23,10 @@
       "The institution's mark, 36px."
     ],
     [
+      ".ggds-app-bar__logo--wide",
+      "A mark wider than tall, such as a wordmark: 36px tall, up to 108px wide."
+    ],
+    [
       ".ggds-app-bar__text",
       "The short and full names, one above the other."
     ],

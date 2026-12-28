@@ -1,7 +1,7 @@
 {% load ggds %}<header class="ggds-header">
   <div class="ggds-container ggds-header__inner">
     <a class="ggds-header__identity" href="{{ home }}">
-      {% if logo_url %}<img class="ggds-header__logo" src="{{ logo_url }}" alt="{{ logo_alt }}" width="44" height="44">{% else %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}
+      {% if logo_url %}<img class="ggds-header__logo{% if logo_wide %} ggds-header__logo--wide{% endif %}" src="{{ logo_url }}" alt="{{ logo_alt }}"{% if not logo_wide %} width="44"{% endif %} height="44">{% else %}<span class="ggds-header__monogram" aria-hidden="true">{{ initials }}</span>{% endif %}
       <span class="ggds-header__text">
         <span class="ggds-header__name{% if long %} ggds-header__name--long{% endif %}">{{ name }}</span>
         {% if country %}<span class="ggds-header__country">{{ country }}</span>{% endif %}

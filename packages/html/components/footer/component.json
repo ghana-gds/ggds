@@ -19,6 +19,10 @@
       "The logo or initials badge."
     ],
     [
+      ".ggds-footer__logo--wide",
+      "A logo wider than tall, such as a wordmark: 48px tall, its own shape, up to 144px wide."
+    ],
+    [
       ".ggds-footer__purpose",
       "One sentence on what the institution does."
     ],

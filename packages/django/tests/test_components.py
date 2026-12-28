@@ -23,6 +23,15 @@ class ComponentTests(SimpleTestCase):
         html = render('{% ggds_header name=n nav=nav %}', n="Ministry of Communication, Digital Technology and Innovations", nav=NAV)
         self.assertIn("ggds-header__name--long", html)
 
+    def test_a_wide_logo_keeps_its_shape_in_the_header_and_footer(self):
+        src = '{% ggds_header name="Example Agency for Public Services" logo_url="/logo.png" logo_wide=True %}'
+        html = render(src)
+        self.assertIn('<img class="ggds-header__logo ggds-header__logo--wide" src="/logo.png" alt="" height="44">', html)
+        html = render('{% ggds_footer name="Example Agency for Public Services" logo_url="/logo.png" logo_wide=True %}')
+        self.assertIn('<img class="ggds-footer__logo ggds-footer__logo--wide" src="/logo.png" alt="" height="48">', html)
+        html = render('{% ggds_header name="Example Agency for Public Services" logo_url="/logo.png" %}')
+        self.assertIn('<img class="ggds-header__logo" src="/logo.png" alt="" width="44" height="44">', html)
+
     def test_pagination_keeps_other_query_parameters(self):
         page = Paginator(list(range(100)), 10).page(5)
         html = render("{% ggds_pagination page %}", "/news/?kind=notice&page=5", page=page)

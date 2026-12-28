@@ -43,6 +43,12 @@
   object-fit: contain;
 }
 
+/* A logo wider than tall, such as a wordmark: 36px tall and up to three times as wide. */
+.ggds-app-bar__logo--wide {
+  width: auto;
+  max-width: 108px;
+}
+
 .ggds-app-bar__text {
   display: flex;
   flex-direction: column;
