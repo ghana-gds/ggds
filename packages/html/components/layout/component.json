@@ -59,6 +59,10 @@
       "Main content with a 20rem side column from desktops (set --ggds-aside-width to change it); one column before (gap 8)."
     ],
     [
+      ".ggds-with-aside--start",
+      "The side column on the left from desktops: a section's menu, or filters. Put the aside first in the page."
+    ],
+    [
       ".ggds-sticky",
       "On desktops, stays in view while the page scrolls, clear of the header. For a side column."
     ],

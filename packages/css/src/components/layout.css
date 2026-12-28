@@ -130,6 +130,11 @@
     grid-template-columns: minmax(0, 1fr) var(--ggds-aside-width, 20rem);
   }
 
+  /* The side column on the left: a section's menu, or filters. Put the aside first in the page's order too. */
+  .ggds-with-aside--start {
+    grid-template-columns: var(--ggds-aside-width, 20rem) minmax(0, 1fr);
+  }
+
   /* Stays in view while the main content scrolls, clear of the sticky header. */
   .ggds-sticky {
     position: sticky;
