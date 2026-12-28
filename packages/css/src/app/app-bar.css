@@ -125,6 +125,12 @@
   .ggds-app .ggds-header {
     display: none;
   }
+
+  /* Room at the end of the page for the tab bar (56px and its line), so the last thing on it is never behind the
+     bar. A page with a footer already has it: the footer makes the room, in its own colour. */
+  .ggds-app:has(.ggds-tab-bar):not(:has(.ggds-footer)) {
+    padding-bottom: calc(57px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (min-width: 48rem) {

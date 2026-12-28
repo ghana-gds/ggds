@@ -644,6 +644,29 @@ test('app bar: on a phone it shows and stays at the top; from 48rem it is hidden
   }
 });
 
+test('app frame: a page with a tab bar and no footer ends above the tab bar, on a phone', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) >= 768, 'the tab bar is phone-only');
+  await page.goto('/examples/app-bar/2-inner-page.html');
+  await page.evaluate(() => {
+    document.body.classList.add('ggds-app');
+    const long = document.createElement('div');
+    long.style.height = '1500px';
+    const last = Object.assign(document.createElement('p'), { id: 'last', textContent: 'The last line of the page' });
+    const bar = document.createElement('nav');
+    bar.className = 'ggds-tab-bar';
+    bar.innerHTML = '<ul class="ggds-tab-bar__list"><li><a class="ggds-tab-bar__link" href="#">Home</a></li></ul>';
+    document.body.append(long, last, bar);
+  });
+  // Scrolled to the end, the last line's bottom (in page coordinates) is at or above the tab bar's top.
+  const { lastBottom, barTop } = await page.evaluate(() => {
+    const end = document.documentElement.scrollHeight;
+    const l = document.getElementById('last')!.getBoundingClientRect();
+    const b = document.querySelector('.ggds-tab-bar')!.getBoundingClientRect();
+    return { lastBottom: l.bottom + window.scrollY, barTop: end - b.height };
+  });
+  expect(lastBottom).toBeLessThanOrEqual(barTop + 0.5);
+});
+
 test.describe('dialog without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the link goes to the confirmation page instead', async ({ page }) => {

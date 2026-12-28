@@ -16,6 +16,7 @@ websites are rebuilt on it.
 ### The app frame, for phones (`ggds-app.css`)
 
 - `<body class="ggds-app">` makes a site work like an app on a phone, the same on every government website: the **app bar** at the top in place of the header (the institution's name, or Back and the page's title, and the language), the tab bar at the bottom, and **sheets** that rise from the bottom for Call us, Language, More and a results page's filters. From 48rem the header shows as before. <!-- components: app-bar, sheet, tab-bar -->
+- A page in the app frame with no footer leaves room at its end for the tab bar, so its last line is never behind the bar. <!-- components: app-bar, tab-bar -->
 - A sheet is the browser's own `<dialog>`, opened by `@ggds/js` from a link to a page with the same content, so it works without JavaScript. It closes with its Close button, Escape or a tap above it, and focus goes back to what opened it. <!-- components: sheet -->
 - The **install card** ("Add to your home screen") is run by `@ggds/js`: it shows only when the browser offers to install the site, Add asks the browser, and Not now is remembered on the device. <!-- components: install -->
 - **Rows** for lists people tap on a phone (tasks, results, projects), which can start with a spot drawing; the **action bar**, which keeps a task page's one main action in reach above the tab bar; and the **install card**, "Add to your home screen". <!-- components: row, action-bar, install -->
