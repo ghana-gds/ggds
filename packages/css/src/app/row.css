@@ -1,0 +1,65 @@
+/*
+ * Row: one line in a list of tasks, results or projects on a phone. An optional drawing or icon, a title, one
+ * line under it and a chevron. The whole row is the link, at least 64px tall. Put rows in a list
+ * (<ul class="ggds-rows">) when there are more than two, so screen readers announce how many there are.
+ */
+.ggds-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ggds-row,
+.ggds-row:visited {
+  display: flex;
+  align-items: center;
+  gap: var(--ggds-space-3);
+  min-height: 64px;
+  padding: 0.625rem var(--ggds-space-1);
+  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  color: var(--ggds-color-text);
+  text-decoration: none;
+}
+
+/* A spot drawing (from GGDS's illustrations) or an icon at the start: decorative, as the title says the same. */
+.ggds-row__art {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+/* A shorter row with only a title: the lists in the More sheet. */
+.ggds-row--compact {
+  min-height: 52px;
+  padding: var(--ggds-space-1);
+}
+
+.ggds-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.ggds-row__title {
+  color: var(--ggds-color-link);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.ggds-row:hover .ggds-row__title {
+  color: var(--ggds-color-link-hover);
+  text-decoration: underline;
+}
+
+.ggds-row__hint {
+  color: var(--ggds-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.ggds-row__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--ggds-color-text-muted);
+}

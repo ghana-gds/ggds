@@ -594,6 +594,56 @@ test('dialog: the link opens it, Escape and Cancel close it, and focus goes back
   expect(page.url()).not.toContain('#delete-draft-page');
 });
 
+test('sheet: the link opens it from the bottom; Close, Escape and a tap above it close it, and focus goes back', async ({ page }) => {
+  await page.goto('/examples/sheet/1-call-us.html');
+  const opener = page.getByRole('link', { name: 'Call us' });
+  const sheet = page.getByRole('dialog', { name: 'Call us' });
+  await expect(sheet).toBeHidden();
+  await expect(opener).toHaveAttribute('aria-haspopup', 'dialog');
+  await opener.click();
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+  // On a phone it sits on the bottom edge of the screen, the full width, once it has risen.
+  await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const box = (await sheet.boundingBox())!;
+  const view = page.viewportSize()!;
+  if (view.width < 768) {
+    expect(Math.round(box.y + box.height)).toBe(view.height);
+    expect(Math.round(box.width)).toBe(view.width);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+  await opener.click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(view.width / 2, 4); // above the sheet, on the darkened page
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  // A tap inside the sheet leaves it open.
+  await opener.click();
+  await page.getByText('Monday to Friday, 8am to 5pm.').click();
+  await expect(sheet).toBeVisible();
+});
+
+test('app bar: on a phone it shows and stays at the top; from 48rem it is hidden', async ({ page }) => {
+  await page.goto('/examples/app-bar/2-inner-page.html');
+  const bar = page.locator('.ggds-app-bar');
+  if ((page.viewportSize()?.width ?? 1440) < 768) {
+    await expect(bar).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to Services' })).toBeVisible();
+    for (const target of await page.locator('.ggds-app-bar__icon-button').all()) {
+      const b = (await target.boundingBox())!;
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+    }
+  } else {
+    await expect(bar).toBeHidden();
+  }
+});
+
 test.describe('dialog without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the link goes to the confirmation page instead', async ({ page }) => {

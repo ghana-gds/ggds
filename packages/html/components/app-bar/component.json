@@ -1,0 +1,54 @@
+{
+  "css": "app-bar",
+  "javascript": "Optional: with @ggds/js, the language button opens the Language sheet. Without it, the button is a link to the language page.",
+  "classes": [
+    [
+      ".ggds-app",
+      "On <body>: the page is in the app frame. On a phone the app bar shows in place of the header."
+    ],
+    [
+      ".ggds-app-bar",
+      "The bar at the top of a phone screen, kept in view while the page scrolls. A <header>; hidden from 48rem."
+    ],
+    [
+      ".ggds-app-bar--back",
+      "An inner page: Back and the page's title in place of the institution's name."
+    ],
+    [
+      ".ggds-app-bar__identity",
+      "The institution's mark and names: a link to the home page."
+    ],
+    [
+      ".ggds-app-bar__logo",
+      "The institution's mark, 36px."
+    ],
+    [
+      ".ggds-app-bar__text",
+      "The short and full names, one above the other."
+    ],
+    [
+      ".ggds-app-bar__name",
+      "The short name people know, in the institution's colour."
+    ],
+    [
+      ".ggds-app-bar__full",
+      "The full name, on one line."
+    ],
+    [
+      ".ggds-app-bar__title",
+      "An inner page's title, beside Back. The page's own <h1> is in the page."
+    ],
+    [
+      ".ggds-app-bar__icon-button",
+      "Back: an icon in a 44px target, with an aria-label naming where it goes (\"Back to Services\")."
+    ],
+    [
+      ".ggds-app-bar__language",
+      "The language button: \"Language: \" for screen readers, then the current language's own name. A link to the language page."
+    ]
+  ],
+  "states": [],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

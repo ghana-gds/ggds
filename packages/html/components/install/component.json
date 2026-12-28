@@ -1,0 +1,31 @@
+{
+  "css": "install",
+  "javascript": "Needed to show it: @ggds/js shows it when the browser offers to install the site, runs Add and remembers Not now. Without it the card stays hidden.",
+  "classes": [
+    [
+      ".ggds-install",
+      "\"Add to your home screen\": a card on a phone home page. Hidden from 48rem and while it has the hidden attribute."
+    ],
+    [
+      ".ggds-install__title",
+      "Its heading."
+    ],
+    [
+      ".ggds-install__text",
+      "What adding the site does."
+    ],
+    [
+      ".ggds-install__actions",
+      "Add, and Not now."
+    ]
+  ],
+  "states": [
+    [
+      "[hidden]",
+      "Not shown: the browser has not offered to install the site, or people chose Not now."
+    ]
+  ],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

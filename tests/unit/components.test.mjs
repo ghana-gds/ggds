@@ -12,12 +12,15 @@ const cssDir = join(root, 'packages', 'css', 'src');
 const slugs = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const refs = Object.fromEntries(slugs.map((s) => [s, JSON.parse(readFileSync(join(componentsDir, s, 'component.json'), 'utf8'))]));
 const classesIn = (css) => new Set(css.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.ggds-[a-z0-9_-]+/g) ?? []);
-const cssFile = (name) => readFileSync(name ? join(cssDir, 'components', `${name}.css`) : join(cssDir, 'base.css'), 'utf8');
+// A component's stylesheet: src/components/, or the folder of its opt-in bundle (src/app/, src/motion/).
+const cssDirs = ['components', 'app', 'motion'];
+const cssPath = (name) => (name ? cssDirs.map((d) => join(cssDir, d, `${name}.css`)).find(existsSync) : join(cssDir, 'base.css'));
+const cssFile = (name) => readFileSync(cssPath(name), 'utf8');
 const covers = (documented, cls) => documented.some((d) => (d.endsWith('*') ? cls.startsWith(d.slice(0, -1)) : d === cls));
 
 test('every component has a reference with a stylesheet, classes and the fields the docs need', () => {
   for (const [slug, r] of Object.entries(refs)) {
-    assert.ok(r.css === null || existsSync(join(cssDir, 'components', `${r.css}.css`)), `${slug}: stylesheet ${r.css}`);
+    assert.ok(r.css === null || cssPath(r.css), `${slug}: stylesheet ${r.css}`);
     assert.ok(r.classes.length > 0, `${slug}: no classes`);
     for (const key of ['javascript', 'states', 'astro', 'django', 'tests']) assert.ok(key in r, `${slug}: ${key} missing`);
   }
@@ -34,7 +37,7 @@ test('every documented class exists in the component\'s stylesheet', () => {
 
 test('every class in the CSS is documented on a component page', () => {
   const documented = Object.values(refs).flatMap((r) => r.classes.map(([c]) => c));
-  const files = [null, ...readdirSync(join(cssDir, 'components')).map((f) => f.replace(/\.css$/, ''))];
+  const files = [null, ...cssDirs.flatMap((d) => readdirSync(join(cssDir, d)).map((f) => f.replace(/\.css$/, '')))];
   const missing = files.flatMap((f) => [...classesIn(cssFile(f))].filter((c) => !covers(documented, c)).map((c) => `${c} (${f ?? 'base'}.css)`));
   assert.deepEqual(missing, []);
 });

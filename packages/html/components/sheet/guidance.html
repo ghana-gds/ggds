@@ -1,0 +1,17 @@
+<!-- name: Sheet; icon: mobile; status: alpha; order: 33; group: Forms; related: dialog, tab-bar, app-bar, row; summary: A panel that rises from the bottom of a phone screen: Call us, Language, More, and a results page's filters. -->
+<p class="ggds-lead">A panel that rises from the bottom of a phone screen: Call us, Language, More, and a results page's filters.</p>
+<h2>When to use</h2>
+<ul><li>For a short choice reached from the tab bar or the app bar: the numbers to call, the languages, the site's other sections.</li><li>For a results page's filters on a phone.</li></ul>
+<h2>When not to use</h2>
+<ul><li>For anything people read at length or fill in over several steps: use a page.</li><li>To confirm an action: use a <a href="dialog.html">dialog</a>.</li></ul>
+<h2>How to use</h2>
+<ul>
+<li>Make the opener a link to a page holding the same content (Call us → the contact page), with <code>data-ggds-dialog="&lt;the sheet's id&gt;"</code>. With the GGDS script the link opens the sheet; without it, people reach the page.</li>
+<li>Use the browser's <code>&lt;dialog&gt;</code> with <code>class="ggds-sheet"</code> and <code>aria-labelledby</code> naming its title. Put everything inside <code>ggds-sheet__body</code>.</li>
+<li>Give it a Close button with <code>data-ggds-dialog-close</code>. People can also press Escape or tap above the sheet.</li>
+</ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>The browser keeps focus inside the sheet, makes the page behind it unavailable, closes it with Escape and returns focus to what opened it.</li><li>Close is 44px square. The sheet scrolls on its own when its content is taller than the screen, and keeps clear of the phone's home bar.</li><li>It rises only for people who have not asked for less motion.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Keep the content short enough to read at a glance.</li><li>Put the most useful choice first: on Call us, the site's own number.</li></ul>

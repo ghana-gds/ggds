@@ -188,6 +188,11 @@ const markDocsText = (html) => html.replace(/ class="([^"]*)"/g, (whole, value) 
 
 // Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
+// The opt-in stylesheets (ggds-app.css: the app frame's parts; ggds-motion.css: the scroll effects): only the
+// examples of their parts load them.
+const BUNDLES = JSON.parse(readFileSync(join(root, 'packages', 'css', 'dist', 'components.json'), 'utf8')).bundles;
+for (const f of Object.keys(BUNDLES)) copyFileSync(join(root, 'packages', 'css', 'dist', f), join(site, 'assets', f));
+const bundleOf = (part) => Object.keys(BUNDLES).find((f) => BUNDLES[f].includes(part));
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
   copyFileSync(join(root, 'packages', 'js', 'dist', f), join(site, 'assets', 'js', f));
 }
@@ -453,7 +458,10 @@ const astroDir = join(root, 'packages', 'astro', 'src');
 
 function useIt(c) {
   const r = c.ref;
-  const css = r.css
+  const bundle = bundleOf(r.css);
+  const css = bundle
+    ? `<code>${bundle}</code> includes it${bundle === 'ggds-app.css' ? ", with the app frame's other parts" : ''}: load it after <code>ggds.css</code>, only where it is used (${gz(join(cssDist, bundle.replace(/\.css$/, '.min.css')))} with gzip, minified). <code>ggds.css</code> does not include it. To load only this part: <code>components/${r.css}.css</code> (${gz(join(cssDist, 'components', `${r.css}.min.css`))}).`
+    : r.css
     ? `<code>ggds.css</code> includes it. To load only the parts you use: <code>core.css</code>, then <code>components/${r.css}.css</code> (${gz(join(cssDist, 'components', `${r.css}.min.css`))} with gzip, minified)${['navigation', 'field'].includes(r.css) ? `, which also holds ${r.css === 'navigation' ? 'breadcrumbs, pagination and tab links' : 'text inputs, radios and checkboxes'}` : ''}.`
     : `<code>core.css</code> (${gz(join(cssDist, 'core.min.css'))} with gzip, minified): the tokens and the layout helpers below.`;
   const astroNames = [...new Set((r.astro ?? '').match(/<([A-Z][A-Za-z]+)/g)?.map((m) => m.slice(1)) ?? [])];
@@ -604,7 +612,10 @@ function examplePages(owner, dir, depthPrefix) {
     const linked = exampleLinks({ slug: dir }, e);
     const body = e.layout === 'bare' ? linked : `<main class="ggds-main ggds-container" id="main" tabindex="-1">\n${linked}\n</main>`;
     const depth = dir.split('/').length + 1;
-    writeFileSync(join(site, 'examples', dir, e.file), shell({ title: `${owner.name}: ${e.title}`, depth, body, bare: true, extraCss: e.themes ? [`${'../'.repeat(depth)}assets/themes/themes.css`] : [] }));
+    const up = '../'.repeat(depth);
+    const bundle = bundleOf(owner.ref?.css);
+    const extraCss = [...(bundle ? [`${up}assets/${bundle}`] : []), ...(e.themes ? [`${up}assets/themes/themes.css`] : [])];
+    writeFileSync(join(site, 'examples', dir, e.file), shell({ title: `${owner.name}: ${e.title}`, depth, body, bare: true, extraCss }));
     // A states example draws focus without a keyboard (docs-state-focus); the HTML to copy leaves that class out.
     const shown = e.states ? e.body.replace(/ docs-state-focus/g, '').replace(/<p class="docs-state-label">[^<]*<\/p>\n/g, '') : e.body;
     return `
@@ -1331,7 +1342,7 @@ ${whereToGetIt()}
 <tbody>
 <tr><td><code>ggds.min.css</code></td><td>All the styles, with the default theme. <code>ggds.css</code> is the same, readable</td><td>Yes</td></tr>
 <tr><td><code>themes/&lt;theme&gt;.css</code></td><td>Your institution's theme</td><td>Only for a theme other than the default</td></tr>
-<tr><td><code>auto.js</code> and the other <code>.js</code> files</td><td>The small script: the phone menu, error summary, character count, password Show button, dialogs and timeout warning</td><td>No. Every part works without it, except a dialog or timeout warning. Keep the <code>.js</code> files together</td></tr>
+<tr><td><code>auto.js</code></td><td>The small script, in one file: the phone menu, error summary, character count, password Show button, dialogs, sheets, the install card and the timeout warning</td><td>No. Every part works without it, except a dialog, a sheet, the install card or the timeout warning</td></tr>
 <tr><td><code>core.min.css</code> and <code>components/</code></td><td>The same styles in parts, to load only what you use</td><td>No</td></tr>
 </tbody></table></div>
 <p>The files come from your own website, so a strict Content Security Policy (<code>style-src 'self'; script-src 'self'</code>) works without changes. The zip's <code>SHA256SUMS</code> file lets you check the download.</p>

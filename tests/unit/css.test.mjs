@@ -3,16 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { COMPONENTS } from '../../packages/css/build.mjs';
+import { BUNDLES, COMPONENTS } from '../../packages/css/build.mjs';
 
 const srcDir = new URL('../../packages/css/src/', import.meta.url);
 const sources = [['base.css', readFileSync(new URL('base.css', srcDir), 'utf8')],
-  ...readdirSync(new URL('components/', srcDir)).map((f) => [`components/${f}`, readFileSync(new URL(`components/${f}`, srcDir), 'utf8')])];
+  ...['components', ...Object.values(BUNDLES).map((b) => b.dir)].flatMap((d) => readdirSync(new URL(`${d}/`, srcDir)).map((f) => [`${d}/${f}`, readFileSync(new URL(`${d}/${f}`, srcDir), 'utf8')]))];
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('every component source file is in the build', () => {
   const files = readdirSync(new URL('components/', srcDir)).map((f) => f.replace(/\.css$/, '')).sort();
   assert.deepEqual([...COMPONENTS].sort(), files);
+});
+
+test('every opt-in source file is in its bundle (ggds-app.css, ggds-motion.css), and none is in ggds.css', () => {
+  for (const [file, { dir, parts }] of Object.entries(BUNDLES)) {
+    const files = readdirSync(new URL(`${dir}/`, srcDir)).map((f) => f.replace(/\.css$/, '')).sort();
+    assert.deepEqual([...parts].sort(), files, file);
+    for (const c of parts) assert.ok(!COMPONENTS.includes(c), `${c} is opt-in: it belongs in ${file} only`);
+  }
 });
 
 test('no raw colours in component CSS: tokens only', () => {
@@ -59,6 +67,12 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
   assert.ok(gz < 12_500, `ggds.min.css is ${gz} bytes with gzip`);
+});
+
+test('ggds-app.css, which only sites in the app frame load, stays small', () => {
+  // 1.6 KB with gzip at 0.7.0 (app bar, row, sheet, action bar, install card). Raise only with the reason here.
+  const gz = gzipSync(readFileSync(new URL('../../packages/css/dist/ggds-app.min.css', import.meta.url)), { level: 9 }).length;
+  assert.ok(gz < 2_000, `ggds-app.min.css is ${gz} bytes with gzip`);
 });
 
 test('the layout file is in the utilities layer and core.css declares every layer', () => {
