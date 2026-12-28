@@ -50,4 +50,4 @@ code is Apache-2.0. Credit the drawings once on your site:
 They show places, crafts and traditions of Ghana but contain no real adinkra symbol, named kente pattern or other
 folklore design; see `LICENCE-DRAWINGS.md` for what the licence does not cover.
 
-The French alt text is a first draft, not yet checked by a French speaker.
+Alt text is in English for now. French drafts are in `drawings.json`; they ship once a French speaker has checked them.

@@ -54,13 +54,15 @@ test('every format has the same drawings: svg files, JSON, index.js and all.js',
   for (const n of names) assert.equal(all.ILLUSTRATIONS[n].body, json[n].body, n);
 });
 
-test('each drawing: GGDS classes, a gold that works without CSS, small, and alt text in English and French', { skip }, () => {
+test('each drawing: GGDS classes, a gold that works without CSS, small, and alt text in English (French only once it is checked)', { skip }, () => {
   for (const [n, d] of Object.entries(json)) {
     assert.doesNotMatch(d.body, /class="(?!ggds-illustration__)/, `${n}: only ggds-illustration__ classes inside a drawing`);
     assert.doesNotMatch(d.body, /\bstyle=|<script|\bon[a-z]+=|href=/i, `${n}: no style attributes, scripts, handlers or links (a strict CSP)`);
     assert.match(d.body, /<path class="ggds-illustration__accent" fill="#fcd116" stroke="none"/, `${n}: one gold accent, with its fallback fill`);
     assert.ok(gzipSync(d.body, { level: 9 }).length <= (d.kind === 'spot' ? 3 * 1024 : 700), `${n}: within the brief's budget`);
-    assert.ok(d.alt.en.length > 10 && d.alt.fr.length > 10, `${n}: alt text in English and French`);
+    assert.ok(d.alt.en.length > 10, `${n}: alt text in English`);
+    if (list.frChecked === true) assert.ok(d.alt.fr?.length > 10, `${n}: checked French alt text`);
+    else assert.equal(d.alt.fr, undefined, `${n}: the French draft is not shipped until a French speaker has checked it`);
     assert.doesNotMatch(d.alt.en, /^(an? )?illustration of/i, `${n}: alt text says what is shown, not "Illustration of"`);
     const file = read(dist, 'svg', `${n}.svg`);
     assert.match(file, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+" height="\d+" viewBox="0 0 \d+ \d+" color="#14213d"/, `${n}.svg: standalone, sized, in GGDS's text colour`);

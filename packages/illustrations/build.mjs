@@ -5,7 +5,10 @@
 //   dist/index.js             one named export per drawing (mobileMoney, regionAshanti, ...) and svg(): bundlers
 //                             keep only the drawings a site imports
 //   dist/all.js               ILLUSTRATIONS (every drawing by name), NAMES and illustration(name), for templates
-//   dist/illustrations.json   { name: { kind, viewBox, width, height, body, alt: { en, fr } } }, for Python and PHP
+//   dist/illustrations.json   { name: { kind, viewBox, width, height, body, alt: { en } } }, for Python and PHP
+//
+// Alt text ships in English only. The French drafts in drawings.json ship (as alt.fr) once a French speaker has
+// checked them and frChecked is set to true.
 //
 // The drawings use GGDS's classes: the root ggds-illustration (and ggds-illustration--region), the gold shape
 // ggds-illustration__accent. The accent keeps fill="#fcd116" as a presentation attribute, the weakest rule there is,
@@ -62,7 +65,7 @@ const drawings = [
     if (!fr) throw new Error(`drawings.json: no French alt text for the ${r.name} region`);
     return { name: `region-${r.slug}`, kind: 'region', file: join('regions', `${r.slug}.svg`), alt: { en: `${r.name} Region: ${r.caption}.`, fr: `Région ${r.name} : ${fr}.` } };
   }),
-].map((d) => ({ ...d, ...KINDS[d.kind], body: body(d.file, d.kind) }));
+].map((d) => ({ ...d, ...KINDS[d.kind], body: body(d.file, d.kind), alt: list.frChecked === true ? d.alt : { en: d.alt.en } }));
 
 const names = new Set();
 for (const d of drawings) {
@@ -101,9 +104,9 @@ writeFileSync(join(dist, 'index.js'), `${banner}
 ${drawings.map((d) => `export const ${camel(d.name)} = ${record(d)};`).join('\n')}
 ${helper}`);
 
-const type = `{ readonly kind: 'spot' | 'region'; readonly class: string; readonly width: number; readonly height: number; readonly alt: { readonly en: string; readonly fr: string }; readonly body: string }`;
+const type = `{ readonly kind: 'spot' | 'region'; readonly class: string; readonly width: number; readonly height: number; readonly alt: { readonly en: string; readonly fr?: string }; readonly body: string }`;
 writeFileSync(join(dist, 'index.d.ts'), `${banner}
-/** A GGDS drawing: its kind, root class, drawn size, alt text in English and French, and inner SVG. */
+/** A GGDS drawing: its kind, root class, drawn size, alt text (English; French once checked), and inner SVG. */
 export type Illustration = ${type};
 ${drawings.map((d) => `/** ${d.alt.en} */\nexport declare const ${camel(d.name)}: Illustration;`).join('\n')}
 /** A drawing as SVG markup: decorative (hidden from screen readers) unless options.alt is given. */

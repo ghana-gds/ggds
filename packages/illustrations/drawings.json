@@ -1,5 +1,5 @@
 {
-  "$description": "The drawings @ggds/illustrations ships, and only these: each one is signed off in docs/illustrations/SIGNED-OFF.md, and tests/unit/illustrations-package.test.mjs fails if one is not, or if one is withheld. The drawings themselves stay in docs/illustrations, where the illustration brief's tests check them. Alt text: English, and French drafts not yet checked by a French speaker (frChecked).",
+  "$description": "The drawings @ggds/illustrations ships, and only these: each one is signed off in docs/illustrations/SIGNED-OFF.md, and tests/unit/illustrations-package.test.mjs fails if one is not, or if one is withheld. The drawings themselves stay in docs/illustrations, where the illustration brief's tests check them. Alt text: English ships. The French drafts here are not shipped until a French speaker has checked them and frChecked is true.",
   "frChecked": false,
   "spots": [
     { "name": "mobile-money", "source": "spots/01-mobile-money.svg", "use": "Take a payment",
