@@ -77,6 +77,10 @@ test.describe('spot drawings', () => {
   for (const path of PLACES) {
     for (const size of SIZES) {
       test(`${path} at ${size.width}: one drawing at most, decorative, on its own ground, the right size, and the credit only with it`, async ({ browser }) => {
+        // An axe scan of a whole page in its own context: on the biggest pages (Field: about 2,500 elements and 7
+        // example frames) Firefox and WebKit can pass 30 seconds when every worker is busy, though the page loads in
+        // about a second. Three times the time, for this check only.
+        test.slow();
         const context = await browser.newContext({ viewport: size });
         const page = await context.newPage();
         await page.goto(`/${path}`);
