@@ -8,6 +8,8 @@ export { Header, type HeaderProps, type NavItem } from './Header.js';
 export { Hero, type HeroProps, type Task } from './Hero.js';
 export { Footer, type FooterProps, type FooterLink } from './Footer.js';
 export { TabBar, type TabBarProps, type Tab } from './TabBar.js';
+export { Search, Chips, type SearchProps, type ChipsProps, type Chip } from './search.js';
+export { AppBar, Sheet, Rows, Row, ActionBar, InstallCard, type AppBarProps, type SheetProps, type RowProps, type InstallCardProps } from './app.js';
 export { TextInput, CodeInput, Textarea, Select, Radios, Checkboxes, type TextInputProps, type CodeInputProps, type TextareaProps, type SelectProps, type ChoicesProps, type Choice } from './fields.js';
 export { ErrorSummary, type ErrorSummaryProps } from './ErrorSummary.js';
 export { Button, ButtonGroup, Breadcrumbs, Notice, Tag, Card, CardGrid, type ButtonProps, type BreadcrumbsProps, type NoticeProps, type CardProps } from './content.js';

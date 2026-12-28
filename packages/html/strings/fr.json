@@ -24,8 +24,15 @@
   "header.search": "Rechercher",
   "header.menu": "Menu",
 
-  "hero.searchLabel": "Rechercher sur ce site",
-  "hero.search": "Rechercher",
+  "search.label": "Rechercher sur ce site",
+  "search.button": "Rechercher",
+  "appBar.back": "Retour à {page}",
+  "appBar.language": "Langue : ",
+  "sheet.close": "Fermer",
+  "install.title": "Ajouter {name} à votre écran d’accueil",
+  "install.text": "Ouvrez-le depuis votre écran d’accueil, même sans réseau.",
+  "install.add": "Ajouter",
+  "install.notNow": "Pas maintenant",
   "hero.tasks": "Démarches courantes :",
 
   "breadcrumbs.label": "Fil d’Ariane",

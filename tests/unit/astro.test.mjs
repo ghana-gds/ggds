@@ -61,6 +61,13 @@ import Dialog from '../../../src/Dialog.astro';
 import TimeoutWarning from '../../../src/TimeoutWarning.astro';
 import Page from '../../../src/Page.astro';
 import Feedback from '../../../src/Feedback.astro';
+import Search from '../../../src/Search.astro';
+import Chips from '../../../src/Chips.astro';
+import AppBar from '../../../src/AppBar.astro';
+import Sheet from '../../../src/Sheet.astro';
+import Row from '../../../src/Row.astro';
+import ActionBar from '../../../src/ActionBar.astro';
+import InstallCard from '../../../src/InstallCard.astro';
 const TASK_LIST = ${JSON.stringify(TASK_LIST)};
 const NAV = ${JSON.stringify(NAV)}, SECTIONS = ${JSON.stringify(SECTIONS)}, TASKS = ${JSON.stringify(TASKS)}, TABS = ${JSON.stringify(TABS)};
 const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTENTS = ${JSON.stringify(CONTENTS)}, LANGS = ${JSON.stringify(LANGS)};
@@ -89,6 +96,15 @@ const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTEN
 <div id="part-page-logo"><Page banner={{ shortName: 'EA', host: 'example.gov.gh' }} header={{ name: 'Example Agency', initials: 'EA', nav: NAV }} footer={{ name: 'Example Agency' }} mainClass=""><img slot="logo" class="ggds-header__logo" src="/logo.svg" alt="" width="44" height="44"><img slot="footer-logo" class="ggds-footer__logo" src="/logo.svg" alt="" width="48" height="48">x</Page></div>
 <div id="part-feedback"><Feedback action="/feedback/" page="/services/apply-for-a-licence/" reportHref="/report-a-problem/" /></div>
 <div id="part-feedback-thanks"><Feedback action="/feedback/" page="/services/apply-for-a-licence/" reportHref="/report-a-problem/" answered /></div>
+<div id="part-search"><Search action="/search/" value="renew a licence" /></div>
+<div id="part-chips"><Chips label="People also ask:" id="also-ask" items={[{ label: 'Licence fees', href: '/licences/fees/' }, { label: 'How long it takes', href: '/licences/how-long/' }, { label: 'Check a licence', href: '/licences/check/' }]} /></div>
+<div id="part-appbar"><AppBar home={{ href: '/', name: 'Example Agency', full: 'Example Agency for Public Services' }} language={{ href: '/language/', label: 'English', sheet: 'language' }}><svg slot="logo" class="ggds-app-bar__logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" /></svg></AppBar></div>
+<div id="part-appbar-back"><AppBar back={{ href: '/services/', page: 'Services', title: 'Renew a licence' }} /></div>
+<div id="part-rows"><ul class="ggds-rows" role="list"><Row href="/renew/" title="Renew a licence" hint="Online, in about 15 minutes" /><Row href="/complain/" title="Make a complaint" hint="We reply within 10 working days" /><Row href="/offices/" title="Find an office" hint="Addresses and opening hours" /></ul></div>
+<div id="part-sheet"><Sheet id="call-us" title="Call us" intro="Monday to Friday, 8am to 5pm."><ul class="ggds-rows" role="list"><Row href="tel:+233000000000" title="Example Agency" hint="[PHONE NUMBER]" /><Row href="tel:112" title="Emergency" hint="112, at any time" /></ul></Sheet></div>
+<div id="part-actionbar"><ActionBar><a class="ggds-button ggds-button--large" href="/renew/start/">Start now<svg class="ggds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></ActionBar></div>
+<div id="part-install"><InstallCard name="Example Agency" hidden={false} /></div>
+<div id="part-languages-rows"><LanguageSwitcher languages={[{ code: 'en', href: '/' }, { code: 'fr', href: '/fr/' }]} current="en" rows /></div>
 <div id="end"></div>
 `;
 
@@ -133,6 +149,20 @@ test('the new Astro parts match their component examples', ready, () => {
   assert.deepEqual(shape(part('languages')), shape(example('language-switcher/examples/1-default.html')), 'LanguageSwitcher');
   assert.deepEqual(shape(part('cookies')), shape(example('cookie-banner/examples/1-question.html')), 'CookieBanner');
   assert.deepEqual(shape(part('cookies-accepted')), shape(example('cookie-banner/examples/2-accepted.html')), 'CookieBanner, accepted');
+});
+
+test('the Astro search, chips and app frame parts match their component examples', ready, () => {
+  const from = (tags, first) => tags.slice(tags.findIndex((t) => t.startsWith(first)));
+  const noDrawing = (tags) => tags.filter((t) => !/^(path|circle|rect)\b/.test(t)); // which icon is drawn is checked by React's test
+  assert.deepEqual(shape(part('search')), shape(example('search/examples/1-default.html')), 'Search');
+  assert.deepEqual(shape(part('chips')), shape(example('chips/examples/1-default.html')), 'Chips');
+  assert.deepEqual(shape(part('appbar')), from(shape(example('app-bar/examples/1-home.html')), 'header'), 'AppBar, home');
+  assert.deepEqual(shape(part('appbar-back')), from(shape(example('app-bar/examples/2-inner-page.html')), 'header'), 'AppBar, an inner page');
+  assert.deepEqual(shape(part('rows')), shape(example('row/examples/1-default.html')), 'Row');
+  assert.deepEqual(shape(part('sheet')), from(shape(example('sheet/examples/1-call-us.html')), 'dialog'), 'Sheet');
+  assert.deepEqual(noDrawing(shape(part('actionbar'))), noDrawing(from(shape(example('action-bar/examples/1-default.html')), 'div')), 'ActionBar');
+  assert.deepEqual(shape(part('install')), shape(example('install/examples/1-default.html')), 'InstallCard');
+  assert.deepEqual(shape(part('languages-rows')), shape(example('language-switcher/examples/2-rows.html')), 'LanguageSwitcher, rows');
 });
 
 test('the Astro task list, password input, code input, dialog and timeout warning match their examples', ready, () => {

@@ -1,0 +1,16 @@
+---
+/** GGDS install card: "Add to your home screen" on a phone home page (ggds-app.css). It starts hidden; @ggds/js shows
+    it when the browser offers to install the site, asks the browser on Add, and remembers Not now. */
+import { STRINGS } from './strings.mjs';
+interface Props { name: string; id?: string | undefined; hidden?: boolean | undefined; strings?: Record<string, string> | undefined }
+const { name, id = 'install', hidden = true, strings } = Astro.props;
+const s = { ...STRINGS, ...strings };
+---
+<section class="ggds-install" aria-labelledby={`${id}-title`} data-ggds-module="install" hidden={hidden}>
+  <h2 class="ggds-install__title" id={`${id}-title`}>{s['install.title'].replace('{name}', name)}</h2>
+  <p class="ggds-install__text">{s['install.text']}</p>
+  <div class="ggds-install__actions">
+    <button class="ggds-button" type="button" data-ggds-install="add">{s['install.add']}</button>
+    <button class="ggds-button ggds-button--secondary" type="button" data-ggds-install="dismiss">{s['install.notNow']}</button>
+  </div>
+</section>

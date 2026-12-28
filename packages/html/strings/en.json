@@ -24,8 +24,15 @@
   "header.search": "Search",
   "header.menu": "Menu",
 
-  "hero.searchLabel": "Search this website",
-  "hero.search": "Search",
+  "search.label": "Search this website",
+  "search.button": "Search",
+  "appBar.back": "Back to {page}",
+  "appBar.language": "Language: ",
+  "sheet.close": "Close",
+  "install.title": "Add {name} to your home screen",
+  "install.text": "Open it from your home screen, even with no signal.",
+  "install.add": "Add",
+  "install.notNow": "Not now",
   "hero.tasks": "Common tasks:",
 
   "breadcrumbs.label": "Breadcrumb",

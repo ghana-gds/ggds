@@ -35,16 +35,16 @@ import { icon } from '../icons.mjs';
       <h1 class="ggds-hero__title" id="hero-title">{title}</h1>
       {lede && <p class="ggds-hero__lede" {...ledeAttrs}>{lede}</p>}
       {search && (
-        <form class="ggds-hero__search" action={search.action} method="get" role="search" {...(search.formAttrs ?? {})}>
-          <label class="ggds-visually-hidden" for="hero-q">{search.label ?? s['hero.searchLabel']}</label>
-          <input class="ggds-hero__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={search.placeholder} {...(search.inputAttrs ?? {})} />
-          <button class="ggds-hero__button" type="submit" {...(search.buttonAttrs ?? {})}><Fragment set:html={icon('search', 'ggds-hero__button-icon')} /><span class="ggds-hero__button-label">{s['hero.search']}</span></button>
+        <form class="ggds-search ggds-search--inverse" action={search.action} method="get" role="search" {...(search.formAttrs ?? {})}>
+          <label class="ggds-visually-hidden" for="hero-q">{search.label ?? s['search.label']}</label>
+          <input class="ggds-search__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={search.placeholder} {...(search.inputAttrs ?? {})} />
+          <button class="ggds-search__button" type="submit" {...(search.buttonAttrs ?? {})}><Fragment set:html={icon('search', 'ggds-search__icon')} /><span class="ggds-search__label">{s['search.button']}</span></button>
         </form>
       )}
       {tasks.length > 0 && <>
-        <p class="ggds-hero__tasks-label" id="hero-tasks">{tasksLabel}</p>
-        <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-          {tasks.map((t) => <li><a class="ggds-hero__task" href={t.href} {...(t.attrs ?? {})}>{t.label}{t.tag && <> <span class="ggds-hero__task-tag">{t.tag}</span></>}</a></li>)}
+        <p class="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">{tasksLabel}</p>
+        <ul class="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
+          {tasks.map((t) => <li><a class="ggds-chip" href={t.href} {...(t.attrs ?? {})}>{t.label}{t.tag && <> <span class="ggds-chip__tag">{t.tag}</span></>}</a></li>)}
         </ul>
       </>}
       <slot name="after" />

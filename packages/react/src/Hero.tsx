@@ -39,16 +39,16 @@ export function Hero({ title, purpose, lede, search, tasks = [], tasksLabel, str
           <h1 className="ggds-hero__title" id="hero-title">{title}</h1>
           {lede && <p className="ggds-hero__lede">{lede}</p>}
           {search && (
-            <form className="ggds-hero__search" action={search.action} method="get" role="search">
-              <label className="ggds-visually-hidden" htmlFor="hero-q">{search.label ?? t(strings, 'hero.searchLabel')}</label>
-              <input className="ggds-hero__input" id="hero-q" name="q" type="search" required minLength={2} enterKeyHint="search" autoComplete="off" placeholder={search.placeholder} />
-              <button className="ggds-hero__button" type="submit"><Icon name="search" className="ggds-hero__button-icon" /><span className="ggds-hero__button-label">{t(strings, 'hero.search')}</span></button>
+            <form className="ggds-search ggds-search--inverse" action={search.action} method="get" role="search">
+              <label className="ggds-visually-hidden" htmlFor="hero-q">{search.label ?? t(strings, 'search.label')}</label>
+              <input className="ggds-search__input" id="hero-q" name="q" type="search" required minLength={2} enterKeyHint="search" autoComplete="off" placeholder={search.placeholder} />
+              <button className="ggds-search__button" type="submit"><Icon name="search" className="ggds-search__icon" /><span className="ggds-search__label">{t(strings, 'search.button')}</span></button>
             </form>
           )}
           {tasks.length > 0 && <>
-            <p className="ggds-hero__tasks-label" id="hero-tasks">{tasksLabel ?? t(strings, 'hero.tasks')}</p>
-            <ul className="ggds-hero__tasks" aria-labelledby="hero-tasks">
-              {tasks.map((t) => <li key={t.href}><a className="ggds-hero__task" href={t.href} {...t.attrs}>{t.label}{t.tag && <> <span className="ggds-hero__task-tag">{t.tag}</span></>}</a></li>)}
+            <p className="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">{tasksLabel ?? t(strings, 'hero.tasks')}</p>
+            <ul className="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
+              {tasks.map((t) => <li key={t.href}><a className="ggds-chip" href={t.href} {...t.attrs}>{t.label}{t.tag && <> <span className="ggds-chip__tag">{t.tag}</span></>}</a></li>)}
             </ul>
           </>}
           {after}

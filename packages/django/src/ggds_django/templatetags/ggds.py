@@ -150,9 +150,9 @@ def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str 
     """The top of a homepage. tasks: links, each with an optional "tag" (on a ministry hub, the agency's name).
     art: an SVG or image to show beside the text (marked safe by you)."""
     return {"title": title, "purpose": purpose, "lede": lede, "search_action": search_action,
-            "search_label": search_label or _text("hero.searchLabel"), "search_placeholder": search_placeholder,
+            "search_label": search_label or _text("search.label"), "search_placeholder": search_placeholder,
             "tasks": _links(tasks), "tasks_label": tasks_label or _text("hero.tasks"), "hub": hub, "art": art, "art_decorative": art_decorative,
-            "search_icon": icon("search", "ggds-hero__button-icon")}
+            "search_icon": icon("search", "ggds-search__icon")}
 
 
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
@@ -488,7 +488,7 @@ def ggds_contents(items, title: str = "", id: str = "contents-title"):
 
 
 @register.inclusion_tag("ggds/components/language_switcher.html", takes_context=True)
-def ggds_language_switcher(context, links=None, current: str = "", label: str = ""):
+def ggds_language_switcher(context, links=None, current: str = "", label: str = "", rows: bool = False):
     """The same page in each language. links: {"code", "href"} for each; by default every language in
     settings.LANGUAGES, linked with django.urls.translate_url (for sites that use i18n_patterns). Each is named in its
     own language from GGDS's list, or by Django's name for a language GGDS does not list."""
@@ -506,7 +506,8 @@ def ggds_language_switcher(context, links=None, current: str = "", label: str = 
         code = link["code"]
         languages.append({"code": code, "href": link["href"], "own": link.get("own") or own.get(code) or str(link.get("name", code)),
                           "current": code == active or code == active.split("-")[0]})
-    return {"languages": languages, "label": label or _text("languageSwitcher.label")}
+    return {"languages": languages, "label": label or _text("languageSwitcher.label"), "rows": rows,
+            "check": icon("check", "ggds-icon ggds-icon--sm") if rows else ""}
 
 
 @register.inclusion_tag("ggds/components/cookie_banner.html", takes_context=True)
@@ -575,3 +576,70 @@ def ggds_timeout_warning(timeout: int, keep_alive: str, sign_out: str, warn: int
     return {"id": id, "timeout": timeout, "warn": warn, "keep_alive": keep_alive, "sign_out": sign_out,
             "sign_out_href": sign_out_href or sign_out, "time": time, "before": before, "after": after,
             "words": {k: _text(f"timeoutWarning.{k}") for k in ("minutesOne", "minutesOther", "secondsOne", "secondsOther")}}
+
+
+# Search and chips: under a homepage's heading, on a results page, on the Search tab.
+
+@register.inclusion_tag("ggds/components/search.html")
+def ggds_search(action: str, label: str = "", value: str = "", placeholder: str = "", id: str = "search-q", inverse: bool = False):
+    """One search box and its button as a single control. It sends q to action with GET, so it works without
+    JavaScript. inverse: on a coloured band (a hero)."""
+    return {"action": action, "label": label or _text("search.label"), "value": value, "placeholder": placeholder,
+            "id": id, "inverse": inverse, "icon": icon("search", "ggds-search__icon")}
+
+
+@register.inclusion_tag("ggds/components/chips.html")
+def ggds_chips(label: str, id: str, items, inverse: bool = False):
+    """A few task links under a search, the most used first. items: links, each with an optional "tag"."""
+    return {"label": label, "id": id, "items": _links(items), "inverse": inverse}
+
+
+# The app frame (ggds-app.css): a phone site that works like an app. @ggds/js opens the sheets and runs the install card.
+
+@register.inclusion_tag("ggds/components/app_bar.html")
+def ggds_app_bar(name: str = "", full: str = "", home_href: str = "/", logo: str = "", back_href: str = "", back_page: str = "",
+                 title: str = "", language_href: str = "", language_label: str = "", language_sheet: str = ""):
+    """The top of a phone screen in the app frame, in place of the header. On the home page: name, full and logo (an
+    SVG or <img> you mark safe). On any other page: back_href, back_page (for "Back to {page}") and title. The language
+    button links to language_href and opens the sheet language_sheet."""
+    return {"name": name, "full": full, "home_href": home_href, "logo": logo, "back_href": back_href,
+            "back_label": _text("appBar.back", page=back_page) if back_href else "", "title": title,
+            "language_href": language_href, "language_label": language_label, "language_sheet": language_sheet,
+            "language_prefix": _text("appBar.language"), "back_icon": icon("arrow-left", "ggds-icon"),
+            "globe_icon": icon("globe", "ggds-icon ggds-icon--sm")}
+
+
+def _rows(rows) -> list[dict]:
+    items = _links(rows)
+    for r in items:
+        r["chevron"] = icon("chevron-right", "ggds-row__chevron")
+    return items
+
+
+@register.inclusion_tag("ggds/components/sheet.html")
+def ggds_sheet(id: str, title: str, intro: str = "", rows=None, body: str = ""):
+    """A panel that rises from the bottom of a phone screen. Open it from a link to a page with the same content and
+    data-ggds-dialog="<id>". rows: links, each with an optional "hint"; body: anything else (HTML you mark safe)."""
+    return {"id": id, "title": title, "intro": intro, "rows": _rows(rows), "body": body,
+            "close": _text("sheet.close"), "close_icon": icon("close", "ggds-icon")}
+
+
+@register.inclusion_tag("ggds/components/rows.html")
+def ggds_rows(rows, compact: bool = False):
+    """A list of rows on a phone, the whole row the link. rows: links, each with an optional "hint" and "art" (a spot
+    drawing or icon you mark safe, with class="ggds-row__art" aria-hidden="true")."""
+    return {"rows": _rows(rows), "compact": compact}
+
+
+@register.inclusion_tag("ggds/components/action_bar.html")
+def ggds_action_bar(href: str, label: str, large: bool = True):
+    """A task page's one main action, kept in reach above the tab bar on a phone."""
+    return {"href": href, "label": label, "large": large, "arrow": icon("arrow-right", "ggds-icon")}
+
+
+@register.inclusion_tag("ggds/components/install.html")
+def ggds_install(name: str, id: str = "install"):
+    """"Add to your home screen" on a phone home page. It starts hidden; @ggds/js shows it when the browser offers to
+    install the site."""
+    return {"id": id, "title": _text("install.title", name=name), "text": _text("install.text"),
+            "add": _text("install.add"), "not_now": _text("install.notNow")}

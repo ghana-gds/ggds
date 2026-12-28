@@ -1,5 +1,46 @@
 # What's new
 
+## Version 0.7.0 (in progress, not released)
+
+The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes
+some components: each change below says what to do. Nothing is released until the Ministry's and its agencies'
+websites are rebuilt on it.
+
+### Faster pages
+
+- `ggds.min.css` is smaller than in 0.6.2 (11.7 KB with gzip, from 12.1 KB) although it holds more, because parts only some pages use now come in their own files, loaded after `ggds.css`:
+  - **`ggds-motion.css`**: the scroll effects (1.2 KB with gzip). **To do:** a page that uses `ggds-reveal`, `ggds-stagger`, `ggds-parallax`, `ggds-draw` or `ggds-scene` loads `ggds-motion.css` after `ggds.css`. Without it the page is still and complete, never broken. `ggds-css-subset` finds the effects from the page's classes as before. <!-- components: motion -->
+  - **`ggds-app.css`**: the app frame (1.6 KB with gzip), below.
+- **`auto.js` is one file**: every module bundled and minified, 3.6 KB with gzip, so a page makes one request for GGDS's script instead of one per module. Nothing to do: the address is the same. Sites that import `@ggds/js` through their own bundler still get each module on its own.
+
+### The app frame, for phones (`ggds-app.css`)
+
+- `<body class="ggds-app">` makes a site work like an app on a phone, the same on every government website: the **app bar** at the top in place of the header (the institution's name, or Back and the page's title, and the language), the tab bar at the bottom, and **sheets** that rise from the bottom for Call us, Language, More and a results page's filters. From 48rem the header shows as before. <!-- components: app-bar, sheet, tab-bar -->
+- A sheet is the browser's own `<dialog>`, opened by `@ggds/js` from a link to a page with the same content, so it works without JavaScript. It closes with its Close button, Escape or a tap above it, and focus goes back to what opened it. <!-- components: sheet -->
+- The **install card** ("Add to your home screen") is run by `@ggds/js`: it shows only when the browser offers to install the site, Add asks the browser, and Not now is remembered on the device. <!-- components: install -->
+- **Rows** for lists people tap on a phone (tasks, results, projects), which can start with a spot drawing; the **action bar**, which keeps a task page's one main action in reach above the tab bar; and the **install card**, "Add to your home screen". <!-- components: row, action-bar, install -->
+
+### New
+
+- Every new part has its React, Astro and Django version, each tested to give exactly the markup of its example.
+- **Search** (`ggds-search`): one box and its button as one control, for a results page, the Search tab and the hero. **Chips** (`ggds-chips`, `ggds-chip`): a few task links under a search, one row people swipe on phones. <!-- components: search, chips -->
+- Buttons: `ggds-button--large` for a page's one main action, and `ggds-button--inverse` on a coloured band. <!-- components: button -->
+- Tags: `ggds-tag--strong` for the one state in a list that must stand out, and `ggds-tag--institution`. <!-- components: tag -->
+- Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
+- The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->
+- Layout: `ggds-column`, `ggds-cluster--nowrap` and `ggds-grid--fit`. <!-- components: layout -->
+- Tokens: `--ggds-color-surface-page` and `-page-sunken`, a warm page ground, and `--ggds-color-surface-inverse`, the banner's dark band, each with its dark-mode value and contrast checks.
+
+### Changed: what to do
+
+- **Text keys**: `hero.search` and `hero.searchLabel` are now `search.button` and `search.label`, used by the Search component and the hero. **To do:** a site that passes its own words through `strings` renames the two keys. New keys: `appBar.back`, `appBar.language`, `sheet.close` and `install.*`, in English and French.
+- **Hero**: its search and common tasks are now the Search and Chips components. **To do:** rename `ggds-hero__search` to `ggds-search ggds-search--inverse`, `ggds-hero__input` to `ggds-search__input`, `ggds-hero__button` to `ggds-search__button` (its `-icon` and `-label` to `ggds-search__icon` and `ggds-search__label`), `ggds-hero__tasks` to `ggds-chips ggds-chips--inverse`, `ggds-hero__tasks-label` to `ggds-chips__label ggds-chips__label--inverse`, `ggds-hero__task` to `ggds-chip` and `ggds-hero__task-tag` to `ggds-chip__tag`. The React, Astro, Django and WordPress heroes do this for you. <!-- components: hero, search, chips -->
+- **Banner**: a dark band with a gold line, the same on every government website, and it can hold the site's languages (`ggds-banner__row`, `ggds-banner__languages`). Nothing to do. <!-- components: banner -->
+- **Footer**: a gold line in place of the woven band; all its text is full white, and its links are underlined, as links everywhere else. It no longer has space above it: the page's `ggds-main` gives it. **To do:** nothing, unless a page ends without `ggds-main`. New: `ggds-footer__partners` and `ggds-footer__list--inline`. <!-- components: footer -->
+- **Header**: stays on one row whenever its sections fit beside the name and Search, and shows the menu button only when they do not. <!-- components: header -->
+- **Headings** take the colour of what they sit on (`color: inherit`): the text colour on a page, as before, and white on a coloured band without an extra class.
+- **Buttons** have 8px corners. **Tab bar**: the current tab has a line on top. <!-- components: button, tab-bar -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

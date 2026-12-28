@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { Icon } from './Icon.js';
 import { LANGUAGES } from './strings.js';
-import { fill, t, type StringsProp } from './util.js';
+import { cx, fill, t, type StringsProp } from './util.js';
 
 export interface BackLinkProps {
   href: string;
@@ -98,18 +99,20 @@ export interface LanguageSwitcherProps {
   current: string;
   /** Default: "Choose a language". */
   label?: string;
+  /** One language a row, the current one ticked: the Language sheet. */
+  rows?: boolean;
   strings?: StringsProp;
 }
 
 /** The same page in other languages, each named in its own language. Renders nothing for one language. */
-export function LanguageSwitcher({ languages, current, label, strings }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ languages, current, label, rows = false, strings }: LanguageSwitcherProps) {
   if (languages.length < 2) return null;
   const own = (code: string) => LANGUAGES.find((l) => l.code === code)?.own ?? code;
   return (
-    <nav className="ggds-language-switcher" aria-label={label ?? t(strings, 'languageSwitcher.label')}>
+    <nav className={cx('ggds-language-switcher', rows && 'ggds-language-switcher--rows')} aria-label={label ?? t(strings, 'languageSwitcher.label')}>
       <ul className="ggds-language-switcher__list">
         {languages.map((l) => (
-          <li key={l.code}><a className="ggds-language-switcher__link" href={l.href} lang={l.code} hrefLang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}</a></li>
+          <li key={l.code}><a className="ggds-language-switcher__link" href={l.href} lang={l.code} hrefLang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}{rows && l.code === current && <Icon name="check" className="ggds-icon ggds-icon--sm" />}</a></li>
         ))}
       </ul>
     </nav>
