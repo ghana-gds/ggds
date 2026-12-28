@@ -183,15 +183,24 @@
 .ggds-gap-8 { --ggds-gap: var(--ggds-space-8); }
 .ggds-gap-12 { --ggds-gap: var(--ggds-space-12); }
 
-/* Space outside: for the few places a stack does not fit. After the stack, so they win over it. */
+/* Space outside: for the few places a stack does not fit. After the stack, so they win over it. The steps are the
+   gap steps, above and below. */
 .ggds-flush { margin: 0; }
 .ggds-mt-0 { margin-block-start: 0; }
+.ggds-mt-1 { margin-block-start: var(--ggds-space-1); }
 .ggds-mt-2 { margin-block-start: var(--ggds-space-2); }
+.ggds-mt-3 { margin-block-start: var(--ggds-space-3); }
 .ggds-mt-4 { margin-block-start: var(--ggds-space-4); }
 .ggds-mt-6 { margin-block-start: var(--ggds-space-6); }
 .ggds-mt-8 { margin-block-start: var(--ggds-space-8); }
 .ggds-mt-12 { margin-block-start: var(--ggds-space-12); }
 .ggds-mb-0 { margin-block-end: 0; }
+.ggds-mb-1 { margin-block-end: var(--ggds-space-1); }
+.ggds-mb-2 { margin-block-end: var(--ggds-space-2); }
+.ggds-mb-3 { margin-block-end: var(--ggds-space-3); }
+.ggds-mb-4 { margin-block-end: var(--ggds-space-4); }
+.ggds-mb-6 { margin-block-end: var(--ggds-space-6); }
+.ggds-mb-8 { margin-block-end: var(--ggds-space-8); }
 
 /* Space inside. */
 .ggds-pad-0 { padding: 0; }

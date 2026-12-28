@@ -92,11 +92,11 @@
     ],
     [
       ".ggds-mt-*",
-      "Space above, from the spacing scale: 0, 2, 4, 6, 8 or 12. Prefer a stack."
+      "Space above, from the spacing scale: 0, 1, 2, 3, 4, 6, 8 or 12. Prefer a stack."
     ],
     [
-      ".ggds-mb-0",
-      "No space below."
+      ".ggds-mb-*",
+      "Space below, from the spacing scale: 0, 1, 2, 3, 4, 6 or 8. Prefer a stack."
     ],
     [
       ".ggds-pad-*",
