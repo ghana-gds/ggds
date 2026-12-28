@@ -13,15 +13,16 @@
 <h2>How it works</h2>
 <ol>
 <li><strong>The question</strong> is the page heading: "What is your Ghana Card number?"</li>
-<li><strong>The hint</strong> says why you need it and what it looks like: "It starts with GHA, such as GHA-000000000-0".</li>
+<li><strong>The hint</strong> says why you need it and what it looks like: "For example, GHA-000000000-0".</li>
 <li><strong>One text box</strong>, medium width, that accepts the number with or without hyphens and spaces, in capitals or small letters.</li>
 <li><strong>A link for people without a card</strong>, such as "I do not have a Ghana Card yet", when your service can accept something else.</li>
 </ol>
 <h2>The format</h2>
-<p>A Ghana Card number (the personal ID number) is <code>GHA</code>, a hyphen, 9 digits, a hyphen and 1 check digit: <code>GHA-XXXXXXXXX-X</code>. To most people, that is "GHA and 10 numbers".</p>
+<p>A Ghana Card number (the personal ID number) is a 3-letter country code, a hyphen, 9 digits, a hyphen and 1 check character: <code>GHA-XXXXXXXXX-X</code>. The check character is a number or a letter.</p>
 <ul>
+<li>Do not reject a number because it does not start with GHA. The country code is the person's nationality when they first registered, and never changes, so do not use it to decide if someone is a citizen now.</li>
 <li>Always show an example that is clearly not real, such as GHA-000000000-0. Never use a real person's number in a hint, a test or a screenshot.</li>
-<li>If your service is open to people who are not Ghanaian citizens, check with the National Identification Authority (NIA) what their cards look like before you add a rule that could reject them.</li>
+<li>The format comes from the <a href="https://www.oecd.org/content/dam/oecd/en/topics/policy-issue-focus/aeoi/ghana-tin.pdf">Ghana Revenue Authority (PDF)</a>. Check with the National Identification Authority (NIA) before you add a stricter rule.</li>
 </ul>
 <h2>The text box</h2>
 <ul>
@@ -33,8 +34,8 @@
 <h2>Checking the answer</h2>
 <ul>
 <li>Before you check it, tidy it: remove spaces and hyphens, and change small letters to capitals. "gha 000000000 0" and "GHA0000000000" are the same answer.</li>
-<li>Then check the tidied number is <code>GHA</code> and 10 digits, and store it in one form, such as <code>GHA-000000000-0</code>.</li>
-<li>Only check the check digit if NIA has given you the rule. Do not guess it.</li>
+<li>Then check the tidied number is 3 letters, 9 digits, and 1 more number or letter, and store it in one form, such as <code>GHA-000000000-0</code>.</li>
+<li>Only check that the check character is the right one if NIA has given you the rule. Do not guess it.</li>
 <li>Show the number back to people in the same form, with hyphens, on the check answers page.</li>
 </ul>
 <h2>Checking with NIA</h2>
@@ -54,9 +55,9 @@
 <p>Use these messages in the error summary and next to the field.</p>
 <ul>
 <li>If it is empty: "Enter your Ghana Card number".</li>
-<li>If it does not start with GHA: "Ghana Card number must start with GHA".</li>
-<li>If it has too few or too many numbers: "Ghana Card number must have 10 numbers after GHA, such as GHA-000000000-0".</li>
-<li>If it has other letters or symbols: "Ghana Card number must only include GHA, numbers and hyphens".</li>
+<li>If it does not start with 3 letters: "Ghana Card number must start with 3 letters, such as GHA".</li>
+<li>If it is too short or too long: "Ghana Card number must have 10 characters after the first 3 letters, such as GHA-000000000-0".</li>
+<li>If it has other symbols: "Ghana Card number must only include letters, numbers, spaces and hyphens".</li>
 <li>If NIA says it does not match: "Check your Ghana Card number. It must be the same as the number on your card".</li>
 </ul>
 <h2>Accessibility</h2>

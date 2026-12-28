@@ -288,6 +288,28 @@ test.describe('documentation features', () => {
     await expect(page.locator('.docs-showcase').first().locator('.docs-showcase__item')).toHaveCount(8);
   });
 
+  // The Ghana Card number's shape, from GRA: a country code (not GHA for everyone), 9 digits, then a number or a letter.
+  test('the agency website starter: every kind of Ghana Card number is accepted', async ({ page }) => {
+    await page.goto('/starter/apply.html');
+    const card = page.getByLabel('Ghana Card number');
+    const apply = page.getByRole('button', { name: 'Continue' });
+    for (const [wrong, right] of [
+      ['GHA-12345678-0', 'GHA-000000000-0'],
+      ['GHA-1234567890-0', 'gha 000000000 0'],
+      ['123456789-0', 'GHA0000000000'],
+      ['GH-123456789-0', 'GHA 000 000 000 0'],
+      ['GHA-12345678A-0', 'NGA-000000000-0'],
+      ['GHA-123456789-*', 'GHA-000000000-A'],
+    ] as const) {
+      await card.fill(wrong);
+      await apply.click();
+      await expect(card, wrong).toHaveAttribute('aria-invalid', 'true');
+      await card.fill(right);
+      await apply.click();
+      await expect(card, right).not.toHaveAttribute('aria-invalid');
+    }
+  });
+
   test('the agency website starter: forms check answers the GGDS way, and search works', async ({ page }) => {
     await page.goto('/starter/apply.html');
     await page.getByRole('button', { name: 'Continue' }).click();

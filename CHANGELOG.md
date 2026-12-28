@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Fixed
+
+- The Ghana Card number question in the website starter and `@ggds/create`, and its pattern, accept a number that does not start with GHA, ends in a letter or has spaces. If you have made a website, copy the new `data-pattern` into `apply.html`, and check your server accepts the same numbers.
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
