@@ -1,6 +1,6 @@
-<header class="ggds-app-bar{% if back_href %} ggds-app-bar--back{% endif %}">
+{% load ggds %}<header class="ggds-app-bar{% if back_href %} ggds-app-bar--back{% endif %}">
   {% if back_href %}<a class="ggds-app-bar__icon-button" href="{{ back_href }}" aria-label="{{ back_label }}">{{ back_icon }}</a>
   <span class="ggds-app-bar__title">{{ title }}</span>
-  {% else %}<a class="ggds-app-bar__identity" href="{{ home_href }}">{{ logo }}<span class="ggds-app-bar__text"><span class="ggds-app-bar__name">{{ name }}</span><span class="ggds-app-bar__full">{{ full }}</span></span></a>
+  {% else %}<a class="ggds-app-bar__identity" href="{{ home_href }}">{{ logo }}<span class="ggds-app-bar__text"><span class="ggds-app-bar__name">{{ name }}</span><span class="ggds-app-bar__full">{{ full }}</span><span class="ggds-visually-hidden">{% ggds_text "header.home" %}</span></span></a>
   {% endif %}{% if language_href %}<a class="ggds-app-bar__language" href="{{ language_href }}"{% if language_sheet %} data-ggds-dialog="{{ language_sheet }}"{% endif %}>{{ globe_icon }}<span class="ggds-visually-hidden">{{ language_prefix }}</span>{{ language_label }}</a>{% endif %}
 </header>

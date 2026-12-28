@@ -22,7 +22,7 @@ const s = { ...STRINGS, ...strings };
   </> : home && (
     <a class="ggds-app-bar__identity" href={home.href}>
       <slot name="logo" />
-      <span class="ggds-app-bar__text"><span class="ggds-app-bar__name">{home.name}</span><span class="ggds-app-bar__full">{home.full}</span></span>
+      <span class="ggds-app-bar__text"><span class="ggds-app-bar__name">{home.name}</span><span class="ggds-app-bar__full">{home.full}</span><span class="ggds-visually-hidden">{s['header.home']}</span></span>
     </a>
   )}
   {language && (

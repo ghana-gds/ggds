@@ -17,6 +17,7 @@ websites are rebuilt on it.
 
 - `<body class="ggds-app">` makes a site work like an app on a phone, the same on every government website: the **app bar** at the top in place of the header (the institution's name, or Back and the page's title, and the language), the tab bar at the bottom, and **sheets** that rise from the bottom for Call us, Language, More and a results page's filters. From 48rem the header shows as before. <!-- components: app-bar, sheet, tab-bar -->
 - The app bar shows an institution's full name on up to two lines, so a long name is not cut off mid-word. <!-- components: app-bar -->
+- The app bar's name link says where it goes to a screen reader ("… – home"), as the header's does. <!-- components: app-bar -->
 - On a phone in the app frame, the app bar's Language button takes the place of the banner's languages, so they are not shown twice. <!-- components: app-bar, banner -->
 - A page in the app frame with no footer leaves room at its end for the tab bar, so its last line is never behind the bar. <!-- components: app-bar, tab-bar -->
 - A sheet is the browser's own `<dialog>`, opened by `@ggds/js` from a link to a page with the same content, so it works without JavaScript. It closes with its Close button, Escape or a tap above it, and focus goes back to what opened it. <!-- components: sheet -->

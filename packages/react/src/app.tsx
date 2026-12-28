@@ -24,7 +24,7 @@ export function AppBar({ home, back, language, strings }: AppBarProps) {
       </> : home && (
         <a className="ggds-app-bar__identity" href={home.href}>
           {home.logo}
-          <span className="ggds-app-bar__text"><span className="ggds-app-bar__name">{home.name}</span><span className="ggds-app-bar__full">{home.full}</span></span>
+          <span className="ggds-app-bar__text"><span className="ggds-app-bar__name">{home.name}</span><span className="ggds-app-bar__full">{home.full}</span><span className="ggds-visually-hidden">{t(strings, 'header.home')}</span></span>
         </a>
       )}
       {language && (
