@@ -158,33 +158,47 @@ function ggds_header(): string {
 </header>';
 }
 
+/**
+ * One search box and its button as a single control (GGDS Search). It sends s to the site's search with GET, so it
+ * works without JavaScript. $inverse: on a coloured band (the hero).
+ */
+function ggds_search( string $id = 'search-q', string $placeholder = '', bool $inverse = false, string $value = '' ): string {
+	return '<form class="ggds-search' . ( $inverse ? ' ggds-search--inverse' : '' ) . '" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
+        <label class="ggds-visually-hidden" for="' . esc_attr( $id ) . '">' . esc_html__( 'Search this website', 'ggds' ) . '</label>
+        <input class="ggds-search__input" id="' . esc_attr( $id ) . '" name="s" type="search"' . ( '' !== $value ? ' value="' . esc_attr( $value ) . '"' : '' ) . ' required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
+        <button class="ggds-search__button" type="submit">' . ggds_icon( 'search', 'ggds-search__icon' ) . '<span class="ggds-search__label">' . esc_html__( 'Search', 'ggds' ) . '</span></button>
+      </form>';
+}
+
+/**
+ * A few task links under a search, the most used first (GGDS Chips): one row people swipe on phones. $items: links
+ * from ggds_menu(), at most six shown. Empty when there are none.
+ */
+function ggds_chips( string $label, string $id, array $items, bool $inverse = false ): string {
+	if ( ! $items ) {
+		return '';
+	}
+	$links = array();
+	foreach ( array_slice( $items, 0, 6 ) as $t ) {
+		$links[] = '<li><a class="ggds-chip" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
+	}
+	$mod = $inverse ? ' ggds-chips__label--inverse' : '';
+	return '
+      <p class="ggds-chips__label' . $mod . '" id="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</p>
+      <ul class="ggds-chips' . ( $inverse ? ' ggds-chips--inverse' : '' ) . '" aria-labelledby="' . esc_attr( $id ) . '">
+        ' . implode( "\n        ", $links ) . '
+      </ul>';
+}
+
 /** The homepage hero: purpose (the site's tagline), question, search, and common tasks (menu "Common tasks"). */
 function ggds_hero(): string {
 	$purpose = get_bloginfo( 'description' );
-	$tasks   = ggds_menu( 'tasks' );
-	$list    = '';
-	if ( $tasks ) {
-		$links = array();
-		foreach ( array_slice( $tasks, 0, 6 ) as $t ) {
-			$links[] = '<li><a class="ggds-chip" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
-		}
-		$list = '
-      <p class="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">Common tasks:</p>
-      <ul class="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
-        ' . implode( "\n        ", $links ) . '
-      </ul>';
-	}
-	$placeholder = (string) ggds_mod( 'search_placeholder' );
 	return '<section class="ggds-hero" aria-labelledby="hero-title">
   <div class="ggds-hero__inner">
     <div class="ggds-hero__body">
       ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
       <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
-      <form class="ggds-search ggds-search--inverse" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
-        <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
-        <input class="ggds-search__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
-        <button class="ggds-search__button" type="submit">' . ggds_icon( 'search', 'ggds-search__icon' ) . '<span class="ggds-search__label">Search</span></button>
-      </form>' . $list . '
+      ' . ggds_search( 'hero-q', (string) ggds_mod( 'search_placeholder' ), true ) . ggds_chips( __( 'Common tasks:', 'ggds' ), 'hero-tasks', ggds_menu( 'tasks' ), true ) . '
     </div>
   </div>
 </section>';

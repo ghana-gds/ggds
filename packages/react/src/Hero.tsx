@@ -1,8 +1,9 @@
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
-import { Icon } from './Icon.js';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { Chips, Search, type Chip } from './search.js';
 import { cx, t, type StringsProp } from './util.js';
 
-export interface Task { label: string; href: string; tag?: string; attrs?: AnchorHTMLAttributes<HTMLAnchorElement> }
+/** A common task: a chip under the hero's search. */
+export type Task = Chip;
 
 export interface HeroProps extends HTMLAttributes<HTMLElement> {
   /** A question about the visitor's need, such as "What do you need to do?" */
@@ -38,19 +39,8 @@ export function Hero({ title, purpose, lede, search, tasks = [], tasksLabel, str
           {purpose && <p className="ggds-hero__purpose">{purpose}</p>}
           <h1 className="ggds-hero__title" id="hero-title">{title}</h1>
           {lede && <p className="ggds-hero__lede">{lede}</p>}
-          {search && (
-            <form className="ggds-search ggds-search--inverse" action={search.action} method="get" role="search">
-              <label className="ggds-visually-hidden" htmlFor="hero-q">{search.label ?? t(strings, 'search.label')}</label>
-              <input className="ggds-search__input" id="hero-q" name="q" type="search" required minLength={2} enterKeyHint="search" autoComplete="off" placeholder={search.placeholder} />
-              <button className="ggds-search__button" type="submit"><Icon name="search" className="ggds-search__icon" /><span className="ggds-search__label">{t(strings, 'search.button')}</span></button>
-            </form>
-          )}
-          {tasks.length > 0 && <>
-            <p className="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">{tasksLabel ?? t(strings, 'hero.tasks')}</p>
-            <ul className="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
-              {tasks.map((t) => <li key={t.href}><a className="ggds-chip" href={t.href} {...t.attrs}>{t.label}{t.tag && <> <span className="ggds-chip__tag">{t.tag}</span></>}</a></li>)}
-            </ul>
-          </>}
+          {search && <Search inverse id="hero-q" action={search.action} label={search.label} placeholder={search.placeholder} strings={strings} />}
+          {tasks.length > 0 && <Chips inverse id="hero-tasks" label={tasksLabel ?? t(strings, 'hero.tasks')} items={tasks} />}
           {after}
         </div>
         {art != null && <div className="ggds-hero__art" aria-hidden={artDecorative ? true : undefined}>{art}</div>}
