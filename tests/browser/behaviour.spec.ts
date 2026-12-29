@@ -41,6 +41,15 @@ test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => 
   }
 });
 
+test('with JavaScript the header stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/examples/page/1-default.html');
+  await expect(page.locator('.ggds-header__menu-button')).toBeVisible();
+  await page.locator('.ggds-footer a').last().focus();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await expect(page.locator('.ggds-header')).toBeInViewport();
+});
+
 test('error summary takes focus on load', async ({ page }) => {
   await page.goto('/examples/error-summary/1-form-with-errors.html');
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
@@ -53,6 +62,16 @@ test.describe('without JavaScript', () => {
     await page.goto('/examples/header/1-default.html');
     await expect(page.locator('.ggds-header__nav a').first()).toBeVisible();
     await expect(page.locator('.ggds-header__menu-button')).toBeHidden();
+  });
+
+  test('without JavaScript the header scrolls away (2.4.11)', async ({ page }) => {
+    // 1280 by 1024 at 400% zoom, then the one-row header at 1280px: the rule holds at every width.
+    for (const viewport of [{ width: 320, height: 256 }, { width: 1280, height: 400 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/examples/page/1-default.html');
+      await page.locator('.ggds-footer a').last().focus();
+      await expect(page.locator('.ggds-header')).not.toBeInViewport();
+    }
   });
 
   test('the identification banner opens', async ({ page }) => {

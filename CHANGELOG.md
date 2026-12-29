@@ -5,6 +5,7 @@
 ### Fixes
 
 - The current page's link keeps the dark band of its focus ring. <!-- components: header, tab-links -->
+- Without JavaScript the header scrolls away, so its sections never cover the page. <!-- components: header -->
 
 ## Version 0.6.2 (draft, 26 December 2026)
 

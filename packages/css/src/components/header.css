@@ -1,6 +1,6 @@
 /*
  * Header: the flag colours as a thin rule, then one row with the institution's logo,
- * name and country, the main navigation and Search. Sticky, white, with a rule in the institution's colour.
+ * name and country, the main navigation and Search. Sticky once the script runs, white, with a rule in its colour.
  *
  * Its layout follows the header's own width, not the screen's (container queries): on a website the two are the same,
  * and in a preview, a phone frame or a narrow column the header still lays itself out for the room it has.
@@ -17,6 +17,11 @@
   z-index: var(--ggds-layer-sticky);
   background: var(--ggds-color-surface);
   border-bottom: 3px solid var(--ggds-color-institution);
+}
+
+/* Until the script collapses it, the list of sections would fill a small or zoomed screen: let it scroll away. */
+.ggds-header:has(.ggds-header__nav:not(.ggds-header__nav--collapsible)) {
+  position: relative;
 }
 
 /* National colours as a thin rule only, never as text. */
