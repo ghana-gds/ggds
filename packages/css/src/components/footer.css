@@ -1,9 +1,6 @@
 /*
- * Footer in the institution's deep colour under a gold line: the
- * institution (logo, name, purpose, contact details), its main sections with their most-used pages, and a bottom
- * bar with the links NITA's Systems and Applications Standard expects on every public website (6.4.18:
- * disclaimer, privacy, copyright) plus accessibility. All its text is full white, at 7:1 or more on the deep shade,
- * and its links are underlined, as links everywhere else. It starts where the page ends: the page gives the space.
+ * Footer in the institution's deep colour under a gold line: the institution, its main sections and a bar with
+ * the links NITA's standard expects (6.4.18). All text is white at 7:1 or more; links are underlined.
  */
 .ggds-footer {
   border-top: 4px solid var(--ggds-color-flag-gold);

@@ -1,5 +1,5 @@
 /*
- * Page heading: the top of an inner page in the institution's colour, with the page's <h1>, a line above it and a
+ * Page heading: the top of an inner page in the institution's colour (or, --subtle, the light ground), with the page's <h1>, a line above it and a
  * short summary. For an account's welcome or a service's start; --danger for a warning in force. Full width: put it
  * first in <main>, with a .ggds-container inside.
  */
@@ -13,7 +13,7 @@
   background: var(--ggds-color-status-danger-strong);
 }
 
-.ggds-page-heading a {
+.ggds-page-heading a:not(.ggds-button) {
   color: inherit;
 }
 
@@ -40,6 +40,44 @@
 .ggds-page-heading > .ggds-container > :last-child {
   margin-bottom: 0;
 }
+
+/* --subtle: the light top of an organisation's own page; __art, its drawing, from tablets. */
+.ggds-page-heading--subtle {
+  background: var(--ggds-color-surface-page-sunken);
+  color: var(--ggds-color-text);
+}
+
+.ggds-page-heading--subtle a:not(.ggds-button) {
+  color: var(--ggds-color-link);
+}
+
+.ggds-page-heading--subtle .ggds-page-heading__title {
+  font-size: clamp(2rem, 1.25rem + 2.5vw, 2.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ggds-page-heading__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ggds-space-6) var(--ggds-space-12);
+}
+
+.ggds-page-heading__inner > :first-child {
+  flex: 999 1 32rem;
+  min-width: 0;
+}
+
+.ggds-page-heading__art {
+  --ggds-illustration-size: 10rem;
+  --ggds-illustration-ground: var(--ggds-color-surface-page-sunken);
+  flex: none;
+}
+
+@media (max-width: 47.99rem) { .ggds-page-heading__art { display: none; } }
+@media (min-width: 48rem) { .ggds-page-heading--subtle { padding-block: var(--ggds-space-12); } }
 
 @media (forced-colors: active) {
   .ggds-page-heading {

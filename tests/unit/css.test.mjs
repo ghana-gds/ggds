@@ -60,9 +60,10 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // the picture-book scene on phones (well under 0.5 KB gzipped), then to 106.5 KB for dark mode (its token block and
   // the institution fallbacks: about 0.4 KB gzipped), then to 110 KB at 0.7.0 for the page-ground and banner tokens,
   // the header that measures whether its sections fit (about 1.9 KB), and the column, one-line cluster and closing
-  // grid layouts (under 0.1 KB gzipped). The 0.7.0 app parts (sheet, app bar, action bar, install card) are in
+  // grid layouts (under 0.1 KB gzipped), then to 111 KB for the light page heading and card drawings (under 0.3 KB
+  // gzipped). The 0.7.0 app parts (sheet, app bar, action bar, install card) are in
   // ggds-app.css, not here. Sites can load only the components they use.
-  assert.ok(css.length < 110_000, `ggds.css is ${css.length} bytes`);
+  assert.ok(css.length < 111_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;

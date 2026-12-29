@@ -11,6 +11,18 @@
       "For a warning in force: the danger red."
     ],
     [
+      ".ggds-page-heading--subtle",
+      "The light top of an organisation’s own page, such as its About page: the page’s sunken ground, ordinary text and a larger title."
+    ],
+    [
+      ".ggds-page-heading__inner",
+      "Inside the container, around the words and the drawing: puts the drawing beside the words and wraps on phones."
+    ],
+    [
+      ".ggds-page-heading__art",
+      "A spot drawing (@ggds/illustrations) that says what the organisation does. Hidden on phones."
+    ],
+    [
       ".ggds-page-heading__eyebrow",
       "The line above the title: context, such as who or when."
     ],

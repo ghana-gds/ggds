@@ -27,6 +27,10 @@
       "One short sentence."
     ],
     [
+      ".ggds-card__art",
+      "A spot drawing (@ggds/illustrations, class ggds-illustration) at the start of a card or of an institution card's head, beside the words: it shows what the card's page does."
+    ],
+    [
       ".ggds-card--icon",
       "A card with a GGDS icon above its title, for a page of services or topics."
     ],

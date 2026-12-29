@@ -222,6 +222,10 @@
   color: var(--ggds-color-text);
 }
 
+/* A spot drawing beside the card's words (@ggds/illustrations), saying what its page does. */
+.ggds-card:has(> .ggds-card__art), .ggds-card__head:has(> .ggds-card__art) { display: flex; align-items: center; gap: var(--ggds-space-4); }
+.ggds-card__art { --ggds-illustration-size: 4.5rem; --ggds-illustration-ground: var(--ggds-color-surface-raised); flex: none; }
+
 /* Task links inside a card sit above the card's own link. */
 .ggds-card__actions {
   position: relative;
