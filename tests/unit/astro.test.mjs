@@ -68,6 +68,8 @@ import Sheet from '../../../src/Sheet.astro';
 import Row from '../../../src/Row.astro';
 import ActionBar from '../../../src/ActionBar.astro';
 import InstallCard from '../../../src/InstallCard.astro';
+import ListFilter from '../../../src/ListFilter.astro';
+import Story from '../../../src/Story.astro';
 const TASK_LIST = ${JSON.stringify(TASK_LIST)};
 const NAV = ${JSON.stringify(NAV)}, SECTIONS = ${JSON.stringify(SECTIONS)}, TASKS = ${JSON.stringify(TASKS)}, TABS = ${JSON.stringify(TABS)};
 const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTENTS = ${JSON.stringify(CONTENTS)}, LANGS = ${JSON.stringify(LANGS)};
@@ -105,6 +107,9 @@ const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTEN
 <div id="part-actionbar"><ActionBar><a class="ggds-button ggds-button--large" href="/renew/start/">Start now<svg class="ggds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></ActionBar></div>
 <div id="part-install"><InstallCard name="Example Agency" hidden={false} /></div>
 <div id="part-languages-rows"><LanguageSwitcher languages={[{ code: 'en', href: '/' }, { code: 'fr', href: '/fr/' }]} current="en" rows /></div>
+<div id="part-list-filter"><ListFilter action="/news/" label="Filter the news" id="news" submit="Show results" keep={{ kind: 'news', q: '' }} fields={[{ kind: 'select', name: 'year', label: 'Year', options: [{ value: '', label: 'All years' }, { value: '2026', label: '2026' }, { value: '2025', label: '2025' }, { value: '2024', label: '2024' }] }, { kind: 'select', name: 'order', label: 'Order', options: [{ value: '', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }] }]} /></div>
+<div id="part-list-filter-search"><ListFilter action="/laws/" label="Find a law" id="laws" submit="Show" primary search clear={{ href: '/laws/', label: 'Clear' }} fields={[{ kind: 'search', name: 'q', label: 'Find a law by title or number', value: 'licence', wide: true }, { kind: 'select', name: 'type', label: 'Type', options: [{ value: '', label: 'All types' }, { value: 'act', label: 'Acts' }, { value: 'regulation', label: 'Regulations' }] }, { kind: 'select', name: 'group', label: 'Group by', options: [{ value: 'type', label: 'Type of law' }, { value: 'year', label: 'Year' }] }]} /></div>
+<div id="part-stories"><ul class="ggds-stories" role="list"><Story href="/news/coverage-in-the-north/" title="New masts bring mobile coverage to 40 towns in the north" tag="News" date={{ iso: '2026-10-30', label: '30 October 2026' }} summary="Forty towns now have mobile voice and data." image={{ src: '/a.svg', width: 480, height: 320 }} /><Story href="/news/service-restored/" title="Voice and data restored after the cable cut" tag="Official notice" tagClass="ggds-tag--warning" date={{ iso: '2026-10-26', label: '26 October 2026' }} summary="Services are back to normal." /><Story href="/news/newsletter-may-august-2026/" title="Newsletter, May to August 2026" tag="Publication" date={{ iso: '2026-10-01', label: '1 October 2026' }} summary="Four months of the work, in 12 pages."><img slot="picture" class="ggds-story__picture" src="/b.svg" alt="" width="480" height="320" /></Story></ul></div>
 <div id="end"></div>
 `;
 
@@ -196,4 +201,11 @@ test('the Astro Page puts the page parts around <main> in GGDS order, and Feedba
   assert.doesNotMatch(logo, /ggds-tab-bar/, 'no tabs, no tab bar');
   assert.deepEqual(shape(part('feedback')), shape(example('feedback/examples/1-default.html')), 'Feedback');
   assert.deepEqual(shape(part('feedback-thanks')), shape(example('feedback/examples/2-thanks.html')), 'Feedback, answered');
+});
+
+test('the Astro list filter and story match their component examples', ready, () => {
+  assert.deepEqual(shape(part('list-filter')), shape(example('list-filter/examples/1-news.html')), 'ListFilter');
+  assert.deepEqual(shape(part('list-filter-search')), shape(example('list-filter/examples/2-search.html')), 'ListFilter, with a search box');
+  assert.deepEqual(shape(part('stories')), shape(example('story/examples/1-news.html')), 'Story');
+  assert.doesNotMatch(part('list-filter'), /name="q"/, 'an empty kept value is left out');
 });

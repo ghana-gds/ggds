@@ -645,3 +645,25 @@ def ggds_install(name: str, id: str = "install"):
     install the site."""
     return {"id": id, "title": _text("install.title", name=name), "text": _text("install.text"),
             "add": _text("install.add"), "not_now": _text("install.notNow")}
+
+
+@register.inclusion_tag("ggds/components/list_filter.html")
+def ggds_list_filter(action: str, label: str, id: str, fields, submit: str, keep=None, clear=None, primary: bool = False,
+                     search: bool = False, extra_class: str = ""):
+    """The filters above a list on one line, on a GET form: each field's label above it, every field and the button
+    48px high with the bottoms in line. fields: dicts with "name", "label" and either "options" (dicts with "value",
+    "label" and "selected") or "kind": "search" and "value"; "wide" for a field that takes the rest of the line. keep:
+    what the page already has (the tab, the words searched for), kept in hidden inputs; empty values are left out.
+    clear: a link {"href", "label"} that clears the filters, once one is set."""
+    kept = [(name, value) for name, value in (keep or {}).items() if value]
+    return {"action": action, "label": label, "id": id, "fields": fields, "submit": submit, "keep": kept, "clear": clear,
+            "primary": primary, "search": search, "extra_class": extra_class}
+
+
+@register.inclusion_tag("ggds/components/stories.html")
+def ggds_stories(stories):
+    """A long list of news, notices or publications. stories: dicts with "href", "title", "tag" (what it is),
+    "tag_class" (a tag colour), "date" (a date, shown as 30 October 2026), "summary" (one or two sentences, cut to two
+    lines on screen) and "picture" (an <img class="ggds-story__picture" alt=""> you mark safe). A story without a
+    picture uses the whole width."""
+    return {"stories": stories}

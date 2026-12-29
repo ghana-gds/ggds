@@ -1,0 +1,90 @@
+/*
+ * Story: one item in a long list of news, notices or publications. What it is and when (a tag and a date), its
+ * title as the link, two lines of what it says, and its picture beside the words: 6rem on a phone, 11rem from 48rem.
+ * A story without a picture uses the whole width, with no empty box. Put stories in <ul class="ggds-stories">.
+ *
+ * Why it is a part: cards show three stories in a grid and rows show one line on a phone, but a news page lists
+ * dozens. With only a tag, a date and a title, people had to open each story to learn what it said.
+ */
+.ggds-stories {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  align-items: start;
+  gap: var(--ggds-space-2) var(--ggds-space-4);
+  padding-block: 1.25rem;
+}
+
+.ggds-story + .ggds-story {
+  border-block-start: 1px solid var(--ggds-color-border-subtle);
+}
+
+.ggds-story:not(:has(.ggds-story__picture)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ggds-story__text {
+  display: grid;
+  align-content: start;
+  gap: var(--ggds-space-1);
+  min-width: 0;
+}
+
+.ggds-story__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ggds-space-2);
+  margin: 0;
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+}
+
+.ggds-story__title {
+  font-size: var(--ggds-font-size-lg);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: var(--ggds-line-height-tight);
+}
+
+/* Two lines at most: the story's own page has the rest. */
+.ggds-story__summary {
+  display: -webkit-box;
+  max-width: var(--ggds-measure);
+  margin: 0;
+  overflow: hidden;
+  color: var(--ggds-color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* A <picture> around the image shows as the image alone, so the image is the one beside the words. */
+.ggds-story > picture {
+  display: contents;
+}
+
+.ggds-story__picture {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-surface-sunken);
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (min-width: 48rem) {
+  .ggds-story {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: var(--ggds-space-2) var(--ggds-space-6);
+  }
+}

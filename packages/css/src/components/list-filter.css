@@ -1,0 +1,67 @@
+/*
+ * List filter: the filters above a list (a year, an order, a type, words to search for) on one line, on a GET form,
+ * so the address can be shared and it works without JavaScript. Each field's label is above it; every field and
+ * the button are 48px high with their bottoms in line. On a phone the fields go two to a row (a field alone on its
+ * row takes the whole width) and the buttons take the whole width below them.
+ *
+ * Why it is a part: put labelled fields and a button in a cluster and the button lines up with the middle of the
+ * label and field together, not with the field; and a button is 44px high beside a 48px field. Every site that
+ * filtered a list drew this row again, and the button sat out of line on each.
+ */
+.ggds-list-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ggds-space-3);
+  margin: 0 0 var(--ggds-space-4);
+}
+
+.ggds-list-filter__field {
+  display: grid;
+  gap: var(--ggds-space-1);
+  flex: 0 1 12rem;
+  min-width: min(10rem, 100%);
+}
+
+/* A field that needs room, such as a search box: it takes what is left of the line. */
+.ggds-list-filter__field--wide {
+  flex: 1 1 16rem;
+  min-width: min(14rem, 100%);
+}
+
+.ggds-list-filter__field > .ggds-label {
+  margin: 0;
+}
+
+.ggds-list-filter__field > .ggds-select,
+.ggds-list-filter__field > .ggds-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.ggds-list-filter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ggds-space-3);
+}
+
+/* The button takes the fields' height, so the line has one bottom edge. */
+.ggds-list-filter__actions > .ggds-button {
+  min-height: 48px;
+}
+
+@media (max-width: 47.99rem) {
+  .ggds-list-filter__field {
+    flex: 1 1 9rem;
+    min-width: 0;
+  }
+
+  .ggds-list-filter__field--wide,
+  .ggds-list-filter__actions {
+    flex-basis: 100%;
+  }
+
+  .ggds-list-filter__actions > * {
+    flex: 1 1 0;
+  }
+}
