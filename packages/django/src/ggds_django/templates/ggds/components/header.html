@@ -14,7 +14,7 @@
         {% endfor %}
       </ul>
     </nav>
-    {% if search_url %}<a class="ggds-header__search" href="{{ search_url }}">{{ search_icon }}<span class="ggds-header__search-label">{% ggds_text "header.search" %}</span></a>{% endif %}
+    {% if search_url %}<a class="ggds-header__search" href="{{ search_url }}"{% if search_current %} aria-current="page"{% endif %}>{{ search_icon }}<span class="ggds-header__search-label">{% ggds_text "header.search" %}</span></a>{% endif %}
     <button type="button" class="ggds-header__menu-button" aria-controls="{{ nav_id }}" aria-expanded="false" hidden>{{ menu_icons }}<span class="ggds-visually-hidden">{% ggds_text "header.menu" %}</span></button>
   </div>
 </header>

@@ -60,7 +60,7 @@
     ],
     [
       ".ggds-header__search",
-      "The link to the search page, with its icon."
+      "The link to the search page, with its icon; aria-current=\"page\" on the search page marks it as the page people are on."
     ],
     [
       ".ggds-header__search-label",

@@ -2,14 +2,11 @@
  * Header: one row with the institution's logo, name and country, the main navigation and Search. Sticky, white,
  * with a rule in the institution's colour. The banner's gold line above it is the national colour.
  *
- * Its layout follows the header's own width, not the screen's (container queries): on a website the two are the same,
- * and in a preview, a phone frame or a narrow column the header still lays itself out for the room it has.
+ * Its layout follows its own width (container queries), so a preview or phone frame lays out for the room it has.
  *
- * Without JavaScript the navigation is one row from 80rem and a visible list under the name below that. With @ggds/js
- * the header measures itself and keeps one row whenever the sections fit, at any width; when they do not, a menu
- * button shows and hides them in place: the menu pushes the page down instead of covering it,
- * so keyboard focus can never land on content hidden behind it (WCAG 2.4.11 Focus Not Obscured;
- * a full-screen drawer fails this).
+ * Without JavaScript the navigation is one row from 80rem and a list under the name below. With @ggds/js it keeps
+ * one row whenever the sections fit; when they do not, a menu button shows them in place, pushing the page down so
+ * focus never lands on hidden content (WCAG 2.4.11).
  */
 .ggds-header {
   container: ggds-header / inline-size; /* the header spans the page, so its width is the viewport's */
@@ -131,6 +128,11 @@
 
 .ggds-header__search:visited {
   color: var(--ggds-color-link);
+}
+
+.ggds-header__search[aria-current] {
+  background: var(--ggds-color-accent-subtle);
+  box-shadow: inset 0 -3px 0 var(--ggds-color-link);
 }
 
 .ggds-header__search:hover,

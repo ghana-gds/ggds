@@ -126,8 +126,9 @@ def ggds_banner(short_name: str = "", host: str = "", official: bool = False, ad
 @register.inclusion_tag("ggds/components/header.html", takes_context=True)
 def ggds_header(context, name: str, nav=None, current: str | None = None, country: str | None = None,
                 logo_url: str = "", logo_alt: str = "", initials: str = "", home: str = "/",
-                search_url: str = "/search/", nav_id: str = "ggds-header-nav", logo_wide: bool = False):
-    """The header. The current section is the nav link the page's address starts with (or current=).
+                search_url: str = "/search/", nav_id: str = "ggds-header-nav", logo_wide: bool = False,
+                search_current: bool = False):
+    """The header. search_current: this is the search page, so Search is marked as the page people are on. The current section is the nav link the page's address starts with (or current=).
     logo_wide: the logo is wider than tall (a wordmark), so it keeps its shape instead of a 44px circle."""
     items = _links(nav)
     if current is None:
@@ -139,7 +140,7 @@ def ggds_header(context, name: str, nav=None, current: str | None = None, countr
     return {"name": name, "long": len(name) > 45, "country": _text("header.country") if country is None else country,
             "items": items, "logo_url": logo_url, "logo_wide": logo_wide,
             "logo_alt": logo_alt, "initials": initials or (_initials(name) if not logo_url else ""), "home": home,
-            "search_url": search_url, "nav_id": nav_id,
+            "search_url": search_url, "search_current": search_current, "nav_id": nav_id,
             "search_icon": icon("search", "ggds-header__icon"),
             "menu_icons": icon("menu", "ggds-header__icon ggds-header__icon--menu") + icon("close", "ggds-header__icon ggds-header__icon--close")}
 

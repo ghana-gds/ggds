@@ -44,8 +44,8 @@ export interface HeaderProps extends HTMLAttributes<HTMLElement> {
   country?: string;
   /** Where the name links to. Default: "/". */
   home?: string;
-  /** The search page, or false for none. Default: { href: "/search/" }. */
-  search?: { href: string } | false;
+  /** The search page, or false for none. Default: { href: "/search/" }. current: true on the search page. */
+  search?: { href: string; current?: boolean } | false;
   /** The navigation's id. Default: "ggds-header-nav". */
   navId?: string;
   /** GGDS's own text in another language: stringsFor('tw'). */
@@ -139,7 +139,7 @@ export function Header({ name, nav, current, initials, logo, country, home = '/'
             {nav.map((n) => <li key={n.href}><a className="ggds-header__link" href={n.href} aria-current={n.href === current ? 'page' : undefined} {...n.attrs}>{n.label}</a></li>)}
           </ul>
         </nav>
-        {search && <a className="ggds-header__search" href={search.href}><Icon name="search" className="ggds-header__icon" /><span className="ggds-header__search-label">{t(strings, 'header.search')}</span></a>}
+        {search && <a className="ggds-header__search" href={search.href} aria-current={search.current ? 'page' : undefined}><Icon name="search" className="ggds-header__icon" /><span className="ggds-header__search-label">{t(strings, 'header.search')}</span></a>}
         <button ref={button} type="button" className="ggds-header__menu-button" aria-controls={navId} aria-expanded={enhanced && open} hidden={!enhanced} onClick={() => setOpen(!open)} onBlur={onBlur}>
           <Icon name="menu" className="ggds-header__icon ggds-header__icon--menu" /><Icon name="close" className="ggds-header__icon ggds-header__icon--close" /><span className="ggds-visually-hidden">{t(strings, 'header.menu')}</span>
         </button>

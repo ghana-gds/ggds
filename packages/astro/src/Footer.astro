@@ -13,7 +13,8 @@ interface Props {
   name: string;
   purpose?: string | undefined;
   contact?: { address?: string | undefined; email?: string | undefined; phone?: string | undefined; phoneHref?: string | undefined; moreHref?: string | undefined; moreLabel?: string | undefined };
-  sections?: (Link & { links: Link[] })[];
+  /** Each column of links; a heading without href is plain text. */
+  sections?: ({ label: string; href?: string | undefined; attrs?: Record<string, unknown> | undefined } & { links: Link[] })[];
   /** The institution's verified official social media accounts, as a "Follow us" section (Volume III D1.4). */
   social?: Link[] | undefined;
   bar?: Link[] | undefined;
@@ -42,7 +43,7 @@ const s = { ...STRINGS, ...strings };
     <div class="ggds-footer__sections">
       {sections.map((s) => (
         <nav class="ggds-footer__section" aria-label={s.label}>
-          <p class="ggds-footer__heading"><a href={s.href} {...(s.attrs ?? {})}>{s.label}</a></p>
+          <p class="ggds-footer__heading">{s.href ? <a href={s.href} {...(s.attrs ?? {})}>{s.label}</a> : s.label}</p>
           <ul class="ggds-footer__list">
             {s.links.slice(0, 5).map((l) => <li><a href={l.href} {...(l.attrs ?? {})}>{l.label}</a></li>)}
           </ul>

@@ -15,7 +15,7 @@
     <div class="ggds-footer__sections">
       {% for s in sections %}
       <nav class="ggds-footer__section" aria-label="{{ s.label }}">
-        <p class="ggds-footer__heading"><a href="{{ s.href }}">{{ s.label }}</a></p>
+        <p class="ggds-footer__heading">{% if s.href %}<a href="{{ s.href }}">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}</p>
         <ul class="ggds-footer__list">
           {% for l in s.links %}<li><a href="{{ l.href }}">{{ l.label }}</a></li>
           {% endfor %}

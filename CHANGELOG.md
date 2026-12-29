@@ -26,6 +26,8 @@ websites are rebuilt on it.
 
 ### New
 
+- A footer column's heading can be plain text: give it no `href` (Astro, React and Django), for a column such as "Help" that has no page of its own. Nothing to do: a heading with `href` is a link as before. <!-- components: footer -->
+- The header's Search link can be marked as the page people are on (`aria-current="page"`, Astro and React `search.current`, Django `search_current`), as the section links are, so the search page shows where people are. Nothing to do: without it Search looks as before. <!-- components: header -->
 - Every new part has its React, Astro and Django version, each tested to give exactly the markup of its example.
 - **Search** (`ggds-search`): one box and its button as one control, for a results page, the Search tab and the hero. **Chips** (`ggds-chips`, `ggds-chip`): a few task links under a search, one row people swipe on phones. <!-- components: search, chips -->
 - Buttons: `ggds-button--large` for a page's one main action, and `ggds-button--inverse` on a coloured band. <!-- components: button -->
