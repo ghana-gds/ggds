@@ -64,6 +64,15 @@ test('tab bar: labels never overlap in large text (1.4.4)', async ({ page }) => 
   }
 });
 
+test('progress: the bar shows in contrast themes', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/examples/progress/1-default.html');
+  const bar = (await page.locator('.ggds-progress__bar').boundingBox())!;
+  // The same size of piece from inside the bar, before and after the 75% mark.
+  const piece = (at: number) => page.screenshot({ clip: { x: Math.round(bar.x + bar.width * at), y: Math.round(bar.y) + 2, width: 20, height: 4 } });
+  expect((await piece(0.4)).equals(await piece(0.85))).toBe(false);
+});
+
 test('tab bar: the focus ring stays clear of the label', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/examples/tab-bar/1-default.html');

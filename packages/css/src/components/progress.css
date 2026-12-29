@@ -44,4 +44,12 @@
   .ggds-progress__bar {
     border: 1px solid CanvasText;
   }
+
+  .ggds-progress__bar::-webkit-progress-value {
+    background: CanvasText;
+  }
+
+  .ggds-progress__bar::-moz-progress-bar {
+    background: CanvasText;
+  }
 }

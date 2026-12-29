@@ -7,6 +7,7 @@
 - The current page's link keeps the dark band of its focus ring. <!-- components: header, tab-links -->
 - Without JavaScript the header scrolls away, so its sections never cover the page. <!-- components: header -->
 - Tab bar labels scroll when they do not fit, not overlap. <!-- components: tab-bar -->
+- The progress bar shows in Windows contrast themes. <!-- components: progress -->
 
 ## Version 0.6.2 (draft, 26 December 2026)
 
