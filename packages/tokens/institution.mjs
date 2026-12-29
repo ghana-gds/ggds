@@ -20,8 +20,10 @@ export const MIN_GOLD_ON_DEEP = 4.5;
 // Kept equal to the dark mode color.surface.raised in tokens.dark.json (a unit test checks it): the lightest dark
 // surface, so a light shade that reads on it reads on every dark surface.
 export const DARK_SURFACE = '#161f29';
-/** In dark mode the light shade takes the institution colour's place as text on the page. */
+/** In dark mode the light shade takes the institution colour's place as text on the page. It reads as well on the
+ *  dark page as the colour does on white (at least 4.5:1, and no more than 7:1 so it keeps its hue). */
 export const MIN_LIGHT_ON_DARK = 4.5;
+export const MAX_LIGHT_ON_DARK = 7;
 
 /** A theme name: lower-case letters, digits and hyphens, as used in data-ggds-theme="<slug>" and <slug>.css. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -72,7 +74,8 @@ export function institutionPalette(hex) {
   if (problems.length) throw new Error(problems.join('; '));
   const accent = hex.toLowerCase();
   const deep = darkenUntil(accent, (c) => contrast(c, WHITE) >= MIN_WHITE_ON_DEEP && contrast(c, GOLD) >= MIN_GOLD_ON_DEEP, 0.02);
-  const light = lightenUntil(accent, (c) => contrast(c, DARK_SURFACE) >= MIN_LIGHT_ON_DARK, 0.02);
+  const onDark = Math.min(MAX_LIGHT_ON_DARK, Math.max(MIN_LIGHT_ON_DARK, contrast(accent, WHITE)));
+  const light = lightenUntil(accent, (c) => contrast(c, DARK_SURFACE) >= onDark, 0.02);
   return { accent, deep, light };
 }
 

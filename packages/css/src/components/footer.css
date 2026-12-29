@@ -46,11 +46,11 @@
   width: 48px;
   height: 48px;
   border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-surface);
+  background: var(--ggds-color-text-inverse);
   object-fit: contain;
 }
 
-/* A logo wider than tall, such as a wordmark: 48px tall and up to three times as wide. */
+/* A wide logo, such as a wordmark: 48px tall, up to three times as wide. */
 .ggds-footer__logo--wide {
   width: auto;
   max-width: 144px;
@@ -93,7 +93,7 @@
   font-weight: var(--ggds-font-weight-bold);
 }
 
-/* The official social media accounts: a section whose heading is not a link, so it keeps the text colour. */
+/* The official social media accounts: a heading that is not a link. */
 .ggds-footer__social .ggds-footer__heading {
   color: inherit;
 }

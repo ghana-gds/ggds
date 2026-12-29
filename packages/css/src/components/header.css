@@ -37,10 +37,6 @@
   text-decoration: none;
 }
 
-.ggds-header__identity:visited {
-  color: var(--ggds-color-text);
-}
-
 .ggds-header__identity:hover .ggds-header__name {
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -52,11 +48,11 @@
   width: 44px;
   height: 44px;
   border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-surface);
+  background: var(--ggds-color-text-inverse);
   object-fit: contain;
 }
 
-/* A logo wider than tall, such as a wordmark: its own shape, 44px tall and up to three times as wide. */
+/* A wide logo, such as a wordmark: 44px tall, up to three times as wide. */
 .ggds-header__logo--wide {
   width: auto;
   max-width: 132px;
@@ -64,7 +60,7 @@
   background: none;
 }
 
-/* No approved logo yet: the institution's initials in a round badge keep the layout. */
+/* No approved logo yet: the initials in a round badge. */
 .ggds-header__monogram {
   display: grid;
   flex: none;
@@ -213,6 +209,7 @@
   white-space: nowrap;
 }
 
+.ggds-header__identity:visited,
 .ggds-header__link:visited {
   color: var(--ggds-color-text);
 }

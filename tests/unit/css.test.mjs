@@ -65,9 +65,11 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // ggds-app.css, not here. Sites can load only the components they use.
   assert.ok(css.length < 113_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
+  // 12.5 KB at 0.6.2, then 12.55 KB at 0.7.0 for the 48px form fields and the header and footer logos kept on white
+  // in dark mode (about 20 bytes gzipped).
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 12_500, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 12_550, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('ggds-app.css, which only sites in the app frame load, stays small', () => {

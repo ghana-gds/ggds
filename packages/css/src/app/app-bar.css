@@ -40,6 +40,8 @@
   flex: none;
   width: 36px;
   height: 36px;
+  border-radius: var(--ggds-radius-round);
+  background: var(--ggds-color-text-inverse);
   object-fit: contain;
 }
 
@@ -47,6 +49,8 @@
 .ggds-app-bar__logo--wide {
   width: auto;
   max-width: 108px;
+  border-radius: 0;
+  background: none;
 }
 
 .ggds-app-bar__text {
