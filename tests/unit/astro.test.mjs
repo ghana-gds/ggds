@@ -76,6 +76,8 @@ const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTEN
 ---
 <div id="part-skip"><SkipLink /></div>
 <div id="part-banner"><Banner shortName="EA" host="example.gov.gh" register={{ href: '/register/', label: 'register' }} /></div>
+<div id="part-banner-languages"><Banner official shortName="EA" host="example.gov.gh" languages={[{ code: 'en', href: '/' }, { code: 'fr', href: '/fr/' }]} current="en" /></div>
+<div id="part-banner-fr"><Banner official shortName="EA" host="example.gov.gh" languages={[{ code: 'en', href: '/' }, { code: 'fr', href: '/fr/' }]} current="fr" strings={{ 'languageSwitcher.label': 'Choisir une langue' }} /></div>
 <div id="part-header"><Header name="Example Agency" initials="EA" nav={NAV} current="/services/" /></div>
 <div id="part-hero"><Hero title="What do you need?" purpose="We help." lede="Find a service." search={{ action: '/search/', label: 'Search', placeholder: 'e.g. fees' }} tasks={TASKS} /></div>
 <div id="part-footer"><Footer name="Example Agency" purpose="We help." contact={{ address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }} sections={SECTIONS} bar={[{ label: 'Privacy', href: '/privacy/' }]} year={2026}><span slot="logo" class="ggds-header__monogram" aria-hidden="true">EA</span></Footer></div>
@@ -201,6 +203,17 @@ test('the Astro Page puts the page parts around <main> in GGDS order, and Feedba
   assert.doesNotMatch(logo, /ggds-tab-bar/, 'no tabs, no tab bar');
   assert.deepEqual(shape(part('feedback')), shape(example('feedback/examples/1-default.html')), 'Feedback');
   assert.deepEqual(shape(part('feedback-thanks')), shape(example('feedback/examples/2-thanks.html')), 'Feedback, answered');
+});
+
+test('the Astro banner puts the site\'s languages beside "How to tell", as its example does', ready, () => {
+  const ex = shape(example('banner/examples/3-languages.html'));
+  const got = shape(part('banner-languages'));
+  assert.deepEqual(got.slice(0, 3), ex.slice(0, 3), 'the section, its row and the details');
+  const nav = (s) => s.slice(s.findIndex((x) => x.startsWith('nav ')));
+  assert.deepEqual(nav(got), nav(ex), 'the languages, English marked current');
+  assert.match(part('banner-fr'), /<nav class="ggds-language-switcher ggds-banner__languages" aria-label="Choisir une langue">/);
+  assert.match(part('banner-fr'), /hreflang="fr" aria-current="true">Français</);
+  assert.doesNotMatch(part('banner'), /ggds-banner__row|ggds-language-switcher/, 'no row and no list without languages');
 });
 
 test('the Astro list filter and story match their component examples', ready, () => {

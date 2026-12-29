@@ -102,9 +102,10 @@ def ggds_skip_link(href: str = "#main", label: str = ""):
 
 @register.inclusion_tag("ggds/components/banner.html")
 def ggds_banner(short_name: str = "", host: str = "", official: bool = False, address_note: str = "",
-                register_href: str = "", register_label: str = ""):
+                register_href: str = "", register_label: str = "", languages=None, current: str = "en"):
     """The government website banner. official: this page is served from the official address. host: the
-    official address to name ("" when there is none the banner may name)."""
+    official address to name ("" when there is none the banner may name). languages: {"code", "href"} for the same
+    page in each of the site's languages, listed beside "How to tell" from 48rem; current: the page's own."""
     strong = format_html("<strong>{}</strong>", host)
     if not host:
         address = _html("banner.noAddress", shortName=short_name)
@@ -120,7 +121,15 @@ def ggds_banner(short_name: str = "", host: str = "", official: bool = False, ad
             "register": _html("banner.register", register=register) if register_href else "",
             "padlock_heading": _text("banner.padlockHeading"),
             "padlock": _html("banner.padlock", https=mark_safe("<strong>https://</strong>")),
-            "pin_heading": _text("banner.pinHeading"), "pin": _text("banner.pin")}
+            "pin_heading": _text("banner.pinHeading"), "pin": _text("banner.pin"),
+            "languages": _language_links(languages or [], current), "languages_label": _text("languageSwitcher.label")}
+
+
+def _language_links(links, current: str):
+    """Each language named in its own language from GGDS's list, the current one marked."""
+    own = {lang["code"]: lang["own"] for lang in _LANGUAGES}
+    return [{"code": link["code"], "href": link["href"], "own": link.get("own") or own.get(link["code"], link["code"]),
+             "current": link["code"] == current} for link in links]
 
 
 @register.inclusion_tag("ggds/components/header.html", takes_context=True)

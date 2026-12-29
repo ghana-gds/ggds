@@ -2,14 +2,14 @@
 /** GGDS language switcher: the same page in each language, named in that language. Nothing for one language. */
 import { icon } from '../icons.mjs';
 import { LANGUAGES, STRINGS } from './strings.mjs';
-/** rows: one language a row, the current one ticked (the Language sheet). */
-interface Props { languages: { code: string; href: string; own?: string | undefined }[]; current: string; label?: string | undefined; rows?: boolean | undefined; strings?: Record<string, string> | undefined }
-const { languages, current, label, rows = false, strings } = Astro.props;
+/** rows: one language a row, the current one ticked (the Language sheet). class: its place, such as ggds-banner__languages. */
+interface Props { languages: { code: string; href: string; own?: string | undefined }[]; current: string; label?: string | undefined; rows?: boolean | undefined; strings?: Record<string, string> | undefined; class?: string | undefined }
+const { languages, current, label, rows = false, strings, class: extra } = Astro.props;
 const s = { ...STRINGS, ...strings };
 const own = (code: string) => LANGUAGES.find((l: { code: string }) => l.code === code)?.own ?? code;
 ---
 {languages.length > 1 && (
-  <nav class:list={['ggds-language-switcher', rows && 'ggds-language-switcher--rows']} aria-label={label ?? s['languageSwitcher.label']}>
+  <nav class:list={['ggds-language-switcher', rows && 'ggds-language-switcher--rows', extra]} aria-label={label ?? s['languageSwitcher.label']}>
     <ul class="ggds-language-switcher__list">
       {languages.map((l) => <li><a class="ggds-language-switcher__link" href={l.href} lang={l.code} hreflang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}{rows && l.code === current && <Fragment set:html={icon('check', 'ggds-icon ggds-icon--sm')} />}</a></li>)}
     </ul>

@@ -42,6 +42,7 @@ websites are rebuilt on it.
 - Tags: `ggds-tag--strong` for the one state in a list that must stand out, and `ggds-tag--institution`. <!-- components: tag -->
 - Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
 - The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->
+- The banner can list the site's languages beside "How to tell", as its example does: Astro and React `languages` and `current`, Django `languages=` and `current=`, the same page's address in each language. Without them the banner is as before. The language switcher takes a class for its place (Astro `class`, React `className`). <!-- components: banner, language-switcher -->
 - Layout: `ggds-column`, `ggds-cluster--nowrap` and `ggds-grid--fit`. <!-- components: layout -->
 - A chip with `aria-current="page"` is filled, so chips that filter a page show which list is shown. <!-- components: chips -->
 - New `ggds-with-aside--start`: the side column on the left from desktops, for a section's menu or filters. <!-- components: layout -->
