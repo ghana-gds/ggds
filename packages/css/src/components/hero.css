@@ -1,8 +1,6 @@
 /*
- * Hero: the top of an institution's homepage, in its deep colour. The purpose line (who we are) is in the flag
- * gold, which institutionPalette() guarantees at 4.5:1 or more on the deep shade; white text there is at 7:1 or
- * more. It leads with the visitor's task: a heading, an optional search and common tasks, because most visitors come
- * to do something, not to read about the institution.
+ * Hero: the top of an institution's homepage, in its deep colour. The purpose line is in the flag gold
+ * (institutionPalette() keeps it at 4.5:1 or more; white text at 7:1). It leads with the visitor's task.
  */
 .ggds-hero {
   position: relative;

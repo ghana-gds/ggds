@@ -1,8 +1,6 @@
 /*
- * Summary list: pairs of a question (or label) and its answer, with an optional link to change it. For "Check your
- * answers" pages and for showing a record, such as an application's details. A description list, so screen
- * readers announce each answer with its question. One column on phones; label, answer and action side by side
- * from 48rem.
+ * Summary list: pairs of a label and its answer, with an optional change link, for "Check your answers" and
+ * records. A description list, so each answer is announced with its question. Side by side from 48rem.
  */
 .ggds-summary-list {
   margin: 0 0 var(--ggds-space-8);

@@ -1,8 +1,9 @@
 /* Breadcrumbs, pagination, tab links, back link, side navigation, contents list and language switcher: navigation
    built from plain links. */
 
-/* Breadcrumbs */
+/* Breadcrumbs: at the top of a page, with room below the header (none inside a page heading, which has its own). */
 .ggds-breadcrumbs {
+  padding-block-start: var(--ggds-space-6);
   margin-bottom: var(--ggds-space-4);
   font-size: var(--ggds-font-size-sm);
 }
@@ -34,6 +35,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+}
+
+.ggds-page-heading .ggds-breadcrumbs {
+  padding-block-start: 0;
 }
 
 /* Pagination */
