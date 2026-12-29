@@ -3,7 +3,7 @@
   margin-bottom: var(--ggds-space-8);
   padding: var(--ggds-space-4) var(--ggds-space-6);
   border: 4px solid var(--ggds-color-status-danger-strong);
-  border-radius: var(--ggds-radius-sm);
+  border-radius: var(--ggds-radius-md);
   background: var(--ggds-color-surface);
 }
 
