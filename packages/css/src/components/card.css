@@ -99,22 +99,23 @@
   font-size: 0.95rem;
 }
 
-/* Card with an icon: a GGDS icon (@ggds/icons) in a circle tinted with the institution colour, above the title,
-   for a page of services or topics. The circle fills with the colour when the card is pointed at. */
+/* Card with an icon: a GGDS icon (@ggds/icons) in a circle tinted with the institution colour, beside the title and
+   its line, as a drawing sits in a card (.ggds-card__art below), for a page of services or topics. The circle fills
+   with the colour when the card is pointed at. */
 .ggds-card--icon {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: var(--ggds-space-1) var(--ggds-space-4);
+  gap: var(--ggds-space-1) var(--ggds-space-3);
 }
 
-/* On phones the icon sits beside the title, so more cards fit on the screen; from 48rem it sits above. */
 .ggds-card__icon {
   display: grid;
   grid-row: span 2;
+  align-self: center;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   border-radius: var(--ggds-radius-round);
   background: var(--ggds-color-accent-subtle);
   background: color-mix(in srgb, var(--ggds-color-institution-text, var(--ggds-color-institution)) 10%, var(--ggds-color-surface-raised));
@@ -122,31 +123,13 @@
 }
 
 .ggds-card__icon > svg {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-@media (min-width: 48rem) {
-  .ggds-card--icon {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ggds-space-3);
-  }
-
-  .ggds-card__icon {
-    inline-size: 3.5rem;
-    block-size: 3.5rem;
-  }
-
-  .ggds-card__icon > svg {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-  }
 }
 
 .ggds-card--icon .ggds-card__body {
@@ -222,9 +205,10 @@
   color: var(--ggds-color-text);
 }
 
-/* A spot drawing beside the card's words (@ggds/illustrations), saying what its page does. */
-.ggds-card:has(> .ggds-card__art), .ggds-card__head:has(> .ggds-card__art) { display: flex; align-items: center; gap: var(--ggds-space-4); }
-.ggds-card__art { --ggds-illustration-size: 4.5rem; --ggds-illustration-ground: var(--ggds-color-surface-raised); flex: none; }
+/* A spot drawing beside the card's words (@ggds/illustrations), saying what its page does: 40px, the size of a
+   row's drawing, centred on the title and its line. The card a page of tasks is made of. */
+.ggds-card:has(> .ggds-card__art), .ggds-card__head:has(> .ggds-card__art) { display: flex; align-items: center; gap: var(--ggds-space-3); }
+.ggds-card__art { --ggds-illustration-size: 2.5rem; --ggds-illustration-ground: var(--ggds-color-surface-raised); flex: none; }
 
 /* Task links inside a card sit above the card's own link. */
 .ggds-card__actions {
