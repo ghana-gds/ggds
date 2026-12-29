@@ -1,8 +1,10 @@
 /*
  * Summary list: pairs of a label and its answer, with an optional change link, for "Check your answers" and
- * records. A description list, so each answer is announced with its question. Side by side from 48rem.
+ * records. A description list, so each answer is announced with its question. Side by side when the list is 30rem
+ * wide (a container query), so in a narrow column each label stays above its answer.
  */
 .ggds-summary-list {
+  container-type: inline-size;
   margin: 0 0 var(--ggds-space-8);
   padding: 0;
 }
@@ -54,7 +56,7 @@
   padding-block: var(--ggds-space-1);
 }
 
-@media (min-width: 48rem) {
+@container (min-width: 30rem) {
   .ggds-summary-list__row {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr);
