@@ -222,6 +222,14 @@
       "alt": {
         "en": "A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter."
       }
+    },
+    {
+      "name": "one-policy-many-services",
+      "source": "scenes/07-one-policy-many-services.svg",
+      "use": "One policy, many services: a ministry's homepage",
+      "alt": {
+        "en": "A policy document at the top branches to a phone mast, a post box and a laptop. A young woman uses her phone by the mast and an older man in a smock posts a letter."
+      }
     }
   ]
 }
