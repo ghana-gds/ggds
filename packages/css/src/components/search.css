@@ -119,3 +119,73 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* Suggestions under a search box: a listbox the site places. The option the keyboard is on is marked as the side
+   navigation marks the current page; --action is a command, such as clearing recent searches. */
+.ggds-search-suggestions,
+.ggds-search-suggestions__options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ggds-search-suggestions {
+  padding: var(--ggds-space-1);
+  overflow-y: auto;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-surface-raised);
+  box-shadow: var(--ggds-shadow-2);
+  color: var(--ggds-color-text);
+  text-align: start;
+}
+
+.ggds-search-suggestions__group {
+  padding: var(--ggds-space-2) var(--ggds-space-3) var(--ggds-space-1);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
+}
+
+.ggds-search-suggestions__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ggds-space-3);
+  min-height: var(--ggds-size-target);
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-inline-start: 4px solid transparent;
+  cursor: pointer;
+}
+
+.ggds-search-suggestions__option:hover {
+  background: var(--ggds-color-surface-sunken);
+}
+
+.ggds-search-suggestions__option[aria-selected="true"] {
+  border-inline-start-color: var(--ggds-color-accent);
+  background: var(--ggds-color-accent-subtle);
+}
+
+.ggds-search-suggestions__option mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.ggds-search-suggestions__meta {
+  font-size: var(--ggds-font-size-sm);
+  color: var(--ggds-color-text-muted);
+  white-space: nowrap;
+}
+
+.ggds-search-suggestions__option--action {
+  color: var(--ggds-color-link);
+  text-decoration: underline;
+}
+
+@media (forced-colors: active) {
+  .ggds-search-suggestions__option[aria-selected="true"] {
+    border-inline-start-color: Highlight;
+  }
+}
