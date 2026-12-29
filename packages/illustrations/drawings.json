@@ -2,26 +2,192 @@
   "$description": "The drawings @ggds/illustrations ships, and only these: each one is signed off in docs/illustrations/SIGNED-OFF.md, and tests/unit/illustrations-package.test.mjs fails if one is not, or if one is withheld. The drawings themselves stay in docs/illustrations, where the illustration brief's tests check them. Alt text: English ships. The French drafts here are not shipped until a French speaker has checked them and frChecked is true.",
   "frChecked": false,
   "spots": [
-    { "name": "mobile-money", "source": "spots/01-mobile-money.svg", "use": "Take a payment",
-      "alt": { "en": "A mobile phone showing an amount in Ghana cedis, GH₵, with a button to pay.", "fr": "Un téléphone portable affichant un montant en cedis ghanéens, GH₵, avec un bouton pour payer." } },
-    { "name": "id-card", "source": "spots/02-id-card.svg", "use": "Ghana Card number",
-      "alt": { "en": "An identity card with a photo outline and lines of details.", "fr": "Une carte d'identité avec le contour d'une photo et des lignes d'informations." } },
-    { "name": "form", "source": "spots/03-form.svg", "use": "Ask for information",
-      "alt": { "en": "A form on a clipboard with two of three boxes ticked.", "fr": "Un formulaire sur un porte-bloc, avec deux cases cochées sur trois." } },
-    { "name": "receipt", "source": "spots/04-receipt.svg", "use": "Confirmation pages",
-      "alt": { "en": "A receipt with a tick at the top: the payment or application went through.", "fr": "Un reçu avec une coche en haut : le paiement ou la demande a abouti." } },
-    { "name": "address", "source": "spots/05-address.svg", "use": "Addresses",
-      "alt": { "en": "A map pin over one plot on a simple street grid.", "fr": "Un repère de carte sur une parcelle, dans un simple plan de rues." } },
-    { "name": "deadline", "source": "spots/06-deadline.svg", "use": "Dates and deadlines",
-      "alt": { "en": "A calendar page with one day ringed and ticked: the deadline.", "fr": "Une page de calendrier avec un jour entouré et coché : la date limite." } },
-    { "name": "search", "source": "spots/07-search.svg", "use": "Search results, no results",
-      "alt": { "en": "A magnifying glass held over a page of text.", "fr": "Une loupe tenue au-dessus d'une page de texte." } },
-    { "name": "signpost", "source": "spots/08-signpost.svg", "use": "Page not found",
-      "alt": { "en": "A signpost with two blank arrows pointing different ways.", "fr": "Un panneau indicateur avec deux flèches vides pointant dans des directions différentes." } },
-    { "name": "feedback", "source": "spots/09-feedback.svg", "use": "Make a complaint, give feedback",
-      "alt": { "en": "A speech bubble with a pen writing beside it.", "fr": "Une bulle de dialogue avec un stylo qui écrit à côté." } },
-    { "name": "office", "source": "spots/10-office.svg", "use": "Contact us, find a service",
-      "alt": { "en": "A plain two-storey office building with a shade tree beside the entrance.", "fr": "Un simple bâtiment de bureaux à deux étages, avec un arbre d'ombrage près de l'entrée." } }
+    {
+      "name": "mobile-money",
+      "source": "spots/01-mobile-money.svg",
+      "use": "Take a payment",
+      "alt": {
+        "en": "A mobile phone showing an amount in Ghana cedis, GH₵, with a button to pay.",
+        "fr": "Un téléphone portable affichant un montant en cedis ghanéens, GH₵, avec un bouton pour payer."
+      }
+    },
+    {
+      "name": "id-card",
+      "source": "spots/02-id-card.svg",
+      "use": "Ghana Card number",
+      "alt": {
+        "en": "An identity card with a photo outline and lines of details.",
+        "fr": "Une carte d'identité avec le contour d'une photo et des lignes d'informations."
+      }
+    },
+    {
+      "name": "form",
+      "source": "spots/03-form.svg",
+      "use": "Ask for information",
+      "alt": {
+        "en": "A form on a clipboard with two of three boxes ticked.",
+        "fr": "Un formulaire sur un porte-bloc, avec deux cases cochées sur trois."
+      }
+    },
+    {
+      "name": "receipt",
+      "source": "spots/04-receipt.svg",
+      "use": "Confirmation pages",
+      "alt": {
+        "en": "A receipt with a tick at the top: the payment or application went through.",
+        "fr": "Un reçu avec une coche en haut : le paiement ou la demande a abouti."
+      }
+    },
+    {
+      "name": "address",
+      "source": "spots/05-address.svg",
+      "use": "Addresses",
+      "alt": {
+        "en": "A map pin over one plot on a simple street grid.",
+        "fr": "Un repère de carte sur une parcelle, dans un simple plan de rues."
+      }
+    },
+    {
+      "name": "deadline",
+      "source": "spots/06-deadline.svg",
+      "use": "Dates and deadlines",
+      "alt": {
+        "en": "A calendar page with one day ringed and ticked: the deadline.",
+        "fr": "Une page de calendrier avec un jour entouré et coché : la date limite."
+      }
+    },
+    {
+      "name": "search",
+      "source": "spots/07-search.svg",
+      "use": "Search results, no results",
+      "alt": {
+        "en": "A magnifying glass held over a page of text.",
+        "fr": "Une loupe tenue au-dessus d'une page de texte."
+      }
+    },
+    {
+      "name": "signpost",
+      "source": "spots/08-signpost.svg",
+      "use": "Page not found",
+      "alt": {
+        "en": "A signpost with two blank arrows pointing different ways.",
+        "fr": "Un panneau indicateur avec deux flèches vides pointant dans des directions différentes."
+      }
+    },
+    {
+      "name": "feedback",
+      "source": "spots/09-feedback.svg",
+      "use": "Make a complaint, give feedback",
+      "alt": {
+        "en": "A speech bubble with a pen writing beside it.",
+        "fr": "Une bulle de dialogue avec un stylo qui écrit à côté."
+      }
+    },
+    {
+      "name": "office",
+      "source": "spots/10-office.svg",
+      "use": "Contact us, find a service",
+      "alt": {
+        "en": "A plain two-storey office building with a shade tree beside the entrance.",
+        "fr": "Un simple bâtiment de bureaux à deux étages, avec un arbre d'ombrage près de l'entrée."
+      }
+    },
+    {
+      "name": "policy",
+      "source": "spots/11-policy.svg",
+      "use": "Policy and the bodies that deliver it",
+      "alt": {
+        "en": "A policy document with lines branching down to three circles: one policy, carried out by several bodies."
+      }
+    },
+    {
+      "name": "mobile-network",
+      "source": "spots/12-mobile-network.svg",
+      "use": "Phone networks and the internet",
+      "alt": {
+        "en": "A phone mast on a lattice tower sending out signal on both sides."
+      }
+    },
+    {
+      "name": "cyber-security",
+      "source": "spots/13-cyber-security.svg",
+      "use": "Scams, hacking and online safety",
+      "alt": {
+        "en": "A laptop with a closed padlock on its screen."
+      }
+    },
+    {
+      "name": "personal-data",
+      "source": "spots/14-personal-data.svg",
+      "use": "Personal data",
+      "alt": {
+        "en": "A folder holding a record with a person's photo and lines of details."
+      }
+    },
+    {
+      "name": "weather",
+      "source": "spots/15-weather.svg",
+      "use": "Weather",
+      "alt": {
+        "en": "The sun behind a cloud, with rain falling."
+      }
+    },
+    {
+      "name": "post",
+      "source": "spots/16-post.svg",
+      "use": "Post and parcels",
+      "alt": {
+        "en": "A parcel with an address label, and a letter above it."
+      }
+    },
+    {
+      "name": "licensed-courier",
+      "source": "spots/17-licensed-courier.svg",
+      "use": "Couriers",
+      "alt": {
+        "en": "A delivery van with a tick on its side: a licensed courier."
+      }
+    },
+    {
+      "name": "domain-name",
+      "source": "spots/18-domain-name.svg",
+      "use": "Website names",
+      "alt": {
+        "en": "A browser window whose address bar ends in .gh."
+      }
+    },
+    {
+      "name": "rural-coverage",
+      "source": "spots/19-rural-coverage.svg",
+      "use": "Phone signal for communities",
+      "alt": {
+        "en": "A house with a pitched roof and, beside it, a pole sending out signal."
+      }
+    },
+    {
+      "name": "ict-training",
+      "source": "spots/20-ict-training.svg",
+      "use": "Digital skills",
+      "alt": {
+        "en": "A board showing code, with a laptop in front of it."
+      }
+    },
+    {
+      "name": "government-it",
+      "source": "spots/21-government-it.svg",
+      "use": "Government IT",
+      "alt": {
+        "en": "Three stacked servers with lights and drive slots."
+      }
+    },
+    {
+      "name": "co-working",
+      "source": "spots/22-co-working.svg",
+      "use": "Co-working space",
+      "alt": {
+        "en": "Two laptops on a shared desk under a hanging lamp."
+      }
+    }
   ],
   "regions": "Every region in docs/illustrations/regions/regions.json that is not withheld, named region-<slug>. Alt text is built from the region's name and caption there; French drafts below.",
   "regionsFr": {
@@ -39,5 +205,23 @@
     "volta": "les chutes de Wli, à Wli, dans la municipalité de Hohoe, réputées être la plus haute cascade du Ghana",
     "western": "Nzulezu, un village bâti sur pilotis au-dessus d'un lac",
     "western-north": "le parc national de Bia, qui fait partie d'une réserve de biosphère de l'UNESCO"
-  }
+  },
+  "scenes": [
+    {
+      "name": "complaint-at-desk",
+      "source": "scenes/04-complaint-at-desk.svg",
+      "use": "Writing to a public office",
+      "alt": {
+        "en": "A woman in a hijab types on a laptop at her office desk. A speech bubble rises from the laptop: she is sending a message."
+      }
+    },
+    {
+      "name": "bus-stop",
+      "source": "scenes/05-bus-stop.svg",
+      "use": "Checking a service at the trotro stop",
+      "alt": {
+        "en": "A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter."
+      }
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 /*
- * Header: the flag colours as a thin rule, then one row with the institution's logo,
- * name and country, the main navigation and Search. Sticky, white, with a rule in the institution's colour.
+ * Header: one row with the institution's logo, name and country, the main navigation and Search. Sticky, white,
+ * with a rule in the institution's colour. The banner's gold line above it is the national colour.
  *
  * Its layout follows the header's own width, not the screen's (container queries): on a website the two are the same,
  * and in a preview, a phone frame or a narrow column the header still lays itself out for the room it has.
@@ -18,17 +18,6 @@
   z-index: var(--ggds-layer-sticky);
   background: var(--ggds-color-surface);
   border-bottom: 3px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
-}
-
-/* National colours as a thin rule only, never as text. */
-.ggds-header::before {
-  content: "";
-  display: block;
-  height: 3px;
-  background: linear-gradient(90deg,
-    var(--ggds-color-flag-red) 0 33.33%,
-    var(--ggds-color-flag-gold) 33.33% 66.66%,
-    var(--ggds-color-flag-green) 66.66% 100%);
 }
 
 .ggds-header__inner {

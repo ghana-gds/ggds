@@ -70,7 +70,7 @@ Icons: icons/svg has one file per icon; icons/sprite.svg has them all, used like
 
 Drawings: illustrations/svg has one file per drawing, for beside a heading or a message (class="ggds-illustration",
 and alt="" when the words beside it say the same). They are CC BY 4.0: credit them once on your site as
-"Illustrations by Gemini-DNA, CC BY 4.0" (illustrations/LICENCE.md).
+"Illustrations by GGDS, CC BY 4.0" (illustrations/LICENCE.md).
 
 Designers: import icons/ggds-icons.svg into Figma or another design tool for every icon, named and labelled.
 The files work under a strict Content Security Policy: style-src 'self'; script-src 'self'.

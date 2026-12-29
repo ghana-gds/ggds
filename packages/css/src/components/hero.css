@@ -93,6 +93,7 @@
  */
 .ggds-hero__art {
   display: none;
+  --ggds-illustration-ground: var(--ggds-color-institution-deep);
 }
 
 @media (min-width: 48rem) {

@@ -45,7 +45,7 @@ still gold and the lines are GGDS's text colour.
 The drawings are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENCE-DRAWINGS.md`); the
 code is Apache-2.0. Credit the drawings once on your site:
 
-> Illustrations by Gemini-DNA, CC BY 4.0
+> Illustrations by GGDS, CC BY 4.0
 
 They show places, crafts and traditions of Ghana but contain no real adinkra symbol, named kente pattern or other
 folklore design; see `LICENCE-DRAWINGS.md` for what the licence does not cover.

@@ -27,6 +27,18 @@
   fill: var(--ggds-color-illustration-accent);
 }
 
+/* Scenes and their fills */
+.ggds-illustration--scene { --ggds-illustration-size: 22.5rem; }
+.ggds-illustration__tint { fill: var(--ggds-color-illustration-tint); }
+.ggds-illustration__ground { fill: var(--ggds-illustration-ground, var(--ggds-color-surface-page)); }
+.ggds-illustration__hair { fill: var(--ggds-color-illustration-hair); }
+.ggds-illustration__skin--2 { fill: var(--ggds-color-illustration-skin-2); }
+.ggds-illustration__skin--3 { fill: var(--ggds-color-illustration-skin-3); }
+.ggds-illustration__line--ground { stroke: var(--ggds-illustration-ground, var(--ggds-color-surface-page)); }
+.ggds-illustration__line--tint { stroke: var(--ggds-color-illustration-tint); }
+.ggds-illustration__line--skin-2 { stroke: var(--ggds-color-illustration-skin-2); }
+.ggds-illustration__line--skin-3 { stroke: var(--ggds-color-illustration-skin-3); }
+
 /* Windows high contrast and other forced colours: a plain line drawing in the system text colour */
 @media (forced-colors: active) {
   .ggds-illustration {
@@ -36,4 +48,8 @@
   .ggds-illustration__accent {
     fill: none;
   }
+
+  .ggds-illustration__tint, .ggds-illustration__skin, .ggds-illustration__hair { fill: none; }
+  .ggds-illustration__ground { fill: Canvas; }
+  .ggds-illustration__line, .ggds-illustration__line--skin { stroke: Canvas; }
 }

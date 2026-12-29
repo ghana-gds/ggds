@@ -22,12 +22,16 @@ const json = built ? JSON.parse(read(dist, 'illustrations.json')) : {};
 test('only signed-off drawings ship: the switch is on, and every one is in SIGNED-OFF.md', () => {
   assert.equal(JSON.parse(read(ill, 'sign-off.json')).drawings, true, 'docs/illustrations/sign-off.json switches the drawings on');
   const ledger = read(ill, 'SIGNED-OFF.md');
-  const range = ledger.match(/`spots\/(\d+)` to `?(\d+)`?/);
-  assert.ok(range, 'SIGNED-OFF.md names the range of signed-off spots');
-  const [from, to] = [Number(range[1]), Number(range[2])];
+  // Each row signs off a range of spots ("`spots/01` to `10`"), and each scene by its file.
+  const ranges = [...ledger.matchAll(/`spots\/(\d+)` to `?(\d+)`?/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.ok(ranges.length, 'SIGNED-OFF.md names the range of signed-off spots');
   for (const s of list.spots) {
     const n = Number(s.source.match(/^spots\/(\d+)-/)?.[1]);
-    assert.ok(n >= from && n <= to, `${s.name} (${s.source}) is not in the signed-off range spots/${range[1]} to ${range[2]}`);
+    assert.ok(ranges.some(([from, to]) => n >= from && n <= to), `${s.name} (${s.source}) is not in a signed-off range of spots`);
+    assert.ok(existsSync(join(ill, s.source)), s.source);
+  }
+  for (const s of list.scenes ?? []) {
+    assert.ok(ledger.includes(`\`${s.source.replace(/\.svg$/, '')}\``), `${s.name} (${s.source}) is not signed off in SIGNED-OFF.md`);
     assert.ok(existsSync(join(ill, s.source)), s.source);
   }
   const regionsSigned = Number(ledger.match(/region drawings of (\d+) regions/)?.[1]);
@@ -46,7 +50,7 @@ test('no withheld drawing is in the package, under any name', { skip }, () => {
 });
 
 test('every format has the same drawings: svg files, JSON, index.js and all.js', { skip }, async () => {
-  const names = [...list.spots.map((s) => s.name), ...regions.filter((r) => !r.withheld).map((r) => `region-${r.slug}`)].sort();
+  const names = [...list.spots.map((s) => s.name), ...(list.scenes ?? []).map((s) => s.name), ...regions.filter((r) => !r.withheld).map((r) => `region-${r.slug}`)].sort();
   assert.deepEqual(Object.keys(json).sort(), names);
   assert.deepEqual(readdirSync(join(dist, 'svg')).map((f) => f.replace(/\.svg$/, '')).sort(), names);
   const all = await import(join(dist, 'all.js'));
@@ -59,7 +63,7 @@ test('each drawing: GGDS classes, a gold that works without CSS, small, and alt 
     assert.doesNotMatch(d.body, /class="(?!ggds-illustration__)/, `${n}: only ggds-illustration__ classes inside a drawing`);
     assert.doesNotMatch(d.body, /\bstyle=|<script|\bon[a-z]+=|href=/i, `${n}: no style attributes, scripts, handlers or links (a strict CSP)`);
     assert.match(d.body, /<path class="ggds-illustration__accent" fill="#fcd116" stroke="none"/, `${n}: one gold accent, with its fallback fill`);
-    assert.ok(gzipSync(d.body, { level: 9 }).length <= (d.kind === 'spot' ? 3 * 1024 : 700), `${n}: within the brief's budget`);
+    assert.ok(gzipSync(d.body, { level: 9 }).length <= ({ spot: 3 * 1024, scene: 8 * 1024 }[d.kind] ?? 700), `${n}: within the brief's budget`);
     assert.ok(d.alt.en.length > 10, `${n}: alt text in English`);
     if (list.frChecked === true) assert.ok(d.alt.fr?.length > 10, `${n}: checked French alt text`);
     else assert.equal(d.alt.fr, undefined, `${n}: the French draft is not shipped until a French speaker has checked it`);

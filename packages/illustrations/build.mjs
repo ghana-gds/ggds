@@ -1,4 +1,5 @@
-// Builds @ggds/illustrations from the signed-off drawings in docs/illustrations (drawings.json lists them):
+// Builds @ggds/illustrations from the signed-off drawings in docs/illustrations (drawings.json lists them): spots
+// (96 by 96), scenes (360 by 240, a moment in a service with people in it) and the regions.
 //
 //   dist/svg/<name>.svg       each drawing as a standalone SVG file, at its drawn size and in GGDS's text colour,
 //                             for <img> and CMSs
@@ -31,12 +32,18 @@ const list = JSON.parse(readFileSync(join(here, 'drawings.json'), 'utf8'));
 const signOff = JSON.parse(readFileSync(join(source, 'sign-off.json'), 'utf8'));
 const regions = JSON.parse(readFileSync(join(source, 'regions', 'regions.json'), 'utf8'));
 
-export const KINDS = { spot: { viewBox: '0 0 96 96', width: 96, height: 96 }, region: { viewBox: '0 0 160 120', width: 160, height: 120 } };
+export const KINDS = { spot: { viewBox: '0 0 96 96', width: 96, height: 96 }, region: { viewBox: '0 0 160 120', width: 160, height: 120 }, scene: { viewBox: '0 0 360 240', width: 360, height: 240 } };
 // The drawing rules every root shares (the illustration brief, 2.6): the package writes them back on every drawing.
 const ROOT = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-// The illustrator's classes, as GGDS's. Only the accent is used by the shipped drawings; a class with no GGDS name
+// The drawings' own classes, as GGDS's: the gold accent, the pale tint, the ground, hair, skin and coloured lines; a class with no GGDS name
 // stops the build, so a new fill class gets a GGDS rule before it ships.
-const CLASSES = { 'illus-a': 'ggds-illustration__accent' };
+const CLASSES = {
+  'illus-a': 'ggds-illustration__accent', 'illus-t': 'ggds-illustration__tint', 'illus-g': 'ggds-illustration__ground',
+  'illus-h': 'ggds-illustration__hair', 'illus-s': 'ggds-illustration__skin',
+  'illus-s2': 'ggds-illustration__skin--2', 'illus-s3': 'ggds-illustration__skin--3', 'illus-l': 'ggds-illustration__line',
+  'illus-l-g': 'ggds-illustration__line--ground', 'illus-l-s': 'ggds-illustration__line--skin', 'illus-l-t': 'ggds-illustration__line--tint',
+  'illus-l-s2': 'ggds-illustration__line--skin-2', 'illus-l-s3': 'ggds-illustration__line--skin-3',
+};
 
 const camel = (name) => name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -60,6 +67,7 @@ if (signOff.drawings !== true) throw new Error('docs/illustrations/sign-off.json
 
 const drawings = [
   ...list.spots.map((s) => ({ name: s.name, kind: 'spot', file: join('spots', s.source.replace(/^spots\//, '')), alt: s.alt })),
+  ...(list.scenes ?? []).map((s) => ({ name: s.name, kind: 'scene', file: join('scenes', s.source.replace(/^scenes\//, '')), alt: s.alt })),
   ...regions.filter((r) => !r.withheld).map((r) => {
     const fr = list.regionsFr[r.slug];
     if (!fr) throw new Error(`drawings.json: no French alt text for the ${r.name} region`);
@@ -76,8 +84,8 @@ for (const d of drawings) {
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, 'svg'), { recursive: true });
-const banner = `/*! @ggds/illustrations ${version} | drawings CC BY 4.0, Illustrations by Gemini-DNA | code Apache-2.0 | https://github.com/ghana-gds/ggds */`;
-const cls = (d) => `ggds-illustration${d.kind === 'region' ? ' ggds-illustration--region' : ''}`;
+const banner = `/*! @ggds/illustrations ${version} | drawings CC BY 4.0, Illustrations by GGDS | code Apache-2.0 | https://github.com/ghana-gds/ggds */`;
+const cls = (d) => `ggds-illustration${d.kind === 'spot' ? '' : ` ggds-illustration--${d.kind}`}`;
 
 for (const d of drawings) {
   writeFileSync(join(dist, 'svg', `${d.name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" width="${d.width}" height="${d.height}" viewBox="${d.viewBox}" color="#14213d" ${ROOT}>${d.body}</svg>\n`);
@@ -104,7 +112,7 @@ writeFileSync(join(dist, 'index.js'), `${banner}
 ${drawings.map((d) => `export const ${camel(d.name)} = ${record(d)};`).join('\n')}
 ${helper}`);
 
-const type = `{ readonly kind: 'spot' | 'region'; readonly class: string; readonly width: number; readonly height: number; readonly alt: { readonly en: string; readonly fr?: string }; readonly body: string }`;
+const type = `{ readonly kind: 'spot' | 'region' | 'scene'; readonly class: string; readonly width: number; readonly height: number; readonly alt: { readonly en: string; readonly fr?: string }; readonly body: string }`;
 writeFileSync(join(dist, 'index.d.ts'), `${banner}
 /** A GGDS drawing: its kind, root class, drawn size, alt text (English; French once checked), and inner SVG. */
 export type Illustration = ${type};
@@ -145,4 +153,4 @@ export declare function illustration(name: string, options?: { class?: string; a
 writeFileSync(join(dist, 'illustrations.json'), `${JSON.stringify(Object.fromEntries(drawings.map((d) => [d.name, { kind: d.kind, class: cls(d), viewBox: d.viewBox, width: d.width, height: d.height, alt: d.alt, body: d.body }])), null, 1)}\n`);
 
 const gz = drawings.map((d) => gzipSync(d.body, { level: 9 }).length);
-console.log(`illustrations: ${drawings.filter((d) => d.kind === 'spot').length} spots and ${drawings.filter((d) => d.kind === 'region').length} region drawings, ${Math.min(...gz)}–${Math.max(...gz)} B each gzipped → ${dist}`);
+console.log(`illustrations: ${drawings.filter((d) => d.kind === 'spot').length} spots, ${drawings.filter((d) => d.kind === 'scene').length} scenes and ${drawings.filter((d) => d.kind === 'region').length} region drawings, ${Math.min(...gz)}–${Math.max(...gz)} B each gzipped → ${dist}`);

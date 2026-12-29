@@ -25,7 +25,9 @@
       "hover": { "$value": "{color.brand.700}" }
     },
     "illustration": {
-      "accent": { "$value": "{color.accent.muted}" }
+      "accent": { "$value": "{color.accent.muted}" },
+      "tint": { "$value": "{color.border.subtle}" },
+      "hair": { "$value": "#0b0c0c" }
     },
     "border": {
       "subtle": { "$value": "#2a3644" },

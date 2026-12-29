@@ -4,7 +4,7 @@
 
 Credit them as:
 
-> Illustrations by [Gemini-DNA](https://github.com/gemini-dna), for the Ghana Government Design System (GGDS), CC BY 4.0.
+> Illustrations by the Ghana Government Design System (GGDS), CC BY 4.0.
 
 A drawing still marked "concept" is not finished artwork; don't use it outside GGDS's own documentation.
 

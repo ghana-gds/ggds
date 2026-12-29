@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const PLACES = ['404.html', 'contribute.html', 'patterns/addresses.html', 'components/field.html', 'make-a-website.html', 'index.html'];
 const SIZES = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
-const CREDIT = 'Illustrations by Gemini-DNA, CC BY 4.0';
+const CREDIT = 'Illustrations by GGDS, CC BY 4.0';
 
 const axe = async (page: Page) => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze())
   .violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);

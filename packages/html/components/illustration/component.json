@@ -13,6 +13,58 @@
     [
       ".ggds-illustration__accent",
       "The one gold shape behind a drawing's lines. It steps down to a dark blue in dark mode, and is left out in forced colours."
+    ],
+    [
+      ".ggds-illustration--scene",
+      "A scene: people at a moment in a service, drawn on a 360 by 240 grid, up to 22.5rem wide."
+    ],
+    [
+      ".ggds-illustration__tint",
+      "A scene's pale fill (sky, a screen, a wall). It darkens in dark mode and is left out in forced colours."
+    ],
+    [
+      ".ggds-illustration__ground",
+      "A scene's fill in the page's own colour, so an outline crosses cleanly over what is behind it."
+    ],
+    [
+      ".ggds-illustration__hair",
+      "Hair in a scene."
+    ],
+    [
+      ".ggds-illustration__skin",
+      "A skin fill in a scene, with --2 or --3 for its tone. Left out in forced colours."
+    ],
+    [
+      ".ggds-illustration__skin--2",
+      "The second skin tone."
+    ],
+    [
+      ".ggds-illustration__skin--3",
+      "The third skin tone."
+    ],
+    [
+      ".ggds-illustration__line",
+      "A line drawn in a colour rather than the text colour, with one of the modifiers below."
+    ],
+    [
+      ".ggds-illustration__line--ground",
+      "A line in the page's colour."
+    ],
+    [
+      ".ggds-illustration__line--tint",
+      "A line in the tint."
+    ],
+    [
+      ".ggds-illustration__line--skin",
+      "A line in a skin tone, with --skin-2 or --skin-3."
+    ],
+    [
+      ".ggds-illustration__line--skin-2",
+      "A line in the second skin tone."
+    ],
+    [
+      ".ggds-illustration__line--skin-3",
+      "A line in the third skin tone."
     ]
   ],
   "states": [],
