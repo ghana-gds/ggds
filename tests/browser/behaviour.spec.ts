@@ -27,6 +27,20 @@ test.describe('header menu on a narrow screen', () => {
   });
 });
 
+test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [path, link] of [['header/1-default', '.ggds-header__link'], ['tab-links/1-default', '.ggds-tab-links__link']] as const) {
+    await page.goto(`/examples/${path}.html`);
+    const ring = (selector: string) => page.locator(selector).first().evaluate((el: HTMLElement) => {
+      el.focus({ focusVisible: true } as FocusOptions);
+      return getComputedStyle(el).boxShadow;
+    });
+    const other = await ring(`${link}:not([aria-current])`);
+    expect(other, path).not.toBe('none');
+    expect(await ring(`${link}[aria-current]`), path).toContain(other);
+  }
+});
+
 test('error summary takes focus on load', async ({ page }) => {
   await page.goto('/examples/error-summary/1-form-with-errors.html');
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();

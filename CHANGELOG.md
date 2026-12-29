@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### Fixes
+
+- The current page's link keeps the dark band of its focus ring. <!-- components: header, tab-links -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

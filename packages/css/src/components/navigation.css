@@ -110,6 +110,10 @@
   box-shadow: inset 0 -4px 0 var(--ggds-color-brand-700);
 }
 
+.ggds-tab-links__link[aria-current="page"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo), inset 0 -4px 0 var(--ggds-color-brand-700);
+}
+
 /* Back link: to the previous page of a task, above the content. Only where the browser's back button might not
    do the same, such as after a form submits. */
 .ggds-back-link,

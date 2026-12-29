@@ -23,5 +23,7 @@
   ],
   "astro": null,
   "django": null,
-  "tests": []
+  "tests": [
+    "the current link keeps the dark focus band (1.4.11)"
+  ]
 }

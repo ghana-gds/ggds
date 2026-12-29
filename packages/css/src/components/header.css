@@ -295,6 +295,11 @@
   }
 }
 
+/* The current page's line is a shadow too: the focus ring's dark band replaces it. */
+.ggds-header__link[aria-current]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+
 @media (forced-colors: active) {
   .ggds-header__link[aria-current] {
     text-decoration: underline;

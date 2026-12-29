@@ -100,6 +100,7 @@
     "navigation is visible and the menu button is not",
     "one row from 80rem: name, navigation and Search side by side",
     "a menu button below 80rem",
-    "the header row fits inside the page at 1280px and 1440px, even with six sections"
+    "the header row fits inside the page at 1280px and 1440px, even with six sections",
+    "the current link keeps the dark focus band (1.4.11)"
   ]
 }
