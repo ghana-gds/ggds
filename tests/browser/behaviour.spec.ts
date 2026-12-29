@@ -41,6 +41,50 @@ test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => 
   }
 });
 
+test('tab bar: labels never overlap in large text (1.4.4)', async ({ page }) => {
+  for (const width of [320, 360, 412]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/examples/tab-bar/1-default.html');
+    await expect(page.locator('.ggds-tab-bar__list')).toHaveCSS('overflow-x', 'auto');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const labels = await page.locator('.ggds-tab-bar__link span').evaluateAll((spans) => spans.map((span) => {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right };
+    }));
+    for (const [i, label] of labels.slice(1).entries()) expect(label.left, `label ${i + 2} at ${width}px`).toBeGreaterThan(labels[i]!.right);
+    for (const link of await page.locator('.ggds-tab-bar__link').all()) {
+      await link.focus();
+      await expect(link).toBeInViewport();
+    }
+    const last = page.locator('.ggds-tab-bar__link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test('tab bar: the focus ring stays clear of the label', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/examples/tab-bar/1-default.html');
+  const rings = await page.locator('.ggds-tab-bar__link').evaluateAll((links) => (links as HTMLElement[]).map((link) => {
+    link.focus({ focusVisible: true } as FocusOptions);
+    const range = document.createRange();
+    range.selectNodeContents(link.querySelector('span')!);
+    const style = getComputedStyle(link);
+    return {
+      room: range.getBoundingClientRect().left - link.getBoundingClientRect().left,
+      depth: Number(style.boxShadow.match(/([\d.]+)px inset$/)?.[1] ?? 0),
+      offset: parseFloat(style.outlineOffset),
+    };
+  }));
+  for (const { room, depth, offset } of rings) {
+    expect(offset).toBeLessThan(0); // inside the link, where the scrolling row does not cut it off
+    expect(depth).toBeGreaterThan(0);
+    expect(room).toBeGreaterThanOrEqual(depth);
+  }
+});
+
 test('with JavaScript the header stays in view', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/examples/page/1-default.html');
