@@ -77,6 +77,16 @@ websites are rebuilt on it.
 - **Headings** take the colour of what they sit on (`color: inherit`): the text colour on a page, as before, and white on a coloured band without an extra class.
 - **Buttons** have 8px corners. **Tab bar**: the current tab has a line on top. <!-- components: button, tab-bar -->
 
+### Fixed: focus, large text and contrast themes
+
+From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried over to 0.7.0's header and tab bar. Nothing to do: each is CSS only.
+
+- **The current page's link keeps the dark band of its focus ring**, in the header (its sections and Search) and tab links, and the tab bar's current tab. Its line is a shadow, as the band is, so the line had replaced the band and left a gold outline on white at 1.6:1 (WCAG 1.4.11). A browser test now focuses every part of every example and checks the band is there. <!-- components: header, tab-links, tab-bar -->
+- **Without JavaScript the header scrolls away** with the page, so its list of sections never covers a small or zoomed screen (WCAG 2.4.11). Once `@ggds/js` makes the menu collapsible it is sticky, as before. <!-- components: header -->
+- **Tab bar labels scroll sideways when they do not fit**, instead of being drawn over each other at 200% text (WCAG 1.4.4). Its focus ring is drawn inside the link, where the scrolling row cannot cut it off. <!-- components: tab-bar -->
+- **Tab links: the row that scrolls sideways no longer cuts off the focus ring.** It has room for the ring, and every link stays where it was. As proposed in Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7). <!-- components: tab-links -->
+- **The progress bar shows its value in Windows contrast themes.** Chromium filled it in the page's background colour, so it looked empty. <!-- components: progress -->
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,

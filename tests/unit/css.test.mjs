@@ -63,16 +63,18 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // grid layouts (under 0.1 KB gzipped), then to 111 KB for the light page heading and card drawings (under 0.3 KB
   // gzipped), then to 113 KB for search suggestions (about 0.2 KB gzipped), then to 117.5 KB for the list filter and the
   // story, the filters above a list and the items in it (about 0.4 KB gzipped), then to 119 KB for steps as a list, one
-  // under another, for what to do on a task page (about 0.3 KB gzipped). The 0.7.0 app parts (sheet, app bar, action bar, install card) are in
+  // under another, for what to do on a task page (about 0.3 KB gzipped), then to 121 KB for the focus band on current links, the tab
+  // bar that scrolls in large text and the progress bar in contrast themes (#53; about 0.1 KB gzipped). The 0.7.0 app parts (sheet, app bar, action bar, install card) are in
   // ggds-app.css, not here. Sites can load only the components they use.
-  assert.ok(css.length < 119_000, `ggds.css is ${css.length} bytes`);
+  assert.ok(css.length < 121_000, `ggds.css is ${css.length} bytes`);
   // What a phone downloads: the whole minified stylesheet, gzipped. 11.5 KB at 0.5.0; this guards the real cost.
   // 12.5 KB at 0.6.2, then 12.55 KB at 0.7.0 for the 48px form fields and the header and footer logos kept on white
   // in dark mode (about 20 bytes gzipped), then 12.9 KB for the list filter and the story (370 bytes gzipped), then 13.05 KB for steps as a list (about 150
-  // bytes gzipped).
+  // bytes gzipped), then 13.2 KB for the focus band on current links, the tab bar in large text and the progress bar in
+  // contrast themes (#53; about 125 bytes gzipped).
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 13_050, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 13_200, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('ggds-app.css, which only sites in the app frame load, stays small', () => {

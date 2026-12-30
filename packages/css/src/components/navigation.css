@@ -92,8 +92,9 @@
 .ggds-tab-links__list {
   display: flex;
   gap: var(--ggds-space-1);
-  margin: 0;
-  padding: 0;
+  /* Room for the focus ring, which the scrolling row would cut off; the negative margin keeps every link in place. */
+  margin: calc(-1 * var(--ggds-space-2));
+  padding: var(--ggds-space-2);
   overflow-x: auto;
   list-style: none;
 }
@@ -113,6 +114,11 @@
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: none;
   box-shadow: inset 0 -4px 0 var(--ggds-color-accent);
+}
+
+/* The current page's line is a shadow, as is the focus ring's dark band, so focus draws both (WCAG 1.4.11). */
+.ggds-tab-links__link[aria-current="page"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo), inset 0 -4px 0 var(--ggds-color-accent);
 }
 
 /* Back link: to the previous page of a task, above the content. Only where the browser's back button might not
