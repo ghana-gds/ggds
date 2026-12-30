@@ -87,6 +87,10 @@ From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried o
 - **Tab links: the row that scrolls sideways no longer cuts off the focus ring.** It has room for the ring, and every link stays where it was. As proposed in Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7). <!-- components: tab-links -->
 - **The progress bar shows its value in Windows contrast themes.** Chromium filled it in the page's background colour, so it looked empty. <!-- components: progress -->
 
+### Documentation
+
+- On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
+
 ## Version 0.6.2 (draft, 26 December 2026)
 
 A new design for the documentation website. Nothing that government websites receive has changed: `ggds.min.css`,
