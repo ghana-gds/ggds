@@ -1,7 +1,8 @@
 ---
 /** GGDS story: one item in a long list of news, notices or publications. Put stories in
     <ul class="ggds-stories" role="list">. The picture goes in the "picture" slot (an <img class="ggds-story__picture"
-    alt="">, or a <picture> around one), or give `image`; a story without one uses the whole width. */
+    alt="">, or a <picture> around one), or give `image`; a story without one uses the whole width. More tags, such
+    as a "New" tag (<span class="ggds-tag ggds-tag--info">), go in the "tags" slot, after the kind and before the date. */
 interface Props {
   href: string;
   title: string;
@@ -23,7 +24,7 @@ const { href, title, tag, tagClass, tagTitle, date, summary, image, linkAttrs = 
 ---
 <li class="ggds-story">
   <div class="ggds-story__text">
-    <p class="ggds-story__meta"><span class:list={['ggds-tag', tagClass]} title={tagTitle}>{tag}</span>{date && <time datetime={date.iso}>{date.label}</time>}</p>
+    <p class="ggds-story__meta"><span class:list={['ggds-tag', tagClass]} title={tagTitle}>{tag}</span><slot name="tags" />{date && <time datetime={date.iso}>{date.label}</time>}</p>
     <a class="ggds-story__title" href={href} {...linkAttrs}>{title}</a>
     {summary && <p class="ggds-story__summary">{summary}</p>}
   </div>
