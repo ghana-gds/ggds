@@ -76,3 +76,20 @@ test('the map and the list are on the regions page, not the homepage', { skip: !
   assert.match(page, /assets\/regions\.js/);
   assert.match(page, /href="#regions-list"/, 'the map can be skipped to the list');
 });
+
+test('both builds have a visible-map return target and keep the desktop region links', () => {
+  for (const details of [true, false]) {
+    const R = loadRegions(dir, { details });
+    const map = mapBlock(R, { skipTo: 'next' });
+    const list = regionList(R);
+    assert.match(map, /id="docs-regions-map" tabindex="-1"/);
+    assert.equal((list.match(/class="docs-regionlist__back-narrow" href="#docs-regions-map"/g) ?? []).length, 16);
+    for (const r of R.regions) assert.ok(list.includes(`class="docs-regionlist__back-wide" href="#map-${r.id}"`), r.name);
+  }
+});
+
+test('"Back to the map" is outside the disclosure, so a row reached from the map while still closed has it', () => {
+  const list = regionList(loadRegions(dir, { details: true }));
+  assert.equal((list.match(/<\/details><p class="docs-regionlist__back">/g) ?? []).length, 16);
+  for (const d of list.match(/<details[\s\S]*?<\/details>/g)) assert.doesNotMatch(d, /docs-regionlist__back/);
+});

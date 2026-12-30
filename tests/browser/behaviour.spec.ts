@@ -32,8 +32,166 @@ test('error summary takes focus on load', async ({ page }) => {
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
 });
 
+// The focus ring is a gold outline and a dark band (a box-shadow) between it and the part, so it shows on any
+// background (WCAG 1.4.11). A component that draws something else with a box-shadow, such as the line under the
+// current page's link, must draw the band too, or focus is a gold line on white at 1.6:1. Cards are the exception
+// by design: the whole card takes the ring, not its link.
+test('every focused part of every component example keeps the dark band of its focus ring (1.4.11)', async ({ page, browserName }) => {
+  test.setTimeout(240_000);
+  // Known gap, not yet fixed: WebKit draws no box-shadow on a native radio, checkbox or select, so on an iPhone or
+  // iPad they show the gold outline alone. Fixing it means drawing those controls ourselves.
+  const nativeControl = browserName === 'webkit' ? 'input[type="radio"], input[type="checkbox"], select' : '';
+  const examples = PAGES.filter((p) => p.startsWith('/examples/') && !p.startsWith('/examples/patterns/') && !p.includes('/links/'));
+  const missing: string[] = [];
+  for (const path of examples) {
+    await page.goto(path);
+    // On a phone the header's sections are behind the menu button: open it, so its links are checked too.
+    const menu = page.locator('.ggds-header__menu-button:visible');
+    if (await menu.count()) await menu.first().click();
+    for (const part of await page.evaluate((skip) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ggds-color-focus-halo)';
+      document.body.append(probe);
+      const halo = getComputedStyle(probe).color;
+      probe.remove();
+      const found: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex="0"]')) {
+        if (!el.checkVisibility() || el.closest('.ggds-card') || (skip && el.matches(skip))) continue;
+        el.focus({ focusVisible: true } as FocusOptions);
+        if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
+        if (!getComputedStyle(el).boxShadow.includes(halo)) found.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.hasAttribute('aria-current') ? '[aria-current]' : ''}`);
+      }
+      return [...new Set(found)];
+    }, nativeControl)) missing.push(`${path}: ${part}`);
+  }
+  expect(missing).toEqual([]);
+});
+
+test('the header: a current Search link keeps the dark focus band too (1.4.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/examples/header/1-default.html');
+  const search = page.locator('.ggds-header__search').first();
+  await search.evaluate((el) => el.setAttribute('aria-current', 'page'));
+  const shadow = await search.evaluate((el: HTMLElement) => {
+    el.focus({ focusVisible: true } as FocusOptions);
+    return getComputedStyle(el).boxShadow;
+  });
+  expect(shadow).toMatch(/0px 0px 0px 2px/);
+  expect(shadow).toMatch(/inset/);
+});
+
+test('tab links: the row that scrolls sideways leaves room for the focus ring (2.4.7)', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/examples/tab-links/1-default.html');
+    const before = await page.locator('.ggds-tab-links__link').first().boundingBox();
+    for (const link of await page.locator('.ggds-tab-links__link').all()) {
+      const room = await link.evaluate((el: HTMLElement) => {
+        el.focus({ focusVisible: true } as FocusOptions);
+        const s = getComputedStyle(el);
+        const ring = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+        const row = el.closest('.ggds-tab-links__list')!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return { ring, top: box.top - row.top, bottom: row.bottom - box.bottom };
+      });
+      expect(room.top, `${width}px`).toBeGreaterThanOrEqual(room.ring);
+      expect(room.bottom, `${width}px`).toBeGreaterThanOrEqual(room.ring);
+    }
+    await page.reload();
+    expect(await page.locator('.ggds-tab-links__link').first().boundingBox(), 'the links have not moved').toEqual(before);
+  }
+});
+
+// From Aikins Laryea's ghana-gds/ggds#53.
+test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [path, link] of [['header/1-default', '.ggds-header__link'], ['tab-links/1-default', '.ggds-tab-links__link']] as const) {
+    await page.goto(`/examples/${path}.html`);
+    const ring = (selector: string) => page.locator(selector).first().evaluate((el: HTMLElement) => {
+      el.focus({ focusVisible: true } as FocusOptions);
+      return getComputedStyle(el).boxShadow;
+    });
+    const other = await ring(`${link}:not([aria-current])`);
+    expect(other, path).not.toBe('none');
+    expect(await ring(`${link}[aria-current]`), path).toContain(other);
+  }
+});
+
+test('tab bar: labels never overlap in large text (1.4.4)', async ({ page }) => {
+  for (const width of [320, 360, 412]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/examples/tab-bar/1-default.html');
+    await expect(page.locator('.ggds-tab-bar__list')).toHaveCSS('overflow-x', 'auto');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const labels = await page.locator('.ggds-tab-bar__link span').evaluateAll((spans) => spans.map((span) => {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right };
+    }));
+    for (const [i, label] of labels.slice(1).entries()) expect(label.left, `label ${i + 2} at ${width}px`).toBeGreaterThan(labels[i]!.right);
+    for (const link of await page.locator('.ggds-tab-bar__link').all()) {
+      await link.focus();
+      await expect(link).toBeInViewport();
+    }
+    const last = page.locator('.ggds-tab-bar__link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test('progress: the bar shows in contrast themes', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/examples/progress/1-default.html');
+  const bar = (await page.locator('.ggds-progress__bar').first().boundingBox())!;
+  // The same size of piece from inside the bar, before and after the value's mark.
+  const value = await page.locator('.ggds-progress__bar').first().evaluate((el: HTMLProgressElement) => el.value / el.max);
+  const piece = (at: number) => page.screenshot({ clip: { x: Math.round(bar.x + bar.width * at), y: Math.round(bar.y) + 2, width: 20, height: 4 } });
+  expect((await piece(value / 2)).equals(await piece((value + 1) / 2))).toBe(false);
+});
+
+test('tab bar: the focus ring stays clear of the label', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/examples/tab-bar/1-default.html');
+  const rings = await page.locator('.ggds-tab-bar__link').evaluateAll((links) => (links as HTMLElement[]).map((link) => {
+    link.focus({ focusVisible: true } as FocusOptions);
+    const range = document.createRange();
+    range.selectNodeContents(link.querySelector('span')!);
+    const style = getComputedStyle(link);
+    return {
+      room: range.getBoundingClientRect().left - link.getBoundingClientRect().left,
+      depth: Number(style.boxShadow.match(/([\d.]+)px inset$/)?.[1] ?? 0),
+      offset: parseFloat(style.outlineOffset),
+    };
+  }));
+  for (const { room, depth, offset } of rings) {
+    expect(offset).toBeLessThan(0); // inside the link, where the scrolling row does not cut it off
+    expect(depth).toBeGreaterThan(0);
+    expect(room).toBeGreaterThanOrEqual(depth);
+  }
+});
+
+test('with JavaScript the header stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/examples/page/1-default.html');
+  await expect(page.locator('.ggds-header__menu-button')).toBeVisible();
+  await page.locator('.ggds-footer a').last().focus();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await expect(page.locator('.ggds-header')).toBeInViewport();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
+
+  test('without JavaScript the header scrolls away (2.4.11)', async ({ page }) => {
+    // 1280 by 1024 at 400% zoom, then the one-row header at 1280px: the rule holds at every width.
+    for (const viewport of [{ width: 320, height: 256 }, { width: 1280, height: 400 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/examples/page/1-default.html');
+      await page.locator('.ggds-footer a').last().focus();
+      await expect(page.locator('.ggds-header')).not.toBeInViewport();
+    }
+  });
 
   test('navigation is visible and the menu button is not', async ({ page }) => {
     await page.goto('/examples/header/1-default.html');

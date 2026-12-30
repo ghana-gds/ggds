@@ -44,4 +44,13 @@
   .ggds-progress__bar {
     border: 1px solid CanvasText;
   }
+
+  /* Chromium otherwise fills the bar's value in the page's background colour, so it looks empty. */
+  .ggds-progress__bar::-webkit-progress-value {
+    background: CanvasText;
+  }
+
+  .ggds-progress__bar::-moz-progress-bar {
+    background: CanvasText;
+  }
 }

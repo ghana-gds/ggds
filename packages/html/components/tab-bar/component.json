@@ -8,7 +8,7 @@
     ],
     [
       ".ggds-tab-bar__list",
-      "The list of tabs."
+      "The list of tabs. Scrolls sideways when they do not fit."
     ],
     [
       ".ggds-tab-bar__link",
@@ -27,5 +27,8 @@
   ],
   "astro": "<TabBar tabs={[\n  { label: 'Home', href: '/', icon: 'home' },\n  { label: 'Services', href: '/services/', icon: 'services' },\n  { label: 'Search', href: '/search/', icon: 'search' },\n]} />",
   "django": "{% ggds_tab_bar tabs %}",
-  "tests": []
+  "tests": [
+    "tab bar: labels never overlap in large text (1.4.4)",
+    "tab bar: the focus ring stays clear of the label"
+  ]
 }
