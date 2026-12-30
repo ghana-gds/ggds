@@ -89,7 +89,8 @@ From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried o
 
 ### Documentation
 
-- On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
+- On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript, and on tablets up to 64rem. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
+- A region chosen on the desktop map without JavaScript has its "Back to the map" link too, back to that region: it was inside the closed entry, so it could not be reached. It is now the entry's last line, under the facts beside the drawing.
 
 ## Version 0.6.2 (draft, 26 December 2026)
 

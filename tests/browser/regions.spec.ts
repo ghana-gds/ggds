@@ -76,7 +76,8 @@ test('without JavaScript, every region is a link to its row in the list', async 
   await context.close();
 });
 
-for (const width of [320, 360, 375, 390, 430]) {
+// Phones, and tablets up to 64rem (an iPad held upright is 768px to 834px): each shows the picture of the map.
+for (const width of [320, 360, 375, 390, 430, 768, 1000]) {
   test(`at ${width}px, a map selection opens its row and returns to the visible map`, async ({ browser, browserName }) => {
     const context = await browser.newContext({ viewport: { width, height: 844 }, ...(browserName !== 'firefox' ? { hasTouch: true, isMobile: true } : {}), reducedMotion: 'reduce' });
     try {
@@ -120,6 +121,47 @@ for (const width of [320, 360, 375, 390, 430]) {
     }
   });
 }
+
+test('from 64rem, "Back to the map" goes back to the region on the map, not to the map as a whole', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/regions.html');
+    await page.locator('#map-region-oti').click();
+    const back = page.locator('#region-oti').getByRole('link', { name: /Back to the map/ });
+    await expect(back).toHaveCount(1); // the phone link is hidden here, so a screen reader hears one
+    await expect(back).toHaveAttribute('href', '#map-region-oti');
+    await back.click();
+    await expect(page).toHaveURL(/#map-region-oti$/);
+    await expect(page.locator('#map-region-oti')).toBeInViewport();
+  } finally {
+    await context.close();
+  }
+});
+
+test('an open row keeps one working "Back to the map" as the screen crosses 64rem', async ({ browser }) => {
+  test.skip(!DETAILS, 'plain rows show their link only as the address\'s target');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/regions.html');
+    const row = page.locator('#region-ashanti');
+    await row.locator('summary').click();
+    const back = row.getByRole('link', { name: /Back to the map/ });
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#docs-regions-map');
+    // Turned to landscape, or a window made wider: the desktop map is shown, and the link goes to its region.
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto('/regions.html#region-ashanti');
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#map-region-ashanti');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#docs-regions-map');
+  } finally {
+    await context.close();
+  }
+});
 
 test('a phone list disclosure has a working return link without JavaScript', async ({ browser }) => {
   test.skip(!DETAILS, 'plain rows do not have disclosures');

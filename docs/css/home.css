@@ -720,7 +720,7 @@
   }
 }
 @media (max-width: 63.99rem) {
-  .docs-regionlist .docs-regionlist__more[open] .docs-regionlist__back {
+  .docs-regionlist .docs-regionlist__more[open] + .docs-regionlist__back {
     display: block;
   }
 }
@@ -728,11 +728,16 @@
 .docs-regionlist .docs-regionlist__item:target .docs-regionlist__back {
   display: block;
 }
-.docs-regionlist__row + .docs-regionlist__back {
+.docs-regionlist__row + .docs-regionlist__back,
+.docs-regionlist__more + .docs-regionlist__back {
   padding: 0 0 0.375rem 2.5rem;
 }
+.docs-regionlist__more[open] + .docs-regionlist__back {
+  margin-top: -0.75rem; /* under the facts, as close as the Sources link above it */
+}
 @media (max-width: 47.99rem) {
-  .docs-regionlist__body {
+  .docs-regionlist__body,
+  .docs-regionlist__more[open] + .docs-regionlist__back {
     padding-left: 0;
   }
 }
@@ -757,6 +762,10 @@
   }
   .docs-regionlist__draw {
     width: 10rem;
+  }
+  /* Under the facts, beside the drawing, where Sources is. */
+  .docs-regionlist__more[open]:has(.docs-regionlist__art) + .docs-regionlist__back {
+    padding-left: calc(2.5rem + 10rem + 1.25rem);
   }
 }
 /* Signs on disclosures are drawn, never read: they sit in an aria-hidden span. */

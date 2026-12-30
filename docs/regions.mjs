@@ -150,7 +150,9 @@ ${R.details ? `<div class="docs-regionpanel" id="docs-regionpanel" role="region"
 }
 
 /** One row per region, every row the same. With the details published: a disclosure that opens to the region's
-    drawing (unless withheld) and its facts. Without: the number on the map, the name and the capital. */
+    drawing (unless withheld) and its facts. Without: the number on the map, the name and the capital. "Back to the map"
+    is the row's last line, outside the disclosure, so a row reached from the map without JavaScript, still closed,
+    has its way back too. */
 function row(R, r) {
   const label = `<span class="docs-regionlist__num" aria-hidden="true">${r.n}</span><span class="docs-regionlist__label"><span class="docs-regionlist__name">${esc(r.name)}</span><span class="docs-sr-inline">, capital</span> <span class="docs-regionlist__capital">${esc(r.capital)}</span></span>`;
   const back = `<p class="docs-regionlist__back"><a class="docs-regionlist__back-wide" href="#map-${r.id}">Back to the map<span class="ggds-visually-hidden">, ${esc(r.name)}</span></a><a class="docs-regionlist__back-narrow" href="#docs-regions-map">Back to the map<span class="ggds-visually-hidden"> from ${esc(r.name)}</span></a></p>`;
@@ -164,8 +166,7 @@ function row(R, r) {
 <div class="docs-regionlist__text">
 <dl class="docs-regionlist__facts"><div class="docs-regionlist__cap"><dt>Capital</dt><dd>${esc(r.capital)}</dd></div><div><dt>Created</dt><dd>${esc(m.created)}</dd></div><div><dt>Languages include</dt><dd>${esc(m.languages)}</dd></div><div><dt>Festivals</dt><dd>${esc(m.festivals)}</dd></div><div class="docs-regionlist__craft"><dt>${esc(m.kind)}</dt><dd>${esc(m.craft)}</dd></div></dl>
 <p class="docs-regionlist__sources"><a href="region-sources.html#sources-${r.slug}">Sources<span class="ggds-visually-hidden"> for ${esc(r.name)}</span></a></p>
-${back}
-</div></div></details></li>`;
+</div></div></details>${back}</li>`;
 }
 
 /** The alphabetical list below the map: the no-JavaScript target of every region link. */
