@@ -315,7 +315,7 @@ function ggds_tab_bar(): string {
 </nav>';
 }
 
-/** Breadcrumbs: Home, then the page's parents (pages) or the posts page (posts), then the current page. */
+/** Breadcrumbs: Home, then the page's parents (pages) or the posts page (posts). The heading names the current page. */
 function ggds_breadcrumbs(): string {
 	if ( is_front_page() ) {
 		return '';
@@ -333,7 +333,6 @@ function ggds_breadcrumbs(): string {
 	foreach ( $crumbs as $c ) {
 		$items[] = '<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="' . esc_url( $c[1] ) . '">' . esc_html( $c[0] ) . '</a></li>';
 	}
-	$items[] = '<li class="ggds-breadcrumbs__item" aria-current="page">' . esc_html( ggds_page_title() ) . '</li>';
 	return '<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     ' . implode( "\n    ", $items ) . '

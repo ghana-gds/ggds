@@ -380,7 +380,6 @@ ${tabBar([
       <ol class="ggds-breadcrumbs__list">
         <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="../index.html">GGDS</a></li>
         <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="index.html">Example sites</a></li>
-        <li class="ggds-breadcrumbs__item" aria-current="page">${esc(short)}</li>
       </ol>
     </nav>
     <h2 id="evidence-h">About this example</h2>

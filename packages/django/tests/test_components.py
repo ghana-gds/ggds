@@ -54,9 +54,11 @@ class ComponentTests(SimpleTestCase):
         self.assertIn("This copy is not the official GIFEC website", html)
         self.assertIn("The GIFEC has not confirmed its official address yet.", html)
 
-    def test_breadcrumbs_end_with_the_current_page(self):
+    def test_breadcrumbs_end_with_the_page_above(self):
         html = render("{% ggds_breadcrumbs crumbs %}", crumbs=[("Home", "/"), ("Services", "/services/"), ("Fees", "")])
-        self.assertIn('<li class="ggds-breadcrumbs__item" aria-current="page">Fees</li>', html)
+        self.assertIn('<a class="ggds-breadcrumbs__link" href="/services/">Services</a></li>', html)
+        self.assertNotIn("Fees", html)
+        self.assertNotIn("aria-current", html)
 
     def test_assets(self):
         html = render('{% ggds_assets theme="nca" %}')

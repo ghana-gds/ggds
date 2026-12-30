@@ -68,7 +68,7 @@ test('the form parts match the component examples, errors and all', built, async
 
 test('the content parts match the component examples', built, async () => {
   const { h, html, g } = await load();
-  assert.deepEqual(shape(html(h(g.Breadcrumbs, { items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }], current: 'Apply for a licence' }))),
+  assert.deepEqual(shape(html(h(g.Breadcrumbs, { items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }] }))),
     shape(example('components/breadcrumbs/examples/1-default.html')), 'Breadcrumbs');
   const notices = [['info', 'Offices close at 3pm on Friday'], ['success', 'Application sent'], ['warning', 'This fee has not been confirmed'], ['danger', 'Beware of fake recruitment adverts']];
   assert.deepEqual(shape(notices.map(([type, title]) => html(h(g.Notice, { type, title }, h('p', null, '…')))).join('')),

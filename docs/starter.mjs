@@ -28,11 +28,10 @@ const NAV = [
 // Which main section each page belongs to, for the header's current link.
 const SECTION = { services: 'services.html', news: 'news.html', publications: 'publications.html', about: 'about.html' };
 
-const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
+const crumbs = (items) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="index.html">Home</a></li>
     ${items.map(([l, h]) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${h}">${l}</a></li>`).join('\n    ')}
-    <li class="ggds-breadcrumbs__item" aria-current="page">${current}</li>
   </ol>
 </nav>`;
 const card = (iconName, href, title, text, level = 3) => `<li class="ggds-card ggds-card--icon"><span class="ggds-card__icon">${ic(iconName)}</span><h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href}">${title}</a></h${level}><p class="ggds-card__body">${text}</p></li>`;

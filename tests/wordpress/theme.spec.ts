@@ -68,7 +68,8 @@ test('header, banner, footer and tab bar have the documentation\'s markup', asyn
   }
   await reference.close();
   await expect(page.locator('.ggds-header__link[aria-current="page"]')).toHaveText('Services');
-  await expect(page.locator('.ggds-breadcrumbs__item[aria-current="page"]')).toHaveText('Apply for a licence');
+  await expect(page.locator('.ggds-breadcrumbs__item').last()).toHaveText('Services');
+  await expect(page.locator('.ggds-breadcrumbs [aria-current]')).toHaveCount(0);
   await served.close();
 });
 

@@ -262,13 +262,12 @@ ${next ? `<a class="docs-pager__link docs-pager__link--next" href="${next.href}"
 </nav>`;
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. */
-/** Breadcrumbs (the GGDS component): Home, then crumbs [{ label, href }], then the page itself. */
-function breadcrumbs(crumbs, title, base) {
+/** Breadcrumbs (the GGDS component): Home, then crumbs [{ label, href }]. The page's <h1> names the page itself. */
+function breadcrumbs(crumbs, base) {
   const items = [{ label: 'Home', href: `${base}index.html` }, ...crumbs];
   return `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     ${items.map((c) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${c.href}">${esc(c.label)}</a></li>`).join('\n    ')}
-    <li class="ggds-breadcrumbs__item" aria-current="page">${esc(title)}</li>
   </ol>
 </nav>
 `;
@@ -294,7 +293,7 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
 ${docsMasthead({ base, version, current, title, search: title !== 'Search' })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}${body || crumbs ? `<div class="ggds-main ggds-container">
-${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
+${crumbs ? breadcrumbs(crumbs, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
 </div>` : ''}
 <p class="ggds-container docs-top"><a href="#main">Back to top</a></p>
 <div class="ggds-container docs-feedback">
@@ -505,8 +504,7 @@ const REACT = {
   { label: 'Services', href: '/services/', icon: 'services' },
   { label: 'Search', href: '/search/', icon: 'search' },
 ]} />`],
-  breadcrumbs: ['Breadcrumbs', `<Breadcrumbs current="Apply for a licence"
-  items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} />`],
+  breadcrumbs: ['Breadcrumbs', `<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} />`],
   field: ['TextInput, Textarea, Select', `<TextInput id="phone" name="phone" type="tel" label="Mobile phone number"
   hint="For example, 024 123 4567" width="medium" autoComplete="tel"
   error={errors.phone} />   {/* the error message, aria-invalid and aria-describedby follow */}`],

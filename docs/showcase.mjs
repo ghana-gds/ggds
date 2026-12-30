@@ -50,10 +50,9 @@ const radios = (name, legend, items, checked, hint = '') => `<div class="ggds-fi
   </fieldset>
 </div>`;
 const startButton = (href, text) => `<p><a class="ggds-button ggds-with-icon" href="${href}"><span>${text}</span>${ic('arrow-right')}</a></p>`;
-const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
+const crumbs = (items) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
     <ol class="ggds-breadcrumbs__list">
       ${items.map(([l, h]) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${h}">${l}</a></li>`).join('\n      ')}
-      <li class="ggds-breadcrumbs__item" aria-current="page">${current}</li>
     </ol>
   </nav>`;
 
@@ -467,7 +466,6 @@ const staff = {
   <nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
     <ol class="ggds-breadcrumbs__list">
       <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="staff.html">Staff home</a></li>
-      <li class="ggds-breadcrumbs__item" aria-current="page">Applications to review</li>
     </ol>
   </nav>
   <h1>Applications to review</h1>

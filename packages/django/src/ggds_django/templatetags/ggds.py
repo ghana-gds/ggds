@@ -168,9 +168,9 @@ def ggds_hero(title: str, purpose: str = "", lede: str = "", search_action: str 
 
 @register.inclusion_tag("ggds/components/breadcrumbs.html")
 def ggds_breadcrumbs(crumbs):
-    """crumbs: the trail, home first. The last one is the current page and is not a link."""
-    items = _links(crumbs)
-    return {"parents": items[:-1], "current": items[-1] if items else None}
+    """crumbs: the pages above this one, home first. One without a link (the current page, as before 0.7.0) is left
+    out: the page's heading names it."""
+    return {"parents": [c for c in _links(crumbs) if c.get("href")]}
 
 
 @register.inclusion_tag("ggds/components/pagination.html", takes_context=True)
