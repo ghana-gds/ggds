@@ -48,3 +48,13 @@ test('the React banner puts the site\'s languages beside "How to tell", as its e
   assert.match(fr, /aria-label="Choisir une langue"/);
   assert.doesNotMatch(html(h(g.Banner, { shortName: 'EA', host: 'example.gov.gh' })), /ggds-banner__row|ggds-language-switcher/, 'no row without languages');
 });
+
+test('the React banner names the institution as a sentence does, in English and in French', built, async () => {
+  const { html, h, g } = await load();
+  const en = html(h(g.Banner, { shortName: 'NCA', host: '' }));
+  assert.match(en, /This copy is not the NCA’s official website/);
+  assert.match(en, /The NCA has not confirmed its official address yet\./);
+  const fr = html(h(g.Banner, { shortName: 'NCA', theShortName: 'la NCA', host: 'nca.gov.gh', current: 'fr', strings: g.stringsFor('fr') }));
+  assert.match(fr, /Cette copie n’est pas le site officiel publié par la NCA/);
+  assert.match(fr, /La NCA a pour site officiel <strong>nca\.gov\.gh<\/strong>\./);
+});

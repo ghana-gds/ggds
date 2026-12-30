@@ -102,20 +102,26 @@ def ggds_skip_link(href: str = "#main", label: str = ""):
 
 @register.inclusion_tag("ggds/components/banner.html")
 def ggds_banner(short_name: str = "", host: str = "", official: bool = False, address_note: str = "",
-                register_href: str = "", register_label: str = "", languages=None, current: str = "en"):
+                register_href: str = "", register_label: str = "", languages=None, current: str = "en",
+                the_short_name: str = ""):
     """The government website banner. official: this page is served from the official address. host: the
     official address to name ("" when there is none the banner may name). languages: {"code", "href"} for the same
-    page in each of the site's languages, listed beside "How to tell" from 48rem; current: the page's own."""
+    page in each of the site's languages, listed beside "How to tell" from 48rem; current: the page's own.
+    the_short_name: the short name as a sentence uses it, in the page's language ("the NCA", "la NCA"); without it,
+    "the" and the short name in English, the short name alone in other languages."""
+    english = (get_language() or "en").split("-")[0] == "en"
+    named = the_short_name or (f"the {short_name}" if english else short_name)
+    names = {"theShortName": named, "TheShortName": named[:1].upper() + named[1:]}
     strong = format_html("<strong>{}</strong>", host)
     if not host:
-        address = _html("banner.noAddress", shortName=short_name)
+        address = _html("banner.noAddress", **names)
     elif official:
         address = _html("banner.officialAddress", host=strong)
     else:
-        address = _html("banner.otherAddress", shortName=short_name, host=strong, note=address_note)
+        address = _html("banner.otherAddress", **names, host=strong, note=address_note)
     register = format_html('<a href="{}">{}</a>', register_href, register_label or _text("banner.registerLabel"))
     return {"official": official, "label": _text("banner.label"),
-            "summary": _text("banner.official") if official else _text("banner.unofficial", shortName=short_name),
+            "summary": _text("banner.official") if official else _text("banner.unofficial", **names),
             "how_to_tell": _text("banner.howToTell"), "check_address": _text("banner.checkAddress"),
             "address": address, "domain": _html("banner.domain", domain=mark_safe("<strong>.gov.gh</strong>")),
             "register": _html("banner.register", register=register) if register_href else "",

@@ -44,6 +44,8 @@ const MARKED = { 'header.menu': '[x] Menu', 'banner.officialAddress': '[x] {host
 const PAGE = `---
 import SkipLink from '../../../src/SkipLink.astro';
 import Banner from '../../../src/Banner.astro';
+import { stringsFor } from '../../../src/strings.mjs';
+const FR = stringsFor('fr');
 import Header from '../../../src/Header.astro';
 import Hero from '../../../src/Hero.astro';
 import Footer from '../../../src/Footer.astro';
@@ -82,6 +84,9 @@ const MARKED = ${JSON.stringify(MARKED)}, SIDE = ${JSON.stringify(SIDE)}, CONTEN
 <div id="part-hero"><Hero title="What do you need?" purpose="We help." lede="Find a service." search={{ action: '/search/', label: 'Search', placeholder: 'e.g. fees' }} tasks={TASKS} /></div>
 <div id="part-footer"><Footer name="Example Agency" purpose="We help." contact={{ address: 'Accra', email: 'a@b.c', phone: '0', moreHref: '/contact/' }} sections={SECTIONS} bar={[{ label: 'Privacy', href: '/privacy/' }]} year={2026}><span slot="logo" class="ggds-header__monogram" aria-hidden="true">EA</span></Footer></div>
 <div id="part-tabbar"><TabBar tabs={TABS} /></div>
+<div id="part-banner-named"><Banner shortName="NCA" host="" /></div>
+<div id="part-banner-named-fr"><Banner shortName="NCA" theShortName="la NCA" host="nca.gov.gh" current="fr" strings={FR} /></div>
+<div id="part-banner-named-fr-none"><Banner shortName="NCA" theShortName="la NCA" host="" current="fr" strings={FR} /></div>
 <div id="part-marked"><Header name="A" nav={NAV} strings={MARKED} /><Banner shortName="EA" host="<b>x</b>" official strings={MARKED} /><TabBar tabs={TABS} strings={MARKED} /></div>
 <div id="part-back"><BackLink href="/services/licence/apply/contact/" /></div>
 <div id="part-phase"><PhaseBanner feedbackHref="/feedback/" /></div>
@@ -214,6 +219,14 @@ test('the Astro banner puts the site\'s languages beside "How to tell", as its e
   assert.match(part('banner-fr'), /<nav class="ggds-language-switcher ggds-banner__languages" aria-label="Choisir une langue">/);
   assert.match(part('banner-fr'), /hreflang="fr" aria-current="true">Français</);
   assert.doesNotMatch(part('banner'), /ggds-banner__row|ggds-language-switcher/, 'no row and no list without languages');
+});
+
+test('the Astro banner names the institution as a sentence does, in English and in French', ready, () => {
+  assert.match(part('banner-named'), /This copy is not the NCA’s official website/);
+  assert.match(part('banner-named'), /The NCA has not confirmed its official address yet\./);
+  assert.match(part('banner-named-fr'), /Cette copie n’est pas le site officiel publié par la NCA/);
+  assert.match(part('banner-named-fr'), /La NCA a pour site officiel <strong>nca\.gov\.gh<\/strong>\./);
+  assert.match(part('banner-named-fr-none'), /La NCA n’a pas encore confirmé son adresse officielle\./);
 });
 
 test('the Astro list filter and story match their component examples', ready, () => {

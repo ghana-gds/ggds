@@ -50,11 +50,11 @@ function ggds_banner(): string {
 	$here       = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$unofficial = '' === $host || strtolower( $host ) !== strtolower( $here );
 	$register   = (string) ggds_mod( 'register_url' );
-	$text       = $unofficial ? sprintf( 'This copy is not the official %s website', esc_html( $short ) ) : 'An official website of the Government of Ghana';
+	$text       = $unofficial ? sprintf( 'This copy is not the %s’s official website', esc_html( $short ) ) : 'An official website of the Government of Ghana';
 	if ( '' === $host ) {
 		$address = sprintf( 'The %s has not confirmed its official address yet.', esc_html( $short ) );
 	} elseif ( $unofficial ) {
-		$address = sprintf( 'The official %s website is <strong>%s</strong>.', esc_html( $short ), esc_html( $host ) );
+		$address = sprintf( 'The %s’s official website is <strong>%s</strong>.', esc_html( $short ), esc_html( $host ) );
 	} else {
 		$address = sprintf( 'The official address of this website is <strong>%s</strong>.', esc_html( $host ) );
 	}

@@ -11,11 +11,11 @@ export { icon };
 const FLAG = `<svg class="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect class="ggds-banner__flag-red" width="30" height="6.67"/><rect class="ggds-banner__flag-gold" y="6.67" width="30" height="6.67"/><rect class="ggds-banner__flag-green" y="13.33" width="30" height="6.67"/><polygon class="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99"/></svg>`;
 
 export function banner({ unofficial, shortName, host, addressNote = '', registerHref }) {
-  const text = unofficial ? `This copy is not the official ${esc(shortName)} website` : 'An official website of the Government of Ghana';
+  const text = unofficial ? `This copy is not the ${esc(shortName)}’s official website` : 'An official website of the Government of Ghana';
   const address = !host
     ? `The ${esc(shortName)} has not confirmed its official address yet.`
     : unofficial
-      ? `The official ${esc(shortName)} website is <strong>${esc(host)}</strong>${esc(addressNote)}.`
+      ? `The ${esc(shortName)}’s official website is <strong>${esc(host)}</strong>${esc(addressNote)}.`
       : `The official address of this website is <strong>${esc(host)}</strong>.`;
   return `<section class="ggds-banner${unofficial ? ' ggds-banner--unofficial' : ''}" aria-label="Official government website">
   <details class="ggds-banner__details ggds-container">

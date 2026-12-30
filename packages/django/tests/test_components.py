@@ -1,6 +1,7 @@
 from django.core.paginator import Paginator
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase
+from django.utils import translation
 
 NAV = [{"label": "Services", "href": "/services/"}, ("Laws & regulations", "/regulation/")]
 
@@ -51,8 +52,14 @@ class ComponentTests(SimpleTestCase):
 
     def test_banner_without_an_address_never_names_one(self):
         html = render('{% ggds_banner short_name="GIFEC" host="" %}')
-        self.assertIn("This copy is not the official GIFEC website", html)
+        self.assertIn("This copy is not the GIFEC’s official website", html)
         self.assertIn("The GIFEC has not confirmed its official address yet.", html)
+
+    def test_banner_names_the_institution_as_a_french_sentence_does(self):
+        with translation.override("fr"):
+            html = render('{% ggds_banner short_name="NCA" the_short_name="la NCA" host="" current="fr" %}')
+        self.assertIn("Cette copie n’est pas le site officiel publié par la NCA", html)
+        self.assertIn("La NCA n’a pas encore confirmé son adresse officielle.", html)
 
     def test_breadcrumbs_end_with_the_page_above(self):
         html = render("{% ggds_breadcrumbs crumbs %}", crumbs=[("Home", "/"), ("Services", "/services/"), ("Fees", "")])

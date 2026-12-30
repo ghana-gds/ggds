@@ -4,11 +4,14 @@
  * official: this page is served from the official address. host: the official address to name ("" when there is
  * none the banner may name). register: the list of official government websites to check against. languages: the
  * same page in each of the site's languages, listed beside "How to tell" from 48rem (the app bar's Language button
- * takes its place on a phone), current marking the page's own.
+ * takes its place on a phone), current marking the page's own. theShortName: the short name as a sentence uses it,
+ * in the page's language ("the NCA", "la NCA"); without it, "the" and the short name in English and the short name
+ * alone in other languages.
  */
 interface Props {
   official?: boolean | undefined;
   shortName: string;
+  theShortName?: string | undefined;
   host: string;
   addressNote?: string | undefined;
   register?: { href: string; label?: string | undefined } | null;
@@ -21,15 +24,17 @@ interface Props {
 }
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { STRINGS, fillHtml } from './strings.mjs';
-const { official = false, shortName, host, addressNote = '', register = null, languages = [], current = 'en', strings, class: extra = '', ...rest } = Astro.props;
+const { official = false, shortName, theShortName: named, host, addressNote = '', register = null, languages = [], current = 'en', strings, class: extra = '', ...rest } = Astro.props;
 // With two languages or more, the details and the list share one row, so the container moves to the row.
 const row = languages.length > 1;
 const Row = row ? 'div' : Fragment;
 const s = { ...STRINGS, ...strings };
+const theShortName = named ?? (current === 'en' ? `the ${shortName}` : shortName);
+const names = { theShortName, TheShortName: theShortName.charAt(0).toUpperCase() + theShortName.slice(1) };
 const strong = (x: string) => `<strong>${fillHtml('{x}', {}, { x })}</strong>`;
-const address = !host ? fillHtml(s['banner.noAddress'], {}, { shortName })
+const address = !host ? fillHtml(s['banner.noAddress'], {}, names)
   : official ? fillHtml(s['banner.officialAddress'], { host: strong(host) })
-    : fillHtml(s['banner.otherAddress'], { host: strong(host) }, { shortName, note: addressNote });
+    : fillHtml(s['banner.otherAddress'], { host: strong(host) }, { ...names, note: addressNote });
 const registerHtml = register ? fillHtml(s['banner.register'], { register: `<a href="${fillHtml('{x}', {}, { x: register.href })}">${fillHtml('{x}', {}, { x: register.label ?? s['banner.registerLabel'] })}</a>` }) : '';
 ---
 <section class:list={['ggds-banner', !official && 'ggds-banner--unofficial', extra]} aria-label={s['banner.label']} {...rest}>
@@ -37,7 +42,7 @@ const registerHtml = register ? fillHtml(s['banner.register'], { register: `<a h
   <details class:list={['ggds-banner__details', !row && 'ggds-container']}>
     <summary class="ggds-banner__summary">
       <svg class="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect class="ggds-banner__flag-red" width="30" height="6.67"/><rect class="ggds-banner__flag-gold" y="6.67" width="30" height="6.67"/><rect class="ggds-banner__flag-green" y="13.33" width="30" height="6.67"/><polygon class="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99"/></svg>
-      <span class="ggds-banner__text">{official ? s['banner.official'] : s['banner.unofficial'].replace('{shortName}', shortName)}</span>
+      <span class="ggds-banner__text">{official ? s['banner.official'] : fillHtml(s['banner.unofficial'], {}, names)}</span>
       {' '}<span class="ggds-banner__toggle">{s['banner.howToTell']}</span>
     </summary>
     <div class="ggds-banner__content">
