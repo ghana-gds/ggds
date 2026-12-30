@@ -93,9 +93,20 @@
   font-weight: var(--ggds-font-weight-bold);
 }
 
-/* The official social media accounts: a heading that is not a link. */
+/* The official social media accounts: a heading that is not a link, and a line of links across the sections'
+   full width, under them, so it never stands alone in a row of its own. */
+.ggds-footer__social {
+  grid-column: 1 / -1;
+}
+
 .ggds-footer__social .ggds-footer__heading {
   color: inherit;
+}
+
+.ggds-footer__social .ggds-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ggds-space-6);
 }
 
 .ggds-footer__list {
