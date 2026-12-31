@@ -152,6 +152,11 @@ templates and `@ggds/create` are the same as in 0.6.0 apart from the version num
 - `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
 - The `@ggds/create` README lists the `wordpress` stack.
 
+### Fixed
+
+- An error summary link whose field's id has a % in it, such as `href="#rate%"`, now moves to its field like any other, instead of stopping the script with "URI malformed". <!-- components: error-summary -->
+- A stacked table with a cell that spans rows (`rowspan`) now names every other cell after its own column. Before, the cells in the rows below it took the name of the column to their left. <!-- components: table -->
+
 ### Documentation
 
 - A new menu, one item for each reason people come: Get started, Make a website, Components, Patterns, Foundations and Standards. Standards is a new section page that leads with the Government Digital Presence Framework, then the Service Standard, social media, the maturity model, buying, conformance and testing with people. Make a website brings together the builder, WordPress, the showcase and building with code. Themes and icons are part of Foundations. Every page marks its section in the menu, and the footer follows the same sections.
