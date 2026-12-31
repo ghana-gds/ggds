@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,9 @@ export async function updateTests({ root }) {
   const nextMinor = `${major}.${minor + 1}.0`;
 
   const dir = mkdtempSync(join(tmpdir(), 'ggds-updates-'));
+  // mkdtemp makes it 0700, for this user only; the WordPress containers read it as www-data (33). Docker Desktop on a Mac
+  // ignores that, Linux (CI) does not: without this, wp-cli cannot see /data/current-<v>.zip ("Invalid slug provided").
+  chmodSync(dir, 0o755);
   const env = { ...process.env, GGDS_RELEASE_DIR: dir };
   const compose = ['compose', '-f', 'packages/wordpress/test/compose.updates.yml'];
   const docker = (...args) => execFileSync('docker', [...compose, ...args], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' }).trim();
