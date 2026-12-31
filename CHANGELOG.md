@@ -167,6 +167,7 @@ templates and `@ggds/create` are the same as in 0.6.0 apart from the version num
 - The docs stylesheet is split into a base and one part for each kind of page, so a component page loads 7.2 KB of docs CSS instead of 10.9 KB, and the homepage and changelog are back under the 30 KB page budget.
 - The docs site's menus, contents and headings use a subset of Noto Sans (48 KB, with every Ghanaian letter, the tones and the cedi sign, under the SIL Open Font License), shown only once it has arrived. GGDS components on docs pages keep the system font that government websites get.
 - New tests keep the docs and GGDS apart: no docs rule may select or change a GGDS component, no docs colour may copy a GGDS token, docs text meets 4.5:1 contrast, and every docs page stays within its weight budget. The build now stops with an error instead of writing a broken page.
+- The package READMEs no longer give an old version number ("Draft, version 0.1"): each says it is a draft, and npm shows its version. `@ggds/js` lists `initStackedTable` in its API and describes everything the script does; `@ggds/astro` describes all its components. The release steps in `docs/HANDOVER.md` include `check` and `create`, whose versions the release workflow also checks.
 
 ## Version 0.6.0 (draft, 16 December 2026)
 
