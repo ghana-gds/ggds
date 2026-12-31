@@ -32,6 +32,6 @@ export function hideContacts(html, settings) {
   walk(settings);
   const text = (t) => maskText(channels.reduce((s, v) => s.split(escHtml(v)).join(HIDDEN).split(v).join(HIDDEN), t));
   return html
-    .replace(/>([^<]+)</g, (m, t) => `>${text(t)}<`)
+    .replace(/>([^<]+)</g, (_, t) => `>${text(t)}<`)
     .replace(/\shref="(?:tel:|mailto:|sms:|https?:)[^"]*"/g, ' href="/about/contact/"');
 }

@@ -1,7 +1,6 @@
 /* Breadcrumbs, pagination, tab links, back link, side navigation, contents list and language switcher: navigation
    built from plain links. */
 
-/* Breadcrumbs */
 .ggds-breadcrumbs {
   margin-bottom: var(--ggds-space-4);
   font-size: var(--ggds-font-size-sm);
@@ -36,7 +35,6 @@
   min-height: 24px;
 }
 
-/* Pagination */
 .ggds-pagination {
   margin-block: var(--ggds-space-8);
 }

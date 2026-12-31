@@ -73,7 +73,7 @@ function pathEnabled(registry, modules, href) {
 }
 
 /** The agency's main navigation, as the platform builds it (lib/nav.ts navFor) from its modules and site.json. */
-export function navFor(registry, profile, site) {
+function navFor(registry, profile, site) {
   const own = new Map((site?.nav ?? []).map((o) => [o.section, o]));
   return SECTIONS.filter((s) => pathEnabled(registry, profile.modules, s.href)).map((s) => {
     const o = own.get(s.href);
@@ -370,7 +370,7 @@ ${tabBar([
   search: { action: link('/search/'), label: home.heading ?? `Search the ${short} website`, placeholder: a.site?.search?.example ? `e.g. ${a.site.search.example}` : `Search the ${short} website` },
   tasksLabel: hub ? 'Most asked for:' : 'Common tasks:',
   tasks: tasks.map((t) => ({ ...t, href: link(t.href) })),
-  art: hub ? '' : scene ? scene.replace(/\shref="(\/[^"]*)"/g, (m, h) => ` href="${esc(link(h))}"`) : HERO_ART,
+  art: hub ? '' : scene ? scene.replace(/\shref="(\/[^"]*)"/g, (_, h) => ` href="${esc(link(h))}"`) : HERO_ART,
   artDecorative: !scene,
 })}
 <div class="ggds-container">

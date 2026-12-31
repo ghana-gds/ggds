@@ -28,7 +28,6 @@ export const SOURCES = {
 
 /** Each rule: its group, what it asks, its sources (keys of SOURCES) and the Volume III clauses it gives evidence for. */
 export const RULES = {
-  // Every page
   'page.lang': { group: 'Every page', title: 'The page says its language (<html lang>)', sources: ['wcag', 'vol3'], ref: '3.1.1', clauses: ['E2.1'] },
   'page.title': { group: 'Every page', title: 'The page has a title', sources: ['wcag', 'vol3'], ref: '2.4.2', clauses: ['E2.1'] },
   'page.zoom': { group: 'Every page', title: 'People can zoom: a phone viewport that does not stop zooming', sources: ['wcag', 'vol3'], ref: '1.4.4', clauses: ['E2.1', 'B2.3'] },
@@ -43,7 +42,6 @@ export const RULES = {
   'media.captions': { group: 'Every page', title: 'Videos have captions, and audio has a transcript', sources: ['wcag', 'vol3'], ref: '1.2.2', clauses: ['E2.4', 'E3.1'] },
   'page.image-size': { group: 'Every page', title: 'Images have width and height, so the page does not move as it loads', sources: ['ggdsFast', 'vol3'], clauses: ['B2.7'] },
 
-  // Content
   'content.placeholder': { group: 'Content', title: 'No sample text (such as lorem ipsum), example content or "coming soon" pages', sources: ['ggdsContent', 'vol3'], clauses: ['B3.7', 'B3.8'] },
   'content.wp-sample': { group: 'Content', title: 'No sample text or example posts and pages anywhere on the website, linked or not (WordPress)', sources: ['ggdsContent', 'vol3'], clauses: ['B3.8'] },
 
@@ -55,15 +53,12 @@ export const RULES = {
   'content.languages': { group: 'Content', title: 'The languages the website is offered in', sources: ['vol3'], clauses: ['B2.6'] },
   'content.social': { group: 'Content', title: 'The official social media accounts, linked from the footer', sources: ['vol2', 'vol3'], clauses: ['D1.4'] },
 
-  // Links and files
   'links.broken': { group: 'Links and files', title: 'Links work: not more than 1% broken', sources: ['vol1', 'vol3'], clauses: ['B3.11'] },
   'files.documents': { group: 'Links and files', title: 'PDF documents have real text and a title', sources: ['vol3'], clauses: ['E2.5'] },
 
-  // GGDS
   'ggds.css': { group: 'GGDS', title: 'The site uses GGDS', sources: ['ggdsPage', 'vol3'], clauses: ['B2.1'] },
   'ggds.version': { group: 'GGDS', title: 'GGDS is up to date', sources: ['ggdsVersions', 'vol3'], clauses: ['B2.1', 'F3.3'] },
 
-  // Accessibility
   'a11y.axe': { group: 'Accessibility', title: 'No WCAG 2.2 A or AA failures found by automated testing', sources: ['wcag', 'axe', 'vol3'], clauses: ['E3.1', 'B2.7'] },
   'a11y.axe-phone': { group: 'Accessibility', title: 'No WCAG 2.2 A or AA failures on a phone-sized screen', sources: ['wcag', 'axe', 'vol3'], clauses: ['E3.1', 'E4.1'] },
   'a11y.reflow': { group: 'Accessibility', title: 'Nothing scrolls sideways on a 320px screen', sources: ['wcag', 'vol3'], ref: '1.4.10', clauses: ['B2.3', 'E4.1'] },
@@ -71,7 +66,6 @@ export const RULES = {
   'a11y.statement': { group: 'Accessibility', title: 'An accessibility statement, reviewed in the last year', sources: ['vol1', 'vol3'], clauses: ['E3.2', 'E3.4'] },
   'a11y.no-javascript': { group: 'Accessibility', title: 'The main content shows without JavaScript', sources: ['ggdsNoJs', 'vol3'], clauses: ['E1.2'] },
 
-  // Address and server
   'web.domain': { group: 'Address and server', title: 'The address ends in .gov.gh', sources: ['ggdsBanner', 'vol3'], clauses: ['B1.2', 'B1.3'] },
   'web.tls': { group: 'Address and server', title: 'The HTTPS certificate is valid for the address, and not about to expire', sources: ['vol3'], clauses: ['B1.7'] },
   'web.https': { group: 'Address and server', title: 'HTTPS only: the http:// address moves to https://', sources: ['owasp', 'audit', 'vol3'], clauses: ['B1.7'] },
@@ -85,7 +79,6 @@ export const RULES = {
   'web.wp-users': { group: 'Address and server', title: 'No public list of the site’s user accounts (WordPress)', sources: ['audit', 'vol3'], clauses: ['F2.1', 'F3.3'] },
   'web.admin': { group: 'Address and server', title: 'The WordPress sign-in page and XML-RPC are not open to everyone', sources: ['vol3'], clauses: ['B2.1', 'F2.1'] },
 
-  // Email domain
   'dns.spf': { group: 'Email domain', title: 'SPF: which servers may send the domain’s email', sources: ['spf', 'audit', 'vol3'], clauses: ['B1.5'] },
   'dns.dmarc': { group: 'Email domain', title: 'DMARC, at quarantine or reject: forged email from the domain is stopped', sources: ['dmarc', 'audit', 'vol3'], clauses: ['B1.5'] },
   'dns.caa': { group: 'Email domain', title: 'CAA: which authorities may issue the domain’s certificates', sources: ['caa', 'audit', 'vol3'], clauses: ['B1.5'] },
@@ -94,7 +87,6 @@ export const RULES = {
   'privacy.third-parties': { group: 'Privacy', title: 'Nothing is loaded from other websites before people agree', sources: ['ggdsCookies', 'vol3'], clauses: ['C3.4'] },
   'privacy.cookies': { group: 'Privacy', title: 'No cookies are set on the first visit, before people agree', sources: ['ggdsCookies', 'vol3'], clauses: ['C3.4'] },
 
-  // Speed
   'fast.compression': { group: 'Speed', title: 'Text files are sent compressed', sources: ['ggdsFast', 'vol3'], clauses: ['B2.7'] },
   'fast.cache': { group: 'Speed', title: 'Browsers may keep CSS, scripts and images', sources: ['ggdsFast', 'vol3'], clauses: ['B2.7'] },
   'fast.load': { group: 'Speed', title: 'Pages load fully within three seconds', sources: ['vol1', 'vol3'], clauses: ['B2.7'] },

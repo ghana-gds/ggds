@@ -95,6 +95,8 @@ const cardIcon = (name) => {
   if (!ICONS[name]) throw new Error(`docs: there is no icon called "${name}" in @ggds/icons`);
   return `<span class="ggds-card__icon">${icon(name)}</span>`;
 };
+/** A linked card with an icon. title and body are HTML; level: the title's heading level. */
+const iconCard = ({ icon, level, href, title, body }) => `<li class="ggds-card ggds-card--icon">${cardIcon(icon)}<h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href}">${title}</a></h${level}><p class="ggds-card__body">${body}</p></li>`;
 /** Words with an icon before (or, for arrows, after) them: <span class="ggds-with-icon">. */
 const withIcon = (name, words, after = false) => `<span class="ggds-with-icon">${after ? '' : icon(name)}<span>${words}</span>${after ? icon(name) : ''}</span>`;
 
@@ -186,7 +188,6 @@ const markDocsText = (html) => html.replace(/ class="([^"]*)"/g, (whole, value) 
   return add.length ? ` class="${[...tokens, ...add].join(' ')}"` : whole;
 });
 
-// Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
   copyFileSync(join(root, 'packages', 'js', 'dist', f), join(site, 'assets', 'js', f));
@@ -227,7 +228,7 @@ function withContents(body) {
   body = body.slice(intro.length);
   const used = new Set();
   const items = [];
-  const html = body.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (whole, attrs = '', inner) => {
+  const html = body.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (_, attrs = '', inner) => {
     let id = attrs.match(/\sid="([^"]+)"/)?.[1];
     if (!id) { id = slugify(inner) || 'section'; while (used.has(id)) id += '-2'; attrs += ` id="${id}"`; }
     used.add(id);
@@ -256,7 +257,6 @@ ${prev ? `<a class="docs-pager__link docs-pager__link--prev" href="${prev.href}"
 ${next ? `<a class="docs-pager__link docs-pager__link--next" href="${next.href}"><span class="docs-pager__dir">Next</span> ${esc(next.label)}</a>` : ''}
 </nav>`;
 
-/** A complete page. depth: how many folders below site/. bare: body is the whole page content. */
 /** Breadcrumbs (the GGDS component): Home, then crumbs [{ label, href }], then the page itself. */
 function breadcrumbs(crumbs, title, base) {
   const items = [{ label: 'Home', href: `${base}index.html` }, ...crumbs];
@@ -326,7 +326,7 @@ ${content}
 function exampleLinks(c, e) {
   const dir = join(site, 'examples', c.slug, 'links');
   // Links first, then forms, so a link inside a form (such as "I do not have a Ghana Card") is caught too.
-  const rewrite = (body, tags) => body.replace(new RegExp(`<(${tags})\\b([^>]*?)\\s(href|action)="(\\/[^"]*)"([^>]*)>([\\s\\S]*?)<\\/\\1>`, 'g'), (whole, tag, before, attr, address, after, inside) => {
+  const rewrite = (body, tags) => body.replace(new RegExp(`<(${tags})\\b([^>]*?)\\s(href|action)="(\\/[^"]*)"([^>]*)>([\\s\\S]*?)<\\/\\1>`, 'g'), (_, tag, before, attr, address, after, inside) => {
     const path = address.split('#')[0];
     const file = `${e.slug}-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'home'}.html`;
     const text = inside.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -343,7 +343,6 @@ function exampleLinks(c, e) {
   return rewrite(rewrite(e.body, 'a'), 'form');
 }
 
-// Components
 const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.endsWith('.html')).sort().map((f) => {
   const e = meta(readFileSync(join(dir, 'examples', f), 'utf8'));
   return { file: f, slug: f.replace(/\.html$/, ''), title: e.data.title ?? f, layout: e.data.layout ?? 'main', height: Number(e.data.height ?? 300), themes: e.data.themes === 'true', states: e.data.states === 'true', body: e.body.trim() };
@@ -622,7 +621,7 @@ function examplePages(owner, dir, depthPrefix) {
 }
 
 const cards = (list, href) => `<ul class="ggds-card-grid">${list.map((r) => `
-    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h3><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
+    ${iconCard({ icon: r.icon, level: 3, href: href(r), title: esc(r.name), body: esc(r.summary) })}`).join('')}
   </ul>`;
 
 // Patterns: whole tasks, put together from components, with live examples.
@@ -1264,7 +1263,7 @@ function whereToGetIt(level = 2) {
   return `<section aria-labelledby="get-it-h">
 <h${level} id="get-it-h">Where to get GGDS</h${level}>
 <ul class="ggds-card-grid ggds-card-grid--4 docs-roles-grid">${links.map(([t, h, ic, b]) => `
-  <li class="ggds-card ggds-card--icon">${cardIcon(ic)}<h${level + 1} class="ggds-card__title"><a class="ggds-card__link" href="${h}">${t}</a></h${level + 1}><p class="ggds-card__body">${b}</p></li>`).join('')}
+  ${iconCard({ icon: ic, level: level + 1, href: h, title: t, body: b })}`).join('')}
 </ul>
 </section>`;
 }
@@ -1411,7 +1410,7 @@ ${pager({ label: 'Get started', href: '../get-started.html' }, { label: 'Get sta
 <h1>Get started</h1>
 <p class="ggds-lead ggds-measure">GGDS is the shared way to build Government of Ghana websites: the styles, page parts and guidance that make every one look familiar, work on low-cost phones and slow networks, and be usable by everyone. Start with the guide for your role.</p>
 <ul class="ggds-card-grid ggds-card-grid--4 docs-roles-grid">${ROLES.map(([slug, label, text]) => `
-  <li class="ggds-card ggds-card--icon">${cardIcon(ROLE_ICONS[slug])}<h2 class="ggds-card__title"><a class="ggds-card__link" href="get-started/${slug}.html">${label}</a></h2><p class="ggds-card__body">${text}</p></li>`).join('')}
+  ${iconCard({ icon: ROLE_ICONS[slug], level: 2, href: `get-started/${slug}.html`, title: label, body: text })}`).join('')}
 </ul>
 <p class="ggds-measure">${withIcon('building', '<strong>Need a whole website?</strong>')} <a href="builder.html">Make your website</a>: give your institution's details and download a complete government website, ready to put online, in about five minutes.</p>
 <p class="ggds-measure">${withIcon('globe', '<strong>On WordPress?</strong>')} <a href="wordpress.html">GGDS for WordPress</a>: the GGDS theme for a new website, and GGDS Switch to turn an existing one into a GGDS website, with undo.</p>
@@ -1445,10 +1444,10 @@ ${pager(null, { label: 'Get started as a developer', href: 'get-started/develope
   mkdirSync(demoDir, { recursive: true });
   const demo = setups(version).demo;
   for (const [file, text] of Object.entries({ ...tutorialFiles(demo), ...demoPlaceholders(demo) })) writeFileSync(join(demoDir, file), text);
-  // The first page again in a few ready-made themes, for step 6.
   // The live React example (packages/react/demo, built by pnpm run build:react).
   const reactDemo = join(root, 'packages', 'react', 'demo-dist');
   if (existsSync(reactDemo)) cpSync(reactDemo, join(site, 'examples', 'react'), { recursive: true });
+  // The first page again in a few ready-made themes, for step 6.
   for (const slug of demoThemes) {
     const themed = { ...demo, head: `${demo.head}\n  <link rel="stylesheet" href="../../assets/themes/${slug}.css">` };
     writeFileSync(join(demoDir, `index-${slug}.html`), tutorialFiles(themed)['index.html']);
@@ -1496,12 +1495,6 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
 
 // Homepage, written last so it can report what the build produced.
 {
-  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
-  const all = walk(site).filter((f) => f.endsWith('.html'));
-  const exampleCount = components.reduce((n, c) => n + c.examples.length, 0);
-  const sitePages = all.filter((f) => /[\\/]agencies[\\/]/.test(f)).length;
-  const kb = (f) => Math.round(readFileSync(f).length / 1024);
-  const jsKb = Math.round(readdirSync(join(site, 'assets', 'js')).filter((f) => f.endsWith('.js')).reduce((n, f) => n + readFileSync(join(site, 'assets', 'js', f)).length, 0) / 1024 * 10) / 10;
   writeFileSync(join(site, 'assets', 'home.css'), homeCss(themes));
   // What GGDS has built: the ministry's website and its agencies' (the example sites show each one).
   const hubSite = agencies.find((a) => a.profile.modules.hub);
@@ -1612,7 +1605,6 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
   const scShot = (slug) => existsSync(join(shotDir, `showcase-${slug}.jpg`)) ? `showcase-${slug}.jpg` : '';
   // A showcase as a tile: its first page in a browser window (or a phone), which scrolls through the whole page when
   // pointed at or focused, with what it is built from sliding up. base: the path to the site's root.
-  const compName = Object.fromEntries(components.map((c) => [c.slug, c.name]));
   const showcaseTile = (sc, base, href) => `
   <li class="docs-showcase__item">
     <a class="docs-showcase__link" href="${href}">
@@ -1704,7 +1696,7 @@ ${list.map((sc) => `<section class="docs-scx" aria-labelledby="sc-${sc.slug}">
   // The two section pages the menu added: Standards (the framework first) and Make a website. Cards, as on the
   // homepage, each with what it is for in a sentence.
   const hubCards = (list) => `<ul class="ggds-card-grid">${list.map(([t, h, ic, b]) => `
-  <li class="ggds-card ggds-card--icon">${cardIcon(ic)}<h2 class="ggds-card__title"><a class="ggds-card__link" href="${h}">${t}</a></h2><p class="ggds-card__body">${b}</p></li>`).join('')}
+  ${iconCard({ icon: ic, level: 2, href: h, title: t, body: b })}`).join('')}
 </ul>`;
   writeFileSync(join(site, 'standards.html'), shell({ title: 'Standards', depth: 0, page: 'standards.html', current: 'Standards', body: `
 <h1>Standards</h1>

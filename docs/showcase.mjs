@@ -819,7 +819,7 @@ const check = {
     <div class="ggds-button-group"><button class="ggds-button" type="submit">Search</button></div>
   </form>
   <h2 id="results">3 licences found for “Asante”</h2>
-  ${table('register-caption', 'Licences matching “Asante”', [['Company'], ['Licence'], ['Status'], ['Until']], REGISTER.map(([num, co, kind, [st, cls], until], i) =>
+  ${table('register-caption', 'Licences matching “Asante”', [['Company'], ['Licence'], ['Status'], ['Until']], REGISTER.map(([num, co, kind, [st, cls], until]) =>
     `<tr><th scope="row"><a href="check-result.html">${co}</a><br><span class="sc-muted">${num}</span></th><td>${kind}</td><td>${tag(st, cls)}</td><td>${until}</td></tr>`))}
 </div>` },
     { file: 'check-result.html', title: 'Asante Builders Limited', body: `
@@ -995,7 +995,6 @@ export function showcaseCss() {
 .sc-layout { display: grid; gap: var(--ggds-space-8); align-items: start; }
 .sc-layout > * { min-width: 0; }
 
-/* The theme picker. */
 .sc-themebar { background: var(--ggds-color-surface-sunken); border-bottom: 1px solid var(--ggds-color-border-subtle); }
 .sc-themebar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ggds-space-2) var(--ggds-space-3); padding-block: var(--ggds-space-2); }
 .sc-themebar__label { font-weight: 700; font-size: var(--ggds-font-size-sm); }
@@ -1021,7 +1020,6 @@ export function showcaseCss() {
 .ggds-card .ggds-progress { margin: var(--ggds-space-3) 0 0; }
 @media (min-width: 48rem) { .sc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* The forecast. */
 .sc-forecast { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--ggds-space-3); list-style: none; padding: 0; margin: 0 0 var(--ggds-space-8); }
 .sc-forecast__day { text-align: center; padding: var(--ggds-space-4); border-radius: var(--ggds-radius-md); background: var(--ggds-color-surface-sunken); color: var(--ggds-color-institution); }
 .sc-forecast__day p { margin: 0; color: var(--ggds-color-text); }
@@ -1031,7 +1029,6 @@ export function showcaseCss() {
 .sc-call { display: flex; flex-direction: column; margin-bottom: var(--ggds-space-4); }
 .sc-call__number { font-size: var(--ggds-font-size-2xl); font-weight: 700; }
 
-/* Messages. */
 .sc-messages__item { padding: var(--ggds-space-3) 0 var(--ggds-space-3) var(--ggds-space-4); border-bottom: 1px solid var(--ggds-color-border-subtle); border-left: 4px solid transparent; }
 .sc-messages__item--new { border-left-color: var(--ggds-color-institution); }
 .sc-messages__item--new .sc-messages__title { font-weight: 700; }

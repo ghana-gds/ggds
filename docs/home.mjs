@@ -97,7 +97,7 @@ ${frames}
 }
 
 /** A Ghana Card number form that really checks its answer. */
-export function tryForm() {
+function tryForm() {
   return `
 <div class="home-try__fallback" data-home-fallback><p>Try the <a href="components/error-summary.html">error summary</a> and <a href="components/field.html">form fields</a> on their pages.</p></div>
 <div class="home-try__card" data-home-try hidden>
@@ -127,7 +127,7 @@ export function tryForm() {
 }
 
 /** The responsive frame. src: an example page; title: what it is. */
-export function screensSection({ src, title }) {
+function screensSection({ src, title }) {
   const presets = [[320, 'Small phone'], [390, 'Phone'], [768, 'Tablet'], [1280, 'Laptop']];
   return `
 <div class="home-screens" data-home-screens>

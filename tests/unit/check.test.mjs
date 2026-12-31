@@ -446,7 +446,7 @@ test('web.admin passes a website that is not WordPress, or has the doors shut', 
   const { createServer } = await import('node:http');
   const { checkAdmin } = await import('../../packages/check/check.mjs');
   // A website that answers every address with its homepage is not WordPress.
-  const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html><body>Home</body></html>'); });
+  const server = createServer((_, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html><body>Home</body></html>'); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try {
     assert.deepEqual(await checkAdmin(`http://127.0.0.1:${server.address().port}`), { status: 'pass', detail: 'not WordPress, or locked down' });

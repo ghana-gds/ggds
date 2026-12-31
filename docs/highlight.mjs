@@ -91,7 +91,7 @@ const LANG = {
 const NAMES = { jsx: 'JSX (React)', tsx: 'TSX (React)', jsxfile: 'JSX (React)', ts: 'TypeScript', vue: 'Vue', svelte: 'Svelte', json: 'JSON', html: 'HTML', django: 'Django template', css: 'CSS', js: 'JavaScript', python: 'Python', shell: 'Terminal', astro: 'Astro', text: 'Text' };
 
 /** Which language a block is in, from its text. */
-export function detect(code) {
+function detect(code) {
   const t = code.trim();
   if (/^---\n/.test(t)) return 'astro';
   if (/^(?:npm|npx|pnpm|pip|uv|cd|git|python|node)\b/m.test(t) && !/[<{]/.test(t.split('\n')[0])) return 'shell';
