@@ -50,6 +50,7 @@ Without a bundler, copy the files from the release zip and load `auto.js`. It ru
 | `initDialogOpener(link)` | Makes one `[data-ggds-dialog]` link open its dialog |
 | `initDialog(dialog)` | Makes the `[data-ggds-dialog-close]` buttons in one dialog close it |
 | `initTimeoutWarning(dialog)` | Starts one timeout warning |
+| `initInstall(card)` | Shows one install card ("Add to your home screen") when the browser offers to install the site, and remembers Not now |
 | `initStackedTable(table)` | Names each cell of one `.ggds-table--stack` table after its column, for the phone layout |
 
 `@ggds/js/auto` runs `initAll()` when it loads.
