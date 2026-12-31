@@ -632,8 +632,9 @@ function examplePages(owner, dir, depthPrefix) {
   }).join('');
 }
 
-const cards = (list, href) => `<ul class="ggds-card-grid">${list.map((r) => `
-    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h3><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
+// level: the cards' heading level, one below the heading they sit under (2 straight under the page's h1).
+const cards = (list, href, level = 3) => `<ul class="ggds-card-grid">${list.map((r) => `
+    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h${level}><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
   </ul>`;
 
 // Patterns: whole tasks, put together from components, with live examples.
