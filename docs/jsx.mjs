@@ -46,7 +46,7 @@ export function toJsx(html) {
       return `<${tag}${attrs(t, raw)}${slash || VOID.has(t) ? ' />' : '>'}`;
     });
   // Braces in text are JSX expressions: write them as text.
-  jsx = jsx.replace(/>([^<]*)</g, (m, text) => `>${text.split(/(\{\/\*[\s\S]*?\*\/\})/).map((part, i) => (i % 2 ? part : part.replace(/[{}]/g, (c) => `{'${c}'}`))).join('')}<`);
+  jsx = jsx.replace(/>([^<]*)</g, (_, text) => `>${text.split(/(\{\/\*[\s\S]*?\*\/\})/).map((part, i) => (i % 2 ? part : part.replace(/[{}]/g, (c) => `{'${c}'}`))).join('')}<`);
   // Several top-level elements: wrap them in a fragment.
   let depth = 0;
   let roots = 0;

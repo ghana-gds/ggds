@@ -125,7 +125,6 @@ if (root) {
     previewName.textContent = nameValue || 'Your institution';
     previewPurpose.textContent = nameValue ? 'Who we are and what we do' : 'Your purpose line';
 
-    // The files.
     const opts = { name: nameValue || undefined, slug: slugOk && slugValue ? slugValue : undefined };
     const css = `/* GGDS institution theme. Load after ggds.css. Made with the GGDS theme builder. */\n${institutionCss(used, opts)}`;
     const tokens = `${JSON.stringify(institutionTokens(used, { name: opts.name }), null, 2)}\n`;

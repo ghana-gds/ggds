@@ -37,7 +37,6 @@ const relink = (html, assetBase) => html.replace(/\b(href|action|src)="([^"]*)"/
 /** The plain HTML starter's pages ({ file: html }) at a framework's addresses: what each framework page must match. */
 export const relinkPages = (files, assetBase) => Object.fromEntries(Object.entries(files).filter(([f]) => f.endsWith('.html')).map(([f, html]) => [f, relink(html, assetBase)]));
 
-/** The parts around a page, with the framework's addresses. */
 /** The site's details as the React and Astro components take them. */
 const componentSite = (site) => ({
   name: site.name, purpose: site.purpose, live: site.live, logo: site.logo,

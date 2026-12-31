@@ -86,8 +86,6 @@ const TAG_KIND = { Notice: 'info', Consultation: 'warning' };
 
 /** A list of cards, links or tasks with the ones whose page this website does not have left out. */
 const only = (has, items, href = (x) => x[1]) => items.filter((x) => has(href(x)));
-/** A link to a page this website has, or just its words. */
-const linkIf = (has, href, text) => (has(href) ? `<a href="${href}">${text}</a>` : text);
 /** Paragraphs, from text with blank lines between them (already escaped). */
 const paras = (text, cls = '') => text.split('\n\n').filter(Boolean).map((t) => `<p${cls ? ` class="${cls}"` : ''}>${t}</p>`).join('\n      ');
 const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);

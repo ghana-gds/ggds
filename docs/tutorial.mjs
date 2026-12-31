@@ -260,7 +260,6 @@ const serverErrors = `<div class="ggds-error-summary" data-ggds-module="error-su
   …the password field, empty, and the rest of the form as before…
 </form>`;
 
-/** The tutorial page's body. esc: HTML escaping. */
 /** The themes the tutorial's live demo is shown in. */
 export const demoThemes = ['nca', 'gmet', 'csa'];
 

@@ -342,7 +342,6 @@ export function checkSite(site, { themes = [] } = {}) {
   return out;
 }
 
-/** The pages this website has. */
 export const pagesFor = (site) => {
   const s = normaliseSite(site);
   const parts = PARTS.filter((p) => s.parts[p.id] && (p.id !== 'apply' || hasOnline(s))).flatMap((p) => PART_PAGES[p.id]);

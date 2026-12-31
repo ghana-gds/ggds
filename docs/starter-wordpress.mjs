@@ -40,7 +40,7 @@ export function wordpressFiles(model, { version }) {
     return { body: prose.replace(/<h1>[\s\S]*?<\/h1>/, '').replace(/<p class="ggds-lead">[\s\S]*?<\/p>/, '').replace(/href="([a-z0-9-]+)\.html"/g, 'href="/$1/"').trim(), lead };
   };
 
-  const home = page('index.html', 'Home', '', { name: 'home' });
+  page('index.html', 'Home', '', { name: 'home' });
   const servicesPage = page('services.html', 'Services', `<p>Everything you can do with ${esc(raw.name)}, online or at our offices.</p>`);
   const servicePages = c.services.map((x, i) => {
     const s = x.raw;
@@ -113,7 +113,6 @@ ${raw.offices.map((o) => `<h3>${esc(o.name)}</h3>\n<p>${o.lines.map(esc).join('<
     }
   }
 
-  // The four menus.
   const menus = [];
   const menu = (name, items) => menus.push({ name, slug: name.toLowerCase().replace(/\s+/g, '-'), items: items.filter(Boolean) });
   const item = (p, o = {}) => (p ? { page: p, title: o.title ?? p.title, description: o.description ?? '', children: o.children ?? [] } : null);

@@ -41,7 +41,7 @@ const UA = `ggds-check/${CHECKER_VERSION} (+https://github.com/ghana-gds/ggds)`;
 // ---------------------------------------------------------------------------------------------------------------
 // Reading HTML without a parser: enough for these checks. Comments, scripts and styles are removed first.
 
-const clean = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, (m, t) => `<${t}></${t}>`);
+const clean = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, (_, t) => `<${t}></${t}>`);
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find((v) => v !== undefined);
 const hasAttr = (tag, name) => new RegExp(`\\s${name}(\\s*=|[\\s/>])`, 'i').test(tag);
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map((m) => m[0]);
@@ -1057,7 +1057,7 @@ export async function check(target, { pages: maxPages = 10, dns = true, a11y = t
     files.sort((a, b) => Number(b === index) - Number(a === index));
     pageList = files.map((f) => relative(root, f));
     const html = files.map((f) => readFileSync(f, 'utf8'));
-    results = combine(files.map((f, i) => [pageList[i], checkPage(html[i])]));
+    results = combine(files.map((_, i) => [pageList[i], checkPage(html[i])]));
     const rel = (f) => relative(root, f).split(sep).join('/');
     Object.assign(results, await checkSite(files.map((f, i) => ({ url: FOLDER + rel(f).split('/').map(encodeURIComponent).join('/'), name: rel(f), html: clean(html[i]) })), { reader: folderReader(root), now }));
     Object.assign(results, await checkGgds(stylesheets(html[0], pathToFileURL(index).href).filter((u) => u.startsWith('file:')), async (u) => readFileSync(fileURLToPath(u.split(/[?#]/)[0]), 'utf8')));

@@ -247,7 +247,6 @@ function ggds_security_report(): array {
 	require_once ABSPATH . 'wp-admin/includes/update.php';
 	$items = array();
 
-	// XML-RPC.
 	if ( ggds_security_on( 'xmlrpc' ) ) {
 		$items[] = ggds_security_item( 'xmlrpc', 'pass', 'XML-RPC', 'Turned off by GGDS Switch.', '', 'B2.1, F3.3' );
 	} elseif ( ! apply_filters( 'xmlrpc_enabled', true ) ) {
@@ -256,7 +255,6 @@ function ggds_security_report(): array {
 		$items[] = ggds_security_item( 'xmlrpc', 'warn', 'XML-RPC', 'XML-RPC is on. It is an old way for apps to post to WordPress, and a common way to try passwords.', 'Turn it off, unless an app your institution uses needs it. "Fix what can be fixed safely" does this.', 'B2.1, F3.3', array(), true );
 	}
 
-	// The file editor.
 	if ( defined( 'GGDS_SWITCH_FILE_EDIT_OFF' ) ) {
 		$items[] = ggds_security_item( 'file_edit', 'pass', 'File editor in the dashboard', 'Turned off by GGDS Switch.', '', 'B2.1, F2.1' );
 	} elseif ( ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT ) || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ) {
@@ -275,7 +273,6 @@ function ggds_security_report(): array {
 		$items[] = ggds_security_item( 'default_accounts', 'pass', 'Accounts with a default name', 'No account is called "admin" or "administrator".', '', 'B2.1' );
 	}
 
-	// Administrators.
 	$admins = ggds_security_admins();
 	$names  = array_map( 'ggds_security_who', $admins );
 	if ( count( $admins ) > 3 ) {
@@ -307,7 +304,6 @@ function ggds_security_report(): array {
 		$items[] = ggds_security_item( 'inactive_admins', 'pass', 'Administrators who have not logged in for 90 days', 'Every administrator has logged in within the last 90 days.', '', 'F3.3' );
 	}
 
-	// Two-step verification.
 	$two_step = ggds_security_active_of( ggds_security_two_step_plugins() );
 	if ( ! $two_step ) {
 		$items[] = ggds_security_item( 'two_step', 'fail', 'Two-step verification for administrators', 'No two-step verification plugin is active.', 'Administrators must use two-step verification (Volume III B2.1, F2.4). Install the Two Factor plugin from WordPress.org and turn it on for every administrator', 'B2.1, F2.3, F2.4' );
@@ -344,7 +340,6 @@ function ggds_security_report(): array {
 		}
 	}
 
-	// WordPress itself.
 	$wp_version = get_bloginfo( 'version' );
 	$core       = get_core_updates();
 	$offer      = null;
@@ -365,7 +360,6 @@ function ggds_security_report(): array {
 		$items[] = ggds_security_item( 'wordpress', 'pass', 'WordPress version', sprintf( 'WordPress %s, the latest version.', $wp_version ), '', 'B2.1, F3.3' );
 	}
 
-	// PHP.
 	$php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 	$end = ggds_security_php_end()[ $php ] ?? ( version_compare( $php, '7.4', '<' ) ? '2019-01-01' : '' );
 	if ( '' !== $end && strtotime( $end . ' 23:59:59 UTC' ) < time() ) {
@@ -415,7 +409,6 @@ function ggds_security_report(): array {
 		$items[] = ggds_security_item( 'enumeration', 'warn', 'Finding usernames', 'Anyone can find the usernames of people who publish on this website: half of what they need to try passwords.', 'Block it. "Fix what can be fixed safely" does this.', 'B2.1, F3.3', $open, true );
 	}
 
-	// An activity log.
 	$logs = ggds_security_active_of( ggds_security_log_plugins() );
 	if ( $logs ) {
 		$items[] = ggds_security_item( 'logging', 'pass', 'Activity log', sprintf( '%s records what people do in the dashboard.', implode( ', ', $logs ) ), '', 'F3.3' );

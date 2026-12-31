@@ -103,7 +103,7 @@ async function renderNext(site) {
       const { outputText } = ts.transpileModule(text, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
       const js = outputText
         .replace(/from ['"]([^'"]+)['"]/g, (m, spec) => (spec in resolved ? `from '${resolved[spec]}'` : spec.startsWith('.') ? `from '${spec.replace(/\.jsx?$/, '.mjs')}'` : m))
-        .replace(/import\(['"]([^'"]+)['"]\)/g, (m, spec) => `import('${spec.replace(/\.jsx?$/, '.mjs')}')`);
+        .replace(/import\(['"]([^'"]+)['"]\)/g, (_, spec) => `import('${spec.replace(/\.jsx?$/, '.mjs')}')`);
       const out = join(dir, path.replace(/\.jsx?$/, '.mjs'));
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, js);
