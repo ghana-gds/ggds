@@ -1767,20 +1767,20 @@ ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing lice
       .replace('<svg ', `<svg role="img" aria-label="${esc(alt)}" focusable="false" `);
     return `<figure class="docs-spot docs-spot--scene docs-for__scene">${svg}</figure>`;
   };
-  const phoneRow = (drawing, title, hint) => `<span class="docs-phone__row">${art(drawing, 'white')}<span class="docs-phone__rowtext"><span class="docs-phone__rowtitle">${title}</span><span class="docs-phone__rowhint">${hint}</span></span>${icon('chevron-right')}</span>`;
+  const phoneRow = (drawing, title, hint) => `<span class="docs-phone__row">${art(drawing, 'white')}<span class="docs-phone__rowtext"><span class="docs-phone__rowtitle">${title}</span><span class="docs-phone__rowhint">${hint}</span></span>${icon('chevron-right', 'docs-phone__icon')}</span>`;
   const phone = `<div class="docs-hero__phone" aria-hidden="true">
 <div class="docs-phone">
 <div class="docs-phone__screen">
 <span class="docs-phone__banner">An official website of the Government of Ghana</span>
-<span class="docs-phone__bar"><span class="docs-phone__logo"></span><span class="docs-phone__name">Example Agency</span><span class="docs-phone__lang">${icon('globe')}EN</span></span>
+<span class="docs-phone__bar"><span class="docs-phone__logo"></span><span class="docs-phone__name">Example Agency</span><span class="docs-phone__lang">${icon('globe', 'docs-phone__icon')}EN</span></span>
 <span class="docs-phone__body">
 <span class="docs-phone__ask">What do you need today?</span>
-<span class="docs-phone__search">${icon('search')}<span>Search, for example ‘licence’</span></span>
+<span class="docs-phone__search">${icon('search', 'docs-phone__icon')}<span>Search, for example ‘licence’</span></span>
 ${phoneRow('01-mobile-money', 'Pay a fee', 'Mobile money or card')}
 ${phoneRow('02-id-card', 'Renew a licence', 'With your Ghana Card')}
 ${phoneRow('09-feedback', 'Make a complaint', 'Get a number to follow it up')}
 </span>
-<span class="docs-phone__tabs">${[['home', 'Home', true], ['search', 'Search'], ['payment', 'Pay'], ['phone', 'Call us'], ['menu', 'More']].map(([ic, t, on]) => `<span class="docs-phone__tab${on ? ' docs-phone__tab--on' : ''}">${icon(ic)}<span>${t}</span></span>`).join('')}</span>
+<span class="docs-phone__tabs">${[['home', 'Home', true], ['search', 'Search'], ['payment', 'Pay'], ['phone', 'Call us'], ['menu', 'More']].map(([ic, t, on]) => `<span class="docs-phone__tab${on ? ' docs-phone__tab--on' : ''}">${icon(ic, 'docs-phone__icon')}<span>${t}</span></span>`).join('')}</span>
 </div>
 </div>
 </div>`;
@@ -1843,7 +1843,7 @@ ${phone}
 ${scene('05-bus-stop', 'A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter.')}
 </div>
 <ul class="docs-for__list">${FOR.map(([ic, t, b]) => `
-<li><span class="docs-for__icon">${icon(ic)}</span><h3 class="docs-new__title">${t}</h3><p>${b}</p></li>`).join('')}
+<li><span class="docs-for__icon">${icon(ic, 'docs-for__svg')}</span><h3 class="docs-new__title">${t}</h3><p>${b}</p></li>`).join('')}
 </ul>
 </div>
 </section>
