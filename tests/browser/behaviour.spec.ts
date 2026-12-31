@@ -684,6 +684,48 @@ test('character count updates as people type and tells screen readers when they 
   await expect(page.locator('#details')).toHaveValue('x'.repeat(503));
 });
 
+test('character count reflects text restored by the Back button', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Chromium restores the text after the counter starts');
+  await page.clock.install();
+  await page.goto('/examples/character-count/1-default.html');
+  const details = page.locator('#details');
+  const answer = 'x'.repeat(503);
+  await details.fill(answer);
+  await page.goto('/examples/timeline/1-what-happens-next.html');
+  await page.goBack();
+  await expect(details).toHaveValue(answer);
+  await expect(page.locator('.ggds-character-count__status')).toHaveText('You have 3 characters too many');
+  await expect(details).toHaveClass(/ggds-character-count__textarea--over/);
+  const live = page.locator('.ggds-character-count [aria-live="polite"]');
+  await page.clock.runFor(1100);
+  await expect(live).toBeEmpty();
+  await details.fill(answer + 'x');
+  await page.clock.runFor(1100);
+  await expect(live).toHaveText('You have 4 characters too many');
+});
+
+test('a cached character count drops pending announcements on return', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/examples/character-count/1-default.html');
+  const live = page.locator('.ggds-character-count [aria-live="polite"]');
+  // Typing before the initial page finishes loading should still be announced.
+  await page.locator('#details').fill('Draft');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow')));
+  await page.clock.runFor(1100);
+  await expect(live).toHaveText('You have 495 characters remaining');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await expect(live).toHaveText('You have 495 characters remaining');
+  await page.locator('#details').evaluate((el: HTMLTextAreaElement) => {
+    el.value = 'Draft answer';
+    el.dispatchEvent(new Event('input'));
+    el.value = '';
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await page.clock.runFor(1100);
+  await expect(page.locator('.ggds-character-count__status')).toHaveText('You have 500 characters remaining');
+  await expect(live).toBeEmpty();
+});
+
 test.describe('character count without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('shows the limit as a hint', async ({ page }) => {
