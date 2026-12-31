@@ -125,3 +125,8 @@
 .ggds-banner--unofficial .ggds-banner__toggle {
   color: var(--ggds-color-link);
 }
+
+/* Gold marks the current language on the dark band only: on the pale band it would be gold on cream. */
+.ggds-banner--unofficial .ggds-language-switcher__link[aria-current="true"] {
+  color: var(--ggds-color-text);
+}
