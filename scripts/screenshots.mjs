@@ -48,10 +48,18 @@ try {
   const readme = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
   const assets = fileURLToPath(new URL('../.github/assets/', import.meta.url));
   mkdirSync(assets, { recursive: true });
-  await readme.goto(`http://localhost:${PORT}/index.html`);
-  const grid = readme.locator('.docs-showcase').first();
-  await readme.evaluate(() => document.querySelectorAll('.docs-showcase__summary').forEach((e) => e.remove())); // the README says it
-  await grid.scrollIntoViewIfNeeded();
+  // The showcase page shows each example on its own (the homepage no longer has the grid, #42): put the first eight
+  // tiles side by side, four to a row, as the README shows them.
+  await readme.goto(`http://localhost:${PORT}/showcase/index.html`);
+  await readme.evaluate(() => {
+    const grid = document.createElement('div');
+    grid.id = 'readme-showcase';
+    Object.assign(grid.style, { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px', padding: '24px', background: 'var(--ggds-color-surface-page)', width: '1280px', boxSizing: 'border-box' });
+    for (const tile of [...document.querySelectorAll('.docs-showcase--single')].slice(0, 8)) grid.append(tile);
+    grid.querySelectorAll('.docs-showcase__summary').forEach((e) => e.remove()); // the README says it
+    document.body.prepend(grid);
+  });
+  const grid = readme.locator('#readme-showcase');
   await readme.waitForLoadState('networkidle');
   await grid.screenshot({ path: `${assets}showcase.jpg`, type: 'jpeg', quality: 82 });
   await readme.goto(`http://localhost:${PORT}/starter/index.html`);

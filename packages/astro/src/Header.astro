@@ -16,7 +16,8 @@ interface Props {
   nav: NavItem[];
   current?: string | undefined;
   home?: string | undefined;
-  search?: { href: string } | false;
+  /** The search page; current: true on it, so Search is marked as the page people are on. */
+  search?: { href: string; current?: boolean | undefined } | false;
   navId?: string | undefined;
   /** GGDS's own text in another language (stringsFor('tw') from @ggds/astro/strings.mjs) or other words, by key. */
   strings?: Record<string, string> | undefined;
@@ -43,7 +44,7 @@ const hasLogo = Astro.slots.has('logo');
         {nav.map((n) => <li><a class="ggds-header__link" href={n.href} aria-current={n.href === current ? 'page' : undefined} {...(n.attrs ?? {})}>{n.label}</a></li>)}
       </ul>
     </nav>
-    {search && <a class="ggds-header__search" href={search.href}><Fragment set:html={icon('search', 'ggds-header__icon')} /><span class="ggds-header__search-label">{s['header.search']}</span></a>}
+    {search && <a class="ggds-header__search" href={search.href} aria-current={search.current ? 'page' : undefined}><Fragment set:html={icon('search', 'ggds-header__icon')} /><span class="ggds-header__search-label">{s['header.search']}</span></a>}
     <button type="button" class="ggds-header__menu-button" aria-controls={navId} aria-expanded="false" hidden><Fragment set:html={icon('menu', 'ggds-header__icon ggds-header__icon--menu') + icon('close', 'ggds-header__icon ggds-header__icon--close')} /><span class="ggds-visually-hidden">{s['header.menu']}</span></button>
   </div>
 </header>

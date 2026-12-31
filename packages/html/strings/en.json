@@ -4,12 +4,12 @@
 
   "banner.label": "Official government website",
   "banner.official": "An official website of the Government of Ghana",
-  "banner.unofficial": "This copy is not the official {shortName} website",
+  "banner.unofficial": "This copy is not {theShortName}’s official website",
   "banner.howToTell": "How to tell",
   "banner.checkAddress": "Check the address",
-  "banner.noAddress": "The {shortName} has not confirmed its official address yet.",
+  "banner.noAddress": "{TheShortName} has not confirmed its official address yet.",
   "banner.officialAddress": "The official address of this website is {host}.",
-  "banner.otherAddress": "The official {shortName} website is {host}{note}.",
+  "banner.otherAddress": "{TheShortName}’s official website is {host}{note}.",
   "banner.domain": "Most government websites end in {domain}, but some official websites do not.",
   "banner.register": "You can check it in the {register}.",
   "banner.registerLabel": "register of official government websites",
@@ -24,8 +24,15 @@
   "header.search": "Search",
   "header.menu": "Menu",
 
-  "hero.searchLabel": "Search this website",
-  "hero.search": "Search",
+  "search.label": "Search this website",
+  "search.button": "Search",
+  "appBar.back": "Back to {page}",
+  "appBar.language": "Language: ",
+  "sheet.close": "Close",
+  "install.title": "Add {name} to your home screen",
+  "install.text": "Open it from your home screen, even with no signal.",
+  "install.add": "Add",
+  "install.notNow": "Not now",
   "hero.tasks": "Common tasks:",
 
   "breadcrumbs.label": "Breadcrumb",
@@ -68,6 +75,7 @@
 
   "phaseBanner.alpha": "Alpha",
   "phaseBanner.beta": "Beta",
+  "phaseBanner.label": "Service status",
   "phaseBanner.text": "This is a new service. Your {feedback} will help us improve it.",
   "phaseBanner.feedback": "feedback",
 

@@ -21,19 +21,6 @@ if (themeInputs.length) {
   }
 }
 
-// The days left to the framework's first return (docs/framework.mjs writes them when the page is built): kept right
-// between builds, and taken away once the day has passed.
-const due = document.querySelector('[data-days-until]');
-if (due) {
-  const days = Math.ceil((Date.parse(`${due.dataset.daysUntil}T23:59:59Z`) - Date.now()) / 86400000);
-  const count = due.querySelector('[data-days]');
-  if (days <= 0) due.remove();
-  else if (count) {
-    count.textContent = String(days);
-    count.nextSibling.textContent = days === 1 ? ' day' : ' days';
-  }
-}
-
 // Try a form: a Ghana Card number, checked the way a GGDS service checks it, with the error summary, the field's
 // error and a confirmation panel.
 const tryCard = document.querySelector('[data-home-try]');
@@ -50,14 +37,15 @@ if (tryCard) {
   const panel = $('home-try-panel');
   const reference = $('home-try-reference');
 
-  // GHA, 9 digits and a check digit. People type it with spaces, without hyphens or in lower case: accept those.
+  // A country code (GHA for a Ghanaian, another country's on a non-citizen card), 8 or 9 digits and a check character.
+  // People type it with spaces, without hyphens or in lower case: accept those.
   const problem = (raw) => {
     const v = raw.trim();
     if (!v) return { message: 'Enter your Ghana Card number' };
     const compact = v.toUpperCase().replace(/[\s-]/g, '');
-    const m = compact.match(/^GHA(\d{9})(\d)$/);
+    const m = compact.match(/^([A-Z]{3})(\d{8,9})([0-9A-Z])$/);
     if (!m) return { message: 'Enter your Ghana Card number in the right format, like GHA-123456789-0' };
-    return { value: `GHA-${m[1]}-${m[2]}` };
+    return { value: `${m[1]}-${m[2]}-${m[3]}` };
   };
 
   const showError = (message) => {

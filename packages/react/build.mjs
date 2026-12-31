@@ -9,10 +9,8 @@ import { build } from 'vite';
 
 const here = dirname(fileURLToPath(import.meta.url));
 rmSync(join(here, 'dist'), { recursive: true, force: true });
-// Run TypeScript's own entry point with this Node: node_modules/.bin/tsc is a shell script, which Windows cannot spawn.
-// Node finds it the way it finds any import, so it does not matter which node_modules holds it.
-const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
-execFileSync(process.execPath, [tsc, '-p', here], { stdio: 'inherit' });
+// TypeScript's own script, run with this Node: node_modules/.bin/tsc is a shell script, which Windows cannot run.
+execFileSync(process.execPath, [createRequire(import.meta.url).resolve('typescript/bin/tsc'), '-p', here], { stdio: 'inherit' });
 
 await build({
   root: join(here, 'demo'),

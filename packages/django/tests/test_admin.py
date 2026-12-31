@@ -26,7 +26,11 @@ class AdminCssTests(TestCase):
     def test_tokens_css_has_no_element_styles(self):
         css = Path(finders.find("ggds/tokens.css")).read_text("utf-8")
         selectors = {s.strip() for s in re.findall(r"([^{}]+)\{", re.sub(r"/\*.*?\*/", "", css, flags=re.S))}
-        self.assertTrue(selectors <= {":root"} | {s for s in selectors if s.startswith("@media")}, selectors)
+        # Only custom properties on the root, and on the dark-mode switch (data-ggds-mode on <html> or a section),
+        # never a style for an element the admin draws.
+        mode = re.compile(r'^(:root)?\[data-ggds-mode="(dark|auto)"\]$')
+        allowed = lambda s: s == ":root" or s.startswith("@media") or all(mode.match(p.strip()) or p.strip() in (":root",) for p in s.split(","))
+        self.assertTrue(all(allowed(s) for s in selectors), selectors)
 
 
 class AdminPageTests(TestCase):

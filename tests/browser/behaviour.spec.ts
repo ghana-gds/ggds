@@ -32,8 +32,222 @@ test('error summary takes focus on load', async ({ page }) => {
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
 });
 
+// The focus ring is a gold outline and a dark band (a box-shadow) between it and the part, so it shows on any
+// background (WCAG 1.4.11). A component that draws something else with a box-shadow, such as the line under the
+// current page's link, must draw the band too, or focus is a gold line on white at 1.6:1. Cards are the exception
+// by design: the whole card takes the ring, not its link.
+test('every focused part of every component example keeps the dark band of its focus ring (1.4.11)', async ({ page, browserName }) => {
+  test.setTimeout(240_000);
+  // Known gap, not yet fixed: WebKit draws no box-shadow on a native radio, checkbox or select, so on an iPhone or
+  // iPad they show the gold outline alone. Fixing it means drawing those controls ourselves.
+  const nativeControl = browserName === 'webkit' ? 'input[type="radio"], input[type="checkbox"], select' : '';
+  const examples = PAGES.filter((p) => p.startsWith('/examples/') && !p.startsWith('/examples/patterns/') && !p.includes('/links/'));
+  const missing: string[] = [];
+  for (const path of examples) {
+    await page.goto(path);
+    // On a phone the header's sections are behind the menu button: open it, so its links are checked too.
+    const menu = page.locator('.ggds-header__menu-button:visible');
+    if (await menu.count()) await menu.first().click();
+    for (const part of await page.evaluate((skip) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ggds-color-focus-halo)';
+      document.body.append(probe);
+      const halo = getComputedStyle(probe).color;
+      probe.remove();
+      const found: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex="0"]')) {
+        if (!el.checkVisibility() || el.closest('.ggds-card') || (skip && el.matches(skip))) continue;
+        el.focus({ focusVisible: true } as FocusOptions);
+        if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
+        // A search box's input: the box draws the ring and band round the whole field (search.css).
+        const ringed = el.matches('.ggds-search__input') ? el.closest('.ggds-search')! : el;
+        if (!getComputedStyle(ringed).boxShadow.includes(halo)) found.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.hasAttribute('aria-current') ? '[aria-current]' : ''}`);
+      }
+      return [...new Set(found)];
+    }, nativeControl)) missing.push(`${path}: ${part}`);
+  }
+  expect(missing).toEqual([]);
+});
+
+test('a search box: focus draws one ring and band round the whole box, and nothing on the input or the button\'s edge', async ({ page }) => {
+  await page.goto('/examples/search/1-default.html');
+  const input = page.locator('.ggds-search__input').first();
+  const box = page.locator('.ggds-search').first();
+  await input.focus();
+  const halo = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--ggds-color-focus-halo)';
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+  expect(await box.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(halo);
+  expect(await input.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
+});
+
+test('the header: a current Search link keeps the dark focus band too (1.4.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/examples/header/1-default.html');
+  const search = page.locator('.ggds-header__search').first();
+  await search.evaluate((el) => el.setAttribute('aria-current', 'page'));
+  const shadow = await search.evaluate((el: HTMLElement) => {
+    el.focus({ focusVisible: true } as FocusOptions);
+    return getComputedStyle(el).boxShadow;
+  });
+  expect(shadow).toMatch(/0px 0px 0px 2px/);
+  expect(shadow).toMatch(/inset/);
+});
+
+test('tab links: the row that scrolls sideways leaves room for the focus ring (2.4.7)', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/examples/tab-links/1-default.html');
+    const before = await page.locator('.ggds-tab-links__link').first().boundingBox();
+    for (const link of await page.locator('.ggds-tab-links__link').all()) {
+      const room = await link.evaluate((el: HTMLElement) => {
+        el.focus({ focusVisible: true } as FocusOptions);
+        const s = getComputedStyle(el);
+        const ring = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+        const row = el.closest('.ggds-tab-links__list')!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return { ring, top: box.top - row.top, bottom: row.bottom - box.bottom };
+      });
+      expect(room.top, `${width}px`).toBeGreaterThanOrEqual(room.ring);
+      expect(room.bottom, `${width}px`).toBeGreaterThanOrEqual(room.ring);
+    }
+    // Focusing the last link scrolled the row sideways, and Firefox restores that scroll on reload (in CI, not always
+    // locally): put it back first, so the check is of the layout, not of where the row was left.
+    await page.locator('.ggds-tab-links__list').first().evaluate((el) => { el.scrollLeft = 0; (document.activeElement as HTMLElement | null)?.blur(); });
+    await page.reload();
+    expect(await page.locator('.ggds-tab-links__link').first().boundingBox(), 'the links have not moved').toEqual(before);
+  }
+});
+
+// A fieldset's legend is drawn on its border, and Safari keeps it there in a flex column, so a card goes round
+// the fieldset, never on it.
+test('a group of questions in a card: the question is inside the card, with the column\'s gap under it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/examples/card/5-questions.html');
+  const box = await page.evaluate(() => {
+    const card = document.querySelector('.ggds-card')!.getBoundingClientRect();
+    const legend = document.querySelector('legend')!.getBoundingClientRect();
+    const label = document.querySelector('.ggds-label')!.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(document.querySelector('fieldset')!).rowGap);
+    return { inside: legend.top - card.top, under: label.top - legend.bottom, gap };
+  });
+  expect(box.inside, 'the question sits inside the card, below its top line').toBeGreaterThan(8);
+  expect(box.under, 'the column\'s gap and the legend\'s own space under it').toBeGreaterThanOrEqual(box.gap);
+});
+
+// From Aikins Laryea's ghana-gds/ggds#53.
+test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [path, link] of [['header/1-default', '.ggds-header__link'], ['tab-links/1-default', '.ggds-tab-links__link']] as const) {
+    await page.goto(`/examples/${path}.html`);
+    const ring = (selector: string) => page.locator(selector).first().evaluate((el: HTMLElement) => {
+      el.focus({ focusVisible: true } as FocusOptions);
+      return getComputedStyle(el).boxShadow;
+    });
+    const other = await ring(`${link}:not([aria-current])`);
+    expect(other, path).not.toBe('none');
+    expect(await ring(`${link}[aria-current]`), path).toContain(other);
+  }
+});
+
+test('tab bar: labels never overlap in large text (1.4.4)', async ({ page }) => {
+  for (const width of [320, 360, 412]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/examples/tab-bar/1-default.html');
+    await expect(page.locator('.ggds-tab-bar__list')).toHaveCSS('overflow-x', 'auto');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const labels = await page.locator('.ggds-tab-bar__link span').evaluateAll((spans) => spans.map((span) => {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right };
+    }));
+    for (const [i, label] of labels.slice(1).entries()) expect(label.left, `label ${i + 2} at ${width}px`).toBeGreaterThan(labels[i]!.right);
+    for (const link of await page.locator('.ggds-tab-bar__link').all()) {
+      await link.focus();
+      await expect(link).toBeInViewport();
+    }
+    const last = page.locator('.ggds-tab-bar__link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test('progress: the bar shows in contrast themes', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/examples/progress/1-default.html');
+  const bar = (await page.locator('.ggds-progress__bar').first().boundingBox())!;
+  // The same size of piece from inside the bar, before and after the value's mark.
+  const value = await page.locator('.ggds-progress__bar').first().evaluate((el: HTMLProgressElement) => el.value / el.max);
+  const piece = (at: number) => page.screenshot({ clip: { x: Math.round(bar.x + bar.width * at), y: Math.round(bar.y) + 2, width: 20, height: 4 } });
+  expect((await piece(value / 2)).equals(await piece((value + 1) / 2))).toBe(false);
+});
+
+test('tab bar: the focus ring stays clear of the label', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/examples/tab-bar/1-default.html');
+  const rings = await page.locator('.ggds-tab-bar__link').evaluateAll((links) => (links as HTMLElement[]).map((link) => {
+    link.focus({ focusVisible: true } as FocusOptions);
+    const range = document.createRange();
+    range.selectNodeContents(link.querySelector('span')!);
+    const style = getComputedStyle(link);
+    return {
+      room: range.getBoundingClientRect().left - link.getBoundingClientRect().left,
+      depth: Number(style.boxShadow.match(/([\d.]+)px inset$/)?.[1] ?? 0),
+      offset: parseFloat(style.outlineOffset),
+    };
+  }));
+  for (const { room, depth, offset } of rings) {
+    expect(offset).toBeLessThan(0); // inside the link, where the scrolling row does not cut it off
+    expect(depth).toBeGreaterThan(0);
+    expect(room).toBeGreaterThanOrEqual(depth);
+  }
+});
+
+test('with JavaScript the header stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/examples/page/1-default.html');
+  await expect(page.locator('.ggds-header__menu-button')).toBeVisible();
+  await page.locator('.ggds-footer a').last().focus();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await expect(page.locator('.ggds-header')).toBeInViewport();
+});
+
+test('an error summary link with a % in it still reaches its field', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/examples/error-summary/1-form-with-errors.html');
+  // An id with a % in it, linked as it is written: the link's hash is not valid percent-encoding.
+  await page.evaluate(() => {
+    const field = document.createElement('div');
+    field.innerHTML = '<label class="ggds-label" for="rate%">Rate</label><input class="ggds-input" id="rate%" name="rate">';
+    document.querySelector('form')!.append(field);
+    const item = document.createElement('li');
+    item.innerHTML = '<a href="#rate%">Enter the rate</a>';
+    document.querySelector('.ggds-error-summary ul')!.append(item);
+  });
+  await page.locator('.ggds-error-summary').getByRole('link', { name: 'Enter the rate' }).click();
+  await expect(page.locator('[id="rate%"]')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
+
+  test('without JavaScript the header scrolls away (2.4.11)', async ({ page }) => {
+    // 1280 by 1024 at 400% zoom, then the one-row header at 1280px: the rule holds at every width.
+    for (const viewport of [{ width: 320, height: 256 }, { width: 1280, height: 400 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/examples/page/1-default.html');
+      await page.locator('.ggds-footer a').last().focus();
+      await expect(page.locator('.ggds-header')).not.toBeInViewport();
+    }
+  });
 
   test('navigation is visible and the menu button is not', async ({ page }) => {
     await page.goto('/examples/header/1-default.html');
@@ -49,8 +263,8 @@ test.describe('without JavaScript', () => {
 });
 
 // Every example (so each component page can say it was checked at 320px), and the main documentation pages.
-const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
-  '/foundations.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
+const NARROW_PATHS = [...PAGES.filter((p) => p.startsWith('/examples/') && !p.includes('/links/')), '/index.html', '/regions.html', '/get-started.html', '/get-started/developers.html', '/get-started/designers.html',
+  '/foundations.html', '/colour.html', '/typography.html', '/icons.html', '/themes.html', '/components/index.html', ...PAGES.filter((p) => p.startsWith('/showcase/')), '/components/header.html', ...(EXAMPLE_SITES ? ['/agencies/mocdti.html'] : [])];
 
 // Both checks visit every example, so they grow with the components: they run in groups of pages, side by side, so
 // each test stays short in every browser.
@@ -123,10 +337,10 @@ test.describe('documentation features', () => {
   test('search finds pages as you type and keeps the search in the address', async ({ page }) => {
     await page.goto('/search.html');
     await page.getByLabel('Search the GGDS documentation').fill('error summary');
-    await expect(page.locator('#search-status')).toContainText('for “error summary”');
-    await expect(page.locator('.docs-search__result a').first()).toHaveText('Error summary');
+    await expect(page.locator('#search-status')).toContainText('for ‘error summary’');
+    await expect(page.locator('#search-results > li > a').first()).toHaveText('Error summary');
     await expect(page).toHaveURL(/\?q=error\+summary/);
-    await page.locator('.docs-search__result a').first().click();
+    await page.locator('#search-results > li > a').first().click();
     await expect(page.locator('h1')).toHaveText('Error summary');
   });
 
@@ -168,29 +382,6 @@ test.describe('documentation features', () => {
     expect(box.w).toBeGreaterThan(10);
     expect(box.stroke).not.toBe('none');
     expect(box.width).toBe('2px');
-  });
-
-  test('the homepage loom: decoration only, its threads meet the loom\'s without a seam, and the cloth flows only as people scroll', async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the hero shows the loom from 64rem');
-    await page.goto('/index.html');
-    await expect(page.locator('.ggds-hero__art')).toHaveAttribute('aria-hidden', 'true');
-    // The hero's parallel threads end at the hero's bottom edge, exactly where the loom's begin.
-    const [hero, loom, heroWarp, loomWarp] = await Promise.all(['.ggds-hero', '.woven-loom', '.woven-hero-loom .woven-warp', '.woven-warp--loom']
-      .map((s) => page.locator(s).evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, width: r.width }; })));
-    expect(Math.abs(heroWarp.bottom - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loom.top - hero.bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(loomWarp.top - loom.top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.left - loomWarp.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(heroWarp.width - loomWarp.width)).toBeLessThanOrEqual(1);
-    // The cloth moves with the scroll, and only with it; where the browser cannot follow the scroll, it stays still.
-    const weave = page.locator('.woven-cloth__weave');
-    const y = () => weave.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-    const before = await y();
-    await page.waitForTimeout(400);
-    expect(await y()).toBe(before);
-    await page.evaluate(() => window.scrollBy(0, 400));
-    if (await scrollTimelines(page)) await expect.poll(y).toBeGreaterThan(before);
-    else { await page.waitForTimeout(400); expect(await y()).toBe(before); }
   });
 
   test('the tutorial\'s sign-in page shows errors the GGDS way, then signs in', async ({ page }) => {
@@ -301,7 +492,7 @@ test.describe('documentation features', () => {
 
   test('"What you can build": pointing at an example scrolls through its page and says what it is built from', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 768, 'hover is for wide screens; phones tap straight through');
-    await page.goto('/index.html');
+    await page.goto('/make-a-website.html');
     const tile = page.locator('.docs-showcase__link').nth(5);
     const img = tile.locator('.docs-showcase__img');
     await expect(img).toHaveCSS('object-position', /^50% 0(%|px)$/);
@@ -351,10 +542,10 @@ test.describe('documentation features', () => {
 
   test('the homepage search goes to results', async ({ page }) => {
     await page.goto('/index.html');
-    await page.getByLabel('Search the GGDS documentation').fill('theme');
-    await page.getByLabel('Search the GGDS documentation').press('Enter');
+    await page.getByLabel('Search GGDS', { exact: true }).fill('theme');
+    await page.getByLabel('Search GGDS', { exact: true }).press('Enter');
     await expect(page).toHaveURL(/search\.html\?q=theme/);
-    await expect(page.locator('.docs-search__result').first()).toBeVisible();
+    await expect(page.locator('#search-results > li').first()).toBeVisible();
   });
 
   test('copy code puts the example HTML on the clipboard', async ({ page, context, browserName }) => {
@@ -440,7 +631,7 @@ test.describe('ggds-django example site', () => {
 test.describe('moving drawings', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const onItsOwn = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline);
-  for (const [path, movesAtFirst] of [['/examples/hero/3-art.html', true], ['/index.html', false]] as const) {
+  for (const [path, movesAtFirst] of [['/examples/hero/3-art.html', true], ['/index.html', false], ['/regions.html', false]] as const) {
     test(`everything on ${path} stops moving within 5 seconds`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(path);
@@ -617,6 +808,79 @@ test('dialog: the link opens it, Escape and Cancel close it, and focus goes back
   expect(page.url()).not.toContain('#delete-draft-page');
 });
 
+test('sheet: the link opens it from the bottom; Close, Escape and a tap above it close it, and focus goes back', async ({ page }) => {
+  await page.goto('/examples/sheet/1-call-us.html');
+  const opener = page.getByRole('link', { name: 'Call us' });
+  const sheet = page.getByRole('dialog', { name: 'Call us' });
+  await expect(sheet).toBeHidden();
+  await expect(opener).toHaveAttribute('aria-haspopup', 'dialog');
+  await opener.click();
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+  // On a phone it sits on the bottom edge of the screen, the full width, once it has risen.
+  await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const box = (await sheet.boundingBox())!;
+  const view = page.viewportSize()!;
+  if (view.width < 768) {
+    expect(Math.round(box.y + box.height)).toBe(view.height);
+    expect(Math.round(box.width)).toBe(view.width);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+  await opener.click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(view.width / 2, 4); // above the sheet, on the darkened page
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  // A tap inside the sheet leaves it open.
+  await opener.click();
+  await page.getByText('Monday to Friday, 8am to 5pm.').click();
+  await expect(sheet).toBeVisible();
+});
+
+test('app bar: on a phone it shows and stays at the top; from 48rem it is hidden', async ({ page }) => {
+  await page.goto('/examples/app-bar/2-inner-page.html');
+  const bar = page.locator('.ggds-app-bar');
+  if ((page.viewportSize()?.width ?? 1440) < 768) {
+    await expect(bar).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to Services' })).toBeVisible();
+    for (const target of await page.locator('.ggds-app-bar__icon-button').all()) {
+      const b = (await target.boundingBox())!;
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+    }
+  } else {
+    await expect(bar).toBeHidden();
+  }
+});
+
+test('app frame: a page with a tab bar and no footer ends above the tab bar, on a phone', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) >= 768, 'the tab bar is phone-only');
+  await page.goto('/examples/app-bar/2-inner-page.html');
+  await page.evaluate(() => {
+    document.body.classList.add('ggds-app');
+    const long = document.createElement('div');
+    long.style.height = '1500px';
+    const last = Object.assign(document.createElement('p'), { id: 'last', textContent: 'The last line of the page' });
+    const bar = document.createElement('nav');
+    bar.className = 'ggds-tab-bar';
+    bar.innerHTML = '<ul class="ggds-tab-bar__list"><li><a class="ggds-tab-bar__link" href="#">Home</a></li></ul>';
+    document.body.append(long, last, bar);
+  });
+  // Scrolled to the end, the last line's bottom (in page coordinates) is at or above the tab bar's top.
+  const { lastBottom, barTop } = await page.evaluate(() => {
+    const end = document.documentElement.scrollHeight;
+    const l = document.getElementById('last')!.getBoundingClientRect();
+    const b = document.querySelector('.ggds-tab-bar')!.getBoundingClientRect();
+    return { lastBottom: l.bottom + window.scrollY, barTop: end - b.height };
+  });
+  expect(lastBottom).toBeLessThanOrEqual(barTop + 0.5);
+});
+
 test.describe('dialog without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the link goes to the confirmation page instead', async ({ page }) => {
@@ -741,23 +1005,24 @@ test('scroll effects: still and fully visible for people who ask for less motion
   await expect.poll(() => opacity(last)).toBe(1);
 });
 
-test.describe('the homepage story', () => {
-  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
-    test(`every scene's heading and words are there (${reducedMotion} motion)`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion });
-      await page.goto('/index.html');
-      for (const h of ['Made the way Ghana makes cloth', 'It starts with a few good threads', 'Threads become parts', 'Parts become services', 'One design system, every institution', 'Made to be worn', 'Proof, not promises']) {
-        await expect(page.getByRole('heading', { level: 2, name: h })).toHaveCount(1);
-      }
-      // Scrolled all the way through, every scene's drawing is finished.
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      for (const part of await page.locator('.ggds-scene__part').all()) await expect.poll(() => part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-    });
-  }
-});
-
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+
+  test('a focused element scrolls clear of the tab bar, and of the action bar above it (2.4.11)', async ({ page }) => {
+    // From Emmanuel Kuebu's ghana-gds/ggds#7, with the action bar added for 0.7.0's app frame.
+    const covered = () => page.evaluate(() => {
+      const bars = [...document.querySelectorAll('.ggds-tab-bar, .ggds-action-bar')].map((b) => b.getBoundingClientRect().height);
+      return { padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0, bars: bars.reduce((a, b) => a + b, 0) };
+    });
+    await page.goto('/examples/tab-bar/1-default.html');
+    let { padding, bars } = await covered();
+    expect(bars).toBeGreaterThan(0);
+    expect(padding).toBeGreaterThanOrEqual(bars);
+    await page.goto('/examples/action-bar/1-default.html');
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<nav class="ggds-tab-bar" aria-label="Quick links"><ul class="ggds-tab-bar__list"><li><a class="ggds-tab-bar__link" href="#"><span>Home</span></a></li></ul></nav>'));
+    ({ padding, bars } = await covered());
+    expect(padding).toBeGreaterThanOrEqual(bars);
+  });
 
   test('a stacked table shows each row as a card, each cell under its column name, and stays a table to screen readers', async ({ page }) => {
     await page.goto('/components/table.html');
@@ -772,51 +1037,91 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
-  test('the homepage story is a picture book: the drawing stays at the top and builds as the words scroll under it, and its swipe rows never make the page scroll sideways', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/index.html');
-    if (!await scrollTimelines(page)) {
-      // A browser without scroll-driven animations: nothing is pinned, every drawing is finished, nothing scrolls sideways.
-      for (const art of await page.locator('.ggds-scene--pinned .woven-art').all()) expect(await art.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      for (const part of await page.locator('.ggds-scene__part').all()) expect(await part.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-      return;
-    }
-    for (const stage of await page.locator('.ggds-scene--pinned .ggds-scene__stage').all()) {
-      expect(await stage.evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-stage__text').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
-      expect(await stage.locator('.woven-art').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    }
-    // The first scene's labels (its last step) arrive as people read, not before.
-    const label = page.locator('section:has(#woven-1) .ggds-scene__part--6').first();
-    const opacity = () => label.evaluate((el) => Number(getComputedStyle(el).opacity));
-    await page.evaluate(() => window.scrollTo(0, document.getElementById('woven-1')!.closest('section')!.getBoundingClientRect().top + window.scrollY - 72));
-    await expect.poll(opacity).toBeLessThan(0.5);
-    // Once the words have been read (their end above the middle of the screen), every step is drawn. How far that is
-    // depends on the fonts: Linux's are wider than macOS's, so the words are longer.
-    await page.evaluate(() => {
-      const words = document.getElementById('woven-1')!.closest('section')!.querySelector('.ggds-scene__stage > :not(:has(.ggds-scene__part))')!;
-      window.scrollTo(0, words.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.3);
+  test('a stacked table with a cell that spans rows still names each cell after its own column', async ({ page }) => {
+    await page.goto('/examples/table/2-stacked-table.html');
+    await page.evaluate(async () => {
+      const table = document.createElement('table');
+      table.className = 'ggds-table ggds-table--stack';
+      table.id = 'offices';
+      table.innerHTML = `<thead><tr><th scope="col">Region</th><th scope="col">Office</th><th scope="col">Phone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" rowspan="2">Greater Accra</th><td>Accra</td><td rowspan="2">030 000 0000</td></tr>
+          <tr><td>Tema</td></tr>
+          <tr><th scope="row">Ashanti</th><td>Kumasi</td><td>030 000 0001</td></tr>
+        </tbody>`;
+      document.querySelector('main')!.append(table);
+      const ggds: { initAll: () => void } = await import(new URL('../../assets/js/index.js', location.href).href);
+      ggds.initAll();
     });
-    await expect.poll(opacity).toBe(1);
+    const label = (text: string) => page.locator('#offices td', { hasText: text });
+    await expect(page.locator('#offices')).toHaveAttribute('data-ggds-stacked', '');
+    await expect(label('Accra').first()).toHaveAttribute('data-label', 'Office');
+    await expect(label('Tema')).toHaveAttribute('data-label', 'Office');
+    await expect(label('Kumasi')).toHaveAttribute('data-label', 'Office');
+    await expect(label('030 000 0001')).toHaveAttribute('data-label', 'Phone');
+  });
+
+  test('the showcase\'s swipe rows scroll sideways on Make a website, and never make the page scroll', async ({ page }) => {
+    await page.goto('/make-a-website.html');
     const row = page.locator('.docs-showcase.ggds-scroll-row').first();
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });
 
-test('a card\'s edge is kente until someone chooses an institution, then its colour, until a reload', async ({ page }) => {
-  const edge = async () => {
-    const card = page.locator('.ggds-main .ggds-card', { hasText: 'Next.js' }).first();
-    await card.scrollIntoViewIfNeeded();
-    return card.evaluate((el) => getComputedStyle(el, '::before').backgroundImage);
-  };
-  await page.goto('/get-started/developers.html');
-  expect(await edge()).toContain('repeating-linear-gradient');
-  await page.goto('/index.html');
-  await page.locator('label[for="home-theme-pcsrc"]').click();
-  await page.goto('/get-started/developers.html');
-  expect(await edge()).toBe('none');
-  await page.reload();
-  expect(await edge()).toContain('repeating-linear-gradient');
+test.describe('the documentation\'s phone menu', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('Escape closes it, and focus goes back to the Menu button', async ({ page }) => {
+    await page.goto('/builder.html');
+    const menu = page.locator('.docs-menu');
+    const button = page.locator('.docs-menu__button');
+    await button.click();
+    await expect(menu).toHaveAttribute('open', '');
+    // From a link in the menu.
+    await page.locator('.docs-nav--phone .docs-nav__link').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(button).toBeFocused();
+    await expect(page.locator('.docs-nav--phone')).toBeHidden();
+    // From the button itself, opened from the keyboard.
+    await page.keyboard.press('Enter');
+    await expect(menu).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(button).toBeFocused();
+  });
+  test('Tab past its last link closes it, so focus never lands under its panel (2.4.11)', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not stop on links with Tab');
+    await page.goto('/components/button.html');
+    const menu = page.locator('.docs-menu');
+    const button = page.locator('.docs-menu__button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toHaveAttribute('open', '');
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+    await expect(menu).not.toHaveAttribute('open', '');
+    // What has focus is what is drawn at its centre: nothing covers it.
+    expect(await page.evaluate(() => {
+      const a = document.activeElement as HTMLElement;
+      const r = a.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return a !== document.body && !!top && (a === top || a.contains(top));
+    })).toBe(true);
+  });
+
+  test('a tap outside closes it, and the search field then shows its preview', async ({ page }) => {
+    await page.goto('/components/button.html');
+    const menu = page.locator('.docs-menu');
+    await page.locator('.docs-menu__button').click();
+    await expect(menu).toHaveAttribute('open', '');
+    // Below the open panel, in the page's margin.
+    await page.mouse.click(4, 830);
+    await expect(menu).not.toHaveAttribute('open', '');
+    await page.locator('.docs-menu__button').click();
+    await expect(menu).toHaveAttribute('open', '');
+    await page.locator('#docs-q').click();
+    await expect(menu).not.toHaveAttribute('open', '');
+    await page.locator('#docs-q').fill('button');
+    await expect(page.locator('#docs-preview')).toBeVisible();
+  });
 });

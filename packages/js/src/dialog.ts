@@ -5,7 +5,8 @@
  * link that opened it.
  *
  * Markup: `<a href="/confirm/" data-ggds-dialog="the-dialog-id">` and `<dialog class="ggds-dialog" id="the-dialog-id"
- * aria-labelledby="…">`.
+ * aria-labelledby="…">`. A sheet (`<dialog class="ggds-sheet">`, in ggds-app.css) opens the same way, from a link to
+ * the page holding the same content (Call us → the contact page).
  */
 export function initDialogOpener(opener: HTMLElement): void {
   if (opener.dataset['ggdsReady']) return;
@@ -33,4 +34,11 @@ export function initDialog(dialog: HTMLDialogElement): void {
   dialog.querySelectorAll<HTMLElement>('[data-ggds-dialog-close]').forEach((button) => {
     button.addEventListener('click', () => dialog.close());
   });
+  // A sheet (dialog.ggds-sheet) also closes with a tap above it. Its content is all in .ggds-sheet__body, so a click
+  // whose target is the <dialog> itself landed on the backdrop.
+  if (dialog.classList.contains('ggds-sheet')) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
 }

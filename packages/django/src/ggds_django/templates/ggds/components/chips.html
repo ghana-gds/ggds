@@ -1,0 +1,5 @@
+<p class="ggds-chips__label{% if inverse %} ggds-chips__label--inverse{% endif %}" id="{{ id }}">{{ label }}</p>
+<ul class="ggds-chips{% if inverse %} ggds-chips--inverse{% endif %}" aria-labelledby="{{ id }}">
+  {% for c in items %}<li><a class="ggds-chip" href="{{ c.href }}">{{ c.label }}{% if c.tag %} <span class="ggds-chip__tag">{{ c.tag }}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>

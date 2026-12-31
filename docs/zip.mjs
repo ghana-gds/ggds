@@ -24,9 +24,10 @@ const DOS_DATE = (1 << 5) | 1;
 
 /**
  * Makes a zip. files: { 'path/in/zip': string | Uint8Array }, in the order they should appear.
- * folder: put every file inside this folder. Returns a Uint8Array.
+ * folder: put every file inside this folder. deflate: compress each file with this (raw DEFLATE, such as Node's
+ * zlib.deflateRawSync) where that makes it smaller; without it, files are stored. Returns a Uint8Array.
  */
-export function makeZip(files, { folder = '' } = {}) {
+export function makeZip(files, { folder = '', deflate } = {}) {
   const enc = new TextEncoder();
   const prefix = folder ? `${folder.replace(/\/+$/, '')}/` : '';
   const local = [];
@@ -35,18 +36,21 @@ export function makeZip(files, { folder = '' } = {}) {
   for (const [path, content] of Object.entries(files)) {
     if (/^\/|(^|\/)\.\.(\/|$)/.test(path)) throw new Error(`zip: unsafe path ${path}`);
     const name = enc.encode(prefix + path);
-    const data = typeof content === 'string' ? enc.encode(content) : content;
-    const crc = crc32(data);
+    const raw = typeof content === 'string' ? enc.encode(content) : content;
+    const crc = crc32(raw);
+    const packed = deflate ? deflate(raw) : null;
+    const method = packed && packed.length < raw.length ? 8 : 0;
+    const data = method ? packed : raw;
     const head = new DataView(new ArrayBuffer(30));
     head.setUint32(0, 0x04034b50, true);
     head.setUint16(4, 20, true); // version needed: 2.0
     head.setUint16(6, 0x0800, true); // UTF-8 names
-    head.setUint16(8, 0, true); // stored
+    head.setUint16(8, method, true); // 0 stored, 8 deflated
     head.setUint16(10, DOS_TIME, true);
     head.setUint16(12, DOS_DATE, true);
     head.setUint32(14, crc, true);
     head.setUint32(18, data.length, true);
-    head.setUint32(22, data.length, true);
+    head.setUint32(22, raw.length, true);
     head.setUint16(26, name.length, true);
     head.setUint16(28, 0, true);
     local.push(new Uint8Array(head.buffer), name, data);
@@ -56,12 +60,12 @@ export function makeZip(files, { folder = '' } = {}) {
     entry.setUint16(4, 0x031e, true); // made by: Unix, 3.0 (so the permissions below are read)
     entry.setUint16(6, 20, true);
     entry.setUint16(8, 0x0800, true);
-    entry.setUint16(10, 0, true);
+    entry.setUint16(10, method, true);
     entry.setUint16(12, DOS_TIME, true);
     entry.setUint16(14, DOS_DATE, true);
     entry.setUint32(16, crc, true);
     entry.setUint32(20, data.length, true);
-    entry.setUint32(24, data.length, true);
+    entry.setUint32(24, raw.length, true);
     entry.setUint16(28, name.length, true);
     entry.setUint32(38, (0o100644 << 16) >>> 0, true); // a plain file, rw-r--r--
     entry.setUint32(42, offset, true);

@@ -1,0 +1,67 @@
+{
+  "css": "search",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-search",
+      "The search form: one input and its button as a single control, with one focus line. A <form role=\"search\">."
+    ],
+    [
+      ".ggds-search--inverse",
+      "On a coloured band (the hero): larger, lifted, with a gold button."
+    ],
+    [
+      ".ggds-search__input",
+      "The search box: type=\"search\", with a label."
+    ],
+    [
+      ".ggds-search__button",
+      "The search button."
+    ],
+    [
+      ".ggds-search__icon",
+      "The button's icon, hidden from screen readers."
+    ],
+    [
+      ".ggds-search__label",
+      "The button's word, \"Search\": hidden on phones but kept for screen readers."
+    ],
+    [
+      ".ggds-search-suggestions",
+      "Suggestions under a search box: a role=\"listbox\" the site places under the box."
+    ],
+    [
+      ".ggds-search-suggestions__group",
+      "A group's heading, such as \"Recent searches\"."
+    ],
+    [
+      ".ggds-search-suggestions__options",
+      "A group's options."
+    ],
+    [
+      ".ggds-search-suggestions__option",
+      "One suggestion: role=\"option\". Matching words are in <mark>."
+    ],
+    [
+      ".ggds-search-suggestions__meta",
+      "Words beside a suggestion, such as where it is."
+    ],
+    [
+      ".ggds-search-suggestions__option--action",
+      "A command among the options, such as clearing recent searches."
+    ]
+  ],
+  "states": [
+    [
+      ":focus-within",
+      "The control has a focus line around it while the input or the button has focus."
+    ],
+    [
+      "[aria-selected=\"true\"]",
+      "The suggestion the keyboard is on: marked as the side navigation marks the current page."
+    ]
+  ],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

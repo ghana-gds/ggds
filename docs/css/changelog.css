@@ -1,0 +1,42 @@
+/* What's new (assets/docs-changelog.css): its own stylesheet, as in the prototype, so the longest page stays inside
+   the budget. Base and the guide layout, without the guides' extras, plus the list of versions at the top. */
+.docs-versions {
+  max-width: var(--ggds-measure);
+  margin: 0 0 var(--ggds-space-6);
+  padding: 1rem 0;
+  border-block: 1px solid var(--docs-rule);
+  font-family: var(--docs-font-text);
+}
+
+.docs-versions__h {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: var(--docs-weight-strong);
+}
+
+.docs-versions__list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.docs-versions__list a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .docs-versions__list {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .docs-versions__list li {
+    break-inside: avoid;
+  }
+}
+
+/* A version's sections follow closely: the page is long, and each version already starts below a rule. */
+.docs-guide .docs-prose > h2 {
+  margin-top: var(--docs-space-section);
+}

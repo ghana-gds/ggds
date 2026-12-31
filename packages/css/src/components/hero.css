@@ -1,8 +1,6 @@
 /*
- * Hero: the top of an institution's homepage, in its deep colour. The purpose line (who we are) is in the flag
- * gold, which institutionPalette() guarantees at 4.5:1 or more on the deep shade; white text there is at 7:1 or
- * more. It leads with the visitor's task: a heading, an optional search and common tasks, because most visitors come
- * to do something, not to read about the institution.
+ * Hero: the top of an institution's homepage, in its deep colour. The purpose line is in the flag gold
+ * (institutionPalette() keeps it at 4.5:1 or more; white text at 7:1). It leads with the visitor's task.
  */
 .ggds-hero {
   position: relative;
@@ -76,163 +74,14 @@
   }
 }
 
-.ggds-hero a:not(.ggds-hero__task),
-.ggds-hero a:not(.ggds-hero__task):visited {
+.ggds-hero a:not(.ggds-chip),
+.ggds-hero a:not(.ggds-chip):visited {
   color: var(--ggds-color-text-inverse);
 }
 
-/* Search: one input and a gold button, as a single control. */
-.ggds-hero__search {
-  display: flex;
+/* The search (search.css, ggds-search--inverse) and the common tasks (chips.css, ggds-chips--inverse). */
+.ggds-hero .ggds-search {
   margin-top: var(--ggds-space-6);
-  overflow: hidden;
-  border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-surface);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent), var(--ggds-shadow-2);
-}
-
-.ggds-hero__search:focus-within {
-  outline: 3px solid var(--ggds-color-focus-ring);
-  outline-offset: 2px;
-}
-
-.ggds-hero__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 56px;
-  padding-inline: 1.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--ggds-color-text);
-  font: inherit;
-  font-size: 1.0625rem;
-}
-
-.ggds-hero__input::placeholder {
-  color: var(--ggds-color-text-muted);
-  opacity: 1;
-}
-
-.ggds-hero__input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.ggds-hero__button {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ggds-space-2);
-  min-width: 56px;
-  padding-inline: var(--ggds-space-4);
-  border: 0;
-  background: var(--ggds-color-flag-gold);
-  color: var(--ggds-color-brand-900);
-  font: inherit;
-  font-weight: var(--ggds-font-weight-bold);
-  cursor: pointer;
-}
-
-.ggds-hero__button:hover {
-  background: color-mix(in srgb, var(--ggds-color-flag-gold) 70%, var(--ggds-color-surface));
-}
-
-.ggds-hero__button:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-/* The button's word "Search" shows from 48rem; on phones the icon shows and the word stays for screen readers. */
-.ggds-hero__button-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-}
-
-@media (max-width: 47.99rem) {
-  .ggds-hero__button-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@media (min-width: 48rem) {
-  .ggds-hero__button {
-    padding-inline: var(--ggds-space-6);
-  }
-}
-
-/* Common tasks: links below the search. One swipeable row on phones, so they do not push the page down. */
-.ggds-hero__tasks-label {
-  margin: var(--ggds-space-4) 0 var(--ggds-space-2);
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 85%, transparent);
-  font-size: var(--ggds-font-size-sm);
-}
-
-.ggds-hero__tasks {
-  display: flex;
-  gap: var(--ggds-space-2);
-  margin: 0 calc(-1 * var(--ggds-size-gutter));
-  padding: 0 var(--ggds-size-gutter) var(--ggds-space-1);
-  overflow-x: auto;
-  overscroll-behavior-x: contain; /* a swipe moves the row, never back a page */
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--ggds-size-gutter);
-  list-style: none;
-  font-size: var(--ggds-font-size-sm);
-}
-
-.ggds-hero__tasks > li {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-@media (min-width: 48rem) {
-  .ggds-hero__tasks {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
-  }
-}
-
-.ggds-hero__task,
-.ggds-hero__task:visited {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ggds-space-2);
-  min-height: var(--ggds-size-target);
-  padding-inline: 0.875rem;
-  border-radius: var(--ggds-radius-pill);
-  background: color-mix(in srgb, var(--ggds-color-text-inverse) 10%, transparent);
-  color: var(--ggds-color-text-inverse);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* Which agency answers it, on a ministry hub. 90% white: 60% would be below 4.5:1 on the chip. */
-.ggds-hero__task-tag {
-  color: color-mix(in srgb, var(--ggds-color-text-inverse) 90%, transparent);
-  font-size: var(--ggds-font-size-xs);
-  font-weight: var(--ggds-font-weight-bold);
-}
-
-.ggds-hero__task:hover {
-  background: color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent);
-  color: var(--ggds-color-text-inverse);
-}
-
-@media (forced-colors: active) {
-  .ggds-hero__search,
-  .ggds-hero__button,
-  .ggds-hero__task {
-    border: 1px solid CanvasText;
-  }
 }
 
 /*
@@ -242,6 +91,7 @@
  */
 .ggds-hero__art {
   display: none;
+  --ggds-illustration-ground: var(--ggds-color-institution-deep);
 }
 
 @media (min-width: 48rem) {

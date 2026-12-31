@@ -134,7 +134,7 @@ the 6-digit code we sent you".
 | `{% ggds_banner short_name host official %}` | Government website banner |
 | `{% ggds_header name nav %}` | Logo or initials, name, sections, Search |
 | `{% ggds_hero title purpose lede search_action tasks %}` | Homepage hero |
-| `{% ggds_breadcrumbs crumbs %}` | Trail ending with the current page |
+| `{% ggds_breadcrumbs crumbs %}` | Trail of the pages above this one |
 | `{% ggds_summary_list rows %}` | Check answers: rows of `{"key", "value", "href"}`; an empty value shows "Not given", and each Change link says what it changes. `plain=True` for no lines |
 | `{% ggds_panel "Complaint sent" reference=ref %}` | Confirmation panel: the page's `<h1>` and the reference number |
 | `{% ggds_page_heading "Welcome back, Ama" eyebrow="..." lede="..." %}` | Page heading: the top of an inner page in the institution's colour, with the page's `<h1>`. `danger=True` for a warning in force |

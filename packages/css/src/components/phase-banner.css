@@ -18,8 +18,8 @@
   flex-shrink: 0;
   padding: 0 var(--ggds-space-2);
   border-radius: var(--ggds-radius-sm);
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
   font-weight: var(--ggds-font-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.04em;

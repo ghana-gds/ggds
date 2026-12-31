@@ -29,7 +29,7 @@ everyone, including disabled people.
 Use it with plain HTML or any framework. Give it your institution's colour. Spend your time on your service, not
 on rebuilding a header for the hundredth time.
 
-<p align="center"><img src=".github/assets/stats.svg" alt="45 components, 13 patterns, 143 icons, 12 institution themes, WCAG 2.2 AA on every change, 11.3 KB of CSS and 6.5 KB of optional JavaScript, gzipped" width="100%"></p>
+<p align="center"><img src=".github/assets/stats.svg" alt="55 components, 13 patterns, 143 icons, 39 drawings, 12 institution themes, WCAG 2.2 AA on every change, 13.1 KB of CSS, gzipped, 11.6 KB of optional JavaScript" width="100%"></p>
 
 ## See what you can build
 
@@ -105,8 +105,8 @@ The same from WP-CLI, for many websites at once: `wp ggds-switch run --dry-run`,
 Put two lines in the `<head>` of any page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ggds/css@0.6.0/dist/ggds.min.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@ggds/js@0.6.0/dist/auto.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ggds/css@0.7.0/dist/ggds.min.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@ggds/js@0.7.0/dist/auto.js"></script>
 ```
 
 Then copy the HTML for any part from the [components](https://ghana-gds.github.io/ggds/components/index.html). For a
@@ -162,7 +162,7 @@ Every claim here is checked automatically on every change:
   [axe](https://github.com/dequelabs/axe-core), on desktop and phone. Every colour pair is measured. An audit with
   disabled people in Ghana comes before version 1.0 ([brief](docs/ACCESSIBILITY-AUDIT.md)).
 - **Any phone, any connection.** No page scrolls sideways on a 320px screen, even with a wide font. The whole
-  system is about 8 KB of CSS and under 2 KB of optional JavaScript, gzipped.
+  system is about 13 KB of CSS and 4 KB of optional JavaScript (`auto.js`), gzipped.
 - **Works without JavaScript.** Every part works with the script switched off; the script only adds the phone menu
   and moves focus to errors.
 - **Secure by default.** No inline scripts or styles anywhere, so websites can run a strict Content Security
@@ -174,11 +174,12 @@ Every claim here is checked automatically on every change:
 
 | Package | What it is |
 |---|---|
-| [`@ggds/css`](packages/css) | The styles for every part, in one file or one per component |
+| [`@ggds/css`](packages/css) | The styles for every part, in one file or one per component, and `ggds-app.css`: the app frame that makes a government website work like an app on a phone |
 | [`@ggds/js`](packages/js) | The small optional script: phone menu, error summary, character count, password Show button, dialogs and timeout warning |
 | [`@ggds/themes`](packages/themes) | The ready-made institution themes |
 | [`@ggds/tokens`](packages/tokens) | The design tokens as CSS custom properties and W3C JSON, and the colour rule |
 | [`@ggds/icons`](packages/icons) | 143 line icons for government services: SVG files, a sprite, JavaScript and JSON |
+| [`@ggds/illustrations`](packages/illustrations) | 39 signed-off drawings: government services, Ghana's 16 regions and scenes of people using them, as SVG files, JavaScript and JSON. Drawings CC BY 4.0 |
 | [`@ggds/react`](packages/react) | Page parts and form fields as React components, for React and Next.js |
 | [`@ggds/astro`](packages/astro) | The page parts as Astro components |
 | [`@ggds/check`](packages/check) | `npx @ggds/check <address or folder>`: what a government website still needs (page parts, content, links, accessibility, security headers, email domain, speed), each rule with its source and its Volume III clause; `--evidence` writes the website review form |
@@ -190,7 +191,7 @@ Every claim here is checked automatically on every change:
 
 ## Status
 
-**Draft, version 0.6.0.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
+**Draft, version 0.7.0.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
 be NITA guidance, recommended for every government website, after the independent accessibility audit. Until then
 names may change; every change is in [`CHANGELOG.md`](CHANGELOG.md), and
 [Versions and support](https://ghana-gds.github.io/ggds/versions.html) says how long each version is supported.

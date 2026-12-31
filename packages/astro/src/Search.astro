@@ -1,0 +1,27 @@
+---
+/**
+ * GGDS search: one box and its button as a single control. It sends q to action with GET, so it works without
+ * JavaScript. formAttrs, inputAttrs and buttonAttrs add attributes (data-*, aria-*) to the form, input and button.
+ */
+import { icon } from '../icons.mjs';
+import { STRINGS } from './strings.mjs';
+interface Props {
+  action: string;
+  label?: string | undefined;
+  value?: string | undefined;
+  placeholder?: string | undefined;
+  id?: string | undefined;
+  inverse?: boolean | undefined;
+  strings?: Record<string, string> | undefined;
+  formAttrs?: Record<string, unknown> | undefined;
+  inputAttrs?: Record<string, unknown> | undefined;
+  buttonAttrs?: Record<string, unknown> | undefined;
+}
+const { action, label, value, placeholder, id = 'search-q', inverse = false, strings, formAttrs = {}, inputAttrs = {}, buttonAttrs = {} } = Astro.props;
+const s = { ...STRINGS, ...strings };
+---
+<form class:list={['ggds-search', inverse && 'ggds-search--inverse']} action={action} method="get" role="search" {...formAttrs}>
+  <label class="ggds-visually-hidden" for={id}>{label ?? s['search.label']}</label>
+  <input class="ggds-search__input" id={id} name="q" type="search" value={value} required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={placeholder} {...inputAttrs}>
+  <button class="ggds-search__button" type="submit" {...buttonAttrs}><Fragment set:html={icon('search', 'ggds-search__icon')} /><span class="ggds-search__label">{s['search.button']}</span></button>
+</form>

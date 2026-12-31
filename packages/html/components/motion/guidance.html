@@ -10,6 +10,7 @@
 </ul>
 <h2>How to use</h2>
 <ul>
+<li>Load <code>ggds-motion.css</code> after <code>ggds.css</code>, on the pages that use scroll effects: <code>ggds.css</code> leaves them out, so pages without them download nothing for them. A page without the file is still and complete.</li>
 <li>Add a class to the part that should move: <code>ggds-reveal</code> on a heading or card, <code>ggds-stagger</code> on a list or grid, <code>ggds-parallax</code> on a picture behind the text, <code>ggds-draw</code> on an SVG drawing (give each path <code>pathLength="1"</code>).</li>
 <li>To tell a story, use a scene: a <code>&lt;section class="ggds-scene ggds-scene--pinned"&gt;</code> holding one <code>ggds-scene__stage</code> with the words and a picture. Give each part of the picture <code>ggds-scene__part</code> and its turn, <code>--2</code> to <code>--6</code>. The scene stays on screen while people scroll, and its parts arrive in order. Put the words first and the picture after them, as the stage's two children.</li>
 <li>Choose how a part arrives: it rises by default, or <code>--fade</code>, <code>--grow</code>, <code>--from-start</code>, <code>--from-end</code> or <code>--draw</code>.</li>

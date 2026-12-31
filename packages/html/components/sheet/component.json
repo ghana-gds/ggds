@@ -1,0 +1,39 @@
+{
+  "css": "sheet",
+  "javascript": "Needed to open it: @ggds/js turns the link into a button that opens the sheet, and closes it with data-ggds-dialog-close or a tap above it. Without it, the link goes to the page holding the same content.",
+  "classes": [
+    [
+      ".ggds-sheet",
+      "On a <dialog>: a panel that rises from the bottom of a phone screen; a box in the middle from 48rem."
+    ],
+    [
+      ".ggds-sheet__body",
+      "Everything inside the sheet."
+    ],
+    [
+      ".ggds-sheet__head",
+      "The title and Close, on one line."
+    ],
+    [
+      ".ggds-sheet__title",
+      "The heading, named by the sheet's aria-labelledby."
+    ],
+    [
+      ".ggds-sheet__close",
+      "Close: an icon in a 44px target, with data-ggds-dialog-close and aria-label=\"Close\"."
+    ],
+    [
+      ".ggds-sheet__intro",
+      "A sentence under the title."
+    ]
+  ],
+  "states": [
+    [
+      "[open]",
+      "The sheet is showing, over a darkened page."
+    ]
+  ],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

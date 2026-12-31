@@ -1,0 +1,48 @@
+/* The example pages (site/examples/) only: the few documentation rules they use, copied unchanged from
+ docs.css, so the examples look exactly as they did. Never the documentation's own look. */
+
+.ggds-main > .ggds-prose {
+  margin-top: var(--ggds-space-12);
+}
+
+/* Code in a sentence: a tinted chip, so names of files, classes and commands stand out. */
+.ggds-main :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-sm);
+  background: var(--ggds-color-brand-50);
+  color: var(--ggds-color-brand-900);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ggds-main a > code,
+.ggds-main a :not(pre) > code {
+  color: inherit;
+}
+
+/* States examples: a label over each state, and focus drawn without a keyboard. docs-state-focus repeats the
+   GGDS focus style (base.css :focus-visible, and field.css for form controls); tests/unit/site.test.mjs checks
+   they stay the same. */
+.docs-state-label {
+  margin: var(--ggds-space-6) 0 var(--ggds-space-2);
+  color: var(--ggds-color-text-muted);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.docs-state-label:first-child {
+  margin-top: 0;
+}
+
+.docs-state-focus {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+
+.ggds-input.docs-state-focus {
+  border-color: var(--ggds-color-focus-halo);
+}

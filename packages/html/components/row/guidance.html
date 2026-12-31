@@ -1,0 +1,13 @@
+<!-- name: Row; icon: list; status: alpha; order: 42; group: Content; related: card, sheet, app-bar; summary: One line in a list of tasks, results or projects on a phone, where the whole line is the link. -->
+<p class="ggds-lead">One line in a list of tasks, results or projects on a phone, where the whole line is the link.</p>
+<h2>When to use</h2>
+<ul><li>For lists people scan and tap on a phone: the tasks on a home page, search results, projects, the More sheet.</li></ul>
+<h2>When not to use</h2>
+<ul><li>On wide screens with room for more than a line: use <a href="card.html">cards</a> in a grid.</li><li>For links inside a paragraph.</li></ul>
+<h2>How to use</h2>
+<ul><li>Put three or more rows in a <code>&lt;ul class="ggds-rows"&gt;</code>, one row in each <code>&lt;li&gt;</code>.</li><li>On a home page's task list, start each row with a spot drawing from GGDS's illustrations (<code>ggds-row__art</code>, <code>aria-hidden="true"</code>). Use the same drawing for the same task on every site.</li><li>Start the title with the word people look for ("Renew a licence", not "Licence renewal service").</li><li>Keep the hint to one line: when, where or how much.</li></ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>The whole row is the target, at least 64px tall (52px when compact).</li><li>The chevron is hidden from screen readers.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Make each row's title different, so a list of links read alone still makes sense.</li></ul>

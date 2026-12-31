@@ -1,0 +1,15 @@
+<!-- name: Story; icon: news; status: alpha; order: 43; group: Content; related: card, tag, list-filter, pagination; summary: One item in a long list of news, notices or publications: what it is and when, its title, two lines of what it says, and its picture. -->
+<p class="ggds-lead">One item in a long list of news, notices or publications: what it is and when, its title, two lines of what it says, and its picture.</p>
+<h2>The problem it solves</h2>
+<p>Cards show three stories in a grid, and rows show one line on a phone, but a news page lists dozens of stories. Before this part, a news list showed only a tag, a date and a large title, even when every story had a summary and a picture. People had to open each story to learn what it said. A story shows two lines of what it says, with its picture beside the words. A story without a picture uses the whole width, with no empty box left in its place.</p>
+<h2>When to use</h2>
+<ul><li>For a list of news, notices, press releases, events or publications, newest first.</li><li>For the results of a search through the news.</li></ul>
+<h2>When not to use</h2>
+<ul><li>For the three latest stories on a home page: use <a href="card.html">cards</a> in a grid.</li><li>For a list of tasks or pages people go to: use <a href="row.html">rows</a>.</li><li>For documents people download without a page of their own: link the file and say its type and size.</li></ul>
+<h2>How to use</h2>
+<ul><li>Put stories in a <code>&lt;ul class="ggds-stories" role="list"&gt;</code>, one <code>&lt;li class="ggds-story"&gt;</code> each.</li><li>Start with what the story is, as a <a href="tag.html">tag</a> ("News", "Official notice"), then its date in a <code>&lt;time datetime&gt;</code>.</li><li>Use the story's own title as the link, not "Read more".</li><li>Write the summary for the list: one or two sentences that say what happened and what people need to do. Do not repeat the title. Do not use an excerpt that stops mid-sentence.</li><li>Add the picture last, with <code>alt=""</code>: the title says what the story is about. A <code>&lt;picture&gt;</code> around it is fine.</li><li>Put <a href="pagination.html">pagination</a> under a long list, and a <a href="list-filter.html">list filter</a> above it.</li></ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>The words come before the picture in the page, so a screen reader reads the tag, the date and the title first.</li><li>The summary is cut to two lines on screen only. A screen reader reads all of it.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Give every story a different title, so a list of links read on its own still makes sense.</li><li>Keep the picture decorative (<code>alt=""</code>). If a picture carries information, such as a chart, put that information in the summary.</li></ul>

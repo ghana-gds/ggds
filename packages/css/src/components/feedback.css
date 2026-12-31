@@ -8,7 +8,7 @@
   gap: var(--ggds-space-3) var(--ggds-space-6);
   margin-block-start: var(--ggds-space-12);
   padding: var(--ggds-space-4) var(--ggds-space-6);
-  border-block-start: 4px solid var(--ggds-color-institution);
+  border-block-start: 4px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
   background: var(--ggds-color-surface);
 }
 

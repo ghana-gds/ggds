@@ -13,6 +13,9 @@ require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/parts.php';
 require get_template_directory() . '/inc/csp.php';
 require get_template_directory() . '/inc/standards.php';
+require get_template_directory() . '/inc/updater.php';
+// New versions from GGDS's releases, checked against SHA256SUMS; patch releases install by themselves.
+GGDS_Updater::register( 'theme', basename( get_template_directory() ), 'ggds-wordpress' );
 
 add_action(
 	'after_setup_theme',

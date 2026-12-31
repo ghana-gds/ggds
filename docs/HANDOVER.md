@@ -2,7 +2,7 @@
 
 For the team that takes over the Ghana Government Design System (GGDS). It says what GGDS is, where it stands,
 how to build, test and release it, what has been decided, and what is still open. Written in November 2026, at
-version 0.1.0 (draft); brought up to date in December 2026, at version 0.6.0 (draft).
+version 0.1.0 (draft); brought up to date in December 2026, at version 0.7.0 (draft).
 
 ## What GGDS is
 
@@ -63,7 +63,7 @@ What the tests guard:
 
 ## Release
 
-Set the same version in `packages/{tokens,icons,themes,css,js,astro,react,html}/package.json`,
+Set the same version in `packages/{tokens,icons,illustrations,themes,css,js,astro,react,check,create,html}/package.json`,
 `packages/django/pyproject.toml` and `packages/django/src/ggds_django/__init__.py`, move the "Unreleased" changes
 in `CHANGELOG.md` under the new version, then push a tag such as `v0.1.2`. The release workflow tests the build,
 publishes the npm packages under `@ggds` with provenance and `ggds-django` to PyPI, and makes a GitHub release with
@@ -77,8 +77,8 @@ the 12 example sites (see "Example sites" below). A `.gov.gh` address can replac
 
 Publishing:
 
-- npm: all nine packages are published at 0.6.0, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
-  `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
+- npm: all ten packages are published at 0.7.0, with provenance: `@ggds/tokens`, `icons`, `illustrations`, `themes`,
+  `css`, `js`, `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
   trusted publishing (npm is restricting tokens that skip two-factor authentication): on npmjs.com, for each package,
   Settings > Trusted publishing > GitHub Actions, organisation `ghana-gds`, repository `ggds`, workflow
   `release.yml`, environment `npm`. Then delete the `NPM_TOKEN` secret and the `NODE_AUTH_TOKEN` line in
