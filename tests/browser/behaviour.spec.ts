@@ -102,6 +102,22 @@ test('tab links: the row that scrolls sideways leaves room for the focus ring (2
   }
 });
 
+// A fieldset's legend is drawn on its border, and Safari keeps it there in a flex column, so a card goes round
+// the fieldset, never on it.
+test('a group of questions in a card: the question is inside the card, with the column\'s gap under it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/examples/card/5-questions.html');
+  const box = await page.evaluate(() => {
+    const card = document.querySelector('.ggds-card')!.getBoundingClientRect();
+    const legend = document.querySelector('legend')!.getBoundingClientRect();
+    const label = document.querySelector('.ggds-label')!.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(document.querySelector('fieldset')!).rowGap);
+    return { inside: legend.top - card.top, under: label.top - legend.bottom, gap };
+  });
+  expect(box.inside, 'the question sits inside the card, below its top line').toBeGreaterThan(8);
+  expect(box.under, 'the column\'s gap and the legend\'s own space under it').toBeGreaterThanOrEqual(box.gap);
+});
+
 // From Aikins Laryea's ghana-gds/ggds#53.
 test('the current link keeps the dark focus band (1.4.11)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });

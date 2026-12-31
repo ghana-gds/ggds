@@ -34,13 +34,6 @@
   overflow-wrap: break-word;
 }
 
-/* A fieldset card: its legend inside, not on the border. */
-.ggds-card > legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-}
-
 @media (min-width: 48rem) {
   .ggds-card {
     padding: var(--ggds-space-6);

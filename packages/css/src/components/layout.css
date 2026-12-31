@@ -54,6 +54,11 @@
   gap: var(--ggds-gap);
 }
 
+/* A fieldset that is a column: its legend is not one of the column's items, so it takes the gap under it itself. */
+fieldset.ggds-column > legend {
+  margin-block-end: calc(var(--ggds-space-1) + var(--ggds-gap));
+}
+
 /* Grid: as many columns of at least 16rem as fit, one column on phones. --ggds-grid-min changes the width. */
 .ggds-grid {
   --ggds-gap: var(--ggds-space-4);

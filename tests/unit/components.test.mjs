@@ -68,3 +68,10 @@ test('scroll effects never move a service\'s steps: no form component or pattern
   assert.ok(files.length > 20);
   for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), motion, f);
 });
+
+test('no example puts ggds-card on a fieldset: the card goes round it, or Safari draws the question on the card\'s line', () => {
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.html') ? [join(d, e.name)] : []));
+  const files = [...walk(componentsDir), ...walk(join(root, 'packages', 'html', 'patterns'))];
+  const wrong = files.filter((f) => /<fieldset\b[^>]*\bclass="[^"]*\bggds-card\b/.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(wrong, []);
+});
