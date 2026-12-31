@@ -18,7 +18,7 @@ import { ICONS } from '../packages/icons/dist/all.js';
 import { homeCss, seeItWork, themeSection } from './home.mjs';
 import { loadRegions, mapCss, regionSourcesBody, regionsHero } from './regions.mjs';
 import { notFoundBody, rootRelative } from './not-found.mjs';
-import { illustrationsOn, placeSpots } from './spots.mjs';
+import { illustrationsOn, placeSpots, spot } from './spots.mjs';
 import { SHOWCASES, showcaseCss, showcaseFiles, showcasePages, showcaseThemes } from './showcase.mjs';
 import { STARTER, starterFiles } from './starter.mjs';
 import { starterModules } from './starter-bundle.mjs';
@@ -275,7 +275,7 @@ function breadcrumbs(crumbs, base) {
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. crumbs: the pages above this one.
  * bareCss: what a bare page loads in place of docs.css (paths from site/), never the documentation's own look. */
-function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '', home = title === 'Home' }) {
+function shell({ title, depth, body, extraCss = [], bare = false, bodyClass = '', bareCss = ['assets/examples.css'], current = '', lead, noindex = false, toc = false, scripts = [], feedback = {}, crumbs = null, page = '', home = title === 'Home' }) {
   const base = '../'.repeat(depth);
   // A guide page (docs/guide.mjs): page is its path from site/. Its section's side menu, title, lead and pager.
   const guide = !bare && page ? guideLayout({ url: page, base, pager }) : null;
@@ -317,7 +317,7 @@ ${docsFooter({ base, version, groups: [
   ${css}
   <script type="module" src="${base}assets/js/auto.js"></script>${bare ? '' : `\n  <script type="module" src="${base}assets/docs.js"></script>`}${scripts.map((js) => `\n  <script type="module" src="${base}${js}"></script>`).join('')}
 </head>
-<body${bare ? '' : ` class="docs${home ? ' docs-home' : ''}"`}>
+<body${bare ? (bodyClass ? ` class="${bodyClass}"` : '') : ` class="docs${home ? ' docs-home' : ''}"`}>
 ${content}
 </body>
 </html>
@@ -633,7 +633,7 @@ function examplePages(owner, dir, depthPrefix) {
 }
 
 // level: the cards' heading level, one below the heading they sit under (2 straight under the page's h1).
-const cards = (list, href, level = 3) => `<ul class="ggds-card-grid">${list.map((r) => `
+const cards = (list, href, level = 3, cls = '') => `<ul class="ggds-card-grid${cls ? ` ${cls}` : ''}">${list.map((r) => `
     <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h${level}><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
   </ul>`;
 
@@ -713,7 +713,7 @@ ${changes.map((x) => `<tr><td>${esc(x.version)}</td><td>${mdInline(x.text)}</td>
 </table>
 </div>` : `<p>Added in version ${esc(firstVersion)}. No changes since.</p>`}
   <p><a href="../changelog.html">Every change, in What’s new</a></p>
-  ${related.length ? `<h2>Related components</h2>\n  ${cards(related, (r) => `${r.slug}.html`)}` : ''}`)}
+  ${related.length ? `<h2>Related components</h2>\n  ${cards(related, (r) => `${r.slug}.html`, 3, 'docs-related')}` : ''}`)}
   ${pager(near(components[i - 1]), near(components[i + 1]))}
 </div>
 </div>`;
@@ -1649,7 +1649,7 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
   const inUse = `
 <section class="docs-home-section" aria-labelledby="built-h">
 <div class="docs-section-head"><h2 id="built-h">What you can build</h2><a href="showcase/index.html">${withIcon('arrow-right', 'See the showcase', true)}</a></div>
-<p class="ggds-lead ggds-measure">The things government institutions build again and again, made with GGDS: online services, payments, tracking, bookings, registers, accounts, staff tools, and jobs and tenders. Point at one to see the whole page.</p>
+<p class="ggds-lead ggds-measure">The things government institutions build again and again, made with GGDS: first their website, as the redesigned government websites are built, then online services, payments, tracking, bookings, accounts, staff tools, and jobs and tenders. Point at one to see the whole page.</p>
 <p class="ggds-measure">Each template works in any institution’s theme, including MoCDTI’s and each of its agencies’: open one and choose the theme at the top.</p>
 <h3 class="docs-showcase__group">Built most often</h3>
 <ul class="docs-showcase ggds-scroll-row docs-scroll-row">${common.map((sc) => showcaseTile(sc, '', `showcase/${sc.pages[0].file}`)).join('')}
@@ -1675,7 +1675,7 @@ ${shots.length ? `<ul class="docs-shots docs-shots--small">${shots.map(({ file, 
     for (const [slug, css] of Object.entries(showcaseThemes())) writeFileSync(join(site, 'assets', 'showcase', `${slug}.css`), css);
     for (const p of showcasePages(themes)) {
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, p.file), shell({ title: p.title, depth: 1, body: exitHost(p.body, `showcase/${p.file}`), bare: true, bareCss: ['assets/starter-preview.css'], noindex: true, extraCss: ['../assets/showcase/showcase.css', `../assets/showcase/${p.sc.slug}.css`], scripts: ['assets/showcase/showcase.js'] }));
+      writeFileSync(join(dir, p.file), shell({ title: p.title, depth: 1, body: exitHost(p.body, `showcase/${p.file}`), bare: true, bareCss: ['assets/starter-preview.css'], noindex: true, bodyClass: p.app ? 'ggds-app' : '', extraCss: [...(p.app ? ['../assets/ggds-app.css'] : []), '../assets/showcase/showcase.css', `../assets/showcase/${p.sc.slug}.css`], scripts: ['assets/showcase/showcase.js'] }));
     }
     writeFileSync(join(site, 'assets', 'showcase', 'showcase.css'), showcaseCss());
     copyFileSync(join(root, 'docs', 'showcase.js'), join(site, 'assets', 'showcase', 'showcase.js'));
@@ -1745,29 +1745,106 @@ ${hubCards([
   ])}
 ${inUse}
 ${seeItWork({ src: 'showcase/apply-start.html', title: 'Apply for a fishing licence: an example GGDS service page' })}` }));
-  // The homepage (0.6.2, decision D16): the statement beside four routes, then three short sections. The map of the
-  // 16 regions and their list have a page of their own, regions.html, linked from the hero and the footer,
-  // so the homepage leads with the ways in. What the old homepage showed lives on: the theme picker on the Themes
-  // page (D19), the showcase, the form to try and the page to resize on Make a website, WordPress on its own page.
+  // The homepage (0.7.0): the statement and two buttons beside a phone in the app frame, so the page shows what
+  // 0.7.0 makes; the four routes under it; what is new in 0.7.0, each with a drawing; who GGDS is for, beside the
+  // trotro-stop scene; then the three sections 0.6.2 had (Try it, What is GGDS?, the framework). The map of the 16
+  // regions keeps its own page, regions.html, linked from the hero and the footer (D16). The phone is a picture made
+  // of plain elements: decorative (aria-hidden), nothing in it can be focused, and it is hidden on small phones,
+  // where the words and the routes come first. The drawings show only while they are switched on (docs/spots.mjs).
   const days = Math.ceil((Date.parse('2027-03-31T23:59:59Z') - Date.now()) / 86400000);
   const R = loadRegions(join(root, 'docs', 'map'), { details: REGION_DETAILS });
-  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, scripts: ['assets/home.js'], lead: `<section class="docs-hero" aria-labelledby="home-h1">
-<div class="ggds-container docs-hero__grid docs-hero__grid--routes">
+  const drawingCount = (() => {
+    const f = join(root, 'packages', 'illustrations', 'dist', 'illustrations.json');
+    if (!existsSync(f)) return 0;
+    const d = JSON.parse(readFileSync(f, 'utf8'));
+    return Array.isArray(d) ? d.length : Object.keys(d.illustrations ?? d).length;
+  })();
+  const art = (name, ground = 'paper') => (drawingsOn ? spot(root, name, { ground }) : '');
+  const scene = (name, alt) => {
+    if (!drawingsOn) return '';
+    const svg = readFileSync(join(root, 'docs', 'illustrations', 'scenes', `${name}.svg`), 'utf8').trim()
+      .replace(' xmlns="http://www.w3.org/2000/svg"', '')
+      .replace('<svg ', `<svg role="img" aria-label="${esc(alt)}" focusable="false" `);
+    return `<figure class="docs-spot docs-spot--scene docs-for__scene">${svg}</figure>`;
+  };
+  const phoneRow = (drawing, title, hint) => `<span class="docs-phone__row">${art(drawing, 'white')}<span class="docs-phone__rowtext"><span class="docs-phone__rowtitle">${title}</span><span class="docs-phone__rowhint">${hint}</span></span>${icon('chevron-right')}</span>`;
+  const phone = `<div class="docs-hero__phone" aria-hidden="true">
+<div class="docs-phone">
+<div class="docs-phone__screen">
+<span class="docs-phone__banner">An official website of the Government of Ghana</span>
+<span class="docs-phone__bar"><span class="docs-phone__logo"></span><span class="docs-phone__name">Example Agency</span><span class="docs-phone__lang">${icon('globe')}EN</span></span>
+<span class="docs-phone__body">
+<span class="docs-phone__ask">What do you need today?</span>
+<span class="docs-phone__search">${icon('search')}<span>Search, for example ‘licence’</span></span>
+${phoneRow('01-mobile-money', 'Pay a fee', 'Mobile money or card')}
+${phoneRow('02-id-card', 'Renew a licence', 'With your Ghana Card')}
+${phoneRow('09-feedback', 'Make a complaint', 'Get a number to follow it up')}
+</span>
+<span class="docs-phone__tabs">${[['home', 'Home', true], ['search', 'Search'], ['payment', 'Pay'], ['phone', 'Call us'], ['menu', 'More']].map(([ic, t, on]) => `<span class="docs-phone__tab${on ? ' docs-phone__tab--on' : ''}">${icon(ic)}<span>${t}</span></span>`).join('')}</span>
+</div>
+</div>
+</div>`;
+  const NEW = [
+    ['12-mobile-network', 'Works like an app on a phone', 'An app bar at the top, the same five tabs at the bottom, and sheets that rise for Call us and Language. From tablets, the header shows as before.', 'components/app-bar.html', 'The app frame'],
+    ['08-signpost', drawingCount ? `${drawingCount} drawings, free to use` : 'Drawings, free to use', 'Moments in a service, the 16 regions and the first scenes, drawn for Ghana, in their own package: @ggds/illustrations.', 'components/illustration.html', 'The drawings'],
+    ['21-government-it', 'Faster pages', 'The stylesheet is smaller than in 0.6.2 (11.7 KB with gzip, from 12.1 KB) though it holds more, and the script is one 3.6 KB file.', 'performance.html', 'Fast pages'],
+    ['03-form', 'New parts for whole tasks', `Steps as a list, search with suggestions, chips, stories, list filters and rows: ${components.length} components in all.`, 'components/index.html', 'Every component'],
+  ];
+  const FOR = [
+    ['users', 'People using government services', 'The same steps on every government website, so what you learn on one works on all of them, on any phone and any connection.'],
+    ['government', 'Ministries, departments and agencies', 'Ready-made pages for what the framework asks of a website, and a complete website in about five minutes.'],
+    ['code', 'Developers and suppliers', 'Plain HTML and CSS, with React, Astro, Django and WordPress versions that give exactly the same markup, checked on every change.'],
+  ];
+  writeFileSync(join(site, 'index.html'), shell({ title: 'Home', depth: 0, scripts: ['assets/home.js'], lead: `<section class="docs-hero docs-hero--070" aria-labelledby="home-h1">
+<div class="ggds-container docs-hero__grid docs-hero__grid--phone">
 <div class="docs-hero__text">
 <p class="docs-hero__purpose">The design system for Government of Ghana websites</p>
 <h1 class="docs-display" id="home-h1">Build government websites people can trust</h1>
 <p class="docs-lead">Tested page parts, their code, and guidance on using them, for ministries, departments, agencies and their suppliers. Free, and made for any phone and any connection.</p>
+<p class="docs-hero__new"><a href="changelog.html"><span class="docs-hero__newtag">New</span> 0.7.0: government websites that work like an app<span class="docs-arrow" aria-hidden="true"> →</span></a></p>
+<div class="docs-hero__actions">
+<a class="ggds-button ggds-button--large" href="make-a-website.html">Make a website</a>
+<a class="ggds-button ggds-button--secondary ggds-button--large" href="get-started/developers.html">Build with code</a>
+</div>
 <p class="docs-hero__regions"><a href="regions.html">Government websites serve people in all 16 regions<span class="docs-arrow" aria-hidden="true"> →</span></a></p>
 </div>
-<nav class="docs-hero__routes" aria-labelledby="home-routes">
+${phone}
+</div>
+</section>
+<nav class="docs-band docs-band--routes" aria-labelledby="home-routes">
+<div class="ggds-container">
 <h2 class="docs-label" id="home-routes">Start here</h2>
-<ul class="docs-routes">${[
+<ul class="docs-routes docs-routes--row">${[
     ['Build with code', 'get-started/developers.html', 'From a CDN link, the download or npm.'],
     ['Make a website', 'make-a-website.html', 'A complete website in about five minutes.'],
     ['Find a component', 'components/index.html', `${components.length}, each with an example, code and tests.`],
     ['Follow a pattern', 'patterns/index.html', `${patterns.length} tasks, such as asking for an address.`],
   ].map(([t, h, d]) => `<li><a class="docs-routes__link" href="${h}">${t}<span class="docs-arrow" aria-hidden="true">→</span></a><p>${d}</p></li>`).join('')}</ul>
+</div>
 </nav>
+<section class="docs-band docs-band--new" aria-labelledby="home-new">
+<div class="ggds-container">
+<div class="docs-new__head">
+<p class="docs-hero__purpose">GGDS ${version}</p>
+<h2 class="docs-h2" id="home-new">New in ${version}</h2>
+<p class="docs-lead">Government websites that work like an app on your phone, with drawings made for Ghana and less to download.</p>
+</div>
+<ul class="docs-new">${NEW.map(([d, t, b, h, l]) => `
+<li class="docs-new__item">${art(d)}<h3 class="docs-new__title">${t}</h3><p>${b}</p><p class="docs-new__link"><a href="${h}">${l}<span class="docs-arrow" aria-hidden="true"> →</span></a></p></li>`).join('')}
+</ul>
+<ul class="docs-next"><li><a href="changelog.html">Everything new in ${version}, and what to do</a></li></ul>
+</div>
+</section>
+<section class="docs-band docs-band--for" aria-labelledby="home-for">
+<div class="ggds-container docs-for">
+<div class="docs-for__head">
+<h2 class="docs-h2" id="home-for">One way of doing things, on every government website</h2>
+<p class="docs-lead">Someone checking a service at a trotro stop should find it works the way the last government website did.</p>
+${scene('05-bus-stop', 'A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter.')}
+</div>
+<ul class="docs-for__list">${FOR.map(([ic, t, b]) => `
+<li><span class="docs-for__icon">${icon(ic)}</span><h3 class="docs-new__title">${t}</h3><p>${b}</p></li>`).join('')}
+</ul>
 </div>
 </section>
 <section class="docs-band" aria-labelledby="home-dev">

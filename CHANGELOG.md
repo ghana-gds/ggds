@@ -84,6 +84,7 @@ some components: each change below says what to do. The drawings are a package o
 - **Header**: stays on one row whenever its sections fit beside the name and Search, and shows the menu button only when they do not. <!-- components: header -->
 - **Headings** take the colour of what they sit on (`color: inherit`): the text colour on a page, as before, and white on a coloured band without an extra class.
 - **Buttons** have 8px corners. **Tab bar**: the current tab has a line on top. <!-- components: button, tab-bar -->
+- **An icon card's title and its line stay together** in a row of cards of equal height: in a taller card, the space was shared between them, so the title sat at the top, its line in the middle and the icon lower still. Nothing to do. <!-- components: card -->
 
 ### Fixed: focus, large text and contrast themes
 
