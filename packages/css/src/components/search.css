@@ -11,10 +11,12 @@
   background: var(--ggds-color-surface);
 }
 
-/* The whole control shows focus, as one field. */
+/* The whole control shows focus, as one field: the gold ring and its dark band go round the box, as base.css draws
+   them on anything else, so the input's own band never lands on the box's edge or the button (1.4.11). */
 .ggds-search:focus-within {
   outline: 3px solid var(--ggds-color-focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
 }
 
 .ggds-search__input {
@@ -35,6 +37,7 @@
 
 .ggds-search__input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .ggds-search__button {

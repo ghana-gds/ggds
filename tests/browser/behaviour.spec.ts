@@ -59,12 +59,31 @@ test('every focused part of every component example keeps the dark band of its f
         if (!el.checkVisibility() || el.closest('.ggds-card') || (skip && el.matches(skip))) continue;
         el.focus({ focusVisible: true } as FocusOptions);
         if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
-        if (!getComputedStyle(el).boxShadow.includes(halo)) found.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.hasAttribute('aria-current') ? '[aria-current]' : ''}`);
+        // A search box's input: the box draws the ring and band round the whole field (search.css).
+        const ringed = el.matches('.ggds-search__input') ? el.closest('.ggds-search')! : el;
+        if (!getComputedStyle(ringed).boxShadow.includes(halo)) found.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}${el.hasAttribute('aria-current') ? '[aria-current]' : ''}`);
       }
       return [...new Set(found)];
     }, nativeControl)) missing.push(`${path}: ${part}`);
   }
   expect(missing).toEqual([]);
+});
+
+test('a search box: focus draws one ring and band round the whole box, and nothing on the input or the button\'s edge', async ({ page }) => {
+  await page.goto('/examples/search/1-default.html');
+  const input = page.locator('.ggds-search__input').first();
+  const box = page.locator('.ggds-search').first();
+  await input.focus();
+  const halo = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--ggds-color-focus-halo)';
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+  expect(await box.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(halo);
+  expect(await input.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
 });
 
 test('the header: a current Search link keeps the dark focus band too (1.4.11)', async ({ page }) => {

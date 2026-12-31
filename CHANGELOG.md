@@ -93,6 +93,7 @@ From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried o
 - **Without JavaScript the header scrolls away** with the page, so its list of sections never covers a small or zoomed screen (WCAG 2.4.11). Once `@ggds/js` makes the menu collapsible it is sticky, as before. <!-- components: header -->
 - **Tab bar labels scroll sideways when they do not fit**, instead of being drawn over each other at 200% text (WCAG 1.4.4). Its focus ring is drawn inside the link, where the scrolling row cannot cut it off. <!-- components: tab-bar -->
 - **Tab links: the row that scrolls sideways no longer cuts off the focus ring.** It has room for the ring, and every link stays where it was. As proposed in Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7). <!-- components: tab-links -->
+- **A search box shows focus as one field**: the gold ring and its dark band go round the whole box, and the input no longer draws its own band on the box's edge and the Search button's, which made the button look larger and the input shifted. Nothing to do. <!-- components: search -->
 - **The progress bar shows its value in Windows contrast themes.** Chromium filled it in the page's background colour, so it looked empty. <!-- components: progress -->
 
 ### Fixed: from contributors
