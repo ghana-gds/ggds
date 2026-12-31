@@ -1,5 +1,9 @@
 # What's new
 
+## Unreleased
+
+- In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->
+
 ## Version 0.7.0 (draft, 31 December 2026)
 
 The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes

@@ -188,6 +188,32 @@ test('progress: the bar shows in contrast themes', async ({ page }) => {
   expect((await piece(value / 2)).equals(await piece((value + 1) / 2))).toBe(false);
 });
 
+test('meter: a partial value looks neither empty nor full in contrast themes', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/examples/meter/1-in-a-table.html');
+  const meter = page.locator('.ggds-meter').last();
+  const partial = await meter.screenshot();
+  for (const end of ['min', 'max'] as const) {
+    await meter.evaluate((el: HTMLMeterElement, end) => { el.value = el[end]; }, end);
+    expect(partial.equals(await meter.screenshot()), end).toBe(false);
+  }
+});
+
+test('timeline: the current stage looks different from the next stage in contrast themes', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/examples/timeline/1-what-happens-next.html');
+  const marker = async (label: string) => {
+    const stage = page.locator('.ggds-timeline__item').filter({ hasText: label }).first();
+    const box = await stage.boundingBox();
+    if (!box) throw new Error(`Missing timeline stage: ${label}`);
+    // The marker occupies the first 20px, above the line joining it to the next stage.
+    return page.screenshot({ clip: { x: Math.round(box.x), y: Math.round(box.y), width: 20, height: 20 } });
+  };
+  const current = await marker('Now:');
+  expect(current.equals(await marker('Next:'))).toBe(false);
+  expect(current.equals(await marker('Done:'))).toBe(false);
+});
+
 test('tab bar: the focus ring stays clear of the label', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/examples/tab-bar/1-default.html');
