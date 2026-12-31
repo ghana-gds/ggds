@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const site = join(root, 'site');
 const ill = join(root, 'docs', 'illustrations');
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : []);
+// A page's name in the site, such as components/field.html: with / on every computer, also on Windows.
+const rel = (f) => f.slice(site.length + 1).split(sep).join('/');
 const on = illustrationsOn(root);
 const built = existsSync(join(site, 'index.html'));
 // Every spot drawing's longest path, which no other file would have by chance.
@@ -49,7 +51,7 @@ test('switch off: no built file has a drawing, the drawings\' CSS or script, or 
   assert.ok(!existsSync(join(site, 'assets', 'spots.js')), 'site/assets/spots.js');
   for (const f of walk(site).filter((x) => /\.(html|json|js|css|svg|txt|xml)$/.test(x))) {
     const text = readFileSync(f, 'utf8');
-    const name = f.slice(site.length + 1);
+    const name = rel(f);
     for (const [svg, d] of spotPaths) assert.ok(!text.includes(d), `${name} has the drawing ${svg}`);
     assert.ok(!text.includes('Illustrations by'), `${name} credits the illustrations`);
     assert.doesNotMatch(text, /assets\/spots\.(css|js)|class="docs-spot|class="illus/, `${name} loads or shows a drawing`);
@@ -89,8 +91,8 @@ test('the page-not-found page: a message, a search form that goes to the search 
     assert.match(u, /^\/ggds\//, `404.html: ${u} is not root-relative`);
     assert.ok(existsSync(join(site, u.slice('/ggds/'.length).split(/[?#]/)[0])), `404.html: ${u} does not exist`);
   }
-  for (const f of walk(site).filter((x) => x.endsWith('.html') && !x.endsWith(`${site}/404.html`) && !x.endsWith('/404.html'))) {
-    assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${f.slice(site.length + 1)} uses /ggds/ links`);
+  for (const f of walk(site).filter((x) => x.endsWith('.html') && !`/${rel(x)}`.endsWith('/404.html'))) {
+    assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${rel(f)} uses /ggds/ links`);
   }
   // Search (stage 7) lists each page's address in search-titles.json; the page-not-found page must not be one.
   for (const f of ['search-titles.json', 'search-index.json']) {
@@ -158,7 +160,7 @@ test('switch on: six pages have their drawing (search waits for its hook), each 
     assert.match(html, /<svg aria-hidden="true" focusable="false"/, p.page);
     assert.ok(html.replace(/<[^>]+>/g, '').includes(CREDIT_TEXT), `${p.page}: the credit`);
   }
-  const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map((f) => f.slice(site.length + 1)).sort();
+  const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map(rel).sort();
   assert.deepEqual(withSpot, PLACES.map((p) => p.page).filter((p) => p !== 'search.html' || withSpot.includes(p)).sort());
   // The homepage hero's drawings are only inside the phone, which is a decorative picture (aria-hidden).
   const home = readFileSync(join(site, 'index.html'), 'utf8');
