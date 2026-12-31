@@ -168,6 +168,13 @@ test('every code colour has at least 4.5:1 contrast on the code background, and 
   }
 });
 
+test('code colours: a < or > inside an attribute value stays part of the value', async () => {
+  const { highlight } = await import('../../docs/highlight.mjs');
+  const out = highlight('<link rel="stylesheet" href="ggds/themes/<theme>.css">', 'html').html;
+  assert.match(out, /^<span class="tk-punct">&lt;<\/span><span class="tk-tag">link<\/span>/);
+  assert.match(out, /<span class="tk-str">"ggds\/themes\/&lt;theme&gt;.css"<\/span>/);
+});
+
 test('every JSX version of the HTML parses, so it pastes into a React component', async () => {
   const { default: ts } = await import('typescript');
   const unesc = (t) => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');

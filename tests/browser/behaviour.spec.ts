@@ -196,6 +196,24 @@ test('with JavaScript the header stays in view', async ({ page }) => {
   await expect(page.locator('.ggds-header')).toBeInViewport();
 });
 
+test('an error summary link with a % in it still reaches its field', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/examples/error-summary/1-form-with-errors.html');
+  // An id with a % in it, linked as it is written: the link's hash is not valid percent-encoding.
+  await page.evaluate(() => {
+    const field = document.createElement('div');
+    field.innerHTML = '<label class="ggds-label" for="rate%">Rate</label><input class="ggds-input" id="rate%" name="rate">';
+    document.querySelector('form')!.append(field);
+    const item = document.createElement('li');
+    item.innerHTML = '<a href="#rate%">Enter the rate</a>';
+    document.querySelector('.ggds-error-summary ul')!.append(item);
+  });
+  await page.locator('.ggds-error-summary').getByRole('link', { name: 'Enter the rate' }).click();
+  await expect(page.locator('[id="rate%"]')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
 
@@ -968,6 +986,22 @@ test('scroll effects: still and fully visible for people who ask for less motion
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
+  test('a focused element scrolls clear of the tab bar, and of the action bar above it (2.4.11)', async ({ page }) => {
+    // From Emmanuel Kuebu's ghana-gds/ggds#7, with the action bar added for 0.7.0's app frame.
+    const covered = () => page.evaluate(() => {
+      const bars = [...document.querySelectorAll('.ggds-tab-bar, .ggds-action-bar')].map((b) => b.getBoundingClientRect().height);
+      return { padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0, bars: bars.reduce((a, b) => a + b, 0) };
+    });
+    await page.goto('/examples/tab-bar/1-default.html');
+    let { padding, bars } = await covered();
+    expect(bars).toBeGreaterThan(0);
+    expect(padding).toBeGreaterThanOrEqual(bars);
+    await page.goto('/examples/action-bar/1-default.html');
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<nav class="ggds-tab-bar" aria-label="Quick links"><ul class="ggds-tab-bar__list"><li><a class="ggds-tab-bar__link" href="#"><span>Home</span></a></li></ul></nav>'));
+    ({ padding, bars } = await covered());
+    expect(padding).toBeGreaterThanOrEqual(bars);
+  });
+
   test('a stacked table shows each row as a card, each cell under its column name, and stays a table to screen readers', async ({ page }) => {
     await page.goto('/components/table.html');
     const table = page.locator('table.ggds-table--stack', { hasText: 'Keyboard only' });
@@ -979,6 +1013,30 @@ test.describe('on a phone', () => {
     await expect(row.locator('td').first()).toHaveAttribute('data-label', 'Result');
     await expect(row.locator('th')).toHaveAttribute('role', 'rowheader');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('a stacked table with a cell that spans rows still names each cell after its own column', async ({ page }) => {
+    await page.goto('/examples/table/2-stacked-table.html');
+    await page.evaluate(async () => {
+      const table = document.createElement('table');
+      table.className = 'ggds-table ggds-table--stack';
+      table.id = 'offices';
+      table.innerHTML = `<thead><tr><th scope="col">Region</th><th scope="col">Office</th><th scope="col">Phone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" rowspan="2">Greater Accra</th><td>Accra</td><td rowspan="2">030 000 0000</td></tr>
+          <tr><td>Tema</td></tr>
+          <tr><th scope="row">Ashanti</th><td>Kumasi</td><td>030 000 0001</td></tr>
+        </tbody>`;
+      document.querySelector('main')!.append(table);
+      const ggds: { initAll: () => void } = await import(new URL('../../assets/js/index.js', location.href).href);
+      ggds.initAll();
+    });
+    const label = (text: string) => page.locator('#offices td', { hasText: text });
+    await expect(page.locator('#offices')).toHaveAttribute('data-ggds-stacked', '');
+    await expect(label('Accra').first()).toHaveAttribute('data-label', 'Office');
+    await expect(label('Tema')).toHaveAttribute('data-label', 'Office');
+    await expect(label('Kumasi')).toHaveAttribute('data-label', 'Office');
+    await expect(label('030 000 0001')).toHaveAttribute('data-label', 'Phone');
   });
 
   test('the showcase\'s swipe rows scroll sideways on Make a website, and never make the page scroll', async ({ page }) => {

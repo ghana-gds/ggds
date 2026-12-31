@@ -10,7 +10,7 @@
 <h2>Adding drawings to your website</h2>
 <p>A scene (<code>ggds-illustration--scene</code>, 360 by 240) shows people at a moment in a service, beside a homepage search or a "Not sure who can help?" section. Its fills use GGDS's classes and tokens: <code>ggds-illustration__tint</code>, <code>__ground</code> (the page's colour), <code>__hair</code>, <code>__skin--1</code> to <code>--3</code>, and <code>ggds-illustration__line--ground</code>, <code>--tint</code> and <code>--skin-1</code> to <code>--3</code> for the few lines drawn in a colour. They come with the drawing: you never add them yourself.</p>
 <h3>With npm</h3>
-<pre><code>import { signpost, svg } from '@ggds/illustrations';
+<pre class="docs-code" tabindex="0" aria-label="JavaScript for a drawing from npm"><code>import { signpost, svg } from '@ggds/illustrations';
 
 heading.insertAdjacentHTML('afterend', svg(signpost));</code></pre>
 <p>Import only the drawings you use: your bundler leaves out the rest. Templates that pick drawings by name can use <code>illustration(name)</code> from <code>@ggds/illustrations/all</code>; Python and PHP can read <code>@ggds/illustrations/illustrations.json</code>. Each drawing is also a file in <code>@ggds/illustrations/svg/</code>, for an <code>&lt;img&gt;</code> or a CMS, where it shows in GGDS's text colour with its gold.</p>

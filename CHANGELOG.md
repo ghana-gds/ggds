@@ -95,10 +95,28 @@ From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried o
 - **Tab links: the row that scrolls sideways no longer cuts off the focus ring.** It has room for the ring, and every link stays where it was. As proposed in Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7). <!-- components: tab-links -->
 - **The progress bar shows its value in Windows contrast themes.** Chromium filled it in the page's background colour, so it looked empty. <!-- components: progress -->
 
+### Fixed: from contributors
+
+From William M. Tsikata's [#21](https://github.com/ghana-gds/ggds/pull/21), [#22](https://github.com/ghana-gds/ggds/pull/22) and [#23](https://github.com/ghana-gds/ggds/pull/23), Konlan Mikpekoah's [#2](https://github.com/ghana-gds/ggds/pull/2), Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7) and Fuseini Iddrisu Tahiru's [#18](https://github.com/ghana-gds/ggds/pull/18).
+
+- An error summary link whose field's id has a % in it, such as `href="#rate%"`, now moves to its field like any other, instead of stopping the script with "URI malformed". <!-- components: error-summary -->
+- A stacked table with a cell that spans rows (`rowspan`) now names every other cell after its own column. Before, the cells in the rows below it took the name of the column to their left. <!-- components: table -->
+- **The phase banner is a landmark** (`<section>`) named "Service status" ("État du service" in French), in HTML, React, Astro and Django, so it is not left outside every landmark. **To do:** a site that writes the phase banner's markup itself changes its `<div class="ggds-phase-banner">` to `<section class="ggds-phase-banner" aria-label="Service status">`. <!-- components: phase-banner -->
+- **Preformatted text (`<pre>`) scrolls in its own box** instead of widening the page on a phone (WCAG 1.4.10). <!-- components: page -->
+- **A link in a stacked table's row heading is a full-size target** on a phone (WCAG 2.5.8). <!-- components: table -->
+- **On a phone, a focused element scrolls clear of the tab bar**, and in the app frame of the action bar above it too, as it already did of the sticky header, so moving down a page with the keyboard never hides what has focus (WCAG 2.4.11). Nothing to do. <!-- components: tab-bar, action-bar -->
+- `npx @ggds/create -h` shows the help, as `--help` does. Before, it stopped with "give your settings with --from".
+- `npx @ggds/create --update` reads the website's `ggds-site.json` before it changes anything. If it cannot read it, it says so in plain words and leaves `ggds/` as it was, instead of stopping half way with an error from Node.
+- `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
+- The `@ggds/create` README lists the `wordpress` stack.
+
 ### Documentation
 
 - On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript, and on tablets up to 64rem. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
 - A region chosen on the desktop map without JavaScript has its "Back to the map" link too, back to that region: it was inside the closed entry, so it could not be reached. It is now the entry's last line, under the facts beside the drawing.
+- The package READMEs no longer give an old version number ("Draft, version 0.1"): each says it is a draft, and npm shows its version. `@ggds/js` lists `initStackedTable` and `initInstall` in its API and describes everything the script does; `@ggds/astro` describes all its components, the app frame included. The release steps in `docs/HANDOVER.md` include `illustrations`, `check` and `create`, whose versions the release workflow also checks, and the release now publishes `@ggds/illustrations` to npm.
+- Code examples colour an HTML tag correctly when an attribute value has a `<` or `>` in it, such as `href="ggds/themes/<theme>.css"`.
+- The patterns index and the starter's news page put their card headings straight under the page's heading (h2, not h3), the showcase's theme picker is a named landmark, and the code examples in the guidance are focusable, labelled code blocks. The accessibility tests also run axe's best-practice rules (landmarks, heading order, one main heading) on whole pages.
 
 ## Version 0.6.2 (draft, 26 December 2026)
 

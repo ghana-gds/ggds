@@ -11,7 +11,7 @@ and motion as named values, with the rule that decides whether a colour can be a
 You only need this package on its own if you build your own styles or tools. [`@ggds/css`](https://www.npmjs.com/package/@ggds/css)
 already includes every token.
 
-> **Draft, version 0.1.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
+> **Draft.** GGDS is NITA guidance in preparation. Names may change before version 1.0; each change
 > is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
