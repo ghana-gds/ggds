@@ -970,6 +970,22 @@ test('scroll effects: still and fully visible for people who ask for less motion
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
+  test('a focused element scrolls clear of the tab bar, and of the action bar above it (2.4.11)', async ({ page }) => {
+    // From Emmanuel Kuebu's ghana-gds/ggds#7, with the action bar added for 0.7.0's app frame.
+    const covered = () => page.evaluate(() => {
+      const bars = [...document.querySelectorAll('.ggds-tab-bar, .ggds-action-bar')].map((b) => b.getBoundingClientRect().height);
+      return { padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0, bars: bars.reduce((a, b) => a + b, 0) };
+    });
+    await page.goto('/examples/tab-bar/1-default.html');
+    let { padding, bars } = await covered();
+    expect(bars).toBeGreaterThan(0);
+    expect(padding).toBeGreaterThanOrEqual(bars);
+    await page.goto('/examples/action-bar/1-default.html');
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<nav class="ggds-tab-bar" aria-label="Quick links"><ul class="ggds-tab-bar__list"><li><a class="ggds-tab-bar__link" href="#"><span>Home</span></a></li></ul></nav>'));
+    ({ padding, bars } = await covered());
+    expect(padding).toBeGreaterThanOrEqual(bars);
+  });
+
   test('a stacked table shows each row as a card, each cell under its column name, and stays a table to screen readers', async ({ page }) => {
     await page.goto('/components/table.html');
     const table = page.locator('table.ggds-table--stack', { hasText: 'Keyboard only' });

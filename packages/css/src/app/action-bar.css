@@ -19,6 +19,13 @@
   margin: 0;
 }
 
+/* Focused elements scroll clear of the action bar and the tab bar below it, as of the tab bar alone (WCAG 2.4.11). */
+@media (max-width: 47.99rem) {
+  html:has(.ggds-action-bar):has(.ggds-tab-bar) {
+    scroll-padding-bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (min-width: 48rem) {
   .ggds-action-bar {
     position: static;
