@@ -116,6 +116,9 @@ test('tab links: the row that scrolls sideways leaves room for the focus ring (2
       expect(room.top, `${width}px`).toBeGreaterThanOrEqual(room.ring);
       expect(room.bottom, `${width}px`).toBeGreaterThanOrEqual(room.ring);
     }
+    // Focusing the last link scrolled the row sideways, and Firefox restores that scroll on reload (in CI, not always
+    // locally): put it back first, so the check is of the layout, not of where the row was left.
+    await page.locator('.ggds-tab-links__list').first().evaluate((el) => { el.scrollLeft = 0; (document.activeElement as HTMLElement | null)?.blur(); });
     await page.reload();
     expect(await page.locator('.ggds-tab-links__link').first().boundingBox(), 'the links have not moved').toEqual(before);
   }
