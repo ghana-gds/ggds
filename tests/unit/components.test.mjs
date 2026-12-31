@@ -41,7 +41,8 @@ test('every class in the CSS is documented on a component page', () => {
 
 test('the documentation draws focus exactly as GGDS does', () => {
   const decl = (css, selector) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`))?.[1].split(';').map((d) => d.trim()).filter(Boolean).sort();
-  const docs = readFileSync(join(root, 'docs', 'docs.css'), 'utf8');
+  // The states examples load docs/examples.css (not docs.css), which holds the focus they draw.
+  const docs = readFileSync(join(root, 'docs', 'examples.css'), 'utf8');
   assert.deepEqual(decl(docs, '.docs-state-focus'), decl(cssFile(null), ':focus-visible'));
   assert.ok(/\.ggds-select:focus-visible \{\s*border-color: var\(--ggds-color-focus-halo\);/.test(cssFile('field')));
   assert.match(docs, /\.ggds-input\.docs-state-focus \{\s*border-color: var\(--ggds-color-focus-halo\);/);

@@ -59,7 +59,7 @@ test('every page has the same frame: the example bar, the header, one h1, the fo
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${where}: one h1`);
       assert.match(html, /class="docs-exit docs-exit--top"/, `${where}: example bar`);
       assert.match(html, new RegExp(`class="ggds-header__name[^"]*">${sc.org}<`), `${where}: header with ${sc.org}`);
-      assert.match(html, /<footer class="ggds-footer"/, `${where}: footer`);
+      assert.match(html, /<footer class="ggds-footer[" ]/, `${where}: footer`);
       assert.match(html, new RegExp(`assets/showcase/${sc.slug}\\.css`), `${where}: its own colour`);
     }
   }
