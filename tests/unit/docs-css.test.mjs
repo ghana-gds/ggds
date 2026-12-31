@@ -198,8 +198,11 @@ test('the font, the documentation\'s scripts and the search index stay within th
   // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth. 0.7.0's
   // first text (dark mode, staying up to date) brings it to 126 KB, so the ceiling moves to 130 KB for 0.7.0. The
   // app frame's pages (app bar, row, sheet, action bar, install card) and the 0.7.0 components to come move it to
-  // 140 KB. Past that, split the text by section, so a search loads only the part it needs.
-  assert.ok(full <= 140_000, `search-index.json: ${full} bytes gzip`);
+  // 140 KB. Past that, the plan was to split the text by section so a search loads only the part it needs; tried in
+  // 0.7.0 and measured on 324 searches, it loaded more, not less: the common words people search for are in every
+  // section, so most searches needed every part, and parts compress less well than one file (155 KB against 140 KB),
+  // plus a word list to choose them (20 KB). One file stays, and the ceiling moves to 145 KB for 0.7.0's last pages.
+  assert.ok(full <= 145_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
