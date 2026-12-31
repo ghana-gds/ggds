@@ -77,8 +77,8 @@ the 12 example sites (see "Example sites" below). A `.gov.gh` address can replac
 
 Publishing:
 
-- npm: all nine packages are published at 0.6.2, with provenance: `@ggds/tokens`, `icons`, `themes`, `css`, `js`,
-  `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
+- npm: all ten packages are published at 0.7.0, with provenance: `@ggds/tokens`, `icons`, `illustrations`, `themes`,
+  `css`, `js`, `astro`, `react`, `check` and `create`. They are still published with the `NPM_TOKEN` secret. To finish the move to
   trusted publishing (npm is restricting tokens that skip two-factor authentication): on npmjs.com, for each package,
   Settings > Trusted publishing > GitHub Actions, organisation `ghana-gds`, repository `ggds`, workflow
   `release.yml`, environment `npm`. Then delete the `NPM_TOKEN` secret and the `NODE_AUTH_TOKEN` line in

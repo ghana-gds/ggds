@@ -1,10 +1,10 @@
 # What's new
 
-## Version 0.7.0 (in progress, not released)
+## Version 0.7.0 (draft, 31 December 2026)
 
 The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes
-some components: each change below says what to do. Nothing is released until the Ministry's and its agencies'
-websites are rebuilt on it.
+some components: each change below says what to do. The drawings are a package of their own for the first time,
+`@ggds/illustrations`.
 
 ### Faster pages
 
