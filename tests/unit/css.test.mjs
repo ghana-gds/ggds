@@ -73,10 +73,12 @@ test('ggds.css puts base, components and layout in cascade layers, in that order
   // 12.5 KB at 0.6.2, then 12.55 KB at 0.7.0 for the 48px form fields and the header and footer logos kept on white
   // in dark mode (about 20 bytes gzipped), then 12.9 KB for the list filter and the story (370 bytes gzipped), then 13.05 KB for steps as a list (about 150
   // bytes gzipped), then 13.2 KB for the focus band on current links, the tab bar in large text and the progress bar in
-  // contrast themes (#53; about 125 bytes gzipped).
+  // contrast themes (#53; about 125 bytes gzipped), then 13.3 KB for preformatted text in its own box, full-size
+  // links in stacked tables' row headings (#2) and room for the tab bar under a focused element (#7; about 100 bytes
+  // gzipped together).
   const min = readFileSync(new URL('../../packages/css/dist/ggds.min.css', import.meta.url));
   const gz = gzipSync(min, { level: 9 }).length;
-  assert.ok(gz < 13_200, `ggds.min.css is ${gz} bytes with gzip`);
+  assert.ok(gz < 13_300, `ggds.min.css is ${gz} bytes with gzip`);
 });
 
 test('ggds-app.css, which only sites in the app frame load, stays small', () => {
