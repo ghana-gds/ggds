@@ -2,7 +2,7 @@
 
 For the team that takes over the Ghana Government Design System (GGDS). It says what GGDS is, where it stands,
 how to build, test and release it, what has been decided, and what is still open. Written in November 2026, at
-version 0.1.0 (draft); brought up to date in December 2026, at version 0.6.2 (draft).
+version 0.1.0 (draft); brought up to date in December 2026, at version 0.7.0 (draft).
 
 ## What GGDS is
 

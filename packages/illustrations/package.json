@@ -1,6 +1,6 @@
 {
   "name": "@ggds/illustrations",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Drawings for the Ghana Government Design System (GGDS): signed-off line drawings for government services and Ghana's regions, as SVG files, tree-shakeable JavaScript and JSON. Drawings CC BY 4.0.",
   "author": "Ghana Government Design System (GGDS) contributors",
   "keywords": [

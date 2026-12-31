@@ -1,6 +1,6 @@
 {
   "name": "@ggds/astro",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Astro components for the Ghana Government Design System (GGDS): the page parts (skip link, banner, header, hero, footer, tab bar and the page around them), the app frame for phones (app bar, action bar, sheet and install card) and more, from the phase banner to the password input and timeout warning.",
   "author": "Ghana Government Design System (GGDS) contributors",
   "keywords": [
