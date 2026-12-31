@@ -93,14 +93,25 @@ test.describe('spot drawings', () => {
           await context.close();
           return;
         }
-        expect(n).toBe(1);
+        // The homepage (0.7.0) also has the drawings of the phone in its hero, of what is new and of who GGDS is for;
+        // every other page has one at most. Its place's drawing (the framework band) is the one sized as a spot.
+        const home = path === 'index.html';
+        if (!home) expect(n).toBe(1);
         await expect(credit).toHaveText(CREDIT);
-        const svg = spots.locator('svg');
+        const place = home ? page.locator('.docs-band--deadline .docs-spot') : spots;
+        const svg = place.locator('svg');
         await expect(svg).toHaveAttribute('aria-hidden', 'true');
         expect(Math.round((await svg.boundingBox())!.width)).toBe(size.width >= 768 ? 88 : 64);
-        await expect(page.locator('.docs-hero .docs-spot')).toHaveCount(0);
-        // Its ground is the colour of the section behind it.
-        const [ground, behind] = await spots.evaluate((s) => {
+        // In the hero, drawings only inside the phone, a decorative picture.
+        await expect(page.locator('.docs-hero .docs-spot')).toHaveCount(await page.locator('.docs-hero__phone[aria-hidden="true"] .docs-spot').count());
+        // Each drawing is decorative, or a picture with its words (the scene), and on the ground of what is behind it.
+        for (const s of await spots.all()) {
+          const pic = s.locator('svg');
+          if (await pic.getAttribute('role') === 'img') expect(await pic.getAttribute('aria-label')).toBeTruthy();
+          else await expect(pic).toHaveAttribute('aria-hidden', 'true');
+        }
+        for (const s of await spots.all()) {
+        const [ground, behind] = await s.evaluate((s) => {
           const probe = document.createElement('span');
           probe.style.backgroundColor = 'var(--illus-ground)';
           s.append(probe);
@@ -112,6 +123,7 @@ test.describe('spot drawings', () => {
           return [g, bg];
         });
         expect(ground).toBe(behind);
+        }
         expect(await axe(page)).toEqual([]);
         await context.close();
       });
@@ -130,7 +142,8 @@ test.describe('spot drawings', () => {
       page = await still.newPage();
       for (const path of ['contribute.html', 'index.html']) {
         await page.goto(`/${path}`);
-        const svg = page.locator('.docs-spot svg');
+        // On the homepage, its place's drawing (the framework band); the others there are pictures of their own.
+        const svg = page.locator(path === 'index.html' ? '.docs-band--deadline .docs-spot svg' : '.docs-spot svg');
         await svg.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
         await expect(svg).not.toHaveClass(/illus--(pending|play)/);

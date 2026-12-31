@@ -148,16 +148,20 @@ test('placeSpots puts each of the seven drawings in its place, decorative, with 
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('switch on: six pages have their drawing (search waits for its hook), each with the credit, and no other page has one', { skip: (!built && 'build the site first') || (!on && 'the drawings are off in this build (ILLUSTRATIONS=1 to check them on)') }, () => {
+test('switch on: six pages have their drawing (search waits for its hook), each with the credit, and no other page has one; the homepage has more', { skip: (!built && 'build the site first') || (!on && 'the drawings are off in this build (ILLUSTRATIONS=1 to check them on)') }, () => {
   for (const p of PLACES) {
     const html = readFileSync(join(site, p.page), 'utf8');
     if (p.hook && !html.includes('data-docs-spot') && !html.includes('docs-spot')) continue;
-    assert.equal((html.match(/<span class="docs-spot[ "]/g) ?? []).length, 1, p.page);
+    // The homepage (0.7.0) also has the drawings of the phone in its hero and of what is new: its own, not a place's.
+    const n = (html.match(/<span class="docs-spot[ "]/g) ?? []).length;
+    if (p.page === 'index.html') assert.ok(n >= 1, p.page); else assert.equal(n, 1, p.page);
     assert.match(html, /<svg aria-hidden="true" focusable="false"/, p.page);
     assert.ok(html.replace(/<[^>]+>/g, '').includes(CREDIT_TEXT), `${p.page}: the credit`);
   }
   const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map((f) => f.slice(site.length + 1)).sort();
   assert.deepEqual(withSpot, PLACES.map((p) => p.page).filter((p) => p !== 'search.html' || withSpot.includes(p)).sort());
+  // The homepage hero's drawings are only inside the phone, which is a decorative picture (aria-hidden).
   const home = readFileSync(join(site, 'index.html'), 'utf8');
-  assert.doesNotMatch(home.match(/<section class="docs-hero"[\s\S]*?<\/section>/)?.[0] ?? '', /docs-spot/, 'none in the homepage hero');
+  const hero = home.match(/<section class="docs-hero[ "][\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal((hero.match(/docs-spot/g) ?? []).length, (hero.match(/<div class="docs-hero__phone" aria-hidden="true">[\s\S]*$/)?.[0].match(/docs-spot/g) ?? []).length, 'drawings in the hero only inside the phone');
 });
