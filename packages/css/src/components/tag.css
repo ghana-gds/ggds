@@ -1,17 +1,36 @@
 /* Tag: a short status label ("Approved", "In force", "Closed"). The text carries the meaning; colour supports it. */
 .ggds-tag {
+  --ggds-tag-strong: var(--ggds-color-status-neutral-strong);
   display: inline-block;
+  /* As wide as its words, also in a flex column or a grid, which would otherwise stretch it across. */
+  width: fit-content;
+  max-width: 100%;
   padding: 0.125rem var(--ggds-space-2);
   border: 1px solid currentColor;
   border-radius: var(--ggds-radius-sm);
   background: var(--ggds-color-status-neutral-subtle);
-  color: var(--ggds-color-status-neutral-strong);
+  color: var(--ggds-color-status-neutral-text);
   font-size: var(--ggds-font-size-sm);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-body);
 }
 
-.ggds-tag--info { background: var(--ggds-color-status-info-subtle); color: var(--ggds-color-status-info-strong); }
-.ggds-tag--success { background: var(--ggds-color-status-success-subtle); color: var(--ggds-color-status-success-strong); }
-.ggds-tag--warning { background: var(--ggds-color-status-warning-subtle); color: var(--ggds-color-status-warning-strong); }
-.ggds-tag--danger { background: var(--ggds-color-status-danger-subtle); color: var(--ggds-color-status-danger-strong); }
+.ggds-tag--info { --ggds-tag-strong: var(--ggds-color-status-info-strong); background: var(--ggds-color-status-info-subtle); color: var(--ggds-color-status-info-text); }
+.ggds-tag--success { --ggds-tag-strong: var(--ggds-color-status-success-strong); background: var(--ggds-color-status-success-subtle); color: var(--ggds-color-status-success-text); }
+.ggds-tag--warning { --ggds-tag-strong: var(--ggds-color-status-warning-strong); background: var(--ggds-color-status-warning-subtle); color: var(--ggds-color-status-warning-text); }
+.ggds-tag--danger { --ggds-tag-strong: var(--ggds-color-status-danger-strong); background: var(--ggds-color-status-danger-subtle); color: var(--ggds-color-status-danger-text); }
+
+/* Solid, in white text, for the one state in a list that must stand out ("Open for comments"). With a status
+   class it takes that status's strong colour, at 6.5:1 or more against the white. */
+.ggds-tag--strong {
+  border-color: transparent;
+  background: var(--ggds-tag-strong);
+  color: var(--ggds-color-text-inverse);
+}
+
+/* The institution's own, for what the institution vouches for ("Best answer", its own pages in results): its text
+   colour on the page surface, the pair GGDS checks for every institution colour, in both modes. */
+.ggds-tag--institution {
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-institution-text, var(--ggds-color-institution));
+}

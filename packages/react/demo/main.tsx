@@ -52,7 +52,7 @@ function App() {
       <Banner shortName="Example Agency" host="www.example.gov.gh" official />
       <Header name="Example Agency" initials="EA" nav={NAV} current="#services" home="#" search={false} />
       <main className="ggds-main ggds-container" id="main" tabIndex={-1}>
-        <Breadcrumbs items={[{ label: 'Home', href: '#' }, { label: 'Services', href: '#services' }]} current={title} />
+        <Breadcrumbs items={[{ label: 'Home', href: '#' }, { label: 'Services', href: '#services' }]} />
         {sent ? (
           <>
             <h1>Application sent</h1>

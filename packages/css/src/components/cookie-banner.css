@@ -2,7 +2,7 @@
    of the page, before the skip link's target. Works without JavaScript: the buttons submit a form, and the server
    remembers the choice. A website that sets only essential cookies needs no banner. */
 .ggds-cookie-banner {
-  border-bottom: 4px solid var(--ggds-color-brand-700);
+  border-bottom: 4px solid var(--ggds-color-accent);
   background: var(--ggds-color-surface-sunken);
 }
 

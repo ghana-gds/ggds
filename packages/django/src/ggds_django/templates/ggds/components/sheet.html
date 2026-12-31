@@ -1,0 +1,14 @@
+<dialog class="ggds-sheet" id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <div class="ggds-sheet__body">
+    <div class="ggds-sheet__head">
+      <h2 class="ggds-sheet__title" id="{{ id }}-title">{{ title }}</h2>
+      <button class="ggds-sheet__close" type="button" data-ggds-dialog-close aria-label="{{ close }}">{{ close_icon }}</button>
+    </div>
+    {% if intro %}<p class="ggds-sheet__intro">{{ intro }}</p>{% endif %}
+    {% if rows %}<ul class="ggds-rows" role="list">
+      {% for r in rows %}<li><a class="ggds-row" href="{{ r.href }}"><span class="ggds-row__text"><span class="ggds-row__title">{{ r.label }}</span>{% if r.hint %}<span class="ggds-row__hint">{{ r.hint }}</span>{% endif %}</span>{{ r.chevron }}</a></li>
+      {% endfor %}
+    </ul>{% endif %}
+    {{ body }}
+  </div>
+</dialog>

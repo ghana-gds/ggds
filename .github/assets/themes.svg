@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1312" height="150" viewBox="0 0 1312 150" role="img" aria-labelledby="t">
   <title id="t">12 institution themes: MoCDTI, CSA, DPC, GDCL, GDNR, GIFEC, GMet, Ghana Post, GI-KACE, NCA, NITA, PCSRC</title>
-  <rect width="100%" height="150" rx="16" fill="#ffffff" stroke="#dbe2ea"/>
-  <g font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+  <rect width="100%" height="150" rx="16" fill="#fbf8f2" stroke="#d5dbe5"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif">
   <g transform="translate(24 24)">
     <rect width="98" height="72" rx="10" fill="#005f8f"/>
     <rect y="62" width="98" height="10" fill="#005d8c"/>

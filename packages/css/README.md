@@ -9,7 +9,7 @@ The styles for every part of GGDS, the Ghana Government Design System: page stru
 content. Plain CSS: it works with any website or framework, needs no JavaScript, and runs under a strict Content
 Security Policy.
 
-> **Draft, version 0.1.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
+> **Draft.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
 > change is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
@@ -114,6 +114,12 @@ outside a layer always win, so you never need `!important` to override GGDS. To 
 ```css
 :root { --ggds-color-institution: #006e35; }
 ```
+
+## Dark mode
+
+Opt-in: `data-ggds-mode="auto"` on `<html>` follows each person's device setting, and `data-ggds-mode="dark"` is
+dark always. Without it, nothing changes. See [`@ggds/tokens`](../tokens/README.md#dark-mode) for what changes and
+how it is checked.
 
 ## Accessibility
 

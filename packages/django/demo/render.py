@@ -65,13 +65,13 @@ def main(site: str):
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     shutil.copytree(HERE.parent / "src" / "ggds_django" / "static", out / "static")
-    crumbs = lambda label: [("Home", "index.html"), (label, "")]  # noqa: E731
+    crumbs = [("Home", "index.html")]
     render(out, "index.html", "demo/index.html", "/", title="Home")
-    render(out, "form.html", "demo/form.html", "/services/", title="Make a complaint", form=ComplaintForm(), crumbs=crumbs("Make a complaint"))
+    render(out, "form.html", "demo/form.html", "/services/", title="Make a complaint", form=ComplaintForm(), crumbs=crumbs)
     bad = ComplaintForm(data={"email": "not-an-email", "provider": ""})
-    render(out, "form-errors.html", "demo/form.html", "/services/", title="Error: Make a complaint", form=bad, crumbs=crumbs("Make a complaint"))
+    render(out, "form-errors.html", "demo/form.html", "/services/", title="Error: Make a complaint", form=bad, crumbs=crumbs)
     page = Paginator(list(range(1, 101)), 10).page(5)
-    render(out, "search.html", "demo/list.html", "/search/?q=licence&page=5", title="Search results", page_obj=page, crumbs=crumbs("Search results"))
+    render(out, "search.html", "demo/list.html", "/search/?q=licence&page=5", title="Search results", page_obj=page, crumbs=crumbs)
     print(f"django: example site → {out}")
 
 

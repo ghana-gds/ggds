@@ -6,7 +6,7 @@
 // An institution without a theme here uses institutionCss('#rrggbb') from @ggds/tokens/institution.mjs.
 // No dependencies beyond @ggds/tokens.
 import { readFileSync } from 'node:fs';
-import { institutionDeclarations, institutionPalette, institutionTokens } from '@ggds/tokens/institution.mjs';
+import { institutionDarkScoped, institutionDeclarations, institutionPalette, institutionTokens } from '@ggds/tokens/institution.mjs';
 
 const data = JSON.parse(readFileSync(new URL('./themes.json', import.meta.url), 'utf8'));
 
@@ -31,7 +31,7 @@ export function getTheme(slug) {
 export function themeCss(slug, { scope = 'root' } = {}) {
   const t = getTheme(slug);
   const selector = scope === 'attribute' ? `:root[data-ggds-theme="${t.slug}"],\n[data-ggds-theme="${t.slug}"]` : ':root';
-  return `/* ${t.name} (${t.shortName}) */\n${selector} {\n${institutionDeclarations(t)}}\n`;
+  return `/* ${t.name} (${t.shortName}) */\n${selector} {\n${institutionDeclarations(t)}}\n${scope === 'attribute' ? institutionDarkScoped(t.slug, t.light) : ''}`;
 }
 
 /** Every theme keyed by data-ggds-theme, for a page that switches themes or shows several institutions. */

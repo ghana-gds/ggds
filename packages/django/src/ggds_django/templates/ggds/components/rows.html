@@ -1,0 +1,4 @@
+<ul class="ggds-rows" role="list">
+  {% for r in rows %}<li><a class="ggds-row{% if compact %} ggds-row--compact{% endif %}" href="{{ r.href }}">{{ r.art }}<span class="ggds-row__text"><span class="ggds-row__title">{{ r.label }}</span>{% if r.hint %}<span class="ggds-row__hint">{{ r.hint }}</span>{% endif %}</span>{{ r.chevron }}</a></li>
+  {% endfor %}
+</ul>

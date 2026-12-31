@@ -28,33 +28,41 @@ const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 const cssGz = gzipSync(readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.min.css'))).length;
 const jsGz = gzipSync(Buffer.concat(readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(root, 'packages', 'js', 'dist', f))))).length;
 
-const FONT = `font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"`;
+// GGDS 0.7.0's look: its system font stack (it ships no web font), warm paper, ink, and a gold line under the dark band.
+const FONT = `font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif"`;
 const RED = '#ce1126';
 const GOLD = '#fcd116';
 const GREEN = '#006b3f';
-const NAVY = '#062a44';
+const INK = '#14213d';
 const BLUE = '#005f8f';
+const PAPER = '#fbf8f2';
+const LINE = '#d5dbe5';
+const MUTED = '#4a5568';
 /** A GGDS icon at (x, y), size s, in colour c. */
 const icon = (name, x, y, s, c, w = 2) => `<g transform="translate(${x} ${y}) scale(${s / 24})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</g>`;
-const flag = (w, h = 6, y = 0) => `<rect y="${y}" width="${w / 3}" height="${h}" fill="${RED}"/><rect x="${w / 3}" y="${y}" width="${w / 3}" height="${h}" fill="${GOLD}"/><rect x="${(2 * w) / 3}" y="${y}" width="${w / 3}" height="${h}" fill="${GREEN}"/>`;
+/** One of GGDS's drawings (@ggds/illustrations) at (x, y), w wide, its lines drawing themselves in once. */
+const DRAWINGS = JSON.parse(readFileSync(join(root, 'packages', 'illustrations', 'dist', 'illustrations.json'), 'utf8'));
+const drawing = (name, x, y, w) => {
+  const d = DRAWINGS[name];
+  const [, , vw, vh] = d.viewBox.split(' ').map(Number);
+  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${d.viewBox}" color="${INK}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="draw">${d.body}</svg>`;
+};
 const write = (name, svg) => { writeFileSync(join(out, name), `${svg.trim()}\n`); console.log(`  .github/assets/${name}`); };
 
 // ---------------------------------------------------------------------------------------------------------------
-// The banner: the name, and a government website on a computer and a phone, built from GGDS parts.
+// The banner: the name, and a government website on a computer and a phone in 0.7.0's app frame, with a drawing.
 // Position on the outer group, animation on the inner one: a CSS transform would replace the SVG one.
 const chip = (x, y, iconName, text, w, delay) => `<g transform="translate(${x} ${y})"><g class="float" style="animation-delay:${delay}s">
-    <rect width="${w}" height="44" rx="22" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35"/>
-    ${icon(iconName, 14, 11, 22, GOLD)}
-    <text x="46" y="28.5" fill="#ffffff" font-size="16" font-weight="700" ${FONT}>${text}</text>
+    <rect width="${w}" height="44" rx="22" fill="#ffffff" stroke="${LINE}" stroke-width="1.5"/>
+    ${icon(iconName, 14, 11, 22, BLUE)}
+    <text x="46" y="28.5" fill="${INK}" font-size="16" font-weight="700">${text}</text>
   </g></g>`;
 write('banner.svg', `
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="t d">
   <title id="t">GGDS: Ghana Government Design System</title>
-  <desc id="d">Build government services people trust, on any phone, for everyone. A government website on a computer and a phone, built from GGDS parts.</desc>
+  <desc id="d">Build government services people trust, on any phone, for everyone. A government website on a computer and a phone, built from GGDS parts, beside one of its drawings.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${NAVY}"/><stop offset="1" stop-color="${BLUE}"/></linearGradient>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity=".08"/></pattern>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="${INK}" flood-opacity=".18"/></filter>
     <clipPath id="screen"><rect x="0" y="0" width="430" height="290" rx="12"/></clipPath>
     <clipPath id="phone"><rect x="0" y="0" width="128" height="250" rx="18"/></clipPath>
     <clipPath id="round"><rect width="1280" height="440" rx="20"/></clipPath>
@@ -63,78 +71,69 @@ write('banner.svg', `
     @media (prefers-reduced-motion: no-preference) {
       .float { animation: float 3.2s ease-in-out 2; }
       .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+      .draw path[pathLength] { stroke-dasharray: 1; animation: draw 2.4s ease-in-out .3s both; }
     }
     @keyframes float { 50% { transform: translateY(-8px); } }
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   </style>
-  <g clip-path="url(#round)">
-  <rect width="1280" height="440" rx="20" fill="url(#bg)"/>
-  <rect width="1280" height="440" rx="20" fill="url(#dots)"/>
-  ${flag(1280, 8)}
+  <g clip-path="url(#round)" ${FONT}>
+  <rect width="1280" height="440" rx="20" fill="${PAPER}" stroke="${LINE}"/>
+  <rect width="1280" height="34" fill="${INK}"/><rect y="34" width="1280" height="5" fill="${GOLD}"/>
+  <g transform="translate(64 11)"><rect width="18" height="12" fill="${RED}"/><rect y="4" width="18" height="4" fill="${GOLD}"/><rect y="8" width="18" height="4" fill="${GREEN}"/></g>
+  <text x="92" y="22" fill="#ffffff" font-size="13.5">An open design system for the websites of the Government of Ghana</text>
 
-  <g ${FONT}>
-    <g transform="translate(64 78)">
-      <rect width="232" height="34" rx="17" fill="#ffffff" fill-opacity=".14"/>
-      <circle cx="20" cy="17" r="5" fill="${GOLD}"/>
-      <text x="34" y="22.5" fill="#ffffff" font-size="15" font-weight="700">Open source · Version ${version}</text>
-    </g>
-    <text x="60" y="226" fill="#ffffff" font-size="132" font-weight="800" letter-spacing="-4">GGDS</text>
-    <text x="64" y="274" fill="#ffffff" font-size="32" font-weight="700">Ghana Government Design System</text>
-    <text x="64" y="318" fill="#d6e6f2" font-size="21">Build government services people trust:</text>
-    <text x="64" y="348" fill="#d6e6f2" font-size="21">on any phone, any connection, for everyone.</text>
-    <g transform="translate(64 380)">
-      <rect width="8" height="8" y="-7" fill="${RED}"/><rect x="10" width="8" height="8" y="-7" fill="${GOLD}"/><rect x="20" width="8" height="8" y="-7" fill="${GREEN}"/>
-      <text x="40" y="1" fill="#a9c6dc" font-size="15" font-weight="600">For ministries, departments and agencies · Maintained by NITA</text>
-    </g>
+  <g transform="translate(64 84)">
+    <rect width="236" height="34" rx="17" fill="#ffffff" stroke="${LINE}" stroke-width="1.5"/>
+    <circle cx="20" cy="17" r="5" fill="${GOLD}"/>
+    <text x="34" y="22.5" fill="${INK}" font-size="15" font-weight="700">Open source · Version ${version}</text>
   </g>
+  <text x="60" y="230" fill="${INK}" font-size="132" font-weight="800" letter-spacing="-4">GGDS</text>
+  <text x="64" y="278" fill="${INK}" font-size="32" font-weight="700">Ghana Government Design System</text>
+  <text x="64" y="322" fill="${MUTED}" font-size="21">Build government services people trust:</text>
+  <text x="64" y="352" fill="${MUTED}" font-size="21">on any phone, any connection, for everyone.</text>
+  <text x="64" y="396" fill="${BLUE}" font-size="15" font-weight="600">For ministries, departments and agencies · Maintained by NITA</text>
 
-  <g transform="translate(680 64)"><g class="rise" filter="url(#shadow)">
+  <g transform="translate(640 78)"><g class="rise" filter="url(#shadow)">
     <g clip-path="url(#screen)">
-      <rect width="430" height="290" fill="#ffffff"/>
-      <rect width="430" height="22" fill="#eef2f6"/>
+      <rect width="430" height="290" fill="${PAPER}"/>
+      <rect width="430" height="22" fill="#e9edf2"/>
       <circle cx="14" cy="11" r="4" fill="#f2675f"/><circle cx="28" cy="11" r="4" fill="#f7c04a"/><circle cx="42" cy="11" r="4" fill="#5ac05a"/>
       <rect x="64" y="6" width="220" height="10" rx="5" fill="#ffffff"/>
-      ${flag(430, 4, 22)}
-      <rect y="26" width="430" height="34" fill="#ffffff"/>
-      <circle cx="22" cy="43" r="10" fill="${BLUE}"/>
-      <rect x="38" y="36" width="88" height="7" rx="3.5" fill="${BLUE}"/><rect x="38" y="47" width="54" height="5" rx="2.5" fill="#c3ccd6"/>
-      <rect x="250" y="40" width="34" height="6" rx="3" fill="#4b5563"/><rect x="292" y="40" width="34" height="6" rx="3" fill="#4b5563"/><rect x="334" y="40" width="34" height="6" rx="3" fill="#4b5563"/>
-      ${icon('search', 396, 33, 18, BLUE)}
-      <rect y="60" width="430" height="3" fill="${BLUE}"/>
-      <rect y="63" width="430" height="104" fill="${BLUE}"/>
-      <rect x="22" y="80" width="150" height="7" rx="3.5" fill="${GOLD}"/>
-      <rect x="22" y="96" width="230" height="14" rx="5" fill="#ffffff"/>
-      <rect x="22" y="122" width="210" height="24" rx="6" fill="#ffffff"/><rect x="232" y="122" width="44" height="24" rx="6" fill="${GOLD}"/>
-      ${[0, 1, 2].map((i) => `<rect x="${22 + i * 136}" y="182" width="124" height="88" rx="8" fill="#ffffff" stroke="#dbe2ea" stroke-width="1.5"/>
-      <circle cx="${44 + i * 136}" cy="204" r="12" fill="#e5f0f7"/>${icon(['certificate', 'cedi', 'calendar'][i], 35 + i * 136, 195, 18, BLUE)}
-      <rect x="${34 + i * 136}" y="226" width="80" height="6" rx="3" fill="${BLUE}"/><rect x="${34 + i * 136}" y="240" width="96" height="4" rx="2" fill="#c3ccd6"/><rect x="${34 + i * 136}" y="250" width="70" height="4" rx="2" fill="#c3ccd6"/>`).join('')}
+      <rect y="22" width="430" height="14" fill="${INK}"/><rect y="36" width="430" height="3" fill="${GOLD}"/>
+      <rect y="39" width="430" height="34" fill="#ffffff"/>
+      <circle cx="22" cy="56" r="10" fill="${BLUE}"/>
+      <rect x="38" y="49" width="88" height="7" rx="3.5" fill="${BLUE}"/><rect x="38" y="60" width="54" height="5" rx="2.5" fill="#c3ccd6"/>
+      <rect x="250" y="53" width="34" height="6" rx="3" fill="${INK}"/><rect x="292" y="53" width="34" height="6" rx="3" fill="${INK}"/><rect x="334" y="53" width="34" height="6" rx="3" fill="${INK}"/>
+      ${icon('search', 396, 46, 18, BLUE)}
+      <rect y="73" width="430" height="2" fill="${BLUE}"/>
+      <rect x="22" y="92" width="120" height="6" rx="3" fill="${BLUE}"/>
+      <rect x="22" y="106" width="220" height="16" rx="4" fill="${INK}"/><rect x="22" y="128" width="160" height="16" rx="4" fill="${INK}"/>
+      <rect x="22" y="154" width="210" height="6" rx="3" fill="#9aa5b8"/><rect x="22" y="166" width="180" height="6" rx="3" fill="#9aa5b8"/>
+      ${[0, 1, 2, 3].map((i) => `<rect x="${262 + (i % 2) * 82}" y="${92 + Math.floor(i / 2) * 44}" width="72" height="34" rx="6" fill="#ffffff" stroke="${LINE}"/><rect x="${270 + (i % 2) * 82}" y="${102 + Math.floor(i / 2) * 44}" width="46" height="5" rx="2.5" fill="${BLUE}"/><rect x="${270 + (i % 2) * 82}" y="${112 + Math.floor(i / 2) * 44}" width="56" height="4" rx="2" fill="#c3ccd6"/>`).join('')}
+      ${[0, 1, 2].map((i) => `<rect x="${22 + i * 136}" y="192" width="124" height="80" rx="8" fill="#ffffff" stroke="${LINE}" stroke-width="1.5"/>
+      ${icon(['certificate', 'cedi', 'calendar'][i], 34 + i * 136, 204, 20, BLUE)}
+      <rect x="${34 + i * 136}" y="234" width="80" height="6" rx="3" fill="${BLUE}"/><rect x="${34 + i * 136}" y="248" width="96" height="4" rx="2" fill="#c3ccd6"/><rect x="${34 + i * 136}" y="258" width="70" height="4" rx="2" fill="#c3ccd6"/>`).join('')}
     </g>
   </g></g>
 
-  <g transform="translate(1100 160)"><g class="rise" style="animation-delay:.25s" filter="url(#shadow)">
-    <rect x="-8" y="-8" width="144" height="266" rx="24" fill="#0f172a"/>
+  <g transform="translate(1104 160)"><g class="rise" style="animation-delay:.25s" filter="url(#shadow)">
+    <rect x="-8" y="-8" width="144" height="266" rx="24" fill="#0b1220"/>
     <g clip-path="url(#phone)">
-      <rect width="128" height="250" fill="#ffffff"/>
-      ${flag(128, 3)}
-      <circle cx="16" cy="18" r="7" fill="${BLUE}"/><rect x="28" y="14" width="50" height="6" rx="3" fill="${BLUE}"/>
-      ${icon('menu', 104, 10, 16, '#374151')}
-      <rect y="32" width="128" height="2" fill="${BLUE}"/>
-      <rect x="12" y="46" width="70" height="5" rx="2.5" fill="#6b7280"/>
-      <rect x="12" y="56" width="104" height="5" rx="2.5" fill="#e5e7eb"/><rect x="12" y="56" width="52" height="5" rx="2.5" fill="${BLUE}"/>
-      <rect x="12" y="72" width="96" height="10" rx="3" fill="#1f2937"/>
-      <rect x="12" y="96" width="62" height="5" rx="2.5" fill="#1f2937"/>
-      <rect x="12" y="106" width="104" height="20" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-      <rect x="12" y="138" width="62" height="5" rx="2.5" fill="#1f2937"/>
-      <rect x="12" y="148" width="104" height="20" rx="3" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
-      <rect x="12" y="182" width="104" height="22" rx="4" fill="${BLUE}"/><rect x="40" y="190" width="48" height="5" rx="2.5" fill="#ffffff"/>
-      <rect y="216" width="128" height="34" fill="#ffffff" stroke="#e5e7eb"/>
-      ${icon('home', 12, 222, 14, BLUE)}${icon('services', 44, 222, 14, '#6b7280')}${icon('phone', 76, 222, 14, '#6b7280')}${icon('search', 106, 222, 14, '#6b7280')}
+      <rect width="128" height="250" fill="${PAPER}"/>
+      <rect width="128" height="30" fill="${INK}"/><rect y="30" width="128" height="3" fill="${GOLD}"/>
+      <circle cx="16" cy="15" r="7" fill="#ffffff"/><rect x="28" y="12" width="50" height="6" rx="3" fill="#ffffff"/>
+      ${[0, 1, 2].map((i) => `<rect x="10" y="${44 + i * 54}" width="108" height="46" rx="6" fill="#ffffff" stroke="${LINE}"/><rect x="18" y="${56 + i * 54}" width="64" height="6" rx="3" fill="${BLUE}"/><rect x="18" y="${68 + i * 54}" width="80" height="4" rx="2" fill="#c3ccd6"/>`).join('')}
+      <rect y="210" width="128" height="40" fill="#ffffff" stroke="${LINE}"/><rect y="210" width="26" height="2.5" fill="${BLUE}"/>
+      ${icon('home', 6, 217, 14, BLUE)}${icon('search', 31, 217, 14, MUTED)}${icon('services', 56, 217, 14, MUTED)}${icon('phone', 81, 217, 14, MUTED)}${icon('menu', 106, 217, 14, MUTED)}
     </g>
   </g></g>
 
-  ${chip(680, 378, 'shield-check', 'WCAG 2.2 AA', 176, 0)}
-  ${chip(870, 378, 'star', `${icons} icons`, 140, .6)}
-  ${chip(1112, 96, 'sliders', `${THEMES.length} themes`, 148, 1.2)}
+  ${drawing('mobile-money', 496, 290, 96)}
+  ${chip(640, 384, 'shield-check', 'WCAG 2.2 AA', 176, 0)}
+  ${chip(830, 384, 'star', `${icons} icons`, 140, .6)}
+  ${chip(984, 384, 'edit', `${Object.keys(DRAWINGS).length} drawings`, 160, .9)}
+  ${chip(1112, 104, 'sliders', `${THEMES.length} themes`, 148, 1.2)}
   </g>
 </svg>`);
 
@@ -144,24 +143,23 @@ const STATS = [
   ['grid', String(components), 'components'],
   ['clipboard', String(patterns), 'patterns'],
   ['star', String(icons), 'icons'],
+  ['edit', String(Object.keys(DRAWINGS).length), 'drawings'],
   ['sliders', String(THEMES.length), 'institution themes'],
   ['shield-check', 'WCAG 2.2', 'AA, on every change'],
   ['energy', kb(cssGz), 'of CSS, gzipped'],
-  ['code', kb(jsGz), 'of optional JavaScript'],
+  ['code', kb(jsGz), 'of optional script'],
 ];
-const cardW = 172;
+const cardW = 149;
 const gap = 12;
 write('stats.svg', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${STATS.length * (cardW + gap) - gap}" height="148" viewBox="0 0 ${STATS.length * (cardW + gap) - gap} 148" role="img" aria-labelledby="t">
   <title id="t">${STATS.map(([, v, l]) => `${v} ${l}`).join(', ')}</title>
   <g ${FONT}>
   ${STATS.map(([ic, value, label], i) => `<g transform="translate(${i * (cardW + gap)} 0)">
-    <rect width="${cardW}" height="148" rx="16" fill="${NAVY}"/>
-    <rect width="${cardW}" height="4" rx="2" fill="${[RED, GOLD, GREEN][i % 3]}"/>
-    <circle cx="36" cy="40" r="20" fill="#ffffff" fill-opacity=".1"/>
-    ${icon(ic, 24, 28, 24, GOLD)}
-    <text x="20" y="98" fill="#ffffff" font-size="${value.length > 6 ? 26 : 32}" font-weight="800">${value}</text>
-    <text x="20" y="124" fill="#a9c6dc" font-size="13.5" font-weight="600">${label}</text>
+    <rect x=".75" y=".75" width="${cardW - 1.5}" height="146.5" rx="12" fill="#ffffff" stroke="${LINE}" stroke-width="1.5"/>
+    ${icon(ic, 20, 22, 26, BLUE)}
+    <text x="20" y="98" fill="${INK}" font-size="${value.length > 6 ? 24 : 32}" font-weight="800">${value}</text>
+    <text x="20" y="124" fill="${MUTED}" font-size="13" font-weight="600">${label}</text>
   </g>`).join('\n  ')}
   </g>
 </svg>`);
@@ -172,7 +170,7 @@ const sw = 98;
 write('themes.svg', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${THEMES.length * (sw + 8) - 8 + 48}" height="150" viewBox="0 0 ${THEMES.length * (sw + 8) - 8 + 48} 150" role="img" aria-labelledby="t">
   <title id="t">${THEMES.length} institution themes: ${THEMES.map((t) => t.shortName).join(', ')}</title>
-  <rect width="100%" height="150" rx="16" fill="#ffffff" stroke="#dbe2ea"/>
+  <rect width="100%" height="150" rx="16" fill="${PAPER}" stroke="${LINE}"/>
   <g ${FONT}>
   ${THEMES.map((t, i) => `<g transform="translate(${24 + i * (sw + 8)} 24)">
     <rect width="${sw}" height="72" rx="10" fill="${t.color}"/>
@@ -202,11 +200,10 @@ write('layers.svg', `
   ${LAYERS.map(([ic, name, line, small], i) => {
     const last = i === LAYERS.length - 1;
     return `<g transform="translate(${i * (lw + lg)} 0)">
-    <rect width="${lw}" height="170" rx="18" fill="${last ? BLUE : '#ffffff'}" stroke="${last ? BLUE : '#dbe2ea'}" stroke-width="1.5"/>
-    <circle cx="44" cy="46" r="24" fill="${last ? '#ffffff' : '#e5f0f7'}" fill-opacity="${last ? .15 : 1}"/>
+    <rect width="${lw}" height="170" rx="18" fill="${last ? INK : '#ffffff'}" stroke="${last ? INK : LINE}" stroke-width="1.5"/>
     ${icon(ic, 30, 32, 28, last ? GOLD : BLUE)}
-    <text x="24" y="104" fill="${last ? '#ffffff' : '#0f172a'}" font-size="22" font-weight="800">${name}</text>
-    <text x="24" y="128" fill="${last ? '#d6e6f2' : '#374151'}" font-size="14">${line}</text>
+    <text x="24" y="104" fill="${last ? '#ffffff' : INK}" font-size="22" font-weight="800">${name}</text>
+    <text x="24" y="128" fill="${last ? '#d6e6f2' : MUTED}" font-size="14">${line}</text>
     <text x="24" y="150" fill="${last ? GOLD : '#6b7280'}" font-size="12.5" font-weight="700">${small}</text>
   </g>${last ? '' : `
   ${icon('arrow-right', i * (lw + lg) + lw + 6, 73, 24, '#94a3b8')}`}`;

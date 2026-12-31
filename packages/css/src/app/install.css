@@ -1,0 +1,43 @@
+/*
+ * Install card: "Add to your home screen", on a site's phone home page, for a site that works offline. People can
+ * dismiss it, and it stays dismissed. Show it only when the browser offers to install the site.
+ */
+.ggds-install {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0 var(--ggds-space-4) var(--ggds-space-6);
+  padding: var(--ggds-space-4);
+  border-radius: var(--ggds-radius-lg);
+  background: var(--ggds-color-accent-muted);
+}
+
+.ggds-install[hidden] {
+  display: none;
+}
+
+.ggds-install__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ggds-install__text {
+  margin: 0;
+}
+
+.ggds-install__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ggds-space-2) var(--ggds-space-4);
+  align-items: center;
+}
+
+.ggds-install__actions .ggds-button {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .ggds-install {
+    display: none;
+  }
+}

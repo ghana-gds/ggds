@@ -51,9 +51,23 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test:wordpress
 
+  # pnpm install and pnpm run build on Windows, as a contributor there would run them: no zip command, no shell
+  # scripts in node_modules/.bin, backslashes in paths.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+
   # The documentation website, from main only and only after every test has passed.
   docs:
-    needs: [test, wordpress]
+    needs: [test, wordpress, windows]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

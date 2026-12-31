@@ -68,8 +68,10 @@ test('Colour and Typography are pages of their own, and Foundations keeps every 
   assert.match(read('foundations.html'), /href="colour\.html"/);
   assert.match(read('foundations.html'), /href="typography\.html"/);
   const colour = read('colour.html');
-  // Every colour pair in tokens.json is on the Colour page, measured.
-  const pairs = JSON.parse(readFileSync(join(root, 'packages', 'tokens', 'tokens.json'), 'utf8')).$extensions.ggds.contrastPairs;
+  // Every light-mode colour pair in tokens.json is on the Colour page, measured. Pairs only for dark mode are checked
+  // by tests/unit/tokens.test.mjs.
+  const pairs = JSON.parse(readFileSync(join(root, 'packages', 'tokens', 'tokens.json'), 'utf8')).$extensions.ggds.contrastPairs
+    .filter((p) => !p.modes || p.modes.includes('light'));
   assert.equal((colour.match(/class="docs-pairs__item"/g) ?? []).length, pairs.length);
   assert.ok(ids(colour).has('contrast'));
   const type = read('typography.html');

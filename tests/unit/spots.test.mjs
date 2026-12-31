@@ -22,7 +22,7 @@ const spotPaths = readdirSync(join(ill, 'spots')).filter((f) => f.endsWith('.svg
   const ds = [...readFileSync(join(ill, 'spots', f), 'utf8').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).sort((a, b) => b.length - a.length);
   return [f, ds[0]];
 });
-const CREDIT_TEXT = 'Illustrations by Gemini-DNA, CC BY 4.0';
+const CREDIT_TEXT = 'Illustrations by GGDS, CC BY 4.0';
 
 test('the switch says who signed the drawings off, and cannot be turned on without it', () => {
   const s = JSON.parse(readFileSync(join(ill, 'sign-off.json'), 'utf8'));
@@ -40,7 +40,7 @@ test('the switch says who signed the drawings off, and cannot be turned on witho
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('the credit says exactly "Illustrations by Gemini-DNA, CC BY 4.0"', () => {
+test('the credit says exactly "Illustrations by GGDS, CC BY 4.0"', () => {
   assert.equal(CREDIT.replace(/<[^>]+>/g, ''), CREDIT_TEXT);
 });
 

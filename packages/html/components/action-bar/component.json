@@ -1,0 +1,14 @@
+{
+  "css": "action-bar",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-action-bar",
+      "The one main action of a task page, kept in reach above the tab bar on a phone; an ordinary button from 48rem."
+    ]
+  ],
+  "states": [],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

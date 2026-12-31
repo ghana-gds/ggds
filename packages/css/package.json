@@ -1,6 +1,6 @@
 {
   "name": "@ggds/css",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Styles for the Ghana Government Design System (GGDS): accessible components for government websites. Plain CSS, no JavaScript needed, works under a strict CSP.",
   "author": "Ghana Government Design System (GGDS) contributors",
   "keywords": [
@@ -37,6 +37,10 @@
     "./ggds.min.css": "./dist/ggds.min.css",
     "./ggds-components.css": "./dist/ggds-components.css",
     "./ggds-components.min.css": "./dist/ggds-components.min.css",
+    "./ggds-app.css": "./dist/ggds-app.css",
+    "./ggds-app.min.css": "./dist/ggds-app.min.css",
+    "./ggds-motion.css": "./dist/ggds-motion.css",
+    "./ggds-motion.min.css": "./dist/ggds-motion.min.css",
     "./core.css": "./dist/core.css",
     "./core.min.css": "./dist/core.min.css",
     "./components/*.css": "./dist/components/*.css",

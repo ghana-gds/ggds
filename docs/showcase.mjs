@@ -50,10 +50,9 @@ const radios = (name, legend, items, checked, hint = '') => `<div class="ggds-fi
   </fieldset>
 </div>`;
 const startButton = (href, text) => `<p><a class="ggds-button ggds-with-icon" href="${href}"><span>${text}</span>${ic('arrow-right')}</a></p>`;
-const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
+const crumbs = (items) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
     <ol class="ggds-breadcrumbs__list">
       ${items.map(([l, h]) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${h}">${l}</a></li>`).join('\n      ')}
-      <li class="ggds-breadcrumbs__item" aria-current="page">${current}</li>
     </ol>
   </nav>`;
 
@@ -467,7 +466,6 @@ const staff = {
   <nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
     <ol class="ggds-breadcrumbs__list">
       <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="staff.html">Staff home</a></li>
-      <li class="ggds-breadcrumbs__item" aria-current="page">Applications to review</li>
     </ol>
   </nav>
   <h1>Applications to review</h1>
@@ -948,7 +946,7 @@ export const SHOWCASES = [apply, pay, track, book, check, account, staff, jobs, 
 export function showcasePages(themes = []) {
   // Any template in any institution's theme: the picker loads the theme's stylesheet (showcase.js). Hidden without
   // JavaScript, when the page keeps its own colour.
-  const picker = themes.length ? `<div class="sc-themebar" data-sc-theme hidden>
+  const picker = themes.length ? `<section class="sc-themebar" aria-label="Example theme" data-sc-theme hidden>
   <div class="ggds-container sc-themebar__inner">
     <label class="sc-themebar__label" for="sc-theme">See it in a theme</label>
     <select class="ggds-select sc-themebar__select" id="sc-theme" name="theme">
@@ -956,7 +954,7 @@ export function showcasePages(themes = []) {
       ${themes.map((t) => `<option value="${esc(t.slug)}">${esc(t.shortName)}: ${esc(t.name)}</option>`).join('\n      ')}
     </select>
   </div>
-</div>` : '';
+</section>` : '';
   const out = [];
   for (const sc of SHOWCASES) {
     for (const p of sc.pages) {

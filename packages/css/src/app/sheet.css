@@ -1,0 +1,102 @@
+/*
+ * Sheet: a panel that rises from the bottom of a phone screen: Call us, Language, More, and a results page's
+ * filters. It is the browser's own <dialog>, so the browser keeps focus inside it, closes it with Escape, makes the
+ * page behind it unavailable and returns focus to what opened it. What opens it is a link to a page holding the
+ * same content (the contact page, the language page), so it works without JavaScript; GGDS's script opens the
+ * sheet instead, and closes it with its Close button or a tap above it. From 48rem it shows as a dialog in the
+ * middle of the screen.
+ */
+.ggds-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--ggds-radius-sheet) var(--ggds-radius-sheet) 0 0;
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-text);
+  box-shadow: var(--ggds-shadow-sheet);
+}
+
+.ggds-sheet::backdrop {
+  background: color-mix(in srgb, var(--ggds-color-overlay) 55%, transparent);
+}
+
+/* Everything inside, so a tap on the sheet never counts as a tap above it. */
+.ggds-sheet__body {
+  padding: var(--ggds-space-3) var(--ggds-space-4) var(--ggds-space-6);
+}
+
+.ggds-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ggds-space-2);
+}
+
+.ggds-sheet__title {
+  margin: 0;
+  font-size: var(--ggds-font-size-lg);
+  line-height: var(--ggds-line-height-tight);
+}
+
+/* Close: an icon in a 44px target, named "Close" for screen readers. */
+.ggds-sheet__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ggds-size-target);
+  height: var(--ggds-size-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ggds-radius-pill);
+  background: var(--ggds-color-surface-page);
+  color: var(--ggds-color-text);
+  cursor: pointer;
+}
+
+.ggds-sheet__close:hover {
+  background: var(--ggds-color-surface-page-sunken);
+}
+
+.ggds-sheet__intro {
+  margin: var(--ggds-space-2) 0 var(--ggds-space-1);
+  color: var(--ggds-color-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .ggds-sheet {
+    width: min(32rem, calc(100% - 2 * var(--ggds-space-4)));
+    margin: auto;
+    border-radius: var(--ggds-radius-sheet);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ggds-sheet[open] {
+    animation: ggds-sheet-in var(--ggds-motion-duration-base) var(--ggds-motion-easing-standard);
+  }
+
+  .ggds-sheet[open]::backdrop {
+    animation: ggds-sheet-fade var(--ggds-motion-duration-base) ease-out;
+  }
+
+  @keyframes ggds-sheet-in {
+    from { transform: translateY(100%); }
+  }
+
+  @keyframes ggds-sheet-fade {
+    from { opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  @keyframes ggds-sheet-in {
+    from { opacity: 0; transform: translateY(var(--ggds-space-2)); }
+  }
+}

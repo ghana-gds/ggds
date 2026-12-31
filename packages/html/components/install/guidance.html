@@ -1,0 +1,13 @@
+<!-- name: Install card; icon: download; status: alpha; order: 43; group: Content; related: app-bar, tab-bar, notice; summary: An offer on a phone home page to add the site to the home screen, for a site that works offline. -->
+<p class="ggds-lead">An offer on a phone home page to add the site to the home screen, for a site that works offline.</p>
+<h2>When to use</h2>
+<ul><li>On the home page of a site in the app frame that works offline, once the browser offers to install it.</li></ul>
+<h2>When not to use</h2>
+<ul><li>On any page but the home page, or on a site that does not work offline.</li></ul>
+<h2>How to use</h2>
+<ul><li>Start it with <code>hidden</code> and <code>data-ggds-module="install"</code>. GGDS's script shows it when the browser offers to install the site, Add (<code>data-ggds-install="add"</code>) asks the browser to install, and Not now (<code>data-ggds-install="dismiss"</code>) hides it and is remembered on this device. In a browser that never offers, it stays hidden.</li><li>Say what changes for people: "Open it from your home screen, even with no signal."</li></ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>It is hidden from 48rem, where the browser offers to install in its own way.</li><li>When people choose Not now or Add, focus moves to the next heading, so it is not lost.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Use buttons, not links, for Add and Not now.</li></ul>

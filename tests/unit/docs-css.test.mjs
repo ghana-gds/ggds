@@ -35,7 +35,10 @@ test('example pages load only ggds.css, examples.css, themes.css where the examp
     const own = (h) => h.startsWith(`${posix.dirname(page)}/`);
     if (source || /\/links\//.test(page)) {
       const themes = source ? /^<!--[^>]*\bthemes: true\b/.test(readFileSync(source, 'utf8')) : false;
-      assert.deepEqual(links, ['assets/ggds.css', 'assets/examples.css', ...(themes ? ['assets/themes/themes.css'] : [])], page);
+      // The examples of opt-in parts load their bundle too; their link targets (links/) are plain pages.
+      const bundle = /^examples\/(app-bar|row|sheet|action-bar|install)\/(?!links\/)/.test(page) ? 'assets/ggds-app.css'
+        : /^examples\/motion\/(?!links\/)/.test(page) ? 'assets/ggds-motion.css' : null;
+      assert.deepEqual(links, ['assets/ggds.css', 'assets/examples.css', ...(bundle ? [bundle] : []), ...(themes ? ['assets/themes/themes.css'] : [])], page);
       checked++;
     } else {
       // The tutorial's demos and the React example: GGDS, a theme, or files of their own.
@@ -154,8 +157,9 @@ const BUDGET = 30 * 1024;
 // (its framework logos are files, 0.6.2), so no page has an exception. What's new has its own stylesheet
 // (docs-changelog.css) and grows with every release: when it nears 30 KB, split it by version.
 const OVER_ON_MAIN = {};
-// The owner's own target for the homepage (stage 3): 24 KB, leaving room for 0.6.2 inside the 30 KB budget.
-const TIGHTER = { 'index.html': 24 * 1024 };
+// The owner's own target for the homepage (stage 3): 24 KB, leaving room for 0.6.2 inside the 30 KB budget. 24.5 KB
+// from dark mode (0.7.0): themes.css gives every institution theme its light shade (24,668 bytes at the merge).
+const TIGHTER = { 'index.html': 24.5 * 1024 };
 test('every documentation page, HTML and stylesheets, stays within its budget', (t) => {
   const docs = pages.filter((p) => readFileSync(join(site, p), 'utf8').includes('assets/docs.js"'));
   assert.ok(docs.length > 50);
@@ -191,8 +195,14 @@ test('the font, the documentation\'s scripts and the search index stay within th
   assert.ok(titles[0] <= 70_000, `search-titles.json: ${titles[0]} bytes`);
   assert.ok(titles[1] <= 16_000, `search-titles.json: ${titles[1]} bytes gzip`);
   // The full text loads only when the titles cannot answer a search. 0.6.2 adds pages (colour, typography) and
-  // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth.
-  assert.ok(full <= 125_000, `search-index.json: ${full} bytes gzip`);
+  // guide text, 117.5 KB at the merge of stages 7 to 9; the ceiling leaves room for one release's growth. 0.7.0's
+  // first text (dark mode, staying up to date) brings it to 126 KB, so the ceiling moves to 130 KB for 0.7.0. The
+  // app frame's pages (app bar, row, sheet, action bar, install card) and the 0.7.0 components to come move it to
+  // 140 KB. Past that, the plan was to split the text by section so a search loads only the part it needs; tried in
+  // 0.7.0 and measured on 324 searches, it loaded more, not less: the common words people search for are in every
+  // section, so most searches needed every part, and parts compress less well than one file (155 KB against 140 KB),
+  // plus a word list to choose them (20 KB). One file stays, and the ceiling moves to 145 KB for 0.7.0's last pages.
+  assert.ok(full <= 145_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
@@ -229,7 +239,11 @@ test('the font, the documentation\'s scripts and the search index stay within th
 // checked here.
 test('every docs colour pair used for text has at least 4.5:1 contrast', async () => {
   const { contrast } = await import('../../packages/tokens/lib.mjs');
-  const ggds = readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), 'utf8');
+  // The documentation is light, so GGDS's dark-mode values (data-ggds-mode, opt-in) are left out of what is measured.
+  const ggds = readFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), 'utf8')
+    .replace(/:root\[data-ggds-mode="dark"\][^{]*\{[^}]*\}/, '')
+    .replace(/@media \(prefers-color-scheme: dark\) \{\s*:root\[data-ggds-mode="auto"\][^{]*\{[^}]*\}\s*\}/, '');
+  assert.doesNotMatch(ggds, /data-ggds-mode="(dark|auto)"\]\s*\{/, 'the dark-mode token blocks are left out');
   const base = strip(readFileSync(join(root, 'docs', 'css', 'base.css'), 'utf8'));
   const decls = new Map([...`${ggds}\n${base}`.matchAll(/(--(?:ggds|docs)-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const value = (v) => { for (let i = 0; i < 5 && /^var\(/.test(v); i++) v = decls.get(v.match(/^var\((--[\w-]+)\)$/)[1]); return v; };

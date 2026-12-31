@@ -9,6 +9,7 @@ playwright-report/
 # Copied into each package when it is packed (scripts/package-files.mjs)
 packages/*/LICENSE
 packages/*/LICENSE.md
+packages/illustrations/LICENCE-DRAWINGS.md
 
 # Release files (scripts/release.mjs)
 release/

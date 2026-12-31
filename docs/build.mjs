@@ -2,10 +2,9 @@
 // page (what the browser tests check), foundations, and the example sites. The site uses GGDS itself and
 // runs under a strict CSP: no inline scripts, styles or style attributes. No dependencies.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { deflateRawSync, gzipSync } from 'node:zlib';
 import { loadAgencies, writeAgencyPages } from './agencies.mjs';
 import { contrast, cssName, flatten, loadTokens, resolveAll } from '../packages/tokens/lib.mjs';
 import { DEFAULT_THEME, getTheme, themes } from '../packages/themes/index.mjs';
@@ -30,6 +29,7 @@ import { catalogueCard, filterPanel, journeyStrip } from './catalogue.mjs';
 import { componentPreviews, patternPreviews, usedInPreviews } from './previews.mjs';
 import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stackLogoFile, stacksSection } from './stacks.mjs';
+import { makeZip } from './zip.mjs';
 import { wordpressBody } from './wordpress.mjs';
 import { LANGUAGES as GGDS_LANGUAGES, STRINGS as GGDS_STRINGS, TRANSLATIONS as GGDS_TRANSLATIONS } from '../packages/html/strings/build.mjs';
 
@@ -188,6 +188,11 @@ const markDocsText = (html) => html.replace(/ class="([^"]*)"/g, (whole, value) 
 
 // Assets
 copyFileSync(join(root, 'packages', 'css', 'dist', 'ggds.css'), join(site, 'assets', 'ggds.css'));
+// The opt-in stylesheets (ggds-app.css: the app frame's parts; ggds-motion.css: the scroll effects): only the
+// examples of their parts load them.
+const BUNDLES = JSON.parse(readFileSync(join(root, 'packages', 'css', 'dist', 'components.json'), 'utf8')).bundles;
+for (const f of Object.keys(BUNDLES)) copyFileSync(join(root, 'packages', 'css', 'dist', f), join(site, 'assets', f));
+const bundleOf = (part) => Object.keys(BUNDLES).find((f) => BUNDLES[f].includes(part));
 for (const f of readdirSync(join(root, 'packages', 'js', 'dist')).filter((f) => f.endsWith('.js'))) {
   copyFileSync(join(root, 'packages', 'js', 'dist', f), join(site, 'assets', 'js', f));
 }
@@ -257,13 +262,12 @@ ${next ? `<a class="docs-pager__link docs-pager__link--next" href="${next.href}"
 </nav>`;
 
 /** A complete page. depth: how many folders below site/. bare: body is the whole page content. */
-/** Breadcrumbs (the GGDS component): Home, then crumbs [{ label, href }], then the page itself. */
-function breadcrumbs(crumbs, title, base) {
+/** Breadcrumbs (the GGDS component): Home, then crumbs [{ label, href }]. The page's <h1> names the page itself. */
+function breadcrumbs(crumbs, base) {
   const items = [{ label: 'Home', href: `${base}index.html` }, ...crumbs];
   return `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     ${items.map((c) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${c.href}">${esc(c.label)}</a></li>`).join('\n    ')}
-    <li class="ggds-breadcrumbs__item" aria-current="page">${esc(title)}</li>
   </ol>
 </nav>
 `;
@@ -289,7 +293,7 @@ function shell({ title, depth, body, extraCss = [], bare = false, bareCss = ['as
 ${docsMasthead({ base, version, current, title, search: title !== 'Search' })}
 <main id="main" tabindex="-1">
 ${lead ?? ''}${body || crumbs ? `<div class="ggds-main ggds-container">
-${crumbs ? breadcrumbs(crumbs, title, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
+${crumbs ? breadcrumbs(crumbs, base) : ''}${(guide?.wrap ?? String)(toc ? withContents(body) : body)}
 </div>` : ''}
 <p class="ggds-container docs-top"><a href="#main">Back to top</a></p>
 <div class="ggds-container docs-feedback">
@@ -351,7 +355,9 @@ const loadParts = (dir) => readdirSync(join(dir, 'examples')).filter((f) => f.en
 // A bare <pre><code> in a component's guidance (icon's) becomes a documentation code block, like every other one: it
 // scrolls inside itself, so the page never scrolls sideways at 320 px, and gets Copy and Wrap lines.
 const docsPre = (html, name) => html.replace(/<pre><code>/g, `<pre class="docs-code" tabindex="0" aria-label="Code for ${esc(name)}"><code>`);
-const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
+// The illustration page shows the drawings, so it is built only while they are switched on (docs/illustrations/sign-off.json).
+const drawingsOn = illustrationsOn(root);
+const components = readdirSync(componentsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && (d.name !== 'illustration' || drawingsOn)).map((d) => {
   const dir = join(componentsDir, d.name);
   const g = meta(readFileSync(join(dir, 'guidance.html'), 'utf8'));
   const refFile = join(dir, 'component.json');
@@ -453,7 +459,10 @@ const astroDir = join(root, 'packages', 'astro', 'src');
 
 function useIt(c) {
   const r = c.ref;
-  const css = r.css
+  const bundle = bundleOf(r.css);
+  const css = bundle
+    ? `<code>${bundle}</code> includes it${bundle === 'ggds-app.css' ? ", with the app frame's other parts" : ''}: load it after <code>ggds.css</code>, only where it is used (${gz(join(cssDist, bundle.replace(/\.css$/, '.min.css')))} with gzip, minified). <code>ggds.css</code> does not include it. To load only this part: <code>components/${r.css}.css</code> (${gz(join(cssDist, 'components', `${r.css}.min.css`))}).`
+    : r.css
     ? `<code>ggds.css</code> includes it. To load only the parts you use: <code>core.css</code>, then <code>components/${r.css}.css</code> (${gz(join(cssDist, 'components', `${r.css}.min.css`))} with gzip, minified)${['navigation', 'field'].includes(r.css) ? `, which also holds ${r.css === 'navigation' ? 'breadcrumbs, pagination and tab links' : 'text inputs, radios and checkboxes'}` : ''}.`
     : `<code>core.css</code> (${gz(join(cssDist, 'core.min.css'))} with gzip, minified): the tokens and the layout helpers below.`;
   const astroNames = [...new Set((r.astro ?? '').match(/<([A-Z][A-Za-z]+)/g)?.map((m) => m.slice(1)) ?? [])];
@@ -495,8 +504,7 @@ const REACT = {
   { label: 'Services', href: '/services/', icon: 'services' },
   { label: 'Search', href: '/search/', icon: 'search' },
 ]} />`],
-  breadcrumbs: ['Breadcrumbs', `<Breadcrumbs current="Apply for a licence"
-  items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} />`],
+  breadcrumbs: ['Breadcrumbs', `<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} />`],
   field: ['TextInput, Textarea, Select', `<TextInput id="phone" name="phone" type="tel" label="Mobile phone number"
   hint="For example, 024 123 4567" width="medium" autoComplete="tel"
   error={errors.phone} />   {/* the error message, aria-invalid and aria-describedby follow */}`],
@@ -604,7 +612,10 @@ function examplePages(owner, dir, depthPrefix) {
     const linked = exampleLinks({ slug: dir }, e);
     const body = e.layout === 'bare' ? linked : `<main class="ggds-main ggds-container" id="main" tabindex="-1">\n${linked}\n</main>`;
     const depth = dir.split('/').length + 1;
-    writeFileSync(join(site, 'examples', dir, e.file), shell({ title: `${owner.name}: ${e.title}`, depth, body, bare: true, extraCss: e.themes ? [`${'../'.repeat(depth)}assets/themes/themes.css`] : [] }));
+    const up = '../'.repeat(depth);
+    const bundle = bundleOf(owner.ref?.css);
+    const extraCss = [...(bundle ? [`${up}assets/${bundle}`] : []), ...(e.themes ? [`${up}assets/themes/themes.css`] : [])];
+    writeFileSync(join(site, 'examples', dir, e.file), shell({ title: `${owner.name}: ${e.title}`, depth, body, bare: true, extraCss }));
     // A states example draws focus without a keyboard (docs-state-focus); the HTML to copy leaves that class out.
     const shown = e.states ? e.body.replace(/ docs-state-focus/g, '').replace(/<p class="docs-state-label">[^<]*<\/p>\n/g, '') : e.body;
     return `
@@ -621,8 +632,9 @@ function examplePages(owner, dir, depthPrefix) {
   }).join('');
 }
 
-const cards = (list, href) => `<ul class="ggds-card-grid">${list.map((r) => `
-    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h3 class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h3><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
+// level: the cards' heading level, one below the heading they sit under (2 straight under the page's h1).
+const cards = (list, href, level = 3) => `<ul class="ggds-card-grid">${list.map((r) => `
+    <li class="ggds-card ggds-card--icon">${cardIcon(r.icon)}<h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href(r)}">${esc(r.name)}</a></h${level}><p class="ggds-card__body">${esc(r.summary)}</p></li>`).join('')}
   </ul>`;
 
 // Patterns: whole tasks, put together from components, with live examples.
@@ -838,7 +850,8 @@ const colours = [...tokens.values()].filter((t) => t.type === 'color');
 const swatchCss = colours.map((t) => `.docs-swatch--${t.path.slice(1).join('-')} { background: var(${cssName(t.path)}); }`);
 const colourRows = colours.map((t) => `<tr><td><span class="docs-swatch docs-swatch--${t.path.slice(1).join('-')}"></span></td><th scope="row"><code>${cssName(t.path)}</code></th><td><code>${esc(t.resolved)}</code></td><td>${esc(t.description ?? '')}</td></tr>`).join('\n');
 // Colour pairs, grouped by where they appear, each with a live sample. Borders and focus are drawn as lines, not text.
-const pairs = tokenFile.$extensions.ggds.contrastPairs.map((p, i) => ({ ...p, i, ratio: contrast(tokens.get(p.fg).resolved, tokens.get(p.bg).resolved), line: /^color\.(border|focus)\./.test(p.fg) }));
+// The pairs measured in light mode; dark mode's are checked by the unit tests (tests/unit/tokens.test.mjs).
+const pairs = tokenFile.$extensions.ggds.contrastPairs.filter((p) => !p.modes || p.modes.includes('light')).map((p, i) => ({ ...p, i, ratio: contrast(tokens.get(p.fg).resolved, tokens.get(p.bg).resolved), line: /^color\.(border|focus)\./.test(p.fg) }));
 const tok = (path) => cssName(path.split('.'));
 const pairCss = pairs.map((p) => p.line
   ? `.docs-pair--${p.i} { background: var(${tok(p.bg)}); } .docs-pair--${p.i} .docs-pair__line { border-color: var(${tok(p.fg)}); }`
@@ -883,6 +896,7 @@ writeFileSync(join(site, 'colour.html'), shell({ title: 'Colour', depth: 0, page
 <div class="ggds-prose">
 <p>GGDS uses one government blue for links, buttons and focus on every website. Each institution adds its own colour only on its <a href="themes.html">theme</a> parts: the line under the header, its name, the homepage hero, the footer and its card in a list.</p>
 <p>The red, gold and green are the flag colours. They appear only as thin lines and bands, and as gold text on dark backgrounds. Their exact values will be updated when an official specification is published.</p>
+<p><strong>Dark mode</strong> is there for websites that choose it: add <code>data-ggds-mode="auto"</code> to <code>&lt;html&gt;</code> to follow the setting on each person’s device, or <code>data-ggds-mode="dark"</code> for dark always. Without the attribute a website stays light, so its own colours never meet a dark page it did not ask for. In dark mode your institution’s colour is lightened just enough to read, and every colour pair below is checked again, to the same minimums.</p>
 </div>
 <h2 id="contrast">Can people read it?</h2>
 <p class="ggds-measure"><strong>Contrast</strong> is how much a colour stands out from what is behind it, written as a ratio: 1 to 1 is invisible, 21 to 1 is black on white. People with low vision, old screens or bright sunlight need enough of it.</p>
@@ -1329,7 +1343,7 @@ ${whereToGetIt()}
 <tbody>
 <tr><td><code>ggds.min.css</code></td><td>All the styles, with the default theme. <code>ggds.css</code> is the same, readable</td><td>Yes</td></tr>
 <tr><td><code>themes/&lt;theme&gt;.css</code></td><td>Your institution's theme</td><td>Only for a theme other than the default</td></tr>
-<tr><td><code>auto.js</code> and the other <code>.js</code> files</td><td>The small script: the phone menu, error summary, character count, password Show button, dialogs and timeout warning</td><td>No. Every part works without it, except a dialog or timeout warning. Keep the <code>.js</code> files together</td></tr>
+<tr><td><code>auto.js</code></td><td>The small script, in one file: the phone menu, error summary, character count, password Show button, dialogs, sheets, the install card and the timeout warning</td><td>No. Every part works without it, except a dialog, a sheet, the install card or the timeout warning</td></tr>
 <tr><td><code>core.min.css</code> and <code>components/</code></td><td>The same styles in parts, to load only what you use</td><td>No</td></tr>
 </tbody></table></div>
 <p>The files come from your own website, so a strict Content Security Policy (<code>style-src 'self'; script-src 'self'</code>) works without changes. The zip's <code>SHA256SUMS</code> file lets you check the download.</p>
@@ -1570,7 +1584,9 @@ ${withContents(`<div class="ggds-prose">\n${body(earlier)}\n</div>`)}` }));
     write(join(stage, 'ggds-agency-starter'));
     mkdirSync(join(site, 'downloads'), { recursive: true });
     const walkFiles = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walkFiles(join(d, f.name)) : [join(d, f.name)])).sort();
-    execFileSync('zip', ['-X', '-q', join(site, 'downloads', starterZip), ...walkFiles(join(stage, 'ggds-agency-starter')).map((f) => relative(stage, f))], { cwd: stage });
+    // Written here, not with the zip command, which Windows does not have; deflated, as zip -9 would.
+    writeFileSync(join(site, 'downloads', starterZip), makeZip(Object.fromEntries(walkFiles(join(stage, 'ggds-agency-starter'))
+      .map((f) => [relative(stage, f).split('\\').join('/'), readFileSync(f)])), { deflate: (b) => deflateRawSync(b, { level: 9 }) }));
     rmSync(stage, { recursive: true, force: true });
   }
   // The website builder (docs/builder.mjs, docs/builder.js): the starter as an institution's own website, made in the
@@ -1869,6 +1885,6 @@ for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.j
 // so it is not a search result. Then the spot drawings, which go into finished pages, only when they are switched on
 // (docs/illustrations/sign-off.json, or ILLUSTRATIONS=1 for one build): docs/spots.mjs.
 writeFileSync(join(site, '404.html'), shell({ title: 'Page not found', depth: 0, noindex: true, body: notFoundBody() }));
-placeSpots({ root, site, on: illustrationsOn(root) });
+placeSpots({ root, site, on: drawingsOn });
 // 404.html is served at any missing address, at any depth, so its links start from the site's root (/ggds/).
 writeFileSync(join(site, '404.html'), rootRelative(readFileSync(join(site, '404.html'), 'utf8')));

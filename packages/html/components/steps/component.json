@@ -11,6 +11,10 @@
       "For an emergency: the danger colours."
     ],
     [
+      ".ggds-steps--list",
+      "As a list: one step under another, joined by a line, with room for a longer answer under each title."
+    ],
+    [
       ".ggds-steps__item",
       "One step: an <li>, with its number drawn large."
     ],
