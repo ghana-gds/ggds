@@ -186,8 +186,7 @@
 
 /* Room for the phone tab bar, when the page has one. */
 @media (max-width: 47.99rem) {
-  .ggds-tab-bar ~ .ggds-footer,
-  .ggds-footer:has(~ .ggds-tab-bar) {
+  html:has(.ggds-tab-bar) .ggds-footer {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 }

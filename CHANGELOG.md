@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### GGDS with page builders
+
+Asked for, tested on a real website and measured by [blissguy](https://github.com/blissguy) ([#8](https://github.com/ghana-gds/ggds/issues/8)). Nothing to do on a website built with GGDS.
+
+- **GGDS parts on a website made with a page builder or another theme**: a new stylesheet, `ggds-embed.css`, styles GGDS parts and nothing else on the page, and a builder's own rules for links, headings and text do not change them. `ggds-embed-10px.css` is the same for a website whose base text size is 10px, as Bricks sets it, where GGDS text was 10.6px in place of 17px. Each is about 14 KB with gzip. A test compares every example with `ggds.css`. New page: [GGDS with page builders](https://ghana-gds.github.io/ggds/page-builders.html).
+- **Content added after the page loads** works once the page sends a `ggds:init` event from it, such as after a filter or "load more". Before, a site using `auto.js` had no way to say so.
+
 ### Contrast themes
 
 - In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->
@@ -9,6 +16,10 @@
 ### Windows
 
 - For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
+
+### Character count
+
+- In `@ggds/js`, the character count now reflects the text your browser restores when you go back to a form. No changes to your HTML. <!-- components: character-count -->
 
 ## Version 0.7.0 (draft, 31 December 2026)
 

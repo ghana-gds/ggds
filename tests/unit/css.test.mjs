@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { BUNDLES, COMPONENTS } from '../../packages/css/build.mjs';
+import { for10px, scopeBase, scopeSelector, strengthen } from '../../packages/css/embed.mjs';
 
 const srcDir = new URL('../../packages/css/src/', import.meta.url);
 const sources = [['base.css', readFileSync(new URL('base.css', srcDir), 'utf8')],
@@ -103,4 +104,34 @@ test('no animation repeats for ever', async () => {
     ...['examples.css', 'exit-bar.css', 'example-sites.css'].map((f) => [`docs/${f}`, readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8')]),
     ['docs/home.mjs', homeCss([{ slug: 'a', shortName: 'A', accent: '#005f8f', deep: '#004466' }])]];
   for (const [name, css] of [...sources, ...docs]) assert.doesNotMatch(strip(css), /\binfinite\b/, name);
+});
+
+// ggds-embed.css: GGDS parts on a website not built with GGDS. tests/browser/embed.spec.ts checks how it looks.
+test('ggds-embed.css has no layers, and no rule for the website\'s own elements', () => {
+  for (const file of ['ggds-embed.css', 'ggds-embed-10px.css']) {
+    const css = strip(readFileSync(new URL(`../../packages/css/dist/${file}`, import.meta.url), 'utf8'));
+    assert.doesNotMatch(css, /@layer/, file);
+    for (const [, list, body] of css.matchAll(/(?:^|[{};])\s*([^{};@]+)\{([^{}]*)/g)) {
+      if (/^\s*(from|to|[\d.]+%)/.test(list)) continue;
+      // The tokens: variables with names of their own, which change nothing by themselves.
+      if (list.trim() === ':root' && body.split(';').every((d) => !d.trim() || d.trim().startsWith('--ggds-'))) continue;
+      assert.match(list, /ggds-/, `${file}: "${list.trim()}" reaches the website's own elements`);
+    }
+    // About 14 KB with gzip at 0.8.0, from 13.3 KB for ggds.min.css. Raise only with the reason here.
+    const gz = gzipSync(readFileSync(new URL(`../../packages/css/dist/${file.replace('.css', '.min.css')}`, import.meta.url)), { level: 9 }).length;
+    assert.ok(gz < 14_600, `${file} is ${gz} bytes with gzip, minified`);
+  }
+});
+
+test('ggds-embed.css: how its rules are made from ggds.css\'s', () => {
+  assert.equal(for10px('.a { margin: -0.5rem 1rem; width: 48px; } @media (min-width: 48rem) { .a { gap: .25rem; } } @container (min-width: 30rem) { .b { top: 0; } }'),
+    '.a { margin: -0.8rem 1.6rem; width: 48px; } @media (min-width: 48rem) { .a { gap: 0.4rem; } } @container (min-width: 48rem) { .b { top: 0; } }');
+  assert.equal(strengthen('.a, .b:is(.c, .d)::before { top: 0; } @keyframes x { from { top: 0; } 50% { top: 1px; } }'),
+    '.a:not(.ggds-0.ggds-0), .b:is(.c, .d):not(.ggds-0.ggds-0)::before { top: 0; } @keyframes x { from { top: 0; } 50% { top: 1px; } }');
+  assert.equal(strengthen('a::before { top: 0; }', { plain: true }),
+    'a::before, a:where(:not([class]), [class^="ggds-"], [class*=" ggds-"]):not(.ggds-0.ggds-0)::before { top: 0; }');
+  assert.throws(() => strengthen('.a { &:hover { top: 0; } }'), /nested/);
+  assert.match(scopeSelector('a:visited'), /^a:where\(.*\):where\(:visited\)$/);
+  assert.throws(() => scopeSelector('.other'), /cannot scope/);
+  assert.doesNotMatch(scopeBase(readFileSync(new URL('base.css', srcDir), 'utf8')), /scroll-behavior|background/);
 });

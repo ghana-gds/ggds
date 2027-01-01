@@ -6,7 +6,8 @@ const PORT = 4173;
 // axe checks the page's structure, which every browser builds the same way, so the axe scan of every page runs in
 // Chromium only; Firefox and WebKit run every behaviour test (keyboard, forms, menus, dialogs, motion, layout).
 // Screenshots are compared in Chromium only, on Linux (see visual.spec.ts).
-const CHROMIUM_ONLY = ['**/accessibility.spec.ts', '**/visual.spec.ts'];
+// So are the page builder stylesheets' comparisons, which measure every example.
+const CHROMIUM_ONLY = ['**/accessibility.spec.ts', '**/visual.spec.ts', '**/embed.spec.ts'];
 
 export default defineConfig({
   testDir: 'tests/browser',

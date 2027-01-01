@@ -16,7 +16,7 @@ const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m
 
 // The pages the guide layout covers, with their section's side menu, and the front pages without one.
 const WITH_MENU = ['accessibility', 'buying', 'changelog', 'conformance', 'digital-presence', 'framework', 'maturity-model', 'performance', 'register',
-  'research-plan', 'service-standard', 'versions', 'wordpress', 'foundations', 'colour', 'typography', 'themes', 'icons',
+  'research-plan', 'service-standard', 'versions', 'wordpress', 'page-builders', 'foundations', 'colour', 'typography', 'themes', 'icons',
   'get-started/content', 'get-started/designers', 'get-started/developers', 'get-started/service-owners', 'get-started/tutorial'].map((p) => `${p}.html`);
 const FRONT = ['get-started', 'make-a-website', 'standards', 'contribute', 'region-sources'].map((p) => `${p}.html`);
 

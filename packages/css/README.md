@@ -53,6 +53,8 @@ Then write the HTML for each part as shown in the
 |---|---|
 | `@ggds/css` or `@ggds/css/ggds.css` | Everything: tokens, base styles and every component |
 | `@ggds/css/ggds-components.css` | Base styles and components without the tokens, for sites that load `@ggds/tokens/tokens.css` themselves |
+| `@ggds/css/ggds-embed.css` | GGDS parts on a website not built with GGDS, such as one made with a page builder: styles nothing else on the page, and holds against the website's own rules for links and headings. Load it alone, not with `ggds.css`: see [GGDS with page builders](https://ghana-gds.github.io/ggds/page-builders.html) |
+| `@ggds/css/ggds-embed-10px.css` | The same, for a website whose base text size is 10px (`html { font-size: 62.5% }`) |
 | `@ggds/css/core.css` | Tokens and base styles only |
 | `@ggds/css/components/<name>.css` | One component file (below) |
 | `@ggds/css/base.css` | Base styles only: `core.css` without the tokens |
