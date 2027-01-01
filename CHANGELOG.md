@@ -28,6 +28,10 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 
 - In `@ggds/js`, the character count now reflects the text your browser restores when you go back to a form. No changes to your HTML. <!-- components: character-count -->
 
+### Documentation
+
+- The credit under the map on the regions page wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
+
 ## Version 0.7.0 (draft, 31 December 2026)
 
 The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes
