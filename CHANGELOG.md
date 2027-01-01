@@ -32,6 +32,7 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 
 - The credit under the map on the regions page wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
 - On the regions page, pointing at a region on the map previews it in pale gold with a navy outline, while the chosen region keeps the navy fill and gold outline; keyboard focus gets a thicker gold outline.
+- Choosing a region on the map on the regions page can be undone: choose it again, use Close, press Escape, or click outside. The facts, the highlight on the map and the open row in the list all clear together.
 
 ## Version 0.7.0 (draft, 31 December 2026)
 

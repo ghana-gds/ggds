@@ -99,8 +99,18 @@ function setUp() {
     const t = location.hash ? doc.getElementById(decodeHash()) : null;
     return t?.classList.contains('docs-regionlist__item') ? t.id : null;
   };
+  const deactivate = () => {
+    if (!current) return null;
+    const was = current;
+    panel.classList.remove('is-active');
+    was.removeAttribute('aria-current');
+    current = null;
+    return was;
+  };
   const showListed = () => {
     const id = listedId();
+    // A row opened in the list takes over the selection from a card left open for another region.
+    if (current && id && id !== idOf(current)) deactivate();
     for (const el of pics) el.classList.toggle('is-on', el.getAttribute('data-region') === id);
     for (const l of links) l.classList.toggle('is-listed', idOf(l) === id);
     if (current) return;
@@ -109,17 +119,15 @@ function setUp() {
   };
 
   const close = (refocus) => {
-    if (!current) return;
-    const was = current;
-    panel.classList.remove('is-active');
-    was.removeAttribute('aria-current');
-    ring(selRing, null);
-    for (const t of mapEl.querySelectorAll('.docs-map__label.is-selected')) t.classList.remove('is-selected');
-    current = null;
+    const was = deactivate();
+    if (!was) return;
+    const row = rows.find((d) => d.parentNode.id === idOf(was));
+    if (row?.open) row.open = false;
     showListed();
     if (refocus) was.focus();
   };
   const choose = (link) => {
+    if (current === link) { close(true); return; }
     const id = idOf(link), entry = entryOf(link);
     if (!entry) return;
     hideTip();
