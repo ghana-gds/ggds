@@ -3,14 +3,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { DARK_SURFACE, GOLD, institutionColourProblems, institutionCss, institutionPalette } from '../../packages/tokens/institution.mjs';
 import { contrast, cssName, flatten, loadTokens, resolveAll, withMode } from '../../packages/tokens/lib.mjs';
 
-const file = new URL('../../packages/tokens/tokens.json', import.meta.url).pathname;
+const file = fileURLToPath(new URL('../../packages/tokens/tokens.json', import.meta.url));
 const source = loadTokens(file);
 const tokens = resolveAll(flatten(source));
 const value = (path) => tokens.get(path).resolved;
-const darkSource = loadTokens(new URL('../../packages/tokens/tokens.dark.json', import.meta.url).pathname);
+const darkSource = loadTokens(fileURLToPath(new URL('../../packages/tokens/tokens.dark.json', import.meta.url)));
 const dark = withMode(flatten(source), darkSource);
 const darkTokens = resolveAll(dark.tokens);
 const darkValue = (path) => darkTokens.get(path).resolved;
