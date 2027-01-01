@@ -177,7 +177,7 @@ const PAGES = (s, has, c) => [
   <h1>Your details</h1>
   <form action="apply-check.html" method="get" novalidate data-validate>
     ${field('name', 'Full name', { hint: 'As shown on your Ghana Card', width: 'long', autocomplete: 'name', spellcheck: false, required: 'Enter your full name' })}
-    ${field('card', 'Ghana Card number', { hint: 'For example, GHA-123456789-0', width: 'medium', spellcheck: false, required: 'Enter your Ghana Card number', pattern: '^[A-Za-z]{3}[-\\s]?\\d{8,9}[-\\s]?[0-9A-Za-z]$', patternMessage: 'Enter a Ghana Card number in the right format, like GHA-123456789-0' })}
+    ${field('card', 'Ghana Card number', { hint: 'For example, GHA-123456789-0', width: 'medium', spellcheck: false, required: 'Enter your Ghana Card number', pattern: '^[A-Za-z]{3}([-\\s]*\\d){8,9}[-\\s]*[0-9A-Za-z]$', patternMessage: 'Enter a Ghana Card number in the right format, like GHA-123456789-0' })}
     ${field('phone', 'Mobile phone number', { hint: 'We will text you about your application. For example, 024 123 4567', width: 'medium', type: 'tel', autocomplete: 'tel', inputmode: 'tel', required: 'Enter your mobile phone number', pattern: '^(\\+?233|0)\\s?\\d{2}\\s?\\d{3}\\s?\\d{4}$', patternMessage: 'Enter a mobile phone number with 10 digits, like 024 123 4567' })}${c.online.options.length ? `
     ${radios(c.choice.name, c.choice.which, c.online.options.map((o, i) => [slugify(c.online.raw.options[i]), o]), esc(c.choice.required))}` : ''}
     <div class="ggds-button-group"><button class="ggds-button" type="submit">Continue</button></div>

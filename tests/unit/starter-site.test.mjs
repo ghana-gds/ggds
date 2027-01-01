@@ -254,3 +254,12 @@ test('WordPress: the pages, news and four menus as a WordPress import, for the G
     assert.ok(files['ggds-site.json']);
   }
 });
+
+test('the application form accepts a Ghana Card number however people type it', () => {
+  const page = starterFiles({ version, site: AGENCY })['apply.html'];
+  const pattern = page.match(/id="card"[^>]*\sdata-pattern="([^"]+)"/)?.[1];
+  assert.ok(pattern, 'the question has a pattern');
+  const check = new RegExp(pattern, 'i'); // as the page's own script does
+  for (const right of ['GHA-000000000-0', 'gha 000000000 0', 'GHA0000000000', 'GHA 000 000 000 0', 'GHA - 000000000 - 0', 'NGA-000000000-0', 'GHA-000000000-A', 'GHA-00000000-0']) assert.match(right, check);
+  for (const wrong of ['GHA-0000000-0', 'GHA-00000000000-0', 'GH-000000000-0', '000000000-0', 'GHA-00000A000-0', 'GHA-000000000-*']) assert.doesNotMatch(wrong, check);
+});
