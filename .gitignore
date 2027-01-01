@@ -39,3 +39,9 @@ packages/wordpress/ggds-switch/theme/
 packages/wordpress/ggds-switch/placeholders.json
 packages/wordpress/ggds-switch/LICENSE
 packages/wordpress/ggds-switch/LICENSE.md
+
+# GGDS Parts: the theme's code and the styles it carries (packages/wordpress/build.mjs)
+packages/wordpress/ggds-parts/assets/
+packages/wordpress/ggds-parts/shared/
+packages/wordpress/ggds-parts/LICENSE
+packages/wordpress/ggds-parts/LICENSE.md

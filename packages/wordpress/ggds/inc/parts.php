@@ -1,7 +1,8 @@
 <?php
 /**
  * GGDS page parts: the same markup as the GGDS documentation (docs/parts.mjs), @ggds/astro and ggds-django.
- * A test renders them in WordPress and compares them with the documentation's.
+ * A test renders them in WordPress and compares them with the documentation's. The GGDS Parts plugin carries a copy
+ * of this file (packages/wordpress/build.mjs): what differs between the two is in each one's store.php.
  *
  * @package GGDS
  */
@@ -12,17 +13,17 @@ defined( 'ABSPATH' ) || exit;
 function ggds_icon( string $name, string $cls = 'ggds-icon' ): string {
 	static $icons = null;
 	if ( null === $icons ) {
-		$file  = get_template_directory() . '/assets/icons.json';
+		$file  = ggds_dir() . '/assets/icons.json';
 		$icons = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	}
 	$path = $icons[ $name ] ?? ( $icons['services'] ?? '' );
 	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 }
 
-/** A theme setting (Appearance > Customise > GGDS), with its default. */
+/** One of the institution's details (inc/settings.php), with its default. */
 function ggds_mod( string $key ) {
 	$defaults = ggds_defaults();
-	return get_theme_mod( 'ggds_' . $key, $defaults[ $key ] ?? '' );
+	return ggds_stored( 'ggds_' . $key, $defaults[ $key ] ?? '' );
 }
 
 /** The institution's short name: the setting, or the initials of the site title. */
@@ -76,7 +77,7 @@ function ggds_banner(): string {
  * A logo wider than tall (a wordmark) keeps its shape: it gets the class's --wide form and no fixed width.
  */
 function ggds_mark( string $cls = 'ggds-header__logo' ): string {
-	$logo_id = (int) get_theme_mod( 'custom_logo' );
+	$logo_id = (int) ggds_stored( 'custom_logo' );
 	if ( $logo_id ) {
 		$img = wp_get_attachment_image_src( $logo_id, 'medium' );
 		if ( $img && $img[0] ) {
@@ -93,8 +94,7 @@ function ggds_mark( string $cls = 'ggds-header__logo' ): string {
 
 /** Top-level items of a menu location, each with its children: [ [ 'label', 'href', 'description', 'children' ] ]. */
 function ggds_menu( string $location ): array {
-	$locations = get_nav_menu_locations();
-	$menu      = (int) ( $locations[ $location ] ?? 0 );
+	$menu = ggds_menu_id( $location );
 	// No menu in this place: a menu with the place's own name, as an import from the website builder makes them, so
 	// an imported website needs no Appearance > Menus step. A menu chosen in Appearance > Menus always comes first.
 	if ( ! $menu ) {
@@ -277,7 +277,7 @@ function ggds_footer(): string {
 function ggds_footer_social(): string {
 	$links = array();
 	foreach ( ggds_social_accounts() as $key => [ $name ] ) {
-		$url = ggds_sanitize_social_url( get_theme_mod( 'ggds_social_' . $key, '' ) );
+		$url = ggds_sanitize_social_url( ggds_stored( 'ggds_social_' . $key ) );
 		if ( '' !== $url ) {
 			$links[] = '<li><a href="' . esc_url( $url ) . '" rel="me">' . esc_html( $name ) . '</a></li>';
 		}
@@ -322,7 +322,7 @@ function ggds_breadcrumbs(): string {
 	}
 	$crumbs = array( array( 'Home', home_url( '/' ) ) );
 	if ( is_page() ) {
-		foreach ( array_reverse( get_post_ancestors( get_the_ID() ) ) as $id ) {
+		foreach ( array_reverse( get_post_ancestors( get_queried_object_id() ) ) as $id ) {
 			$crumbs[] = array( get_the_title( $id ), get_permalink( $id ) );
 		}
 	} elseif ( is_singular( 'post' ) && get_option( 'page_for_posts' ) ) {
@@ -338,6 +338,25 @@ function ggds_breadcrumbs(): string {
     ' . implode( "\n    ", $items ) . '
   </ol>
 </nav>';
+}
+
+/**
+ * "Page last reviewed": when the page or post was last saved. People can see how current it is, and so can the
+ * institution's content reviews (Volume III, B3.5 and B3.8). $post: 0 for the current one.
+ */
+function ggds_updated( int $post = 0 ): string {
+	$day = (string) get_the_modified_date( 'Y-m-d', $post ?: null );
+	if ( '' === $day ) {
+		return '';
+	}
+	return sprintf(
+		'<p class="ggds-page-meta">%s</p>',
+		sprintf(
+			/* translators: %s: the date the page was last reviewed, such as 3 March 2026. */
+			esc_html__( 'Page last reviewed: %s', 'ggds' ),
+			'<time datetime="' . esc_attr( $day ) . '">' . esc_html( (string) get_the_modified_date( 'j F Y', $post ?: null ) ) . '</time>'
+		)
+	);
 }
 
 /** The current page's title, as its <h1> says it. */

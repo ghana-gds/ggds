@@ -1201,7 +1201,7 @@ writeFileSync(join(site, 'wordpress.html'), shell({ title: 'GGDS for WordPress',
 
 // GGDS parts on a website made with a page builder or another theme (docs/page-builders.mjs).
 writeFileSync(join(site, 'page-builders.html'), shell({ title: 'GGDS with page builders', depth: 0, page: 'page-builders.html', current: 'Make a website', toc: true, feedback: { source: 'docs/page-builders.mjs' },
-  body: pageBuildersBody({ since: '0.8.0', repo, code: (label, text) => `<pre class="docs-code" tabindex="0" aria-label="${esc(label)}"><code>${esc(text)}</code></pre>` }) }));
+  body: pageBuildersBody({ since: '0.7.1', repo, code: (label, text) => `<pre class="docs-code" tabindex="0" aria-label="${esc(label)}"><code>${esc(text)}</code></pre>` }) }));
 
 writeFileSync(join(site, 'register.html'), shell({ title: 'Register of government websites', depth: 0, page: 'register.html', current: 'Make a website', body: `
 <h1>Register of official government websites</h1>

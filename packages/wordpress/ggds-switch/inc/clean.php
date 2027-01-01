@@ -40,6 +40,8 @@ function ggds_switch_is_builder_tag( string $tag ): bool {
  * @param array  $notes   Filled with short, plain notes, such as "A slider was removed".
  */
 function ggds_switch_clean( string $content, array &$notes = array() ): string {
+	// Parts from the GGDS Parts plugin: the GGDS theme shows each of them itself, on every page.
+	$content = (string) preg_replace( array( '/\[ggds_(?:banner|header|footer|tab_bar|breadcrumbs|reviewed)\s*\/?\]/', '#<!-- wp:ggds/[a-z-]+ (?:(?!-->).)*-->\n*#s' ), '', $content );
 	if ( function_exists( 'has_blocks' ) && has_blocks( $content ) ) {
 		return ggds_switch_clean_blocks( $content, $notes );
 	}

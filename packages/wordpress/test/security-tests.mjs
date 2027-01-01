@@ -91,10 +91,10 @@ export async function securityTests({ wp, playwright, install, url }) {
   assert.equal(r.wordpress.status, 'pass');
   assert.equal(r.php.status, 'pass');
   assert.equal(r.unused.status, 'warn');
-  for (const name of [/^Akismet/, /^Hello Dolly/, /^Two Factor \(test stand-in\)/, /^Twenty .*\(theme\)$/]) {
+  for (const name of [/^Akismet/, /^Hello Dolly/, /^Two Factor \(test stand-in\)/, /^GGDS Parts [\d.]+ \(plugin\)$/, /^Twenty .*\(theme\)$/]) {
     assert.ok(r.unused.list.some((l) => name.test(l)), `${name} is listed as not in use`);
   }
-  assert.ok(!r.unused.list.some((l) => /^GGDS /.test(l)), 'the plugin and theme in use are not listed');
+  assert.ok(!r.unused.list.some((l) => /^GGDS (?!Parts )/.test(l)), 'the plugin and theme in use are not listed');
   assert.equal(r.debug.status, 'pass');
   assert.equal(r.enumeration.status, 'warn');
   assert.ok(r.enumeration.list.some((l) => l.includes('/wp-json/wp/v2/users')), 'the public users list is open');
@@ -122,7 +122,7 @@ export async function securityTests({ wp, playwright, install, url }) {
     assert.equal(r[id].fixable, false);
   }
   // Nothing was deactivated or deleted.
-  assert.equal(wp('plugin', 'list', '--status=inactive', '--field=name').split('\n').sort().join(','), 'akismet,fake-builder,hello,two-factor');
+  assert.equal(wp('plugin', 'list', '--status=inactive', '--field=name').split('\n').sort().join(','), 'akismet,fake-builder,ggds-parts,hello,two-factor');
   assert.match(wp('user', 'list', '--field=user_login'), /admin[\s\S]*kofi|kofi[\s\S]*admin/);
 
   status = playwright('security.spec.ts', '--project=desktop', '--grep', '@undo');

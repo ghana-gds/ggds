@@ -1,0 +1,13 @@
+/*
+Theme Name: Builder theme (test)
+Description: A stand-in for a page builder that is a theme, such as Bricks: 1rem is 10px, and it has rules of its own for every link, heading and paragraph. For the GGDS Parts tests. Not for real websites.
+*/
+html { font-size: 62.5%; }
+body { margin: 0; font: italic 300 1.6rem/2.2 Georgia, serif; color: rgb(60, 0, 60); letter-spacing: 1px; text-transform: uppercase; }
+h1, h2, h3 { margin: 5rem 0; font-size: 3rem; font-weight: 300; color: rgb(170, 0, 0); }
+p { margin: 0 0 4rem; font-size: 1.4rem; }
+a { color: rgb(170, 0, 0); text-decoration: none; }
+a:hover, a:focus, .section a, .section a:visited { color: rgb(0, 90, 0); }
+button, input { color: rgb(170, 0, 0); }
+.section { width: 100%; }
+.content { max-width: 110rem; margin: 0 auto; padding: 2rem; }

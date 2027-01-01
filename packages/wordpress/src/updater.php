@@ -1,6 +1,6 @@
 <?php
 /**
- * Updates from GGDS's own releases on GitHub, for the GGDS theme and GGDS Switch. Each declares
+ * Updates from GGDS's own releases on GitHub, for the GGDS theme, GGDS Switch and GGDS Parts. Each declares
  * "Update URI: https://github.com/ghana-gds/ggds", so WordPress asks this code, and never WordPress.org, whether a
  * newer version exists: a plugin or theme there with the same name can never replace GGDS.
  *
