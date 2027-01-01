@@ -3,6 +3,7 @@
 //
 //   ggds/ggds.css, ggds.min.css         everything (the .min file for production)
 //   ggds/ggds-components(.min).css      for sites that load the tokens separately
+//   ggds/ggds-embed(-10px)(.min).css   GGDS parts on a website made with a page builder or another theme
 //   ggds/core(.min).css                 then one file per part from components/
 //   ggds/components/<name>(.min).css
 //   ggds/tokens.css
