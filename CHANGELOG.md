@@ -13,6 +13,10 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 
 - For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
 
+### Character count
+
+- In `@ggds/js`, the character count now reflects the text your browser restores when you go back to a form. No changes to your HTML. <!-- components: character-count -->
+
 ## Version 0.7.0 (draft, 31 December 2026)
 
 The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes

@@ -18,6 +18,12 @@ const TEXT = {
 /** How long after the last key press screen readers hear the count. */
 const PAUSE_MS = 1000;
 
+// Back can restore answers without an input event. Don't keep forms removed by a client-side router alive.
+const counters = new WeakMap<Element, (persisted: boolean) => void>();
+function refreshCounts(event: PageTransitionEvent): void {
+  for (const status of document.querySelectorAll('.ggds-character-count__status')) counters.get(status)?.(event.persisted);
+}
+
 export function initCharacterCount(field: HTMLElement): void {
   if (field.dataset['ggdsReady']) return;
   const textarea = field.querySelector<HTMLTextAreaElement>('textarea');
@@ -46,24 +52,25 @@ export function initCharacterCount(field: HTMLElement): void {
   message.after(status, live);
 
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const text = () => {
+  const update = () => {
     const left = max - textarea.value.length;
     const n = Math.abs(left);
     const template = left >= 0 ? (n === 1 ? words.remainingOne : words.remainingOther) : (n === 1 ? words.overOne : words.overOther);
-    return { over: left < 0, words: template.replace('{count}', String(n)) };
+    status.textContent = template.replace('{count}', String(n));
+    status.classList.toggle('ggds-character-count__status--over', left < 0);
+    textarea.classList.toggle('ggds-character-count__textarea--over', left < 0);
   };
-  const update = () => {
-    const now = text();
-    status.textContent = now.words;
-    status.classList.toggle('ggds-character-count__status--over', now.over);
-    textarea.classList.toggle('ggds-character-count__textarea--over', now.over);
+  textarea.addEventListener('input', () => {
+    update();
     clearTimeout(timer);
-    timer = setTimeout(() => { live.textContent = now.words; }, PAUSE_MS);
-  };
-  textarea.addEventListener('input', update);
-  // Show the count for any text already there (a page shown again with an error), without announcing it.
-  const now = text();
-  status.textContent = now.words;
-  status.classList.toggle('ggds-character-count__status--over', now.over);
-  textarea.classList.toggle('ggds-character-count__textarea--over', now.over);
+    timer = setTimeout(() => { live.textContent = status.textContent; }, PAUSE_MS);
+  });
+  counters.set(status, (persisted) => {
+    // A cached page can resume a pending announcement from before navigation.
+    if (persisted) clearTimeout(timer);
+    update();
+    if (live.textContent !== status.textContent) live.textContent = '';
+  });
+  window.addEventListener('pageshow', refreshCounts);
+  update();
 }
