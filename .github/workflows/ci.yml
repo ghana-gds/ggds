@@ -67,10 +67,32 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test:unit
 
-  # The documentation website, from main only and only after every test has passed.
-  docs:
+  # Is this still the newest commit on main? Runs of pull requests merged close together can finish in any order, and
+  # an older one must not publish over a newer one. A job of its own, so that an older run never joins the queue to
+  # publish, where it could push out a newer run that is waiting.
+  newest:
     needs: [test, wordpress, windows]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$newest" = "$GITHUB_SHA" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Website not published from this run: main has moved on to $newest, whose own run publishes it."
+          fi
+
+  # The documentation website, from the newest commit on main only, and only after every test has passed.
+  docs:
+    needs: newest
+    if: needs.newest.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
