@@ -8,6 +8,9 @@
 //                             ggds.css, for a site in the app frame
 //   dist/ggds-motion.css      opt-in: the scroll effects, after ggds.css, for a page that uses them
 //                             (each opt-in part is also one file in dist/components/, for subset.mjs)
+//   dist/ggds-embed.css       GGDS parts on a website not built with GGDS, such as one made with a page builder: it
+//                             styles nothing else on the page (embed.mjs)
+//   dist/ggds-embed-10px.css  the same, for a website whose root font size is 62.5% (1rem is 10px)
 //   dist/components.json      which component styles each class, for subset.mjs (one file holding only what a site uses)
 // Styles sit in the cascade layers ggds.base, ggds.components and ggds.utilities (layout), so a site's own unlayered CSS always wins
 // without !important. Every file also has a minified copy, <name>.min.css. The published CSS has no dependencies;
@@ -16,6 +19,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'lightningcss';
+import { for10px, scopeBase, strengthen } from './embed.mjs';
 
 const { version } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'package.json'), 'utf8'));
 const banner = `/*! GGDS ${version} | Apache-2.0 | https://github.com/ghana-gds/ggds */\n`;
@@ -71,6 +75,11 @@ for (const [file, { parts }] of Object.entries(BUNDLES)) {
 // base.css: core.css without the tokens, for a site that loads @ggds/tokens separately and picks its components.
 writeFileSync(join(dist, 'base.css'), `${header}${LAYERS}\n\n@layer ggds.base {\n${base}\n}\n`);
 
+// ggds-embed.css: no layers and no styles for the website's own elements (embed.mjs). In the order the layers have.
+const embed = `${read(tokensCss).replace(/^\/\*.*?\*\/\n/, '')}\n\n${strengthen(scopeBase(base), { plain: true })}\n\n${strengthen(`${block('ggds.components')}\n\n${block('ggds.utilities')}`)}\n`;
+writeFileSync(join(dist, 'ggds-embed.css'), header + embed);
+writeFileSync(join(dist, 'ggds-embed-10px.css'), header + for10px(embed));
+
 // components.json: what subset.mjs needs to build a stylesheet holding only the components a site uses.
 // classes maps each block class (ggds-field, from .ggds-field__hint too) to the components that style it. A class
 // several files mention belongs to the one named after it (ggds-field → field, ggds-table-wrap → table), so using
@@ -91,7 +100,7 @@ writeFileSync(join(dist, 'components.json'), `${JSON.stringify({ version, compon
 
 // A minified copy of every file, <name>.min.css, for production. Only whitespace and comments go: no targets are
 // set, so Lightning CSS changes no syntax and the result works in exactly the browsers the readable file does.
-const files = ['ggds.css', 'ggds-components.css', ...Object.keys(BUNDLES), 'core.css', 'base.css', ...ALL.map((c) => `components/${c}.css`)];
+const files = ['ggds.css', 'ggds-components.css', 'ggds-embed.css', 'ggds-embed-10px.css', ...Object.keys(BUNDLES), 'core.css', 'base.css', ...ALL.map((c) => `components/${c}.css`)];
 let full = 0;
 let min = 0;
 for (const f of files) {

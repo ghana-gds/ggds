@@ -32,6 +32,32 @@ test('error summary takes focus on load', async ({ page }) => {
   await expect(page.locator('[data-ggds-module="error-summary"]')).toBeFocused();
 });
 
+// A page builder's filter, "load more" or pop-up adds parts after auto.js has run: ggds:init says so (#8).
+test('content added later is enhanced when the page sends ggds:init, and nothing is enhanced twice', async ({ page }) => {
+  await page.goto('/examples/character-count/1-default.html');
+  const first = page.locator('[data-ggds-module="character-count"]');
+  await expect(first).toHaveAttribute('data-ggds-ready', 'true');
+  const html = await page.evaluate(async () => (await (await fetch(location.href)).text()).match(/<div class="ggds-field ggds-character-count"[\s\S]*?<\/textarea>[\s\S]*?<\/div>/)![0]);
+  const add = (id: string, from: 'part' | 'inside' | 'document') => page.evaluate(({ html, id, from }) => {
+    const box = document.createElement('div');
+    box.id = id;
+    box.innerHTML = html;
+    document.querySelector('main')!.append(box);
+    const target = from === 'document' ? document : from === 'part' ? box.firstElementChild! : box;
+    const before = box.querySelector('[data-ggds-ready]') !== null;
+    target.dispatchEvent(new CustomEvent('ggds:init', { bubbles: true }));
+    return before;
+  }, { html, id, from });
+  for (const from of ['part', 'inside', 'document'] as const) {
+    expect(await add(`added-${from}`, from)).toBe(false);
+    await expect(page.locator(`#added-${from} [data-ggds-module="character-count"]`)).toHaveAttribute('data-ggds-ready', 'true');
+  }
+  await page.locator('#added-part textarea').fill('Hello');
+  await expect(page.locator('#added-part .ggds-character-count__status')).toContainText('495');
+  // The one that was there counts once: one status for screen readers, not one for each event.
+  expect(await first.first().locator('[aria-live], [role="status"]').count()).toBe(1);
+});
+
 // The focus ring is a gold outline and a dark band (a box-shadow) between it and the part, so it shows on any
 // background (WCAG 1.4.11). A component that draws something else with a box-shadow, such as the line under the
 // current page's link, must draw the band too, or focus is a gold line on white at 1.6:1. Cards are the exception
