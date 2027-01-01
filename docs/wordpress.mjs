@@ -164,7 +164,7 @@ ${code('Content Security Policy for the public pages', `Content-Security-Policy:
     question('What about my contact form, events or other plugins?', `<p>Shortcodes from other plugins are left in place, so they keep working. Some plugins add inline scripts or styles, which a strict security policy blocks: the switch lists the ones to check.</p>`),
     question('What happens to my sidebars, widgets and comments?', `<p>GGDS has no sidebars and no comments. Both are kept in WordPress but not shown. Put anything people need into your pages, and take feedback through a contact form that someone answers.</p>`),
     question('Can I change things after the switch?', `<p>Yes. Your details are in <strong>Appearance &gt; Customise &gt; GGDS</strong>, your menus in <strong>Appearance &gt; Menus</strong>, and your pages in the editor as usual. But undo puts every page back as it was before the switch, so changes you made to those pages since are lost.</p>`),
-    question('Which versions of WordPress does it work with?', `<p>WordPress 6.5 or later, with PHP 8.1 or later. It is tested with WordPress 6.8.</p>`),
+    question('Which versions of WordPress does it work with?', `<p>WordPress 6.5 or later. Run live websites on PHP 8.3 or later: GGDS also works on PHP 8.1 and 8.2, but those no longer get security fixes, and GGDS Switch’s security check fails a website that runs them. It is tested with WordPress 6.8 and PHP 8.3.</p>`),
   ].join('')}
 </div>
 

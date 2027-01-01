@@ -112,6 +112,19 @@ From William M. Tsikata's [#21](https://github.com/ghana-gds/ggds/pull/21), [#22
 - `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
 - The `@ggds/create` README lists the `wordpress` stack.
 
+### Fixed: GGDS Switch
+
+Found and reproduced by [bmartey](https://github.com/bmartey). Nothing to do but install this version.
+
+- **A switch that stops part-way can be carried on or undone** ([#41](https://github.com/ghana-gds/ggds/issues/41)). A large website is switched in steps, so a server's time limit is not reached. If it stops all the same, GGDS > Switch to GGDS says so, with Carry on and Undo the switch. This also puts back pages that 0.6.2 or earlier left half switched.
+- **Embedded files, buttons, menus and charts no longer go without a word** ([#43](https://github.com/ghana-gds/ggds/issues/43)). An embedded PDF becomes a link to it, the button that opened a section becomes its heading, a menu inside a page becomes a list of links, and a chart is noted with what it said.
+- **Block editor pages are cleaned as thoroughly as others** ([#44](https://github.com/ghana-gds/ggds/issues/44)): styles in single quotes, `<font>` and `<center>` go, and headings are in order across the whole page.
+- **Two-step verification passes only when every administrator is known to use it** ([#45](https://github.com/ghana-gds/ggds/issues/45)), not because Wordfence or another security plugin is active. **To do:** open GGDS > Security again if you recorded a pass.
+- **The titles of accordions, tabs and toggles are kept** ([#46](https://github.com/ghana-gds/ggds/issues/46)), as headings, when the page builder that made them is gone. Questions and answers lost their questions.
+- **The PHP version to run is stated** ([#47](https://github.com/ghana-gds/ggds/issues/47)): 8.3 or later on live websites. 8.1 and 8.2 still work, but no longer get security fixes.
+- **Tidy up content no longer suggests unpublishing a page that is only empty in the editor** ([#48](https://github.com/ghana-gds/ggds/issues/48)): a page template or a plugin may fill it in, so a person decides.
+- **The source folder says it is not the release zip** ([#49](https://github.com/ghana-gds/ggds/issues/49)), on every admin screen, before anyone tries to switch with it.
+
 ### Documentation
 
 - On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript, and on tablets up to 64rem. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
