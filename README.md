@@ -119,7 +119,7 @@ sign-in form, step by step.
 npm install @ggds/css @ggds/js @ggds/themes   # any website
 npm install @ggds/react @ggds/css             # React and Next.js
 npm install @ggds/astro                       # Astro
-pip install ggds-django                       # Django and Wagtail
+pip install ggds-django                       # Django
 ```
 
 ## Works with your stack
@@ -131,7 +131,7 @@ GGDS is plain HTML and CSS, so it works anywhere that makes web pages. Some fram
 | You build with | You get |
 |---|---|
 | **React, Next.js** | [`@ggds/react`](packages/react): page parts and form fields with errors wired up for screen readers, server components where possible, and a JSX version of every example in the docs |
-| **Django, Wagtail** | [`ggds-django`](packages/django): one setting renders every form the GGDS way, template tags for each part, and a GGDS theme for Django admin |
+| **Django** | [`ggds-django`](packages/django): one setting renders every form the GGDS way, template tags for each part, and a GGDS theme for Django admin. On Wagtail, [the public pages only](packages/django#wagtail) |
 | **WordPress** | [GGDS Switch](packages/wordpress/ggds-switch) turns an existing website into a GGDS one, with undo; [the GGDS theme](packages/wordpress) for a new one |
 | **Astro** | [`@ggds/astro`](packages/astro): the page parts as components |
 | **Vue, Svelte, Angular, Laravel, PHP, Rails…** | The HTML pastes in as it is: [where the styles and script go](https://ghana-gds.github.io/ggds/get-started/developers.html#frameworks) in each |

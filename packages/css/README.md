@@ -145,7 +145,7 @@ plainer version that still works.
 - [`@ggds/themes`](https://www.npmjs.com/package/@ggds/themes): ready-made institution themes
 - [`@ggds/js`](https://www.npmjs.com/package/@ggds/js): the optional script: phone menu, error summary, character count, password Show button, dialogs and timeout warning
 - [`@ggds/astro`](https://www.npmjs.com/package/@ggds/astro): the page parts as Astro components
-- [`ggds-django`](https://github.com/ghana-gds/ggds/tree/main/packages/django): template tags and a form renderer for Django and Wagtail
+- [`ggds-django`](https://github.com/ghana-gds/ggds/tree/main/packages/django): template tags and a form renderer for Django
 
 ## Contributing and support
 

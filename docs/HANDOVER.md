@@ -26,7 +26,7 @@ that is not yet live. The themes and example sites are examples only: none of th
 | `docs/starter.mjs` | The agency website starter: every page, its script (`assets/site.js`: form checks; `assets/search.js`) and its README. `docs/build.mjs` writes it to `site/starter/` (the preview, with a bar back to the documentation) and zips it, without that bar, into `site/downloads/`; `scripts/release.mjs` adds the zip to each release. `tests/unit/starter.test.mjs` unzips it and checks every link inside it |
 | `packages/react` | `@ggds/react`: page parts and form fields as React components (TypeScript, `src/` → `dist/`), and a live example built with Vite (`demo/` → `site/examples/react/`). `tests/unit/react.test.mjs` checks they render the documentation's HTML, and that every React snippet in the docs type-checks |
 | `packages/astro` | `@ggds/astro`: the page parts as Astro components |
-| `packages/django` | `ggds-django`: template tags, a form renderer and the static files, for Django and Wagtail |
+| `packages/django` | `ggds-django`: template tags, a form renderer and the static files, for Django. Nothing in it is made for Wagtail: its README says what works there |
 | `packages/wordpress` | GGDS for WordPress: a classic theme (`ggds/`), GGDS Switch (`ggds-switch/`, a plugin that moves an existing WordPress website to GGDS and tidies up its content), their build, and a Docker set-up for their tests (`pnpm run test:wordpress`) |
 | `packages/check` | `@ggds/check`: checks a live website against GGDS (address, banner, security headers, accessibility, sample content) |
 | `packages/create` | `@ggds/create` (`npm init @ggds`): the website builder on the command line, as plain HTML, Next.js, Astro, Django or a WordPress import |
