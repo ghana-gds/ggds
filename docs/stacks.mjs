@@ -9,7 +9,7 @@ export const STACKS = [
   ['svelte', 'Svelte and SvelteKit', 'svelte', 'Paste the HTML into components as it is.'],
   ['angular', 'Angular', 'angular', 'Paste the HTML into templates as it is.'],
   ['astro', 'Astro', 'astro', 'Components from @ggds/astro.'],
-  ['django', 'Django and Wagtail', 'django', 'Template tags and every form, from ggds-django.'],
+  ['django', 'Django', 'django', 'Template tags and every form, from ggds-django.'],
   ['wordpress', 'WordPress', 'wordpress', 'The GGDS theme, and GGDS Switch for websites you already have.'],
   ['server', 'Laravel, PHP, Rails and others', 'laravel', 'The download, or npm with your build tool.'],
   ['download-the-files', 'Plain HTML', 'html', 'The download: no tools needed.'],
@@ -163,8 +163,8 @@ import Header from '@ggds/astro/Header.astro';
   nav={[{ label: 'Services', href: '/services/' }]} current={Astro.url.pathname} />
 <script>import '@ggds/js/auto';</script>`)}
 
-<h3 id="django">Django and Wagtail</h3>
-<p><code>pip install ggds-django</code>, from <a href="https://pypi.org/project/ggds-django/">PyPI</a>. It works with Wagtail and other Django-based content management systems.</p>
+<h3 id="django">Django</h3>
+<p><code>pip install ggds-django</code>, from <a href="https://pypi.org/project/ggds-django/">PyPI</a>.</p>
 ${code('Django settings', `INSTALLED_APPS = [..., "django.contrib.staticfiles", "ggds_django"]
 FORM_RENDERER = "ggds_django.forms.GGDSFormRenderer"`)}
 <p>Then <code>{{ form }}</code> renders every form in GGDS markup, with an error summary and each field's error wired up for screen readers. The page parts are template tags, and <code>{% ggds_assets %}</code> loads the styles, your theme and the script:</p>
@@ -175,6 +175,7 @@ ${code('Django template', `{% load ggds %}
 {% ggds_pagination page_obj %}
 {% ggds_footer name="Example Agency" sections=sections links=links %}`)}
 <p>For Django admin in GGDS colours with your institution's header, add <code>"ggds_django.admin_theme"</code> above <code>"django.contrib.admin"</code> and set <code>GGDS_ADMIN = {"theme": "nca", "name": "Example Agency"}</code>. Every tag is in the <a href="${repo}/tree/main/packages/django#readme">README</a>.</p>
+<p><strong>Using Wagtail?</strong> The template tags and forms work on the public pages of a Wagtail website. There is no GGDS theme for Wagtail's editor and there are no ready-made StreamField blocks: <a href="${repo}/tree/main/packages/django#wagtail">what works with Wagtail</a>.</p>
 
 <h3 id="wordpress">WordPress</h3>
 <p>Download <code>ggds-wordpress-${version}.zip</code> from the <a href="${repo}/releases/latest">latest GitHub release</a>, then in WordPress go to <strong>Appearance &gt; Themes &gt; Add New Theme &gt; Upload Theme</strong>. It is a classic theme that outputs the GGDS HTML.</p>

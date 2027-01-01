@@ -1271,7 +1271,7 @@ const ROLES = [
 function whereToGetIt(level = 2) {
   const links = [
     ['npm', 'https://www.npmjs.com/org/ggds', 'download', '<code>@ggds/css</code>, <code>js</code>, <code>themes</code>, <code>icons</code>, <code>react</code>, <code>astro</code> and <code>tokens</code>, for projects with a build step.'],
-    ['PyPI', 'https://pypi.org/project/ggds-django/', 'download', '<code>ggds-django</code>: template tags, forms and Django admin, for Django and Wagtail.'],
+    ['PyPI', 'https://pypi.org/project/ggds-django/', 'download', '<code>ggds-django</code>: template tags, forms and Django admin, for Django.'],
     ['GitHub releases', `${repo}/releases/latest`, 'archive', `The <code>ggds</code> folder as a zip, for any website, and the WordPress theme. Version ${version}.`],
     ['GitHub repository', repo, 'code', 'The source code, problems people have reported, and how to contribute.'],
   ];
