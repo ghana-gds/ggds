@@ -18,12 +18,18 @@ const GGDS_PARTS_OPTION = 'theme_mods_ggds';
 // there, such as those GGDS Switch has just chosen, keep it.
 add_action(
 	'switch_theme',
-	static function ( string $name, WP_Theme $theme ) {
+	static function ( string $name, WP_Theme $theme, WP_Theme $old ) {
 		if ( 'ggds' !== $theme->get_stylesheet() ) {
 			return;
 		}
+		// From the theme it leaves, by name: to WordPress, the GGDS theme is already the active one here.
+		$had   = ( (array) get_option( 'theme_mods_' . $old->get_stylesheet(), array() ) )['nav_menu_locations'] ?? array();
 		$set   = (array) get_option( GGDS_PARTS_OPTION, array() );
-		$menus = array_filter( array_combine( array( 'primary', 'footer', 'legal' ), array_map( 'ggds_menu_id', array( 'primary', 'footer', 'legal' ) ) ) );
+		$menus = array();
+		foreach ( array( 'primary', 'footer', 'legal' ) as $place ) {
+			$menus[ $place ] = (int) ( $had[ 'ggds-' . $place ] ?? 0 );
+		}
+		$menus = array_filter( $menus );
 		if ( $menus ) {
 			$set['nav_menu_locations'] = array_filter( (array) ( $set['nav_menu_locations'] ?? array() ) ) + $menus;
 			update_option( GGDS_PARTS_OPTION, $set );
@@ -32,7 +38,7 @@ add_action(
 		}
 	},
 	10,
-	2
+	3
 );
 
 /** The folder with assets/. */

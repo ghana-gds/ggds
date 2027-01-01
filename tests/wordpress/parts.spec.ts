@@ -16,12 +16,12 @@ const faults = async (page: Page, parts: string[]) => {
 const style = (page: Page, selector: string, ...names: string[]) => page.locator(selector).first().evaluate((el, names) => names.map((n) => getComputedStyle(el).getPropertyValue(n)), names);
 const shape = (page: Page, selector: string) => page.locator(selector).first().evaluate((root) =>
   [root, ...root.querySelectorAll('*')].map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`));
+// Not through the form: WordPress moves the focus in it while the test types.
 const logIn = async (page: Page) => {
   await page.goto('/wp-login.php');
-  await page.locator('#user_login').fill('admin');
-  await page.locator('#user_pass').fill('admin-password-not-secret');
-  await page.locator('#wp-submit').click();
-  await page.waitForURL('**/wp-admin/**');
+  const base = new URL(page.url()).origin;
+  const res = await page.request.post(`${base}/wp-login.php`, { form: { log: 'admin', pwd: 'admin-password-not-secret', 'wp-submit': 'Log In', testcookie: '1', redirect_to: `${base}/wp-admin/` } });
+  expect(res.url()).toContain('/wp-admin/');
 };
 
 test('Settings > GGDS keeps the details @settings', async ({ page }) => {
@@ -140,8 +140,9 @@ test('the blocks in the editor show what visitors see @blocks', async ({ page, i
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await logIn(page);
-  await page.goto('/wp-admin/edit.php?post_type=page');
-  await page.getByRole('link', { name: '“Made with blocks” (Edit)' }).click();
+  await page.goto('/services/made-with-blocks/');
+  const id = (await page.locator('body').getAttribute('class'))!.match(/page-id-(\d+)/)![1];
+  await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
   const canvas = page.frameLocator('iframe[name="editor-canvas"]');
   await expect(canvas.locator('.ggds-breadcrumbs')).toBeVisible({ timeout: 30_000 });
   await expect(canvas.locator('.ggds-page-meta')).toContainText('Page last reviewed: ');
