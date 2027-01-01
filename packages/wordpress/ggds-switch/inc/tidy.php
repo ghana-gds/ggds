@@ -144,6 +144,12 @@ function ggds_tidy_is_empty( WP_Post $post ): bool {
 	return '' === ggds_tidy_text( $content );
 }
 
+/** The template chosen for a post, by name, or '' for the theme's ordinary one. */
+function ggds_tidy_template( WP_Post $post ): string {
+	$slug = (string) get_page_template_slug( $post );
+	return '' === $slug || 'default' === $slug ? '' : (string) ( wp_get_theme()->get_page_templates( $post )[ $slug ] ?? $slug );
+}
+
 /** Whether a post has headings and nothing under them (a page that was started and never written). */
 function ggds_tidy_is_headings_only( WP_Post $post ): bool {
 	$content = $post->post_content;
@@ -273,7 +279,10 @@ function ggds_tidy_scan(): array {
 		$used    = ggds_tidy_usage( $post );
 		$plain = $public && ! $used['front'] && ! $used['news'] && ! $used['children'] && '' === ggds_switch_builder_of( $id );
 		if ( ! $reasons && $plain && ggds_tidy_is_empty( $post ) ) {
-			$reasons[] = array( 'label' => 'Published, but has nothing on it', 'quote' => '', 'fix' => true, 'kind' => 'empty' );
+			// A page can be empty here and full for visitors: a page template or a plugin fills it in (a contact page, a
+			// shop, a search). Nothing in the database says so for certain, so a person looks first.
+			$filled    = 'page' === $post->post_type || ggds_tidy_template( $post );
+			$reasons[] = array( 'label' => $filled ? 'Published, but has no content of its own' : 'Published, but has nothing on it', 'quote' => '', 'fix' => ! $filled, 'kind' => 'empty' );
 		} elseif ( ! $reasons && $plain && ggds_tidy_is_headings_only( $post ) ) {
 			$reasons[] = array( 'label' => 'Has headings, but nothing under them', 'quote' => ggds_tidy_quote( ggds_tidy_plain( $post->post_content ), 0, 0 ), 'fix' => true, 'kind' => 'empty' );
 		}
@@ -408,6 +417,10 @@ function ggds_tidy_post_item( WP_Post $post, array $reasons, array $used, bool $
 	}
 	if ( ! $notes && $public ) {
 		$notes[] = 'Not in a menu, and no other page links to it.';
+	}
+	if ( $public && 'page' === $post->post_type && array_filter( $reasons, static fn( $r ) => 'empty' === $r['kind'] && ! $r['fix'] ) ) {
+		$template = ggds_tidy_template( $post );
+		$notes[]  = '' !== $template ? sprintf( 'It uses the page template “%s”, which may fill it in. View it before you change it.', $template ) : 'Your theme or a plugin may fill it in. View it: if visitors see an empty page, unpublish it.';
 	}
 	if ( 'hidden' === $group ) {
 		$notes[] = 'Nobody else can see it. Rewrite it before you publish it.';

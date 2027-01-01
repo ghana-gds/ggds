@@ -56,7 +56,8 @@ test('the showcase and the starter preview load GGDS, their own files and the ex
   for (const page of showcase) {
     const links = sheets(page);
     assert.deepEqual(links.slice(0, 2), ['assets/ggds.css', 'assets/starter-preview.css'], page);
-    for (const h of links.slice(2)) assert.match(h, /^assets\/showcase\/[a-z0-9-]+\.css$/, page);
+    // The app frame's stylesheet, for the examples of a website in the app frame (0.7.0), then the showcase's own.
+    for (const h of links.slice(2)) assert.match(h, /^assets\/(showcase\/[a-z0-9-]+|ggds-app)\.css$/, page);
   }
   for (const page of starter) {
     const links = sheets(page);

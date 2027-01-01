@@ -1,11 +1,12 @@
-// The showcase (site/showcase/): what GGDS can build beyond an institution's website, starting with what
-// institutions build most often (an online service, paying a fee, tracking an application, booking an appointment,
-// checking a licence, a personal account, a staff tool, jobs and tenders), then more examples (open data, an
-// emergency warning). Each lists the GGDS parts it uses and what a team still builds behind it. Made from GGDS
+// The showcase (site/showcase/): what GGDS can build, starting with what institutions build most often: their
+// website, as the redesigned government websites are built on 0.7.0 (homepage, help, news, laws and documents,
+// About), then more examples (online services, payments, tracking, bookings, checks, accounts, staff tools, jobs and
+// tenders, open data, an emergency warning). Each lists the GGDS parts it uses and what a team still builds behind it. Made from GGDS
 // components and tokens, plus a few layout rules in showcaseCss below.
 // Every organisation, person, number and figure is made up, and every page says it is an example.
 import { esc, footer, header, icon, tabBar } from './parts.mjs';
 import { institutionCss } from '../packages/tokens/institution.mjs';
+import { readFileSync } from 'node:fs';
 
 const ic = (name, cls = 'ggds-icon') => icon(name, cls);
 const table = (id, caption, head, rows, cls = '') => `<div class="ggds-table-wrap" role="region" aria-labelledby="${id}" tabindex="0">
@@ -197,7 +198,7 @@ const account = {
   colour: '#4b2a7a',
   icon: 'user',
   summary: 'Everything someone has with an institution in one place: what needs doing, applications, payments and messages.',
-  common: true,
+  common: false,
   uses: [['notice', 'Notice'], ['tab-links', 'Tab links'], ['card', 'Card'], ['tag', 'Tag'], ['table', 'Table']],
   files: { 'name-reservation-EX-BN-2024-0081.txt': 'Example Business Registry: name reservation (example: not a real letter)\nName: Owusu Trading\nReserved until: 1 May 2027\nReference: EX-BN-2024-0081\n' },
   behind: ['Sign-in, with the Ghana Card where you can', 'Each person’s applications, payments and messages, from your systems', 'Secure messages between people and your staff'],
@@ -456,7 +457,7 @@ const staff = {
   colour: '#1f3a5f',
   icon: 'clipboard',
   summary: 'The other side of every service: the queue staff work through, and the page where an officer decides on one application.',
-  common: true,
+  common: false,
   uses: [['tab-links', 'Tab links'], ['choices', 'Checkboxes and radios'], ['table', 'Table'], ['tag', 'Tag'], ['pagination', 'Pagination'], ['breadcrumbs', 'Breadcrumbs'], ['summary-list', 'Summary list'], ['field', 'Textarea']],
   behind: ['Staff sign-in, with roles for who can decide', 'The case system behind the queue', 'A record of every decision and who made it'],
   nav: [['Applications', '#main'], ['Filters', '#filters']],
@@ -576,7 +577,7 @@ const book = {
   colour: '#0b5d34',
   icon: 'calendar',
   phone: true,
-  common: true,
+  common: false,
   summary: 'Choose a place and a time, then a booking people can show at the door. Made for a low-cost phone: one question a page, big targets.',
   uses: [['choices', 'Radios'], ['button', 'Button'], ['panel', 'Confirmation panel'], ['summary-list', 'Summary list'], ['tab-bar', 'Tab bar'], ['notice', 'Notice']],
   patterns: [['ask-for-information', 'Ask for information'], ['addresses', 'Addresses']],
@@ -801,7 +802,7 @@ const check = {
   org: 'Example Licensing Authority',
   colour: '#7a4b00',
   icon: 'shield-check',
-  common: true,
+  common: false,
   summary: 'A public register anyone can search before they pay: is this company licensed, for what, and until when? With a way to report a fake.',
   uses: [['field', 'Text input'], ['table', 'Table'], ['tag', 'Tag'], ['summary-list', 'Summary list'], ['notice', 'Notice'], ['breadcrumbs', 'Breadcrumbs']],
   patterns: [['search-results', 'Search results']],
@@ -864,7 +865,7 @@ const jobs = {
   org: 'Example Ports Authority',
   colour: '#3f5f00',
   icon: 'briefcase',
-  common: true,
+  common: false,
   summary: 'What nearly every institution publishes: vacancies and tender notices with closing dates, documents to download, and a warning about fake adverts.',
   uses: [['notice', 'Notice'], ['tab-links', 'Tab links'], ['card', 'Card'], ['tag', 'Tag'], ['table', 'Table'], ['summary-list', 'Summary list']],
   patterns: [['publish-a-document', 'Publish documents']],
@@ -939,8 +940,261 @@ const jobs = {
   ],
 };
 
-/** Built most often first (common), then more examples. */
-export const SHOWCASES = [apply, pay, track, book, check, account, staff, jobs, data, alert];
+// ---------------------------------------------------------------------------------------------------------------
+// An institution's website, as the rewritten government websites are built (0.7.0): the app frame on phones (app bar,
+// tab bar), a homepage that asks what people need and answers with task rows, help as steps, news as stories, a
+// register of laws and documents, and an About page on the light page heading. Five showcases, one made-up website:
+// they link to each other, and share its name, colour, menu and tabs. Drawings from @ggds/illustrations.
+const draw = (name, cls) => readFileSync(new URL(`../packages/illustrations/dist/svg/${name}.svg`, import.meta.url), 'utf8').trim()
+  .replace(' xmlns="http://www.w3.org/2000/svg"', '').replace(/ width="\d+" height="\d+"/, '').replace(/ color="[^"]*"/, '')
+  .replace('<svg ', `<svg class="${cls}" aria-hidden="true" focusable="false" `);
+const chevron = '<svg class="ggds-row__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+const rows = (items) => `<ul class="ggds-rows" role="list">
+    ${items.map(([d, t, hint, href]) => `<li><a class="ggds-row" href="${href}">${d ? draw(d, 'ggds-row__art') : ''}<span class="ggds-row__text"><span class="ggds-row__title">${t}</span>${hint ? `<span class="ggds-row__hint">${hint}</span>` : ''}</span>${chevron}</a></li>`).join('\n    ')}
+  </ul>`;
+const story = (kind, kindCls, date, iso, title, href, sum) => `<li class="ggds-story">
+      <div class="ggds-story__text">
+        <p class="ggds-story__meta"><span class="ggds-tag${kindCls ? ` ggds-tag--${kindCls}` : ''}">${kind}</span><time datetime="${iso}">${date}</time></p>
+        <a class="ggds-story__title" href="${href}">${title}</a>
+        <p class="ggds-story__summary">${sum}</p>
+      </div>
+    </li>`;
+const SITE = {
+  org: 'Example Agency for Public Services',
+  short: 'EAPS',
+  colour: '#00496e',
+  site: 'eaps',
+  app: true,
+  nav: [['Get help', 'site-help.html'], ['News', 'site-news.html'], ['Laws and documents', 'site-laws.html'], ['About us', 'site-about.html']],
+  tabs: [{ label: 'Home', href: 'site-home.html', icon: 'home' }, { label: 'Search', href: 'site-home.html#search-h', icon: 'search' }, { label: 'Get help', href: 'site-help.html', icon: 'help' }, { label: 'Call us', href: 'site-about.html#contact', icon: 'phone' }, { label: 'More', href: 'site-about.html', icon: 'menu' }],
+};
+const NEWS = [
+  ['News', '', '30 October 2026', '2026-10-30', 'New offices open in Tamale and Ho', 'site-news-item.html', 'You can now renew a licence or make a complaint in person in the Northern and Volta regions, Monday to Friday.'],
+  ['Official notice', 'warning', '26 October 2026', '2026-10-26', 'Fake messages asking for licence fees', 'site-news-item.html', 'We never ask for payment by text message. If you get one, do not pay: report it on 030 000 0000.'],
+  ['Publication', '', '1 October 2026', '2026-10-01', 'Annual report 2025', 'site-news-item.html', 'What we did last year, in 24 pages: licences issued, complaints resolved and the new offices.'],
+];
+
+const siteHome = {
+  ...SITE,
+  slug: 'site-home',
+  name: 'An institution’s homepage',
+  title: 'What do you need from us today?',
+  icon: 'home',
+  common: true,
+  phone: true,
+  summary: 'The page every website has, as the redesigned government websites build it: one question, a search, the most-used tasks as rows with drawings, then the latest news. On a phone it works like an app.',
+  uses: [['app-bar', 'App bar'], ['search', 'Search'], ['chips', 'Chips'], ['row', 'Rows'], ['story', 'Story'], ['tab-bar', 'Tab bar']],
+  patterns: [['find-a-service', 'Find a service']],
+  behind: ['Search over the whole website, which knows the words people use', 'A content system, so the tasks and news stay up to date', 'Someone who checks the tasks against what people search for'],
+  pages: [
+    { file: 'site-home.html', title: 'Home', current: '', tab: 'site-home.html', body: `
+<div class="ggds-container ggds-main">
+  <h1>What do you need from us today?</h1>
+  <form class="ggds-search" action="site-help.html" method="get" role="search">
+    <label class="ggds-visually-hidden" for="site-q">Search this website</label>
+    <input class="ggds-search__input" id="site-q" name="q" type="search" placeholder="For example ‘renew a licence’" required minlength="2" enterkeyhint="search" autocomplete="off">
+    <button class="ggds-search__button" type="submit"><svg class="ggds-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="ggds-search__label">Search</span></button>
+  </form>
+  <p class="ggds-chips__label" id="site-ask">People often look for:</p>
+  <ul class="ggds-chips" aria-labelledby="site-ask">
+    <li><a class="ggds-chip" href="site-help-topic.html">Licence fees</a></li>
+    <li><a class="ggds-chip" href="site-help-topic.html">How long it takes</a></li>
+    <li><a class="ggds-chip" href="site-laws.html">Check a licence</a></li>
+  </ul>
+  <h2 id="search-h">Most-used</h2>
+  ${rows([['id-card', 'Renew a licence', 'Online, with your Ghana Card', 'site-help-topic.html'], ['mobile-money', 'Pay a fee', 'Mobile money or card', 'site-help-topic.html'], ['feedback', 'Make a complaint', 'Get a number to follow it up', 'site-help-topic.html'], ['office', 'Find an office', 'Addresses and opening hours', 'site-about.html#contact']])}
+  <h2>Latest news</h2>
+  <ul class="ggds-stories" role="list">
+    ${NEWS.map((n) => story(...n)).join('\n    ')}
+  </ul>
+  <p><a href="site-news.html">All news and notices</a></p>
+</div>` },
+  ],
+};
+
+const siteHelp = {
+  ...SITE,
+  slug: 'site-help',
+  name: 'Help with a problem',
+  title: 'Get help',
+  icon: 'help',
+  common: true,
+  phone: true,
+  summary: 'Problems in the words people use, each answered with what to do, step by step, and one main action kept in reach above the tab bar.',
+  uses: [['row', 'Rows'], ['steps', 'Steps as a list'], ['action-bar', 'Action bar'], ['app-bar', 'App bar'], ['notice', 'Notice']],
+  patterns: [['make-a-complaint', 'Make a complaint']],
+  behind: ['A complaints form and a case system that gives each complaint a number', 'Agreements with the companies you regulate on who answers first', 'People to answer the phone line'],
+  pages: [
+    { file: 'site-help.html', title: 'Get help', current: 'site-help.html', tab: 'site-help.html', back: ['Home', 'site-home.html'], body: `
+<div class="ggds-container ggds-main">
+  <h1>Get help</h1>
+  <p class="ggds-lead">Choose the problem that is closest to yours.</p>
+  ${rows([['feedback', 'A company has not fixed my problem', 'Complain to them first, then to us', 'site-help-topic.html'], ['receipt', 'I was charged the wrong amount', 'Bills, fees and refunds', 'site-help-topic.html'], ['cyber-security', 'I got a message asking for money', 'How to tell if it is a scam', 'site-news-item.html'], ['personal-data', 'Someone is using my details', 'What to do now', 'site-help-topic.html']])}
+  <div class="ggds-notice ggds-notice--plain">
+    <p class="ggds-notice__title">Call us</p>
+    <p>030 000 0000, free from any network, Monday to Friday, 8am to 5pm.</p>
+  </div>
+</div>` },
+    { file: 'site-help-topic.html', title: 'A company has not fixed my problem', current: 'site-help.html', tab: 'site-help.html', back: ['Get help', 'site-help.html'], body: `
+<div class="ggds-container ggds-main">
+  ${crumbs([['Home', 'site-home.html'], ['Get help', 'site-help.html']])}
+  <h1>A company has not fixed my problem</h1>
+  <p class="ggds-lead">We can help if the company you pay has not fixed it, or keeps making the same mistake.</p>
+  <h2>What to do</h2>
+  <ol class="ggds-steps ggds-steps--list">
+    <li class="ggds-steps__item">
+      <h3 class="ggds-steps__title">Complain to the company first</h3>
+      <p>Call their customer care or visit one of their offices. Write down the reference number they give you.</p>
+    </li>
+    <li class="ggds-steps__item">
+      <h3 class="ggds-steps__title">Not fixed? Complain to us</h3>
+      <p>If they have not fixed it in 10 days, it keeps happening, or you are not happy with their answer, tell us.</p>
+    </li>
+    <li class="ggds-steps__item">
+      <h3 class="ggds-steps__title">Keep your number</h3>
+      <p>You get one as soon as you send the form. Use it to ask how your complaint is going.</p>
+    </li>
+  </ol>
+  <div class="ggds-action-bar"><a class="ggds-button ggds-button--large ggds-with-icon" href="site-complaint.html"><span>Start a complaint</span>${ic('arrow-right')}</a></div>
+</div>` },
+    { file: 'site-complaint.html', title: 'Make a complaint', current: 'site-help.html', tab: 'site-help.html', back: ['Get help', 'site-help-topic.html'], body: `
+<div class="ggds-container ggds-main sc-narrow">
+  ${progress('Step 1 of 3', 1, 3, 'sc-complaint-progress')}
+  <h1>Which company is it about?</h1>
+  <form action="site-complaint.html" method="get">
+    ${field('sc-company', 'Company name', { hint: 'As it appears on your bill or receipt', autocomplete: 'organization' })}
+    ${field('sc-ref', 'Their reference number', { hint: 'The number the company gave you when you complained to them', width: '10', spellcheck: false })}
+    <button class="ggds-button" type="submit">Continue</button>
+  </form>
+</div>` },
+  ],
+};
+
+const siteNews = {
+  ...SITE,
+  slug: 'site-news',
+  name: 'News and notices',
+  title: 'News and notices',
+  icon: 'news',
+  common: true,
+  summary: 'Every website publishes news: a list filter on one line, each story with its tag, date and two lines of summary, and the story itself in plain language.',
+  uses: [['list-filter', 'List filter'], ['story', 'Story'], ['tag', 'Tag'], ['pagination', 'Pagination'], ['prose', 'Rich text']],
+  patterns: [['publish-a-document', 'Publish documents']],
+  behind: ['A content system with tags, dates and pictures', 'Someone who writes in plain language, and removes notices when they end'],
+  pages: [
+    { file: 'site-news.html', title: 'News and notices', current: 'site-news.html', tab: 'site-home.html', back: ['Home', 'site-home.html'], body: `
+<div class="ggds-container ggds-main">
+  <h1>News and notices</h1>
+  <form class="ggds-list-filter" method="get" action="site-news.html" aria-label="Filter the news">
+    <div class="ggds-list-filter__field"><label class="ggds-label" for="sn-kind">Type</label><select class="ggds-select" id="sn-kind" name="kind"><option value="">Everything</option><option>News</option><option>Official notices</option><option>Publications</option></select></div>
+    <div class="ggds-list-filter__field"><label class="ggds-label" for="sn-year">Year</label><select class="ggds-select" id="sn-year" name="year"><option value="">All years</option><option>2026</option><option>2025</option></select></div>
+    <div class="ggds-list-filter__actions"><button class="ggds-button ggds-button--secondary" type="submit">Show results</button></div>
+  </form>
+  <ul class="ggds-stories" role="list">
+    ${[...NEWS, ['News', '', '12 September 2026', '2026-09-12', 'Renew your licence online from 1 October', 'site-news-item.html', 'No more queues: renew with your Ghana Card and pay by mobile money, in about 15 minutes.']].map((n) => story(...n)).join('\n    ')}
+  </ul>
+</div>` },
+    { file: 'site-news-item.html', title: 'Fake messages asking for licence fees', current: 'site-news.html', tab: 'site-home.html', back: ['News', 'site-news.html'], body: `
+<div class="ggds-container ggds-main">
+  ${crumbs([['Home', 'site-home.html'], ['News and notices', 'site-news.html']])}
+  <p class="ggds-story__meta"><span class="ggds-tag ggds-tag--warning">Official notice</span><time datetime="2026-10-26">26 October 2026</time></p>
+  <h1>Fake messages asking for licence fees</h1>
+  <div class="ggds-prose">
+    <p class="ggds-lead">We never ask for payment by text message or WhatsApp.</p>
+    <p>People have had messages that say their licence will be cancelled unless they pay a fee to a mobile money number. They are not from us.</p>
+    <h2>If you get one</h2>
+    <ul><li>Do not pay, and do not share your PIN or a code.</li><li>Report it on 030 000 0000, or forward it to 292.</li><li>Pay fees only on this website, or at one of our offices.</li></ul>
+  </div>
+</div>` },
+  ],
+};
+
+const siteLaws = {
+  ...SITE,
+  slug: 'site-laws',
+  name: 'Laws and documents',
+  title: 'Laws and documents',
+  icon: 'gavel',
+  common: true,
+  summary: 'The laws an institution works under, its regulations and its forms, in one register people can filter, each with its year and a document to download.',
+  uses: [['list-filter', 'List filter'], ['table', 'Table'], ['tag', 'Tag'], ['notice', 'Notice']],
+  patterns: [['publish-a-document', 'Publish documents']],
+  behind: ['The documents themselves, as accessible files', 'Someone who adds amendments and marks what has been replaced'],
+  files: Object.fromEntries([['eaps-act-2019.txt', 'Example Public Services Act, 2019'], ['eaps-licensing-regulations-2021.txt', 'Example Licensing Regulations, 2021'], ['eaps-complaints-form-2026.txt', 'Complaints form, 2026']].map(([f, t]) => [f, `${t} (example: not a real document)\nExample Agency for Public Services\n`])),
+  pages: [
+    { file: 'site-laws.html', title: 'Laws and documents', current: 'site-laws.html', tab: 'site-home.html', back: ['Home', 'site-home.html'], body: `
+<div class="ggds-container ggds-main">
+  <h1>Laws and documents</h1>
+  <p class="ggds-lead">The laws we work under, our regulations and our forms.</p>
+  <form class="ggds-list-filter" method="get" action="site-laws.html" aria-label="Filter the documents">
+    <div class="ggds-list-filter__field"><label class="ggds-label" for="sl-kind">Type</label><select class="ggds-select" id="sl-kind" name="kind"><option value="">Everything</option><option>Acts</option><option>Regulations</option><option>Forms</option></select></div>
+    <div class="ggds-list-filter__actions"><button class="ggds-button ggds-button--secondary" type="submit">Show results</button></div>
+  </form>
+  ${table('sl-caption', 'Laws and documents (examples, not real laws)', [['Document'], ['Type'], ['Year', true], ['Download']], [
+    `<tr><th scope="row">Example Public Services Act</th><td>${tag('Act')}</td><td class="ggds-table__numeric">2019</td><td><a href="eaps-act-2019.txt" download>TXT<span class="ggds-visually-hidden">, Example Public Services Act</span>, 1 KB</a></td></tr>`,
+    `<tr><th scope="row">Example Licensing Regulations</th><td>${tag('Regulation')}</td><td class="ggds-table__numeric">2021</td><td><a href="eaps-licensing-regulations-2021.txt" download>TXT<span class="ggds-visually-hidden">, Example Licensing Regulations</span>, 1 KB</a></td></tr>`,
+    `<tr><th scope="row">Complaints form</th><td>${tag('Form')}</td><td class="ggds-table__numeric">2026</td><td><a href="eaps-complaints-form-2026.txt" download>TXT<span class="ggds-visually-hidden">, Complaints form</span>, 1 KB</a></td></tr>`,
+  ])}
+</div>` },
+  ],
+};
+
+const siteAbout = {
+  ...SITE,
+  slug: 'site-about',
+  name: 'About an institution',
+  title: 'About us',
+  icon: 'building',
+  common: true,
+  summary: 'Who the institution is and what it does, on the light page heading with a drawing, then its leaders and how to reach it.',
+  uses: [['page-heading', 'Page heading (light)'], ['summary-list', 'Summary list'], ['card', 'Card'], ['illustration', 'Illustration']],
+  patterns: [['contact-us', 'Contact us']],
+  behind: ['Up-to-date names and photos of the leadership', 'Opening hours and numbers that are answered'],
+  pages: [
+    { file: 'site-about.html', title: 'About us', current: 'site-about.html', tab: 'site-about.html', back: ['Home', 'site-home.html'], band: `
+<div class="ggds-page-heading ggds-page-heading--subtle">
+  <div class="ggds-container">
+    <div class="ggds-page-heading__inner">
+      <div>
+        <p class="ggds-page-heading__eyebrow">EAPS</p>
+        <h1 class="ggds-page-heading__title">About us</h1>
+        <p class="ggds-page-heading__lede">We license public services and help people when a service goes wrong.</p>
+      </div>
+      ${draw('one-policy-many-services', 'ggds-illustration ggds-page-heading__art')}
+    </div>
+  </div>
+</div>`, body: `
+<div class="ggds-container ggds-main">
+  <h2>What we do</h2>
+  <ul><li>issue and renew licences</li><li>answer complaints the companies have not fixed</li><li>publish the rules companies must follow</li></ul>
+  <h2>Who leads us</h2>
+  <ul class="ggds-card-grid sc-grid-3">
+    <li class="ggds-card"><h3 class="ggds-card__title">Ama Example</h3><p class="ggds-card__body">Director-General</p></li>
+    <li class="ggds-card"><h3 class="ggds-card__title">Kofi Example</h3><p class="ggds-card__body">Deputy Director-General, Operations</p></li>
+    <li class="ggds-card"><h3 class="ggds-card__title">Esi Example</h3><p class="ggds-card__body">Deputy Director-General, Consumers</p></li>
+  </ul>
+  <h2 id="contact">Contact us</h2>
+  ${summary([['Phone', '030 000 0000, free from any network'], ['Hours', 'Monday to Friday, 8am to 5pm'], ['Head office', '1 Example Road, Accra'], ['Email', '<a href="mailto:help@example.gov.gh">help@example.gov.gh</a>']])}
+</div>` },
+  ],
+};
+
+/** Built most often first (common): an institution's website, as the redesigned government websites are built; then
+ *  the services and tools institutions build (more examples). */
+export const SHOWCASES = [siteHome, siteHelp, siteNews, siteLaws, siteAbout, apply, pay, track, book, check, account, staff, jobs, data, alert];
+
+/** The app bar, for a showcase in the app frame: the website's name on its home page, Back and the title elsewhere. */
+const appBar = (sc, p) => (p.back
+  ? `<header class="ggds-app-bar ggds-app-bar--back">
+  <a class="ggds-app-bar__icon-button" href="${p.back[1]}" aria-label="Back to ${esc(p.back[0])}">${ic('arrow-left')}</a>
+  <span class="ggds-app-bar__title">${esc(p.title)}</span>
+</header>`
+  : `<header class="ggds-app-bar">
+  <a class="ggds-app-bar__identity" href="${sc.pages[0].file}">
+    <svg class="ggds-app-bar__logo" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="8" fill="currentColor"/></svg>
+    <span class="ggds-app-bar__text"><span class="ggds-app-bar__name">${esc(sc.short)}</span><span class="ggds-app-bar__full">${esc(sc.org)}</span><span class="ggds-visually-hidden"> – home</span></span>
+  </a>
+</header>`);
 
 /** Every showcase page, wrapped: a bar saying it is an example, the header, the page, the footer. depth: 1. */
 export function showcasePages(themes = []) {
@@ -971,13 +1225,13 @@ export function showcasePages(themes = []) {
 ${exit('top')}
 ${picker}
 ${p.urgent ?? ''}
-${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', logo: `<span class="ggds-header__monogram" aria-hidden="true">${esc(sc.org.replace(/^Example /, '').split(/[\s:]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join(''))}</span>`, nav: sc.nav.map(([label, href]) => ({ label, href })), current: sc.nav[0][1], navId: 'sc-nav', home: sc.pages[0].file })}
+${header({ name: sc.org, country: sc.tagline ?? 'Example built with GGDS', logo: `<span class="ggds-header__monogram" aria-hidden="true">${esc(sc.org.replace(/^Example /, '').split(/[\s:]+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((x) => x[0]).join(''))}</span>`, nav: sc.nav.map(([label, href]) => ({ label, href })), current: p.current ?? sc.nav[0][1], navId: 'sc-nav', home: sc.app ? 'site-home.html' : sc.pages[0].file })}${sc.app ? `\n${appBar(sc, p)}` : ''}
 <main id="main" tabindex="-1">
 ${p.band ?? ''}${p.body}
 </main>
 ${footer({ name: sc.org, purpose: 'A made-up organisation, to show what GGDS can build.', bar: [['About this showcase', 'index.html']] })}
-${exit('bottom')}${sc.tabs ? `\n${tabBar(sc.tabs)}` : ''}`;
-      out.push({ sc, file: p.file, title: `${p.title}: ${sc.name}`, body });
+${exit('bottom')}${sc.tabs ? `\n${tabBar(sc.app ? sc.tabs.map((t) => ({ ...t, current: t.href === p.tab })) : sc.tabs)}` : ''}`;
+      out.push({ sc, file: p.file, title: `${p.title}: ${sc.name}`, body, app: !!sc.app });
     }
   }
   return out;

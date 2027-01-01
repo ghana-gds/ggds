@@ -190,6 +190,31 @@ function ggds_security_two_step_plugins(): array {
 	);
 }
 
+/**
+ * The active two-step plugins that say who uses them: name => a function that takes a WP_User, or null when the plugin
+ * is not loaded or is a version that does not say.
+ */
+function ggds_security_two_step_readers(): array {
+	$active    = array_flip( ggds_security_active_of( ggds_security_two_step_plugins() ) );
+	$wordfence = null;
+	if ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'shared' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) ) {
+		$wordfence = static fn( WP_User $user ): bool => (bool) \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user );
+	}
+	$two_factor = null;
+	if ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) {
+		$two_factor = static fn( WP_User $user ): bool => (bool) Two_Factor_Core::is_user_using_two_factor( $user->ID );
+	}
+	return array_intersect_key(
+		array(
+			'Two Factor'               => $two_factor,
+			'Wordfence'                => $wordfence,
+			'Wordfence Login Security' => $wordfence,
+			'WP 2FA'                   => static fn( WP_User $user ): bool => (bool) get_user_meta( $user->ID, 'wp_2fa_enabled_methods', true ),
+		),
+		$active
+	);
+}
+
 /** Activity log plugins: folder => name. */
 function ggds_security_log_plugins(): array {
 	return array(
@@ -311,15 +336,21 @@ function ggds_security_report(): array {
 	$two_step = ggds_security_active_of( ggds_security_two_step_plugins() );
 	if ( ! $two_step ) {
 		$items[] = ggds_security_item( 'two_step', 'fail', 'Two-step verification for administrators', 'No two-step verification plugin is active.', 'Administrators must use two-step verification (Volume III B2.1, F2.4). Install the Two Factor plugin from WordPress.org and turn it on for every administrator', 'B2.1, F2.3, F2.4' );
-	} elseif ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) {
-		$without = array_filter( $admins, static fn( $admin ) => ! Two_Factor_Core::is_user_using_two_factor( $admin->ID ) );
-		if ( $without ) {
-			$items[] = ggds_security_item( 'two_step', 'fail', 'Two-step verification for administrators', sprintf( 1 === count( $without ) ? 'Two Factor is active, but %d administrator has not turned it on.' : 'Two Factor is active, but %d administrators have not turned it on.', count( $without ) ), 'Each of them turns it on in Users > Profile > Two-Factor Options. Until they do, their account is protected by a password alone.', 'B2.1, F2.3, F2.4', array_map( 'ggds_security_who', $without ) );
-		} else {
-			$items[] = ggds_security_item( 'two_step', 'pass', 'Two-step verification for administrators', 'Two Factor is active, and every administrator has turned it on.', '', 'B2.1, F2.3, F2.4' );
-		}
 	} else {
-		$items[] = ggds_security_item( 'two_step', 'pass', 'Two-step verification for administrators', sprintf( '%s is active. GGDS Switch cannot see who has turned it on.', implode( ', ', $two_step ) ), 'Check in its settings that every administrator uses it.', 'B2.1, F2.3, F2.4' );
+		// Who uses it, from the plugins that say. Pass only when every administrator is known to: a security plugin
+		// being active does not mean anybody has turned its two-step verification on.
+		$readers = array_filter( ggds_security_two_step_readers(), static fn( $uses ) => is_callable( $uses ) );
+		$unread  = array_values( array_diff( $two_step, array_keys( $readers ) ) );
+		$without = array_filter( $admins, static fn( $admin ) => ! array_filter( $readers, static fn( $uses ) => $uses( $admin ) ) );
+		$names   = implode( ', ', $two_step );
+		$are     = 1 === count( $two_step ) ? 'is' : 'are';
+		if ( ! $without ) {
+			$items[] = ggds_security_item( 'two_step', 'pass', 'Two-step verification for administrators', sprintf( '%s %s active, and every administrator has turned it on.', $names, $are ), '', 'B2.1, F2.3, F2.4' );
+		} elseif ( $unread ) {
+			$items[] = ggds_security_item( 'two_step', 'warn', 'Two-step verification for administrators', sprintf( '%s %s active, but GGDS Switch cannot confirm that these administrators have turned two-step verification on.', $names, $are ), sprintf( 'Check in the settings of %s that two-step verification is on, and that each of them uses it. Record what you found in your review.', implode( ', ', $unread ) ), 'B2.1, F2.3, F2.4', array_map( 'ggds_security_who', $without ) );
+		} else {
+			$items[] = ggds_security_item( 'two_step', 'fail', 'Two-step verification for administrators', sprintf( 1 === count( $without ) ? '%s %s active, but %d administrator has not turned it on.' : '%s %s active, but %d administrators have not turned it on.', $names, $are, count( $without ) ), 'Each of them turns it on in their own profile (with Two Factor: Users > Profile > Two-Factor Options). Until they do, their account is protected by a password alone.', 'B2.1, F2.3, F2.4', array_map( 'ggds_security_who', $without ) );
+		}
 	}
 
 	// Updates waiting for plugins and themes.
