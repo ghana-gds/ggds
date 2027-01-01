@@ -13,6 +13,10 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 
 - For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
 
+### Website starter
+
+- The Ghana Card number question accepts spaces anywhere between the numbers, such as `GHA 000 000 000 0`, as the pattern's guidance says. To have this on a website you have already made, copy the new `data-pattern` for the Ghana Card number into `apply.html`, and check your server accepts the same numbers.
+
 ### Character count
 
 - In `@ggds/js`, the character count now reflects the text your browser restores when you go back to a form. No changes to your HTML. <!-- components: character-count -->
