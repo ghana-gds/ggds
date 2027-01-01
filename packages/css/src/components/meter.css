@@ -1,7 +1,4 @@
-/*
- * Meter: an amount drawn as a bar, such as each region's rainfall in a table. A native <meter> with min, max and
- * value: no style attributes. Put the number in words next to it, and hide the bar from screen readers.
- */
+/* Show the number beside the native meter and hide the bar from screen readers to avoid reading it twice. */
 .ggds-meter {
   display: block;
   width: 100%;
@@ -36,5 +33,9 @@
 @media (forced-colors: active) {
   .ggds-meter {
     border: 1px solid CanvasText;
+  }
+
+  .ggds-meter::-moz-meter-bar {
+    background: CanvasText;
   }
 }

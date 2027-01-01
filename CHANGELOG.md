@@ -12,6 +12,10 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 - **GGDS Switch** takes GGDS Parts' blocks and shortcodes out of the pages it cleans, and proposes the details you have already set for GGDS before its own guesses.
 - The footer leaves room for the phone tab bar wherever the two are in the page, not only when they are side by side.
 
+### Contrast themes
+
+- In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->
+
 ### Windows
 
 - For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
