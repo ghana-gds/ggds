@@ -11,7 +11,7 @@ export function pageBuildersBody({ since, code, repo }) {
   <p>If you can, do. <a href="wordpress.html#switch">GGDS Switch</a> turns a WordPress website into a GGDS one, with undo, and every page then gets GGDS's layout, accessibility and speed. On this page, only the parts you add are GGDS's: the rest of the website is still yours to make accessible and fast.</p>
 </div>
 
-<p class="ggds-measure">What this page describes comes with GGDS ${since} and later.</p>
+<p class="ggds-measure">The WordPress plugin is in GGDS 0.7.0. The stylesheets and the event in steps 1 to 3 come with GGDS ${since} and later.</p>
 
 <h2 id="wordpress">On WordPress: the GGDS Parts plugin</h2>
 <p class="ggds-measure">GGDS Parts works with any theme. It loads the right styles and script, and gives you the parts with your own details and menus in them, as blocks and as shortcodes. For these parts you do not need the three steps below.</p>

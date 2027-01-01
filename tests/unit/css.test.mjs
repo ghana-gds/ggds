@@ -117,7 +117,7 @@ test('ggds-embed.css has no layers, and no rule for the website\'s own elements'
       if (list.trim() === ':root' && body.split(';').every((d) => !d.trim() || d.trim().startsWith('--ggds-'))) continue;
       assert.match(list, /ggds-/, `${file}: "${list.trim()}" reaches the website's own elements`);
     }
-    // About 14 KB with gzip at 0.8.0, from 13.3 KB for ggds.min.css. Raise only with the reason here.
+    // About 14 KB with gzip at 0.7.1, from 13.3 KB for ggds.min.css. Raise only with the reason here.
     const gz = gzipSync(readFileSync(new URL(`../../packages/css/dist/${file.replace('.css', '.min.css')}`, import.meta.url)), { level: 9 }).length;
     assert.ok(gz < 14_600, `${file} is ${gz} bytes with gzip, minified`);
   }
