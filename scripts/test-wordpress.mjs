@@ -1,4 +1,4 @@
-// Tests the GGDS WordPress theme and GGDS Switch in a real WordPress (Docker). Skipped when Docker is not available.
+// Tests the GGDS WordPress theme, GGDS Switch and GGDS Parts in a real WordPress (Docker). Skipped when Docker is not available.
 //  1. The theme: a site with example content, then tests/wordpress/theme.spec.ts (axe on every template at desktop
 //     and phone widths, no inline scripts or styles, and the same header, banner and footer markup as the
 //     documentation).
@@ -12,9 +12,12 @@
 //   node scripts/test-wordpress.mjs --tidy   only the Tidy up content tests
 //  4. Updates from GGDS's releases, on a website of their own (packages/wordpress/test/update-tests.mjs).
 //   node scripts/test-wordpress.mjs --updates only the update tests
+//  5. GGDS Parts, the plugin for a website with another theme or page builder (packages/wordpress/test/parts-tests.mjs).
+//   node scripts/test-wordpress.mjs --parts  only the GGDS Parts tests
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { partsTests } from '../packages/wordpress/test/parts-tests.mjs';
 import { switchIssueTests } from '../packages/wordpress/test/switch-tests.mjs';
 import { tidyTests } from '../packages/wordpress/test/tidy-tests.mjs';
 import { updateTests } from '../packages/wordpress/test/update-tests.mjs';
@@ -24,6 +27,7 @@ const compose = ['compose', '-f', 'packages/wordpress/test/compose.yml'];
 const keep = process.argv.includes('--keep');
 const onlySwitch = process.argv.includes('--switch');
 const onlyTidy = process.argv.includes('--tidy');
+const onlyParts = process.argv.includes('--parts');
 const onlyUpdates = process.argv.includes('--updates');
 const URL_ = 'http://localhost:8089';
 
@@ -55,10 +59,11 @@ try {
     try { if ((await fetch(`${URL_}/wp-login.php`)).status < 500) break; } catch { /* starting */ }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  status = onlySwitch || onlyTidy ? 0 : themeTests();
-  if (status === 0 && !onlyTidy) status = switchTests();
-  if (status === 0 && !onlySwitch) status = await tidyTests({ wp, playwright, install, url: URL_ });
-  if (status === 0 && !onlySwitch && !onlyTidy) status = await updateTests({ root });
+  status = onlySwitch || onlyTidy || onlyParts ? 0 : themeTests();
+  if (status === 0 && !onlyTidy && !onlyParts) status = switchTests();
+  if (status === 0 && !onlySwitch && !onlyTidy) status = partsTests({ wp, playwright, install });
+  if (status === 0 && !onlySwitch && !onlyParts) status = await tidyTests({ wp, playwright, install, url: URL_ });
+  if (status === 0 && !onlySwitch && !onlyTidy && !onlyParts) status = await updateTests({ root });
 } finally {
   if (!keep) docker('down', '-v', '--remove-orphans');
   else console.log(`wordpress: still running at ${URL_} (admin / admin-password-not-secret). Stop it with: docker ${compose.join(' ')} down -v`);

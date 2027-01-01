@@ -13,6 +13,30 @@ export function pageBuildersBody({ since, code, repo }) {
 
 <p class="ggds-measure">What this page describes comes with GGDS ${since} and later.</p>
 
+<h2 id="wordpress">On WordPress: the GGDS Parts plugin</h2>
+<p class="ggds-measure">GGDS Parts works with any theme. It loads the right styles and script, and gives you the parts with your own details and menus in them, as blocks and as shortcodes. For these parts you do not need the three steps below.</p>
+<ol class="ggds-measure">
+<li>Download <code>ggds-parts-&lt;version&gt;.zip</code> from <a href="${repo}/releases/latest">the latest release</a>. Upload it in <strong>Plugins &gt; Add New Plugin &gt; Upload Plugin</strong>, then activate it.</li>
+<li>In <strong>Settings &gt; GGDS</strong>, add your short name, official address, colour, logo and contact details.</li>
+<li>In <strong>Appearance &gt; Menus</strong>, choose a menu for each GGDS place.</li>
+<li>Put the parts in your builder's header and footer templates:</li>
+</ol>
+<div class="ggds-table-wrap" tabindex="0" role="region" aria-label="The plugin's parts">
+<table class="ggds-table">
+  <thead><tr><th scope="col">Part</th><th scope="col">Shortcode</th><th scope="col">Where</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Banner</th><td><code>[ggds_banner]</code></td><td>First on the page, full width</td></tr>
+    <tr><th scope="row">Header</th><td><code>[ggds_header]</code></td><td>Under the banner, full width</td></tr>
+    <tr><th scope="row">Breadcrumbs</th><td><code>[ggds_breadcrumbs]</code></td><td>Above the page's title</td></tr>
+    <tr><th scope="row">Page last reviewed</th><td><code>[ggds_reviewed]</code></td><td>At the end of a page or post</td></tr>
+    <tr><th scope="row">Footer</th><td><code>[ggds_footer]</code></td><td>Last on the page, full width</td></tr>
+    <tr><th scope="row">Tab bar</th><td><code>[ggds_tab_bar]</code></td><td>After the footer. It shows on phones only</td></tr>
+    <tr><th scope="row">An icon</th><td><code>[ggds_icon name="search"]</code></td><td>Beside words that say the same</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="ggds-measure">In WordPress's own editor, search the blocks for "GGDS". The plugin knows that Bricks makes the base text size 10px. If GGDS's text is far too small on another website, choose 10px in Settings &gt; GGDS. For any other GGDS component, follow step 2 below: the styles and the script are there already.</p>
+
 <h2 id="styles">1. Load the right stylesheet</h2>
 <p class="ggds-measure">Do not load <code>ggds.css</code>: it also styles the page's own headings, links and tables. Load one of these, after your builder's styles:</p>
 <div class="ggds-table-wrap" tabindex="0" role="region" aria-label="Which stylesheet to load">

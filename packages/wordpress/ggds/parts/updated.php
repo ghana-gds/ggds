@@ -8,11 +8,4 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-printf(
-	'<p class="ggds-page-meta">%s</p>',
-	sprintf(
-		/* translators: %s: the date the page was last reviewed, such as 3 March 2026. */
-		esc_html__( 'Page last reviewed: %s', 'ggds' ),
-		'<time datetime="' . esc_attr( get_the_modified_date( 'Y-m-d' ) ) . '">' . esc_html( get_the_modified_date( 'j F Y' ) ) . '</time>'
-	) // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
-);
+echo ggds_updated(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts

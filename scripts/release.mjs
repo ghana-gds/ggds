@@ -132,17 +132,25 @@ if (!existsSync(join(switchDir, 'theme', 'ggds', 'assets', 'ggds.min.css'))) thr
 for (const f of ['LICENSE', 'LICENSE.md']) cpSync(join(root, f), join(switchDir, f));
 execFileSync('zip', ['-X', '-q', '-r', join(out, switchName), 'ggds-switch', '-x', 'ggds-switch/.*'], { cwd: pkg('wordpress') });
 
+// GGDS Parts, the plugin for a WordPress website that keeps its own theme or page builder. Its styles and the theme's
+// code it carries come from pnpm run build.
+const partsName = `ggds-parts-${version}.zip`;
+const partsDir = join(pkg('wordpress'), 'ggds-parts');
+for (const f of ['assets/ggds-embed.min.css', 'shared/parts.php']) if (!existsSync(join(partsDir, f))) throw new Error(`packages/wordpress/ggds-parts/${f} is missing: run pnpm run build first`);
+for (const f of ['LICENSE', 'LICENSE.md']) cpSync(join(root, f), join(partsDir, f));
+execFileSync('zip', ['-X', '-q', '-r', join(out, partsName), 'ggds-parts', '-x', 'ggds-parts/.*'], { cwd: pkg('wordpress') });
+
 // The agency website starter (docs/starter.mjs), as the documentation offers it: built by pnpm run build.
 const starterName = `ggds-agency-starter-${version}.zip`;
 const starterZip = join(root, 'site', 'downloads', starterName);
 if (!existsSync(starterZip)) throw new Error(`site/downloads/${starterName} is missing: run pnpm run build first`);
 cpSync(starterZip, join(out, starterName));
 
-const sums = [join(out, zipName), join(out, wpName), join(out, switchName), join(out, starterName), ...all].map((f) => `${digest('sha256', 'hex', f)}  ${relative(out, f)}`);
+const sums = [join(out, zipName), join(out, wpName), join(out, switchName), join(out, partsName), join(out, starterName), ...all].map((f) => `${digest('sha256', 'hex', f)}  ${relative(out, f)}`);
 writeFileSync(join(out, 'SHA256SUMS'), `${sums.join('\n')}\n`);
 const integrity = Object.fromEntries(all.filter((f) => /\.(css|js)$/.test(f))
   .map((f) => [relative(dir, f), `sha384-${digest('sha384', 'base64', f)}`]));
 writeFileSync(join(out, 'integrity.json'), `${JSON.stringify({ version, files: integrity }, null, 2)}\n`);
 
 const size = statSync(join(out, zipName)).size;
-console.log(`release: ${zipName} (${all.length} files, ${(size / 1024).toFixed(0)} KB), ${wpName}, ${starterName}, SHA256SUMS, integrity.json → ${out}`);
+console.log(`release: ${zipName} (${all.length} files, ${(size / 1024).toFixed(0)} KB), ${wpName}, ${switchName}, ${partsName}, ${starterName}, SHA256SUMS, integrity.json → ${out}`);

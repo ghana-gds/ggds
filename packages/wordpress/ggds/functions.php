@@ -9,7 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require get_template_directory() . '/inc/store.php';
 require get_template_directory() . '/inc/settings.php';
+require get_template_directory() . '/inc/customize.php';
 require get_template_directory() . '/inc/parts.php';
 require get_template_directory() . '/inc/csp.php';
 require get_template_directory() . '/inc/standards.php';

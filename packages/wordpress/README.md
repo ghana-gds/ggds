@@ -26,6 +26,9 @@ A classic theme, so it works with the block editor for content and gives GGDS fu
 page-builder layouts into plain, accessible pages, and can be undone. Upload `ggds-switch-<version>.zip` in Plugins,
 then open **GGDS > Switch to GGDS**.
 
+Keeping your own theme or page builder, such as Bricks? [GGDS Parts](ggds-parts/README.md) adds GGDS's banner, header,
+footer, tab bar and breadcrumbs to it, as blocks and shortcodes.
+
 ## Install
 
 1. Download `ggds-wordpress-<version>.zip` from the
@@ -103,7 +106,7 @@ its `assets/` folder and sets its version. `pnpm run release` makes the zip.
 
 `pnpm run test:wordpress` starts WordPress in Docker, creates an example website, and tests every template: axe at
 desktop and phone widths, no inline scripts or styles under a strict policy, no sideways scrolling, and the same
-header, banner, footer and tab bar markup as the documentation. It then tests GGDS Switch, Tidy up content, and
+header, banner, footer and tab bar markup as the documentation. It then tests GGDS Switch, GGDS Parts, Tidy up content, and
 GGDS > Security with the theme's Volume III features (`tests/wordpress/security.spec.ts` and `standards.spec.ts`). Add `--keep`
 (`node scripts/test-wordpress.mjs --keep`) to look at the site afterwards at http://localhost:8089.
 
