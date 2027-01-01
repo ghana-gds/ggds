@@ -36,7 +36,8 @@ h4 {
   margin: 0 0 var(--ggds-space-4);
   line-height: var(--ggds-line-height-tight);
   font-weight: var(--ggds-font-weight-bold);
-  color: var(--ggds-color-text);
+  /* The colour of what the heading sits on: the text colour on a page, white on a coloured band. */
+  color: inherit;
   text-wrap: balance;
 }
 
@@ -89,6 +90,13 @@ code {
   font-family: var(--ggds-font-family-mono);
   font-size: 0.9em;
   overflow-wrap: anywhere;
+}
+
+/* Preformatted text keeps its lines, so a long one scrolls inside its own box and never widens the page on a
+   phone (WCAG 1.4.10). Browsers let keyboard users scroll a box like this; add tabindex="0" for older ones. */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 img,

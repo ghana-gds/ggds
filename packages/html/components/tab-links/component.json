@@ -23,5 +23,8 @@
   ],
   "astro": null,
   "django": null,
-  "tests": []
+  "tests": [
+    "the current link keeps the dark focus band (1.4.11)",
+    "tab links: the row that scrolls sideways leaves room for the focus ring (2.4.7)"
+  ]
 }

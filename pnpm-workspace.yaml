@@ -1,2 +1,6 @@
 packages:
   - packages/*
+# esbuild (the JavaScript bundler, a build tool only) gets its binary from its platform package; its install script
+# only re-checks it, so it does not run.
+allowBuilds:
+  esbuild: false

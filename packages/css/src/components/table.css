@@ -62,7 +62,7 @@
     margin-bottom: var(--ggds-space-3);
     padding: var(--ggds-space-3) var(--ggds-space-4);
     border: 1px solid var(--ggds-color-border-subtle);
-    border-inline-start: 4px solid var(--ggds-color-institution);
+    border-inline-start: 4px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
     border-radius: var(--ggds-radius-md);
     background: var(--ggds-color-surface);
   }
@@ -77,6 +77,17 @@
   .ggds-table--stack[data-ggds-stacked] tbody th {
     padding-bottom: var(--ggds-space-2);
     font-size: var(--ggds-font-size-base);
+  }
+
+  /* A link in the row's heading is the card's main action on a phone: make it a full-size target (WCAG 2.5.8). */
+  .ggds-table--stack[data-ggds-stacked] tbody th a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ggds-size-target);
+  }
+
+  .ggds-table--stack[data-ggds-stacked] tbody th:has(> a) {
+    padding-block: 0 var(--ggds-space-1);
   }
 
   .ggds-table--stack[data-ggds-stacked] td[data-label]:not(:empty)::before {

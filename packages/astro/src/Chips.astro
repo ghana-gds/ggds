@@ -1,0 +1,10 @@
+---
+/** GGDS chips: a few task links under a search. One row people swipe on phones, wrapping from 48rem. */
+interface Chip { label: string; href: string; tag?: string | undefined; attrs?: Record<string, unknown> | undefined }
+interface Props { label: string; id: string; items: Chip[]; inverse?: boolean | undefined }
+const { label, id, items, inverse = false } = Astro.props;
+---
+<p class:list={['ggds-chips__label', inverse && 'ggds-chips__label--inverse']} id={id}>{label}</p>
+<ul class:list={['ggds-chips', inverse && 'ggds-chips--inverse']} aria-labelledby={id}>
+  {items.map((c) => <li><a class="ggds-chip" href={c.href} {...(c.attrs ?? {})}>{c.label}{c.tag && <> <span class="ggds-chip__tag">{c.tag}</span></>}</a></li>)}
+</ul>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { Icon } from './Icon.js';
 import { LANGUAGES } from './strings.js';
-import { fill, t, type StringsProp } from './util.js';
+import { cx, fill, t, type StringsProp } from './util.js';
 
 export interface BackLinkProps {
   href: string;
@@ -26,12 +27,12 @@ export interface PhaseBannerProps {
 export function PhaseBanner({ phase = 'beta', feedbackHref, strings }: PhaseBannerProps) {
   const word = t(strings, 'phaseBanner.feedback');
   return (
-    <div className="ggds-phase-banner">
+    <section className="ggds-phase-banner" aria-label={t(strings, 'phaseBanner.label')}>
       <p className="ggds-container ggds-phase-banner__content">
         <strong className="ggds-phase-banner__tag">{t(strings, `phaseBanner.${phase}`)}</strong>
         {' '}<span className="ggds-phase-banner__text">{fill(strings, 'phaseBanner.text', { feedback: feedbackHref ? <a href={feedbackHref}>{word}</a> : word })}</span>
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -98,18 +99,22 @@ export interface LanguageSwitcherProps {
   current: string;
   /** Default: "Choose a language". */
   label?: string;
+  /** One language a row, the current one ticked: the Language sheet. */
+  rows?: boolean;
+  /** Its place, such as ggds-banner__languages. */
+  className?: string;
   strings?: StringsProp;
 }
 
 /** The same page in other languages, each named in its own language. Renders nothing for one language. */
-export function LanguageSwitcher({ languages, current, label, strings }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ languages, current, label, rows = false, className, strings }: LanguageSwitcherProps) {
   if (languages.length < 2) return null;
   const own = (code: string) => LANGUAGES.find((l) => l.code === code)?.own ?? code;
   return (
-    <nav className="ggds-language-switcher" aria-label={label ?? t(strings, 'languageSwitcher.label')}>
+    <nav className={cx('ggds-language-switcher', rows && 'ggds-language-switcher--rows', className)} aria-label={label ?? t(strings, 'languageSwitcher.label')}>
       <ul className="ggds-language-switcher__list">
         {languages.map((l) => (
-          <li key={l.code}><a className="ggds-language-switcher__link" href={l.href} lang={l.code} hrefLang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}</a></li>
+          <li key={l.code}><a className="ggds-language-switcher__link" href={l.href} lang={l.code} hrefLang={l.code} aria-current={l.code === current ? 'true' : undefined}>{l.own ?? own(l.code)}{rows && l.code === current && <Icon name="check" className="ggds-icon ggds-icon--sm" />}</a></li>
         ))}
       </ul>
     </nav>

@@ -10,7 +10,7 @@ colour in five places only: the line under the header, the institution's name, t
 its card in a list. Links, buttons, form fields and messages stay the same on every government website, so people
 recognise them wherever they are.
 
-> **Draft, version 0.1.** Each institution still has to confirm its colour before its theme is final. Changes are
+> **Draft.** Each institution still has to confirm its colour before its theme is final. Changes are
 > listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install

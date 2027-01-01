@@ -6,7 +6,7 @@
   max-height: calc(100% - 2 * var(--ggds-space-4));
   padding: var(--ggds-space-6);
   border: 0;
-  border-top: 6px solid var(--ggds-color-brand-700);
+  border-top: 6px solid var(--ggds-color-accent);
   border-radius: var(--ggds-radius-md);
   background: var(--ggds-color-surface);
   color: var(--ggds-color-text);
@@ -14,7 +14,7 @@
 }
 
 .ggds-dialog::backdrop {
-  background: color-mix(in srgb, var(--ggds-color-text) 60%, transparent);
+  background: color-mix(in srgb, var(--ggds-color-overlay) 60%, transparent);
 }
 
 .ggds-dialog--warning {

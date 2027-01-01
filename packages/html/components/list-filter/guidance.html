@@ -1,0 +1,15 @@
+<!-- name: List filter; icon: filter; status: alpha; order: 35; group: Forms; related: field, search, story, pagination; summary: The filters above a list on one line: a year, an order or a type, each labelled, with the button that applies them. -->
+<p class="ggds-lead">The filters above a list on one line: a year, an order or a type, each labelled, with the button that applies them.</p>
+<h2>The problem it solves</h2>
+<p>Sites that filtered a list built this row themselves, and on each one the button sat out of line with the fields. A cluster centres what is in it, so a button beside labelled fields lined up with the middle of the label and field together, and it was 44px high beside fields 48px high. In the list filter every field and the button are 48px high, with their bottoms in line. On a phone the fields go two to a row, and the buttons take the whole width under them.</p>
+<h2>When to use</h2>
+<ul><li>Above a list people narrow down: news by year, laws by type, licences by region.</li><li>With up to four fields. People should see every filter at once, with no need to open a panel.</li></ul>
+<h2>When not to use</h2>
+<ul><li>For one search box alone: use <a href="search.html">search</a>.</li><li>For more than four filters, or filters with many choices: put them in a <a href="sheet.html">sheet</a> on a phone and in a column beside the results on a computer.</li><li>To switch between kinds of item, such as News and Notices: use tab links, so each kind has its own address.</li></ul>
+<h2>How to use</h2>
+<ul><li>Use a <code>&lt;form method="get"&gt;</code>, so the filtered list has its own address that people can share and come back to.</li><li>Put each field in a <code>ggds-list-filter__field</code>, its <code>ggds-label</code> above its select or input. Give a search box <code>ggds-list-filter__field--wide</code>.</li><li>Keep what the page already has, such as the tab or the words searched for, in hidden inputs, so applying a filter does not lose it.</li><li>Start each select with the choice that shows everything ("All years"), so people can go back without the Clear link.</li><li>Name the button for what it does ("Show results"). Add a Clear link (<code>ggds-button--quiet</code>) only once a filter is set.</li><li>Under the form, say how many items the list holds, in a <code>role="status"</code> paragraph, so the count is read out when it changes.</li></ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>Every field and the button are at least 48px high, larger than the target size.</li><li>The fields are native selects and inputs, so they work with a keyboard, a screen reader, zoom and forced colours.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Give the form an <code>aria-label</code> that says what it filters ("Filter the news"), and use <code>role="search"</code> when it has a search box.</li><li>Apply the filters only when the button is pressed. Never reload the page when a select changes: that moves people away while they are still choosing.</li></ul>

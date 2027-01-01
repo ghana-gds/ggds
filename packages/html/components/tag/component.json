@@ -21,6 +21,14 @@
     [
       ".ggds-tag--danger",
       "A bad outcome, such as \"Revoked\" or \"Rejected\"."
+    ],
+    [
+      ".ggds-tag--strong",
+      "Solid, in white, for the one state in a list that must stand out. With a status class, in that status's colour."
+    ],
+    [
+      ".ggds-tag--institution",
+      "The institution's own, for what it vouches for (\"Best answer\")."
     ]
   ],
   "states": [],

@@ -13,7 +13,7 @@ dialog's opener is a link to a confirmation page, so the task still works.
 ES modules, about 17 KB unminified (5 KB with gzip), no dependencies, TypeScript types included. No inline scripts, so it runs under
 a strict Content Security Policy (`script-src 'self'`).
 
-> **Draft, version 0.1.** Changes are listed in the
+> **Draft.** Changes are listed in the
 > [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
@@ -50,8 +50,22 @@ Without a bundler, copy the files from the release zip and load `auto.js`. It ru
 | `initDialogOpener(link)` | Makes one `[data-ggds-dialog]` link open its dialog |
 | `initDialog(dialog)` | Makes the `[data-ggds-dialog-close]` buttons in one dialog close it |
 | `initTimeoutWarning(dialog)` | Starts one timeout warning |
+| `initInstall(card)` | Shows one install card ("Add to your home screen") when the browser offers to install the site, and remembers Not now |
+| `initStackedTable(table)` | Names each cell of one `.ggds-table--stack` table after its column, for the phone layout |
 
-`@ggds/js/auto` runs `initAll()` when it loads.
+`@ggds/js/auto` runs `initAll()` when it loads, and again when the page sends a `ggds:init` event.
+
+### Content added later
+
+Content that a filter, a "load more" button or a pop-up adds after the page has loaded needs enhancing too. With
+`auto.js`, send a `ggds:init` event from it, no import needed:
+
+```js
+element.dispatchEvent(new CustomEvent('ggds:init', { bubbles: true }));
+```
+
+Send it from `document` for the whole page. With a bundler, call `initAll(element.parentElement)`. Parts that are
+already enhanced are left as they are.
 
 ### Phone menu
 

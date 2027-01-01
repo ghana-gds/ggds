@@ -1,0 +1,38 @@
+{
+  "css": "story",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-stories",
+      "A list of stories: a <ul> without bullets, a rule between stories and at each end."
+    ],
+    [
+      ".ggds-story",
+      "One story: its words, and its picture beside them when it has one."
+    ],
+    [
+      ".ggds-story__text",
+      "The tag and date, the title and the summary."
+    ],
+    [
+      ".ggds-story__meta",
+      "What it is (a .ggds-tag) and when (a <time>), in small muted text."
+    ],
+    [
+      ".ggds-story__title",
+      "The title, as the link to the story."
+    ],
+    [
+      ".ggds-story__summary",
+      "What the story says, two lines at most."
+    ],
+    [
+      ".ggds-story__picture",
+      "The picture, 3:2, beside the words: 6rem on a phone, 11rem wider. Decorative (alt=\"\")."
+    ]
+  ],
+  "states": [],
+  "astro": "Story",
+  "django": "ggds_stories",
+  "tests": []
+}

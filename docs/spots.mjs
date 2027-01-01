@@ -1,5 +1,5 @@
 // Spot drawings (docs/illustrations/spots): small line drawings beside a heading that says the same thing, so they
-// are decorative (inline SVG, aria-hidden). They are concepts until the illustrator, Gemini-DNA, redraws and signs
+// are decorative (inline SVG, aria-hidden). They are concepts until the GGDS owner signs
 // them off (D21), so they ship only when docs/illustrations/sign-off.json says "drawings": true, or for one build
 // with ILLUSTRATIONS=1. Off: nothing here runs, and site/ has no drawing, no spots.css or spots.js, and no credit.
 //
@@ -10,7 +10,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** The credit, shown on every page with a drawing, only when the drawings are switched on. */
-export const CREDIT = 'Illustrations by <a href="https://github.com/gemini-dna">Gemini-DNA</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
+export const CREDIT = 'Illustrations by GGDS, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
 
 /** Whether the drawings are switched on: sign-off.json, or ILLUSTRATIONS=1 for one build. */
 export function illustrationsOn(root, env = process.env) {

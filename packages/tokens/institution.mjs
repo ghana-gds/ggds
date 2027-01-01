@@ -17,6 +17,13 @@ export const MIN_ON_WHITE = 4.5;
 /** The deep shade carries white body text in the footer and gold accents. */
 export const MIN_WHITE_ON_DEEP = 7;
 export const MIN_GOLD_ON_DEEP = 4.5;
+// Kept equal to the dark mode color.surface.raised in tokens.dark.json (a unit test checks it): the lightest dark
+// surface, so a light shade that reads on it reads on every dark surface.
+export const DARK_SURFACE = '#161f29';
+/** In dark mode the light shade takes the institution colour's place as text on the page. It reads as well on the
+ *  dark page as the colour does on white (at least 4.5:1, and no more than 7:1 so it keeps its hue). */
+export const MIN_LIGHT_ON_DARK = 4.5;
+export const MAX_LIGHT_ON_DARK = 7;
 
 /** A theme name: lower-case letters, digits and hyphens, as used in data-ggds-theme="<slug>" and <slug>.css. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -29,6 +36,14 @@ function darkenUntil(hex, ok, step) {
   const base = channels(hex);
   let out = hex;
   for (let k = 1; !ok(out); k -= step) out = toHex(base.map((c) => c * Math.max(k, 0)));
+  return out;
+}
+
+/** Lightens a colour towards white, keeping its hue as far as it can, until it passes `ok`. */
+function lightenUntil(hex, ok, step) {
+  const base = channels(hex);
+  let out = hex;
+  for (let k = 0; !ok(out); k = Math.min(1, k + step)) out = toHex(base.map((c) => c + (255 - c) * k));
   return out;
 }
 
@@ -51,15 +66,17 @@ export function suggestInstitutionColour(hex) {
 }
 
 /**
- * The institution colour and a deep shade of it for the hero and footer. The shade darkens the colour only as far
- * as contrast needs (scaling the channels keeps its hue).
+ * The institution colour, a deep shade of it for the hero and footer, and a light shade for dark mode, where the
+ * institution colour itself would be too dark to read. Each shade moves the colour only as far as contrast needs.
  */
 export function institutionPalette(hex) {
   const problems = institutionColourProblems(hex);
   if (problems.length) throw new Error(problems.join('; '));
   const accent = hex.toLowerCase();
   const deep = darkenUntil(accent, (c) => contrast(c, WHITE) >= MIN_WHITE_ON_DEEP && contrast(c, GOLD) >= MIN_GOLD_ON_DEEP, 0.02);
-  return { accent, deep };
+  const onDark = Math.min(MAX_LIGHT_ON_DARK, Math.max(MIN_LIGHT_ON_DARK, contrast(accent, WHITE)));
+  const light = lightenUntil(accent, (c) => contrast(c, DARK_SURFACE) >= onDark, 0.02);
+  return { accent, deep, light };
 }
 
 /**
@@ -74,7 +91,7 @@ export function checkInstitutionColour(hex) {
   const problems = institutionColourProblems(colour);
   const ok = problems.length === 0;
   const suggestion = ok ? null : suggestInstitutionColour(colour);
-  const { accent, deep } = institutionPalette(ok ? colour : suggestion);
+  const { accent, deep, light } = institutionPalette(ok ? colour : suggestion);
   const check = (id, label, fg, bg, min) => {
     const ratio = contrast(fg, bg);
     return { id, label, fg, bg, ratio: Math.round(ratio * 100) / 100, min, pass: ratio >= min };
@@ -83,8 +100,9 @@ export function checkInstitutionColour(hex) {
     check('name-on-white', 'Your colour on white: the institution name in the header', colour, WHITE, MIN_ON_WHITE),
     check('white-on-deep', 'White text on the deep shade: the hero and footer', WHITE, deep, MIN_WHITE_ON_DEEP),
     check('gold-on-deep', 'Gold on the deep shade: the purpose line on the hero', GOLD, deep, MIN_GOLD_ON_DEEP),
+    check('light-on-dark', 'The light shade on a dark page: the institution name in dark mode', light, DARK_SURFACE, MIN_LIGHT_ON_DARK),
   ];
-  return { ok, colour, problems, suggestion, accent, deep, checks };
+  return { ok, colour, problems, suggestion, accent, deep, light, checks };
 }
 
 function selectorFor(slug) {
@@ -93,8 +111,8 @@ function selectorFor(slug) {
   return `:root[data-ggds-theme="${slug}"],\n[data-ggds-theme="${slug}"]`;
 }
 
-/** The two custom property declarations of a palette, as CSS lines. */
-export const institutionDeclarations = ({ accent, deep }) => `  --ggds-color-institution: ${accent};\n  --ggds-color-institution-deep: ${deep};\n`;
+/** The custom property declarations of a palette, as CSS lines. */
+export const institutionDeclarations = ({ accent, deep, light }) => `  --ggds-color-institution: ${accent};\n  --ggds-color-institution-deep: ${deep};\n  --ggds-color-institution-light: ${light};\n`;
 
 /**
  * A stylesheet that sets the institution colour. Load it after ggds.css.
@@ -105,7 +123,18 @@ export const institutionDeclarations = ({ accent, deep }) => `  --ggds-color-ins
 export function institutionCss(hex, { slug, name } = {}) {
   const selector = selectorFor(slug);
   const comment = name ? `/* ${String(name).replaceAll('*/', '* /')} */\n` : '';
-  return `${comment}${selector} {\n${institutionDeclarations(institutionPalette(hex))}}\n`;
+  const palette = institutionPalette(hex);
+  return `${comment}${selector} {\n${institutionDeclarations(palette)}}\n${slug === undefined ? '' : institutionDarkScoped(slug, palette.light)}`;
+}
+
+/**
+ * A theme on an element inside a dark page. Dark mode sets --ggds-color-institution-text on the element that carries
+ * data-ggds-mode, where it takes that element's light shade; a theme further in needs its own.
+ */
+export function institutionDarkScoped(slug, light) {
+  const on = (mode) => `[data-ggds-mode="${mode}"] [data-ggds-theme="${slug}"]`;
+  const decl = `--ggds-color-institution-text: ${light};`;
+  return `${on('dark')} {\n  ${decl}\n}\n@media (prefers-color-scheme: dark) {\n  ${on('auto')} {\n    ${decl}\n  }\n}\n`;
 }
 
 /**
@@ -114,7 +143,7 @@ export function institutionCss(hex, { slug, name } = {}) {
  * into Tokens Studio or Style Dictionary.
  */
 export function institutionTokens(hex, { name } = {}) {
-  const { accent, deep } = institutionPalette(hex);
+  const { accent, deep, light } = institutionPalette(hex);
   return {
     $description: `GGDS institution theme${name ? `: ${name}` : ''}. Use these colours only on the header line, the institution name, the homepage hero, the footer and the institution's card in a list.`,
     color: {
@@ -122,6 +151,7 @@ export function institutionTokens(hex, { name } = {}) {
       institution: {
         default: { $value: accent, $description: `The institution colour (${contrast(accent, WHITE).toFixed(1)}:1 on white). Header line, institution name, cards.` },
         deep: { $value: deep, $description: `The deep shade for the hero and footer (${contrast(WHITE, deep).toFixed(1)}:1 under white text).` },
+        light: { $value: light, $description: `The light shade for dark mode: the institution name and lines on a dark page (${contrast(light, DARK_SURFACE).toFixed(1)}:1).` },
       },
     },
   };

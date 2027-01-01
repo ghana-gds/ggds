@@ -117,6 +117,29 @@ test('every page keeps its words, with headings in order and the builders\' wrap
   await expect(page.locator('.ggds-prose')).toContainText('Class A licences cost less.');
 });
 
+test('a large website is switched in steps, and a switch that stopped can be carried on or undone @steps', async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page);
+  // Without the script, each step waits for a person: the same as a switch that stopped.
+  await page.route('**/assets/switch.js*', (route) => route.abort());
+  await page.goto('/wp-admin/admin.php?page=ggds-switch');
+  await page.getByRole('button', { name: 'Switch to GGDS' }).click();
+  await expect(page.getByRole('progressbar')).toHaveAccessibleName(/\d+ of \d+ pages and posts done\./);
+  await page.goto('/wp-admin/admin.php?page=ggds-switch');
+  await expect(page.getByRole('heading', { name: 'The switch is not finished' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('.ggds-switch').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.goto('/wp-admin/');
+  await expect(page.locator('.notice', { hasText: 'The switch to GGDS is not finished.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Carry on, or undo it' }).click();
+  // With it, one press goes through to the end.
+  await page.unroute('**/assets/switch.js*');
+  await page.getByRole('button', { name: 'Carry on' }).click();
+  await expect(page.getByText('Your website now uses GGDS.')).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Undo the switch' }).click();
+  await expect(page.getByText('The switch is undone')).toBeVisible();
+});
+
 test('the homepage is GGDS\'s, with the menus, logo and details carried over @after', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.ggds-hero__purpose')).toHaveText('We license and regulate example services.');

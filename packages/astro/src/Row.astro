@@ -1,0 +1,9 @@
+---
+/** GGDS row: one line of a list on a phone, the whole line the link. Put rows in <ul class="ggds-rows" role="list">.
+    The "art" slot takes a spot drawing or an icon with class="ggds-row__art" aria-hidden="true". */
+import { icon } from '../icons.mjs';
+interface Props { href: string; title: string; hint?: string | undefined; compact?: boolean | undefined; item?: boolean | undefined }
+const { href, title, hint, compact = false, item = true } = Astro.props;
+const Tag = item ? 'li' : Fragment;
+---
+<Tag><a class:list={['ggds-row', compact && 'ggds-row--compact']} href={href}><slot name="art" /><span class="ggds-row__text"><span class="ggds-row__title">{title}</span>{hint && <span class="ggds-row__hint">{hint}</span>}</span><Fragment set:html={icon('chevron-right', 'ggds-row__chevron')} /></a></Tag>

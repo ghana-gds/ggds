@@ -53,7 +53,9 @@ test.describe('theme builder', () => {
     await expect(page.locator('#tb-preview-name')).toHaveText('Ghana Digital Centres');
     await expect(page.locator('#tb-css')).toContainText('--ggds-color-institution-deep: #006732;');
     await expect(page.locator('#tb-tokens')).toContainText('"$value": "#006e35"');
-    await expect(page.locator('#tb-checks tr')).toHaveCount(3);
+    // Three checks on a light page, and the light shade that stands in for the colour in dark mode.
+    await expect(page.locator('#tb-checks tr')).toHaveCount(4);
+    await expect(page.locator('#tb-css')).toContainText('--ggds-color-institution-light:');
     await expect(page.locator('#tb-checks .ggds-tag--danger')).toHaveCount(0);
     const download = page.waitForEvent('download');
     await page.locator('#tb-download-css').click();

@@ -17,7 +17,13 @@ const built = { skip: !zip && 'run pnpm run build' };
 test('the download: one folder, every page and file, no documentation in it, and every link works inside it', built, () => {
   const dir = mkdtempSync(join(tmpdir(), 'ggds-starter-'));
   try {
-    execFileSync('unzip', ['-q', join(site, 'downloads', zip), '-d', dir]);
+    try {
+      execFileSync('unzip', ['-q', join(site, 'downloads', zip), '-d', dir]);
+    } catch (e) {
+      // No unzip command (Windows has none outside Git Bash): Windows' own tar opens a zip too.
+      if (e.code !== 'ENOENT') throw e;
+      execFileSync('tar', ['-xf', join(site, 'downloads', zip), '-C', dir]);
+    }
     assert.deepEqual(readdirSync(dir), ['ggds-agency-starter']);
     const pack = join(dir, 'ggds-agency-starter');
     for (const f of ['index.html', 'README.md', 'LICENSE', 'LICENSE.md', 'search-index.json', 'ggds/ggds.min.css', 'ggds/auto.js', 'ggds/index.js', 'ggds/themes/mocdti.css', 'ggds/themes/nca.css', 'assets/site.css', 'assets/site.js', 'assets/search.js']) {

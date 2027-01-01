@@ -1,0 +1,194 @@
+/*
+ * Search: one input and its button, as a single control: the hero's search, a results page's, the Search tab's.
+ * Use a <form role="search"> with a label for the input (visually hidden when the page says what it searches).
+ * On phones the button shows its icon and keeps the word "Search" for screen readers; from 48rem it shows the word.
+ */
+.ggds-search {
+  display: flex;
+  overflow: hidden;
+  border: 2px solid var(--ggds-color-border-control);
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-surface);
+}
+
+/* The whole control shows focus, as one field: the gold ring and its dark band go round the box, as base.css draws
+   them on anything else, so the input's own band never lands on the box's edge or the button (1.4.11). */
+.ggds-search:focus-within {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+
+.ggds-search__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: var(--ggds-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ggds-color-text);
+  font: inherit;
+}
+
+.ggds-search__input::placeholder {
+  color: var(--ggds-color-text-muted);
+  opacity: 1;
+}
+
+.ggds-search__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.ggds-search__button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ggds-space-2);
+  min-width: 48px;
+  padding-inline: var(--ggds-space-4);
+  border: 0;
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
+  font: inherit;
+  font-weight: var(--ggds-font-weight-bold);
+  cursor: pointer;
+}
+
+.ggds-search__button:hover {
+  background: var(--ggds-color-action-hover);
+}
+
+/* Inside the control's own focus line, the button marks itself when it has focus. */
+.ggds-search__button:focus-visible {
+  outline: 3px solid var(--ggds-color-action-text);
+  outline-offset: -6px;
+}
+
+.ggds-search__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* On a coloured band (the hero): larger, lifted, with a gold button. */
+.ggds-search--inverse {
+  border: 0;
+  border-radius: var(--ggds-radius-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ggds-color-text-inverse) 20%, transparent), var(--ggds-shadow-2);
+}
+
+.ggds-search--inverse .ggds-search__input {
+  min-height: 56px;
+  padding-inline: 1.25rem;
+  font-size: 1.0625rem;
+}
+
+.ggds-search--inverse .ggds-search__button {
+  min-width: 56px;
+  background: var(--ggds-color-flag-gold);
+  color: var(--ggds-color-brand-900);
+}
+
+.ggds-search--inverse .ggds-search__button:hover {
+  background: color-mix(in srgb, var(--ggds-color-flag-gold) 70%, var(--ggds-color-surface));
+}
+
+.ggds-search--inverse .ggds-search__button:focus-visible {
+  outline-color: var(--ggds-color-brand-900);
+}
+
+@media (max-width: 47.99rem) {
+  .ggds-search__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 48rem) {
+  .ggds-search__button {
+    padding-inline: var(--ggds-space-6);
+  }
+}
+
+@media (forced-colors: active) {
+  .ggds-search,
+  .ggds-search__button {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Suggestions under a search box: a listbox the site places. The option the keyboard is on is marked as the side
+   navigation marks the current page; --action is a command, such as clearing recent searches. */
+.ggds-search-suggestions,
+.ggds-search-suggestions__options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ggds-search-suggestions {
+  padding: var(--ggds-space-1);
+  overflow-y: auto;
+  border: 1px solid var(--ggds-color-border-subtle);
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-surface-raised);
+  box-shadow: var(--ggds-shadow-2);
+  color: var(--ggds-color-text);
+  text-align: start;
+}
+
+.ggds-search-suggestions__group {
+  padding: var(--ggds-space-2) var(--ggds-space-3) var(--ggds-space-1);
+  font-size: var(--ggds-font-size-sm);
+  font-weight: var(--ggds-font-weight-bold);
+  color: var(--ggds-color-text-muted);
+}
+
+.ggds-search-suggestions__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ggds-space-3);
+  min-height: var(--ggds-size-target);
+  padding: var(--ggds-space-2) var(--ggds-space-3);
+  border-inline-start: 4px solid transparent;
+  cursor: pointer;
+}
+
+.ggds-search-suggestions__option:hover {
+  background: var(--ggds-color-surface-sunken);
+}
+
+.ggds-search-suggestions__option[aria-selected="true"] {
+  border-inline-start-color: var(--ggds-color-accent);
+  background: var(--ggds-color-accent-subtle);
+}
+
+.ggds-search-suggestions__option mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--ggds-font-weight-bold);
+}
+
+.ggds-search-suggestions__meta {
+  font-size: var(--ggds-font-size-sm);
+  color: var(--ggds-color-text-muted);
+  white-space: nowrap;
+}
+
+.ggds-search-suggestions__option--action {
+  color: var(--ggds-color-link);
+  text-decoration: underline;
+}
+
+@media (forced-colors: active) {
+  .ggds-search-suggestions__option[aria-selected="true"] {
+    border-inline-start-color: Highlight;
+  }
+}

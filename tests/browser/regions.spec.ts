@@ -1,4 +1,4 @@
-// The homepage's map of the 16 regions (docs/regions.mjs, docs/regions.js), as docs/map/region-review.json builds it
+// The map of the 16 regions on regions.html (docs/regions.mjs, docs/regions.js), as docs/map/region-review.json builds it
 // (or REGION_DETAILS=1). With the details on (since 26 December 2026), choosing a region on the map opens a card of its
 // facts, and on a phone a tap opens its row in the list; with them off, the map and the list show each region's name
 // and capital, and every region links to its row. Each test checks whichever the build has.
@@ -13,7 +13,7 @@ test.describe('the regions map, from 64rem', () => {
 
   test('hovering a region names it and its capital; Escape hides the name', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/index.html');
+    await page.goto('/regions.html');
     const tip = page.locator('#docs-map-tip');
     await page.locator('#map-region-volta').hover();
     await expect(tip).toBeVisible();
@@ -24,7 +24,7 @@ test.describe('the regions map, from 64rem', () => {
 
   test('hover previews a region in pale gold; focus and the chosen region stay navy', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/index.html');
+    await page.goto('/regions.html');
     const style = (sel: string, prop: 'fill' | 'stroke') => page.locator(sel).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
     const expectFill = (sel: string, rgb: string) => expect.poll(() => style(sel, 'fill')).toBe(rgb);
     const label = (id: string) => `.docs-map__labels--full .docs-map__label[data-region="${id}"]`;
@@ -49,7 +49,7 @@ test.describe('the regions map, from 64rem', () => {
 
   test('the map is one tab stop; the arrow keys go from region to region alphabetically, and Enter shows the region', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/index.html');
+    await page.goto('/regions.html');
     expect(await page.locator('.docs-map__region[tabindex="0"]').count()).toBe(1);
     await page.locator('#map-region-ahafo').focus();
     await page.keyboard.press('ArrowRight');
@@ -77,7 +77,7 @@ test.describe('the regions map, from 64rem', () => {
 
   test('the map\'s labels stay inside the map with the docs font blocked', async ({ page }) => {
     await page.route('**/*.woff2', (route) => route.abort());
-    await page.goto('/index.html');
+    await page.goto('/regions.html');
     const box = (await page.locator('.docs-map__svg').boundingBox())!;
     const labels = await page.locator('.docs-map__labels--full .docs-map__label').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
     expect(labels).toHaveLength(16);
@@ -93,7 +93,7 @@ test.describe('the regions map, from 64rem', () => {
 test('without JavaScript, every region is a link to its row in the list', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await page.goto('/index.html');
+  await page.goto('/regions.html');
   await expect(page.locator('.docs-map__region')).toHaveCount(16);
   await page.locator('#map-region-oti').click();
   await expect(page).toHaveURL(/#region-oti$/);
@@ -101,24 +101,118 @@ test('without JavaScript, every region is a link to its row in the list', async 
   await context.close();
 });
 
-test('on a phone, a tap on the picture goes to the region\'s row', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.goto('/index.html');
-  await expect(page.locator('.docs-map__svg')).toBeHidden();
-  await page.locator('.docs-map__pic[data-region="region-bono-east"]').dispatchEvent('click');
-  if (DETAILS) await expect(page.locator('#region-bono-east details')).toHaveAttribute('open', '');
-  else await expect(page).toHaveURL(/#region-bono-east$/);
-  const top = await page.locator('#region-bono-east').evaluate((el) => el.getBoundingClientRect().top);
-  expect(top).toBeGreaterThanOrEqual(0);
-  expect(top).toBeLessThan(844);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await context.close();
+// Phones, and tablets up to 64rem (an iPad held upright is 768px to 834px): each shows the picture of the map.
+for (const width of [320, 360, 375, 390, 430, 768, 1000]) {
+  test(`at ${width}px, a map selection opens its row and returns to the visible map`, async ({ browser, browserName }) => {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, ...(browserName !== 'firefox' ? { hasTouch: true, isMobile: true } : {}), reducedMotion: 'reduce' });
+    try {
+      const page = await context.newPage();
+      await page.goto('/regions.html');
+      await expect(page.locator('.docs-map__svg')).toBeHidden();
+      const shape = page.locator('.docs-map__pic[data-region="region-bono-east"]');
+      // Find a point actually painted by this shape, rather than assuming the bounding-box centre lies in it.
+      await shape.scrollIntoViewIfNeeded();
+      const point = await shape.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        for (let y = Math.max(0, Math.ceil(rect.top)); y < Math.min(innerHeight, rect.bottom); y += 2) {
+          for (let x = Math.max(0, Math.ceil(rect.left)); x < Math.min(innerWidth, rect.right); x += 2) {
+            if (document.elementFromPoint(x, y) === el) return { x, y };
+          }
+        }
+        return null;
+      });
+      expect(point).not.toBeNull();
+      if (browserName === 'firefox') await page.mouse.click(point!.x, point!.y);
+      else await page.touchscreen.tap(point!.x, point!.y);
+      const row = page.locator('#region-bono-east');
+      if (DETAILS) {
+        await expect(row.locator('details')).toHaveAttribute('open', '');
+        await expect(row.locator('summary')).toBeFocused();
+      } else await expect(page).toHaveURL(/#region-bono-east$/);
+      await expect(row).toBeInViewport();
+      const back = row.getByRole('link', { name: /Back to the map/ });
+      await expect(back).toHaveCount(1);
+      await expect(back).toBeVisible();
+      await expect(back).toHaveAttribute('href', '#docs-regions-map');
+      expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      if (browserName === 'firefox') await back.click();
+      else await back.tap();
+      await expect(page).toHaveURL(/#docs-regions-map$/);
+      await expect(page.locator('.docs-map__picture')).toBeInViewport();
+      await expect(page.locator('#docs-regions-map')).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('from 64rem, "Back to the map" goes back to the region on the map, not to the map as a whole', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/regions.html');
+    await page.locator('#map-region-oti').click();
+    const back = page.locator('#region-oti').getByRole('link', { name: /Back to the map/ });
+    await expect(back).toHaveCount(1); // the phone link is hidden here, so a screen reader hears one
+    await expect(back).toHaveAttribute('href', '#map-region-oti');
+    await back.click();
+    await expect(page).toHaveURL(/#map-region-oti$/);
+    await expect(page.locator('#map-region-oti')).toBeInViewport();
+  } finally {
+    await context.close();
+  }
 });
 
-test('with the details off, the homepage shows each region\'s name and capital only', async ({ page }) => {
+test('an open row keeps one working "Back to the map" as the screen crosses 64rem', async ({ browser }) => {
+  test.skip(!DETAILS, 'plain rows show their link only as the address\'s target');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/regions.html');
+    const row = page.locator('#region-ashanti');
+    await row.locator('summary').click();
+    const back = row.getByRole('link', { name: /Back to the map/ });
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#docs-regions-map');
+    // Turned to landscape, or a window made wider: the desktop map is shown, and the link goes to its region.
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto('/regions.html#region-ashanti');
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#map-region-ashanti');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('href', '#docs-regions-map');
+  } finally {
+    await context.close();
+  }
+});
+
+test('a phone list disclosure has a working return link without JavaScript', async ({ browser }) => {
+  test.skip(!DETAILS, 'plain rows do not have disclosures');
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 740 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/regions.html');
+    const row = page.locator('#region-ahafo');
+    await row.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(row.locator('details')).toHaveAttribute('open', '');
+    const back = row.getByRole('link', { name: /Back to the map/ });
+    await expect(back).toBeVisible();
+    await back.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#docs-regions-map$/);
+    await expect(page.locator('.docs-map__picture')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally {
+    await context.close();
+  }
+});
+
+test('with the details off, the regions page shows each region\'s name and capital only', async ({ page }) => {
   test.skip(DETAILS, 'the region details are on in this build');
-  await page.goto('/index.html');
+  await page.goto('/regions.html');
   const list = page.locator('.docs-regionlist');
   await expect(list.locator('.docs-regionlist__item')).toHaveCount(16);
   await expect(list.locator('details, img, svg')).toHaveCount(0);
@@ -129,7 +223,7 @@ test('with the details off, the homepage shows each region\'s name and capital o
 
 test('with the details on, every region has its facts, marked as a draft; the withheld drawings stay out', async ({ page }) => {
   test.skip(!DETAILS, 'the region details are off in this build');
-  await page.goto('/index.html');
+  await page.goto('/regions.html');
   const list = page.locator('.docs-regionlist');
   await expect(list.locator('.docs-regionlist__item')).toHaveCount(16);
   await expect(list.locator('.docs-regionlist__item details')).toHaveCount(16);
@@ -141,7 +235,7 @@ test('with the details on, every region has its facts, marked as a draft; the wi
   await expect(page.locator('.docs-map__credit')).toContainText('Region boundaries: geoBoundaries (gbOpen), from © OpenStreetMap contributors (ODbL).');
 });
 
-test('the homepage does not move as its scripts arrive late, on a phone (CLS 0)', async ({ browser }) => {
+for (const path of ['/index.html', '/regions.html']) test(`${path} does not move as its scripts arrive late, on a phone (CLS 0)`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.route('**/*.js', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
@@ -149,8 +243,16 @@ test('the homepage does not move as its scripts arrive late, on a phone (CLS 0)'
     (window as unknown as { cls: number }).cls = 0;
     new PerformanceObserver((list) => { for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
   });
-  await page.goto('/index.html');
+  await page.goto(path);
   await page.waitForTimeout(2500);
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
   await context.close();
+});
+
+test('the homepage has no map and no list of regions, and links to the regions page', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('.docs-map, .docs-regionlist')).toHaveCount(0);
+  await page.locator('.docs-hero').getByRole('link', { name: 'Government websites serve people in all 16 regions' }).click();
+  await expect(page).toHaveURL(/regions\.html$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The 16 regions');
 });

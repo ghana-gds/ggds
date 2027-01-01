@@ -1,0 +1,47 @@
+/*
+ * Action bar: the one main action of a task page on a phone (Start now, Apply, Call), kept in reach above the tab
+ * bar while the page scrolls. It sits in the page after the content it acts on, so it is read in order, and it
+ * settles there at the end of the page. From 48rem it is an ordinary button in the page.
+ */
+.ggds-action-bar {
+  position: sticky;
+  bottom: calc(57px + env(safe-area-inset-bottom));
+  z-index: var(--ggds-layer-sticky);
+  padding: 0.625rem var(--ggds-space-4);
+  border-top: 1px solid var(--ggds-color-border-subtle);
+  background: var(--ggds-color-surface);
+}
+
+.ggds-action-bar .ggds-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+}
+
+/* Focused elements scroll clear of the action bar and the tab bar below it, as of the tab bar alone (WCAG 2.4.11). */
+@media (max-width: 47.99rem) {
+  html:has(.ggds-action-bar):has(.ggds-tab-bar) {
+    scroll-padding-bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 48rem) {
+  .ggds-action-bar {
+    position: static;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+
+  .ggds-action-bar .ggds-button {
+    display: inline-flex;
+    width: auto;
+  }
+}
+
+@media print {
+  .ggds-action-bar {
+    position: static;
+  }
+}

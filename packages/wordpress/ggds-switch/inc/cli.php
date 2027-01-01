@@ -56,7 +56,7 @@ WP_CLI::add_command(
 		}
 
 		/**
-		 * Switch to GGDS.
+		 * Switch to GGDS. If it stopped part-way, run it again the same way: it carries on from there.
 		 *
 		 * [--dry-run]
 		 * : Say what would change, and change nothing.

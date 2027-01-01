@@ -14,7 +14,7 @@
 .ggds-key-figure {
   padding: var(--ggds-space-4);
   border: 1px solid var(--ggds-color-border-subtle);
-  border-left: 4px solid var(--ggds-color-institution);
+  border-left: 4px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
   border-radius: var(--ggds-radius-md);
   background: var(--ggds-color-surface);
 }

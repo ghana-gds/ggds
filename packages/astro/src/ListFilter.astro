@@ -1,0 +1,43 @@
+---
+/** GGDS list filter: the filters above a list on one line, on a GET form. Each field's label is above it, every
+    field and the button 48px high with the bottoms in line; on a phone two fields to a row and the buttons below. */
+interface Option { value: string; label: string; selected?: boolean | undefined }
+type Field =
+  | { kind: 'select'; name: string; label: string; options: Option[]; wide?: boolean | undefined }
+  | { kind: 'search'; name: string; label: string; value?: string | undefined; placeholder?: string | undefined; wide?: boolean | undefined };
+interface Props {
+  action: string;
+  /** What the form filters, for screen readers: "Filter the news". */
+  label: string;
+  /** Starts each field's id: `${id}-${name}`. */
+  id: string;
+  fields: Field[];
+  /** The button's words: "Show results". */
+  submit: string;
+  /** What the page already has (the tab, the words searched for), kept in hidden inputs. Empty values are left out. */
+  keep?: Record<string, string | null | undefined> | undefined;
+  /** A link that clears the filters, shown once one is set. */
+  clear?: { href: string; label: string } | null | undefined;
+  /** A primary button, where the filter is the page's main control. Default: secondary. */
+  primary?: boolean | undefined;
+  /** role="search", for a filter with a search box. */
+  search?: boolean | undefined;
+  class?: string | undefined;
+}
+const { action, label, id, fields, submit, keep = {}, clear, primary = false, search = false, class: extra } = Astro.props;
+---
+<form class:list={['ggds-list-filter', extra]} method="get" action={action} aria-label={label} role={search ? 'search' : undefined}>
+  {Object.entries(keep).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
+  {fields.map((f) => (
+    <div class:list={['ggds-list-filter__field', f.wide && 'ggds-list-filter__field--wide']}>
+      <label class="ggds-label" for={`${id}-${f.name}`}>{f.label}</label>
+      {f.kind === 'select'
+        ? <select class="ggds-select" id={`${id}-${f.name}`} name={f.name}>{f.options.map((o) => <option value={o.value} selected={o.selected}>{o.label}</option>)}</select>
+        : <input class="ggds-input" id={`${id}-${f.name}`} name={f.name} type="search" value={f.value ?? ''} placeholder={f.placeholder} />}
+    </div>
+  ))}
+  <div class="ggds-list-filter__actions">
+    <button class:list={['ggds-button', !primary && 'ggds-button--secondary']} type="submit">{submit}</button>
+    {clear && <a class="ggds-button ggds-button--quiet" href={clear.href}>{clear.label}</a>}
+  </div>
+</form>

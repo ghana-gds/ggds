@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const site = join(root, 'site');
 const ill = join(root, 'docs', 'illustrations');
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : []);
+// A page's name in the site, such as components/field.html: with / on every computer, also on Windows.
+const rel = (f) => f.slice(site.length + 1).split(sep).join('/');
 const on = illustrationsOn(root);
 const built = existsSync(join(site, 'index.html'));
 // Every spot drawing's longest path, which no other file would have by chance.
@@ -22,7 +24,7 @@ const spotPaths = readdirSync(join(ill, 'spots')).filter((f) => f.endsWith('.svg
   const ds = [...readFileSync(join(ill, 'spots', f), 'utf8').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).sort((a, b) => b.length - a.length);
   return [f, ds[0]];
 });
-const CREDIT_TEXT = 'Illustrations by Gemini-DNA, CC BY 4.0';
+const CREDIT_TEXT = 'Illustrations by GGDS, CC BY 4.0';
 
 test('the switch says who signed the drawings off, and cannot be turned on without it', () => {
   const s = JSON.parse(readFileSync(join(ill, 'sign-off.json'), 'utf8'));
@@ -40,7 +42,7 @@ test('the switch says who signed the drawings off, and cannot be turned on witho
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('the credit says exactly "Illustrations by Gemini-DNA, CC BY 4.0"', () => {
+test('the credit says exactly "Illustrations by GGDS, CC BY 4.0"', () => {
   assert.equal(CREDIT.replace(/<[^>]+>/g, ''), CREDIT_TEXT);
 });
 
@@ -49,7 +51,7 @@ test('switch off: no built file has a drawing, the drawings\' CSS or script, or 
   assert.ok(!existsSync(join(site, 'assets', 'spots.js')), 'site/assets/spots.js');
   for (const f of walk(site).filter((x) => /\.(html|json|js|css|svg|txt|xml)$/.test(x))) {
     const text = readFileSync(f, 'utf8');
-    const name = f.slice(site.length + 1);
+    const name = rel(f);
     for (const [svg, d] of spotPaths) assert.ok(!text.includes(d), `${name} has the drawing ${svg}`);
     assert.ok(!text.includes('Illustrations by'), `${name} credits the illustrations`);
     assert.doesNotMatch(text, /assets\/spots\.(css|js)|class="docs-spot|class="illus/, `${name} loads or shows a drawing`);
@@ -89,8 +91,8 @@ test('the page-not-found page: a message, a search form that goes to the search 
     assert.match(u, /^\/ggds\//, `404.html: ${u} is not root-relative`);
     assert.ok(existsSync(join(site, u.slice('/ggds/'.length).split(/[?#]/)[0])), `404.html: ${u} does not exist`);
   }
-  for (const f of walk(site).filter((x) => x.endsWith('.html') && !x.endsWith(`${site}/404.html`) && !x.endsWith('/404.html'))) {
-    assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${f.slice(site.length + 1)} uses /ggds/ links`);
+  for (const f of walk(site).filter((x) => x.endsWith('.html') && !`/${rel(x)}`.endsWith('/404.html'))) {
+    assert.doesNotMatch(readFileSync(f, 'utf8').replace(/<code>[\s\S]*?<\/code>/g, ''), /\s(?:href|src|action)="\/ggds\//, `${rel(f)} uses /ggds/ links`);
   }
   // Search (stage 7) lists each page's address in search-titles.json; the page-not-found page must not be one.
   for (const f of ['search-titles.json', 'search-index.json']) {
@@ -148,16 +150,20 @@ test('placeSpots puts each of the seven drawings in its place, decorative, with 
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('switch on: six pages have their drawing (search waits for its hook), each with the credit, and no other page has one', { skip: (!built && 'build the site first') || (!on && 'the drawings are off in this build (ILLUSTRATIONS=1 to check them on)') }, () => {
+test('switch on: six pages have their drawing (search waits for its hook), each with the credit, and no other page has one; the homepage has more', { skip: (!built && 'build the site first') || (!on && 'the drawings are off in this build (ILLUSTRATIONS=1 to check them on)') }, () => {
   for (const p of PLACES) {
     const html = readFileSync(join(site, p.page), 'utf8');
     if (p.hook && !html.includes('data-docs-spot') && !html.includes('docs-spot')) continue;
-    assert.equal((html.match(/<span class="docs-spot[ "]/g) ?? []).length, 1, p.page);
+    // The homepage (0.7.0) also has the drawings of the phone in its hero and of what is new: its own, not a place's.
+    const n = (html.match(/<span class="docs-spot[ "]/g) ?? []).length;
+    if (p.page === 'index.html') assert.ok(n >= 1, p.page); else assert.equal(n, 1, p.page);
     assert.match(html, /<svg aria-hidden="true" focusable="false"/, p.page);
     assert.ok(html.replace(/<[^>]+>/g, '').includes(CREDIT_TEXT), `${p.page}: the credit`);
   }
-  const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map((f) => f.slice(site.length + 1)).sort();
+  const withSpot = walk(site).filter((f) => f.endsWith('.html') && readFileSync(f, 'utf8').includes('class="docs-spot')).map(rel).sort();
   assert.deepEqual(withSpot, PLACES.map((p) => p.page).filter((p) => p !== 'search.html' || withSpot.includes(p)).sort());
+  // The homepage hero's drawings are only inside the phone, which is a decorative picture (aria-hidden).
   const home = readFileSync(join(site, 'index.html'), 'utf8');
-  assert.doesNotMatch(home.match(/<section class="docs-hero"[\s\S]*?<\/section>/)?.[0] ?? '', /docs-spot/, 'none in the homepage hero');
+  const hero = home.match(/<section class="docs-hero[ "][\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal((hero.match(/docs-spot/g) ?? []).length, (hero.match(/<div class="docs-hero__phone" aria-hidden="true">[\s\S]*$/)?.[0].match(/docs-spot/g) ?? []).length, 'drawings in the hero only inside the phone');
 });

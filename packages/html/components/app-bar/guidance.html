@@ -1,0 +1,18 @@
+<!-- name: App bar; icon: mobile; status: alpha; order: 12; group: Page structure; related: tab-bar, sheet, header; summary: The bar at the top of a phone screen on a site in the app frame: the institution's name, or Back and the page's title. -->
+<p class="ggds-lead">The bar at the top of a phone screen on a site in the app frame: the institution's name, or Back and the page's title.</p>
+<h2>When to use</h2>
+<ul><li>On every page of a site in the app frame (<code>&lt;body class="ggds-app"&gt;</code>), with the <a href="tab-bar.html">tab bar</a>. It takes the header's place on a phone.</li></ul>
+<h2>When not to use</h2>
+<ul><li>On a site that is not in the app frame: use the <a href="header.html">header</a> alone.</li></ul>
+<h2>How to use</h2>
+<ul>
+<li>Load <code>ggds-app.css</code> after <code>ggds.css</code>. Put the app bar after the header: the browser shows the header from 48rem and the app bar below it.</li>
+<li>On the home page, show the institution's mark, its short name and its full name. On every other page, use <code>ggds-app-bar--back</code>: Back, then the page's title.</li>
+<li>Make Back a link to the page above this one, not the browser's history, so it works when people arrive from a search.</li>
+<li>Make the language button a link to the language page, with <code>data-ggds-dialog</code> naming the Language <a href="sheet.html">sheet</a>.</li>
+</ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>Every button is at least 44px square.</li><li>Only one of the header and the app bar shows at a time, so screen readers meet one, not both.</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Use a <code>&lt;header&gt;</code>, and give Back an <code>aria-label</code> that says where it goes ("Back to Services").</li><li>Keep the page's own <code>&lt;h1&gt;</code> in the page: the title in the bar repeats it.</li></ul>
