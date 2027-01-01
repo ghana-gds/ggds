@@ -127,7 +127,9 @@ test('ggds-embed.css: how its rules are made from ggds.css\'s', () => {
   assert.equal(for10px('.a { margin: -0.5rem 1rem; width: 48px; } @media (min-width: 48rem) { .a { gap: .25rem; } } @container (min-width: 30rem) { .b { top: 0; } }'),
     '.a { margin: -0.8rem 1.6rem; width: 48px; } @media (min-width: 48rem) { .a { gap: 0.4rem; } } @container (min-width: 48rem) { .b { top: 0; } }');
   assert.equal(strengthen('.a, .b:is(.c, .d)::before { top: 0; } @keyframes x { from { top: 0; } 50% { top: 1px; } }'),
-    '.a:not(.ggds-0), .b:is(.c, .d):not(.ggds-0)::before { top: 0; } @keyframes x { from { top: 0; } 50% { top: 1px; } }');
+    '.a:not(.ggds-0.ggds-0), .b:is(.c, .d):not(.ggds-0.ggds-0)::before { top: 0; } @keyframes x { from { top: 0; } 50% { top: 1px; } }');
+  assert.equal(strengthen('a::before { top: 0; }', { plain: true }),
+    'a::before, a:where(:not([class]), [class^="ggds-"], [class*=" ggds-"]):not(.ggds-0.ggds-0)::before { top: 0; }');
   assert.throws(() => strengthen('.a { &:hover { top: 0; } }'), /nested/);
   assert.match(scopeSelector('a:visited'), /^a:where\(.*\):where\(:visited\)$/);
   assert.throws(() => scopeSelector('.other'), /cannot scope/);

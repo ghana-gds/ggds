@@ -59,7 +59,7 @@ Page             var(--ggds-color-surface)
 Borders          var(--ggds-color-border-subtle)`)}
 
 <h2 id="clashes">When your builder's styles and GGDS's meet</h2>
-<p class="ggds-measure">GGDS's usual stylesheet is in cascade layers, so a website's own CSS always wins. That is right for a GGDS website, but a builder's rule for every link would then recolour GGDS's links. The two stylesheets on this page are not in layers, and each GGDS rule is a little stronger, so rules such as <code>a</code>, <code>a:hover</code>, <code>h2</code>, <code>p</code> and <code>.content a</code> do not change a GGDS part.</p>
+<p class="ggds-measure">GGDS's usual stylesheet is in cascade layers, so a website's own CSS always wins. That is right for a GGDS website, but a builder's rule for every link would then recolour GGDS's links. The two stylesheets on this page are not in layers, and each GGDS rule is a little stronger, so rules such as <code>a</code>, <code>h2</code>, <code>p</code>, <code>.content a</code> and <code>.content a:hover</code> do not change a GGDS part.</p>
 <p class="ggds-measure">Stronger rules still do: one with an id, with several classes, or with <code>!important</code>. If a GGDS part looks wrong, look for one of those and limit it to your own content. To change GGDS's colours on purpose, use a <a href="themes.html">theme</a>.</p>
 
 <h2 id="security">Security policy</h2>

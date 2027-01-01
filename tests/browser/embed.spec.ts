@@ -20,7 +20,9 @@ const BUILDER = `
 // The examples that use ggds.css alone: the app frame's parts and the scroll effects have stylesheets of their own.
 const EXAMPLES = PAGES.filter((p) => p.startsWith('/examples/') && !/^\/examples\/(patterns|react|tutorial)\//.test(p) && !p.includes('/links/')
   // Draws a focused field with the documentation's own CSS, which is in a layer.
-  && p !== '/examples/field/6-states.html');
+  && p !== '/examples/field/6-states.html'
+  // Sizes its file names with the documentation's own ".ggds-main :not(pre) > code", the kind of rule these files are made to beat.
+  && p !== '/examples/illustration/4-all.html');
 
 // The website's own margin: ggds.css takes the page's away, and ggds-embed.css leaves it alone.
 const PAGE = 'body { margin: 0; }\n';
@@ -85,6 +87,8 @@ test('a page builder\'s rules for links, headings and text do not change GGDS\'s
   for (const path of EXAMPLES) {
     await page.goto(path);
     if (!(await usesGgdsAlone(page))) continue;
+    // In a builder's own section, whose class its rules for links use.
+    await page.evaluate(() => document.body.classList.add('content'));
     // The builder's CSS comes first, as the documentation says to load them. Only parts: text in none is the website's.
     different.push(...(await compare(page, `${BUILDER}${OWN[1]}`, '[class*="ggds-"]:not(html, body, svg *)')).map((d) => `${d} (${path})`));
   }

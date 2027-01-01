@@ -4,8 +4,9 @@
 //   1. It never styles the website's own elements. base.css styles body, headings, links and tables everywhere;
 //      here those rules reach only GGDS parts (an element with a ggds- class, and what is inside it).
 //   2. It is not in cascade layers. A website's own CSS outside a layer beats every layer, so a builder's rule for
-//      all links or headings would change GGDS's. Here every GGDS rule counts for one class more than it is written
-//      with, so it also beats rules such as a:hover and .text a. All by the same, so their own order is unchanged.
+//      all links or headings would change GGDS's. Here every GGDS rule counts for two classes more than it is
+//      written with, so it also beats rules such as .text a and .text a:hover. All by the same, so their own order
+//      is unchanged. A plain element with one of the website's own classes keeps what that class gives it.
 //   3. ggds-embed-10px.css is for websites that set html { font-size: 62.5% }, so that 1rem is 10px, as some page
 //      builders do. Its sizes are multiplied by 1.6, so parts are their real size, and still grow with the text size
 //      people choose in their browser. Media queries are not: they ignore a page's own font size.
@@ -85,11 +86,20 @@ function selectorsOf(list) {
   return out.map((x) => x.trim());
 }
 
-/** Every selector with one class more in its weight: .ggds-tag becomes .ggds-tag:not(.ggds-0). Nothing has that class. */
-export function strengthen(css) {
+/** A selector with more in it, before its pseudo-element if it has one. */
+const plus = (selector, more) => selector.replace(/^((?:(?!::).)*)(::.*)?$/s, `$1${more}$2`);
+const TWO = ':not(.ggds-0.ggds-0)'; // the weight of two classes; nothing has this one
+// An element the website has not given a class of its own.
+const PLAIN = ':where(:not([class]), [class^="ggds-"], [class*=" ggds-"])';
+
+/**
+ * Every selector with two classes more in its weight: .ggds-tag becomes .ggds-tag:not(.ggds-0.ggds-0). For base.css's
+ * rules ({ plain: true }), which are for elements, only where the element has no class of the website's.
+ */
+export function strengthen(css, { plain = false } = {}) {
   if (/&/.test(strip(css))) throw new Error('embed.mjs: nested rules would count twice; write them out');
   return strip(css).replace(/(^|[{};])(\s*)([^{};@]+)\{/g, (all, before, space, list) => (/^\s*(from|to|[\d.]+%)/.test(list) ? all // a step in @keyframes
-    : `${before}${space}${selectorsOf(list).map((x) => x.replace(/^((?:(?!::).)*)(::.*)?$/s, '$1:not(.ggds-0)$2')).join(', ')} {`)).trim();
+    : `${before}${space}${selectorsOf(list).flatMap((x) => (plain ? [x, plus(x, PLAIN + TWO)] : [plus(x, TWO)])).join(', ')} {`)).trim();
 }
 
 /** Every size in rem multiplied by 1.6, for a page whose root font size is 62.5%. Media queries keep theirs. */

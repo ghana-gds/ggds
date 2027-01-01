@@ -76,7 +76,7 @@ for (const [file, { parts }] of Object.entries(BUNDLES)) {
 writeFileSync(join(dist, 'base.css'), `${header}${LAYERS}\n\n@layer ggds.base {\n${base}\n}\n`);
 
 // ggds-embed.css: no layers and no styles for the website's own elements (embed.mjs). In the order the layers have.
-const embed = `${read(tokensCss).replace(/^\/\*.*?\*\/\n/, '')}\n\n${scopeBase(base)}\n\n${strengthen(`${block('ggds.components')}\n\n${block('ggds.utilities')}`)}\n`;
+const embed = `${read(tokensCss).replace(/^\/\*.*?\*\/\n/, '')}\n\n${strengthen(scopeBase(base), { plain: true })}\n\n${strengthen(`${block('ggds.components')}\n\n${block('ggds.utilities')}`)}\n`;
 writeFileSync(join(dist, 'ggds-embed.css'), header + embed);
 writeFileSync(join(dist, 'ggds-embed-10px.css'), header + for10px(embed));
 
