@@ -72,9 +72,10 @@ export function switchIssueTests({ wp, docker, playwright }) {
   const page = (title, content) => wp('post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${title}`, `--post_content=${content}`, '--porcelain');
   const ids = [1, 2, 3, 4, 5].map((i) => page(`Step ${i}`, `[vc_tta_section title="Question ${i}"]Answer ${i}[/vc_tta_section]`));
   // (WordPress itself notes the time and the sidebars in a theme's settings when it is switched away from.)
+  // (And its dashboard, where signing in leads, may make an empty auto-draft for "Quick Draft".)
   const state = () => json(`global $wpdb; echo wp_json_encode( array(
     'theme' => get_option( 'stylesheet' ), 'mods' => array_diff_key( (array) get_option( 'theme_mods_ggds' ), array( 'sidebars_widgets' => 1 ) ), 'done' => ggds_switch_done(), 'unfinished' => ggds_switch_unfinished(),
-    'posts' => $wpdb->get_results( "SELECT ID, post_content, post_status FROM {$wpdb->posts} WHERE post_type IN ('page','post') ORDER BY ID" ),
+    'posts' => $wpdb->get_results( "SELECT ID, post_content, post_status FROM {$wpdb->posts} WHERE post_type IN ('page','post') AND post_status <> 'auto-draft' ORDER BY ID" ),
     'meta' => $wpdb->get_results( "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key NOT IN ('_edit_lock','_edit_last') ORDER BY post_id, meta_key" ) ) );`);
   const run = '$s = ggds_switch_scan(); $r = ggds_switch_run( $s["details"], $s["menus"]';
   const stopAfter = (n) => { // the time limit is set as the nth of these pages is saved, and PHP spends it
