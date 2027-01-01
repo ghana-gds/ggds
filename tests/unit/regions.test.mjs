@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadRegions, mapBlock, regionList, regionSourcesBody } from '../../docs/regions.mjs';
+import { loadRegions, mapBlock, mapCss, regionList, regionSourcesBody } from '../../docs/regions.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dir = join(root, 'docs', 'map');
@@ -37,6 +37,13 @@ test('the built site never has a withheld drawing, and has no region drawing or 
   const page = readFileSync(join(site, 'regions.html'), 'utf8');
   assert.equal((page.match(/class="docs-regionlist__item"/g) ?? []).length, 16, 'all 16 regions are listed');
   assert.doesNotMatch(page, /docs-regionpanel|<details class="docs-regionlist/, 'no facts card and no rows that open');
+});
+
+test('only keyboard focus turns a map label white; hover keeps the ink label', () => {
+  const R = loadRegions(dir, { details: false });
+  const css = mapCss(R);
+  assert.match(css, /:focus-visible/);
+  assert.doesNotMatch(css, /:hover/);
 });
 
 test('details off: name and capital only; the map still links every region to its row', () => {
