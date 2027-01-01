@@ -73,6 +73,7 @@ test('the shortcodes show the documentation\'s markup, with the website\'s detai
   await expect(page.locator('.ggds-footer__social a')).toHaveText(['X']);
   // This page's day, though the template went through a list of news before it.
   await expect(page.locator('.ggds-page-meta')).toHaveText('Page last reviewed: 3 March 2026');
+  await expect(page.locator('meta[name="dcterms.modified"]')).toHaveAttribute('content', '2026-03-03');
   await expect(page.locator('main p > .ggds-icon')).toHaveCount(1);
   await expect(page.getByText('Not GGDS')).toHaveCount(0);
   await served.close();
@@ -160,5 +161,6 @@ test('moved to the GGDS theme: the details are there, and nothing shows twice @g
   await expect(page.locator('.ggds-header__link')).toHaveText(['Services', 'News', 'About us']);
   await expect(page.locator('.ggds-footer__bar a')).toHaveText(['Accessibility', 'Contact us']);
   await expect(page.locator('link[href*="/assets/themes/nca.css"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="dcterms.modified"]')).toHaveCount(1);
   await expect(page.locator('[href*="/ggds-parts/"], [src*="/ggds-parts/"]')).toHaveCount(0);
 });

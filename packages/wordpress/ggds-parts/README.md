@@ -39,6 +39,8 @@ sections, with no space around them.
 - **Text size.** Bricks makes 1rem 10px, which would make GGDS's text far too small. The plugin knows Bricks. For
   another website that does this, choose 10px in Settings > GGDS.
 - **Parts added later**, by a filter, "load more" or a pop-up, start working by themselves.
+- **Every page and post says when it was last saved**, in its head (`dcterms.modified`), for search engines and your own
+  content checks.
 - **It adds nothing inline**, so it works under a strict Content Security Policy if the rest of your website does.
 - **With the GGDS theme, the parts show nothing**, because the theme shows them itself. You can then deactivate the
   plugin.

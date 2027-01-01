@@ -107,6 +107,21 @@ add_action(
 	}
 );
 
+// The day a page or post was last saved, in its head, as the GGDS theme gives it (inc/standards.php there).
+add_action(
+	'wp_head',
+	static function () {
+		if ( GGDS_PARTS_IN_THEME || ! is_singular() ) {
+			return;
+		}
+		$day = (string) get_post_modified_time( 'Y-m-d', false, get_queried_object_id() );
+		if ( '' !== $day ) {
+			echo '<meta name="dcterms.modified" content="' . esc_attr( $day ) . '">' . "\n";
+		}
+	},
+	2
+);
+
 add_filter( 'block_categories_all', static fn( array $categories ): array => array_merge( $categories, array( array( 'slug' => 'ggds', 'title' => 'GGDS' ) ) ) );
 
 /** Whether 1rem is 10px on this website: as set in Settings > GGDS, or, until someone does, whether its theme is Bricks. */
