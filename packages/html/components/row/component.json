@@ -1,0 +1,42 @@
+{
+  "css": "row",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-rows",
+      "A list of rows: a <ul> without bullets or indent."
+    ],
+    [
+      ".ggds-row",
+      "One line of a list on a phone: the whole row is the link, at least 64px tall."
+    ],
+    [
+      ".ggds-row--compact",
+      "A shorter row with only a title, 52px: the lists in the More sheet."
+    ],
+    [
+      ".ggds-row__art",
+      "A spot drawing or an icon at the start, 40px, hidden from screen readers."
+    ],
+    [
+      ".ggds-row__text",
+      "The title and the line under it."
+    ],
+    [
+      ".ggds-row__title",
+      "What the row is, in the link colour."
+    ],
+    [
+      ".ggds-row__hint",
+      "One line under the title: when, where or how much."
+    ],
+    [
+      ".ggds-row__chevron",
+      "The chevron at the end, hidden from screen readers."
+    ]
+  ],
+  "states": [],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

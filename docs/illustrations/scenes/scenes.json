@@ -4,5 +4,6 @@
  {"file":"03-address-delivery","name":"Finding an address","pattern":"Addresses","alt":"A young dispatch rider stands by his motorbike, checking an address on his phone. A map pin marks the gate of a savannah compound with round thatched houses."},
  {"file":"04-complaint-at-desk","name":"Writing to a public office","pattern":"Make a complaint, contact us","alt":"A woman in a hijab types on a laptop at her office desk. A speech bubble rises from the laptop: she is sending a message."},
  {"file":"05-bus-stop","name":"Checking a service at the trotro stop","pattern":"Sign in, find a service","alt":"A school student and a man in a wheelchair wait at a trotro stop, each using a phone. A minibus is parked beside the shelter."},
- {"file":"06-fork-in-the-path","name":"A fork in the path","pattern":"Page not found","alt":"A fisherman holding a canoe paddle stands on a beach where the path splits in two. Between the paths stands a signpost with two blank arrows."}
+ {"file":"06-fork-in-the-path","name":"A fork in the path","pattern":"Page not found","alt":"A fisherman holding a canoe paddle stands on a beach where the path splits in two. Between the paths stands a signpost with two blank arrows."},
+ {"file":"07-one-policy-many-services","name":"One policy, many services","pattern":"A ministry's homepage","alt":"A policy document at the top branches to a phone mast, a post box and a laptop. A young woman uses her phone by the mast and an older man in a smock posts a letter."}
 ]

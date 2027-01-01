@@ -101,3 +101,12 @@ test('the index holds the pages\' own words, not controls or the frame around th
   const page = readFileSync(join(site, 'search.html'), 'utf8');
   for (const u of urls) assert.ok(page.includes(`<li><a href="${u}">`), `search.html lists ${u}`);
 });
+
+test('the built index: the region sources are found by their region headings, without their citations', { skip: !built && 'build the site first' }, () => {
+  const body = read('search-index.json').x;
+  const sections = titles.pages.find((p) => p[1] === 'region-sources.html')[4];
+  assert.equal(sections.length, 16, 'a heading for each region');
+  assert.ok(full.filter((r) => r.e.u.startsWith('region-sources.html#')).every((r) => !r.e.x), 'no citation text in the second level');
+  assert.equal(body.length, full.length);
+  assert.equal(first(full, 'Ashanti'), 'region-sources.html#sources-ashanti');
+});

@@ -1,0 +1,26 @@
+{
+  "css": "list-filter",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-list-filter",
+      "A GET <form> above a list: its fields and buttons on one line, bottoms in line; on a phone two fields to a row and the buttons below."
+    ],
+    [
+      ".ggds-list-filter__field",
+      "One field: its .ggds-label above a .ggds-select or .ggds-input, 12rem wide."
+    ],
+    [
+      ".ggds-list-filter__field--wide",
+      "A field that takes what is left of the line, such as words to search for."
+    ],
+    [
+      ".ggds-list-filter__actions",
+      "The button that applies the filters, 48px high like the fields, and a link that clears them."
+    ]
+  ],
+  "states": [],
+  "astro": "ListFilter",
+  "django": "ggds_list_filter",
+  "tests": []
+}

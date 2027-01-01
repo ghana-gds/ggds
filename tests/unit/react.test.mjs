@@ -6,11 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as parts from '../../docs/parts.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, 'packages', 'react', 'dist', 'index.js');
+const distUrl = pathToFileURL(dist).href; // import() takes a URL: on Windows a path such as C:\… is not one
 const built = { skip: !existsSync(dist) && 'run pnpm run build' };
 const req = createRequire(join(root, 'packages', 'react', 'package.json'));
 
@@ -29,7 +30,7 @@ const example = (path) => readFileSync(join(root, 'packages', 'html', path), 'ut
 async function load() {
   const React = req('react');
   const { renderToStaticMarkup } = req('react-dom/server');
-  const g = await import(dist);
+  const g = await import(distUrl);
   return { h: React.createElement, html: (el) => renderToStaticMarkup(el), g };
 }
 
@@ -68,7 +69,7 @@ test('the form parts match the component examples, errors and all', built, async
 
 test('the content parts match the component examples', built, async () => {
   const { h, html, g } = await load();
-  assert.deepEqual(shape(html(h(g.Breadcrumbs, { items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }], current: 'Apply for a licence' }))),
+  assert.deepEqual(shape(html(h(g.Breadcrumbs, { items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }] }))),
     shape(example('components/breadcrumbs/examples/1-default.html')), 'Breadcrumbs');
   const notices = [['info', 'Offices close at 3pm on Friday'], ['success', 'Application sent'], ['warning', 'This fee has not been confirmed'], ['danger', 'Beware of fake recruitment adverts']];
   assert.deepEqual(shape(notices.map(([type, title]) => html(h(g.Notice, { type, title }, h('p', null, '…')))).join('')),
@@ -105,10 +106,34 @@ test('the page heading, key figures, progress, timeline, meter and steps match t
   assert.deepEqual(shape(noDrawing('<h2>x</h2>' + html(h(g.Steps, { urgent: true, steps: icons.map((title) => ({ icon: 'arrow-up', title, text: 'x' })) })))), shape(noDrawing(steps)), `Steps (${n})`);
 });
 
+test('the search, chips and app frame parts match their component examples', built, async () => {
+  const { h, html, g } = await load();
+  const from = (tags, first) => tags.slice(tags.findIndex((t) => t.startsWith(first)));
+  assert.deepEqual(shape(html(h(g.Search, { action: '/search/', value: 'renew a licence' }))), shape(example('components/search/examples/1-default.html')), 'Search');
+  const CHIPS = [{ label: 'Licence fees', href: '/licences/fees/' }, { label: 'How long it takes', href: '/licences/how-long/' }, { label: 'Check a licence', href: '/licences/check/' }];
+  assert.deepEqual(shape(html(h(g.Chips, { label: 'People also ask:', id: 'also-ask', items: CHIPS }))), shape(example('components/chips/examples/1-default.html')), 'Chips');
+  const logo = h('svg', { className: 'ggds-app-bar__logo', viewBox: '0 0 36 36', 'aria-hidden': true }, h('rect', { width: 36, height: 36 }));
+  assert.deepEqual(shape(html(h(g.AppBar, { home: { href: '/', name: 'Example Agency', full: 'Example Agency for Public Services', logo }, language: { href: '/language/', label: 'English', sheet: 'language' } }))),
+    from(shape(example('components/app-bar/examples/1-home.html')), 'header'), 'AppBar, home');
+  assert.deepEqual(shape(html(h(g.AppBar, { back: { href: '/services/', page: 'Services', title: 'Renew a licence' } }))),
+    from(shape(example('components/app-bar/examples/2-inner-page.html')), 'header'), 'AppBar, an inner page');
+  const ROWS = [['/renew/', 'Renew a licence', 'Online, in about 15 minutes'], ['/complain/', 'Make a complaint', 'We reply within 10 working days'], ['/offices/', 'Find an office', 'Addresses and opening hours']];
+  assert.deepEqual(shape(html(h(g.Rows, null, ...ROWS.map(([href, title, hint]) => h(g.Row, { key: href, href, title, hint }))))), shape(example('components/row/examples/1-default.html')), 'Rows');
+  const sheet = h(g.Sheet, { id: 'call-us', title: 'Call us', intro: 'Monday to Friday, 8am to 5pm.' },
+    h(g.Rows, null, h(g.Row, { href: 'tel:+233000000000', title: 'Example Agency', hint: '[PHONE NUMBER]' }), h(g.Row, { href: 'tel:112', title: 'Emergency', hint: '112, at any time' })));
+  assert.deepEqual(shape(html(sheet)), from(shape(example('components/sheet/examples/1-call-us.html')), 'dialog'), 'Sheet');
+  assert.deepEqual(shape(html(h(g.ActionBar, null, h('a', { className: 'ggds-button ggds-button--large', href: '/renew/start/' }, 'Start now', h(g.Icon, { name: 'arrow-right' }))))),
+    from(shape(example('components/action-bar/examples/1-default.html')), 'div'), 'ActionBar');
+  assert.deepEqual(shape(html(h(g.InstallCard, { name: 'Example Agency', hidden: false }))), shape(example('components/install/examples/1-default.html')), 'InstallCard');
+  assert.match(html(h(g.InstallCard, { name: 'Example Agency' })), /^<section class="ggds-install"[^>]* hidden="">/, 'it starts hidden, for @ggds/js to show');
+  assert.deepEqual(shape(html(h(g.LanguageSwitcher, { languages: [{ code: 'en', href: '/' }, { code: 'fr', href: '/fr/' }], current: 'en', rows: true }))),
+    shape(example('components/language-switcher/examples/2-rows.html')), 'LanguageSwitcher, rows');
+});
+
 test('Header, ErrorSummary, CharacterCount, PasswordInput, Dialog and TimeoutWarning are client components; the rest work in Next.js server components', built, () => {
   const d = join(root, 'packages', 'react', 'dist');
   for (const f of ['Header.js', 'ErrorSummary.js', 'CharacterCount.js', 'PasswordInput.js', 'Dialog.js', 'TimeoutWarning.js']) assert.match(readFileSync(join(d, f), 'utf8'), /^'use client';/, f);
-  for (const f of ['Banner.js', 'Hero.js', 'Footer.js', 'TabBar.js', 'fields.js', 'content.js', 'data.js', 'Icon.js', 'SkipLink.js', 'navigation.js', 'util.js']) {
+  for (const f of ['Banner.js', 'Hero.js', 'Footer.js', 'TabBar.js', 'search.js', 'app.js', 'fields.js', 'content.js', 'data.js', 'Icon.js', 'SkipLink.js', 'navigation.js', 'util.js']) {
     const js = readFileSync(join(d, f), 'utf8');
     assert.doesNotMatch(js, /use client|useState|useEffect/, `${f} must stay a server component`);
   }
@@ -116,7 +141,7 @@ test('Header, ErrorSummary, CharacterCount, PasswordInput, Dialog and TimeoutWar
 
 test('every React example in the documentation parses, and imports only what @ggds/react exports', built, async () => {
   const { default: ts } = await import('typescript');
-  const g = await import(dist);
+  const g = await import(distUrl);
   const site = join(root, 'site');
   if (!existsSync(site)) return;
   const unesc = (t) => t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -155,7 +180,8 @@ test('every React example in the documentation type-checks against @ggds/react\'
   }
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ extends: '../tsconfig.json', compilerOptions: { noEmit: true, rootDir: '..', declaration: false }, include: ['*.tsx', '../src'] }));
   try {
-    execFileSync(join(root, 'node_modules', '.bin', 'tsc'), ['-p', dir], { encoding: 'utf8' });
+    // TypeScript's own entry point, run with this Node: node_modules/.bin/tsc is a shell script Windows cannot spawn.
+    execFileSync(process.execPath, [req.resolve('typescript/bin/tsc'), '-p', dir], { encoding: 'utf8' });
   } catch (e) {
     assert.fail(`a React example does not type-check:\n${e.stdout}`);
   } finally {

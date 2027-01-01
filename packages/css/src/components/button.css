@@ -7,9 +7,9 @@
   min-height: var(--ggds-size-target);
   padding: var(--ggds-space-2) var(--ggds-space-6);
   border: 2px solid transparent;
-  border-radius: var(--ggds-radius-sm);
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  border-radius: var(--ggds-radius-md);
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
   font-weight: var(--ggds-font-weight-bold);
   line-height: var(--ggds-line-height-tight);
   text-align: center;
@@ -19,27 +19,27 @@
 }
 
 .ggds-button:visited {
-  color: var(--ggds-color-text-inverse);
+  color: var(--ggds-color-action-text);
 }
 
 .ggds-button:hover {
-  background: var(--ggds-color-brand-900);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-action-hover);
+  color: var(--ggds-color-action-text);
 }
 
 .ggds-button--secondary {
-  border-color: var(--ggds-color-brand-700);
+  border-color: var(--ggds-color-accent);
   background: var(--ggds-color-surface);
-  color: var(--ggds-color-brand-700);
+  color: var(--ggds-color-accent);
 }
 
 .ggds-button--secondary:visited {
-  color: var(--ggds-color-brand-700);
+  color: var(--ggds-color-accent);
 }
 
 .ggds-button--secondary:hover {
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-brand-900);
+  background: var(--ggds-color-accent-subtle);
+  color: var(--ggds-color-accent-strong);
 }
 
 .ggds-button--quiet {
@@ -55,7 +55,7 @@
 }
 
 .ggds-button--quiet:hover {
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-link-hover);
 }
 
@@ -64,7 +64,27 @@
 }
 
 .ggds-button--warning:hover {
-  background: var(--ggds-color-text);
+  background: var(--ggds-color-status-danger-hover);
+}
+
+/* The one main action of a page (Start now, Search): taller, in larger text. */
+.ggds-button--large {
+  min-height: 52px;
+  padding-inline: var(--ggds-space-8);
+  font-size: 1.125rem;
+}
+
+/* On a coloured band (a hero, a contact strip): white, in the link colour. */
+.ggds-button--inverse,
+.ggds-button--inverse:visited {
+  border-color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-surface);
+  color: var(--ggds-color-link);
+}
+
+.ggds-button--inverse:hover {
+  background: var(--ggds-color-accent-subtle);
+  color: var(--ggds-color-link-hover);
 }
 
 .ggds-button:disabled,

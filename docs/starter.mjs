@@ -28,11 +28,10 @@ const NAV = [
 // Which main section each page belongs to, for the header's current link.
 const SECTION = { services: 'services.html', news: 'news.html', publications: 'publications.html', about: 'about.html' };
 
-const crumbs = (items, current) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
+const crumbs = (items) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     <li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="index.html">Home</a></li>
     ${items.map(([l, h]) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${h}">${l}</a></li>`).join('\n    ')}
-    <li class="ggds-breadcrumbs__item" aria-current="page">${current}</li>
   </ol>
 </nav>`;
 const card = (iconName, href, title, text, level = 3) => `<li class="ggds-card ggds-card--icon"><span class="ggds-card__icon">${ic(iconName)}</span><h${level} class="ggds-card__title"><a class="ggds-card__link" href="${href}">${title}</a></h${level}><p class="ggds-card__body">${text}</p></li>`;
@@ -80,8 +79,8 @@ const back = (href) => `<p><a class="ggds-with-icon" href="${href}">${ic('arrow-
 
 /** A date people read, marked up so machines can read it too: <time datetime="2026-11-10">10 November 2026</time>. */
 const when = (text) => { const iso = isoDate(text.replace(/&[a-z#0-9]+;/g, ' ')); return iso ? `<time datetime="${iso}">${text}</time>` : text; };
-/** A news item as a card. */
-const newsItem = (n) => `<li class="ggds-card"><p class="st-meta">${tag(n.type, TAG_KIND[n.type] ?? '')} ${when(n.date)}</p><h3 class="ggds-card__title"><a class="ggds-card__link" href="news-article.html">${n.title}</a></h3><p class="ggds-card__body">${n.summary}</p></li>`;
+/** A news item as a card. level: its heading's, one below the heading the list sits under. */
+const newsItem = (n, level = 3) => `<li class="ggds-card"><p class="st-meta">${tag(n.type, TAG_KIND[n.type] ?? '')} ${when(n.date)}</p><h${level} class="ggds-card__title"><a class="ggds-card__link" href="news-article.html">${n.title}</a></h${level}><p class="ggds-card__body">${n.summary}</p></li>`;
 const TAG_KIND = { Notice: 'info', Consultation: 'warning' };
 
 /** A list of cards, links or tasks with the ones whose page this website does not have left out. */
@@ -126,7 +125,7 @@ const PAGES = (s, has, c) => [
   </section>${has('news.html') && c.currentNews.length ? `
   <section class="st-section" aria-labelledby="news-h">
     <div class="st-section-head"><h2 id="news-h">News and notices</h2><a class="ggds-with-icon" href="news.html"><span>All news and notices</span>${ic('arrow-right')}</a></div>
-    <ul class="ggds-card-grid">${c.currentNews.slice(0, 3).map(newsItem).join('')}</ul>
+    <ul class="ggds-card-grid">${c.currentNews.slice(0, 3).map((n) => newsItem(n)).join('')}</ul>
   </section>` : ''}
 </div>`],
 
@@ -178,7 +177,7 @@ const PAGES = (s, has, c) => [
   <h1>Your details</h1>
   <form action="apply-check.html" method="get" novalidate data-validate>
     ${field('name', 'Full name', { hint: 'As shown on your Ghana Card', width: 'long', autocomplete: 'name', spellcheck: false, required: 'Enter your full name' })}
-    ${field('card', 'Ghana Card number', { hint: 'For example, GHA-123456789-0', width: 'medium', spellcheck: false, required: 'Enter your Ghana Card number', pattern: '^GHA-?\\d{9}-?\\d$', patternMessage: 'Enter a Ghana Card number in the right format, like GHA-123456789-0' })}
+    ${field('card', 'Ghana Card number', { hint: 'For example, GHA-123456789-0', width: 'medium', spellcheck: false, required: 'Enter your Ghana Card number', pattern: '^[A-Za-z]{3}([-\\s]*\\d){8,9}[-\\s]*[0-9A-Za-z]$', patternMessage: 'Enter a Ghana Card number in the right format, like GHA-123456789-0' })}
     ${field('phone', 'Mobile phone number', { hint: 'We will text you about your application. For example, 024 123 4567', width: 'medium', type: 'tel', autocomplete: 'tel', inputmode: 'tel', required: 'Enter your mobile phone number', pattern: '^(\\+?233|0)\\s?\\d{2}\\s?\\d{3}\\s?\\d{4}$', patternMessage: 'Enter a mobile phone number with 10 digits, like 024 123 4567' })}${c.online.options.length ? `
     ${radios(c.choice.name, c.choice.which, c.online.options.map((o, i) => [slugify(c.online.raw.options[i]), o]), esc(c.choice.required))}` : ''}
     <div class="ggds-button-group"><button class="ggds-button" type="submit">Continue</button></div>
@@ -265,7 +264,7 @@ const PAGES = (s, has, c) => [
   ${crumbs([], 'News and notices')}
   <h1>News and notices</h1>
   <p class="ggds-lead ggds-measure">News, notices and consultations from ${s.name}.</p>${c.currentNews.length ? `
-  <ul class="ggds-card-grid">${c.currentNews.map(newsItem).join('')}</ul>` : `
+  <ul class="ggds-card-grid">${c.currentNews.map((n) => newsItem(n, 2)).join('')}</ul>` : `
   <p>There is no news now.</p>`}
   <p>Older news and notices are in the <a href="archive.html">archive</a>.</p>
 </div>`],

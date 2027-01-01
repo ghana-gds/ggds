@@ -16,7 +16,7 @@ const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m
 
 // The pages the guide layout covers, with their section's side menu, and the front pages without one.
 const WITH_MENU = ['accessibility', 'buying', 'changelog', 'conformance', 'digital-presence', 'framework', 'maturity-model', 'performance', 'register',
-  'research-plan', 'service-standard', 'versions', 'wordpress', 'foundations', 'colour', 'typography', 'themes', 'icons',
+  'research-plan', 'service-standard', 'versions', 'wordpress', 'page-builders', 'foundations', 'colour', 'typography', 'themes', 'icons',
   'get-started/content', 'get-started/designers', 'get-started/developers', 'get-started/service-owners', 'get-started/tutorial'].map((p) => `${p}.html`);
 const FRONT = ['get-started', 'make-a-website', 'standards', 'contribute', 'region-sources'].map((p) => `${p}.html`);
 
@@ -68,8 +68,10 @@ test('Colour and Typography are pages of their own, and Foundations keeps every 
   assert.match(read('foundations.html'), /href="colour\.html"/);
   assert.match(read('foundations.html'), /href="typography\.html"/);
   const colour = read('colour.html');
-  // Every colour pair in tokens.json is on the Colour page, measured.
-  const pairs = JSON.parse(readFileSync(join(root, 'packages', 'tokens', 'tokens.json'), 'utf8')).$extensions.ggds.contrastPairs;
+  // Every light-mode colour pair in tokens.json is on the Colour page, measured. Pairs only for dark mode are checked
+  // by tests/unit/tokens.test.mjs.
+  const pairs = JSON.parse(readFileSync(join(root, 'packages', 'tokens', 'tokens.json'), 'utf8')).$extensions.ggds.contrastPairs
+    .filter((p) => !p.modes || p.modes.includes('light'));
   assert.equal((colour.match(/class="docs-pairs__item"/g) ?? []).length, pairs.length);
   assert.ok(ids(colour).has('contrast'));
   const type = read('typography.html');

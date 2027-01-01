@@ -1,0 +1,10 @@
+{
+  "$comment": [
+    "Repositories told about each GGDS release (.github/workflows/release.yml, job notify): each gets a",
+    "repository_dispatch event \"ggds-release\" with { \"version\": \"<version>\" }, and can update itself (the MoCDTI platform:",
+    "its .github/workflows/ggds-update.yml). To add one, install the \"GGDS updates\" GitHub App on it and list it here."
+  ],
+  "repositories": [
+    "NATIONAL-INFORMATION-TECHNOLOGY-AGENCY/agencies-platform"
+  ]
+}

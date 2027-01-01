@@ -7,6 +7,10 @@
       "The languages this page is in."
     ],
     [
+      ".ggds-language-switcher--rows",
+      "One language a row, the whole row the target: the Language sheet on a phone."
+    ],
+    [
       ".ggds-language-switcher__list",
       "One link per language."
     ],

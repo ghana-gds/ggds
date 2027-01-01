@@ -21,9 +21,7 @@ export const fileFor = (path) => `${path.replace(/[^a-z0-9]+/gi, '-').replace(/^
 
 const breadcrumbs = (items) => `<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
-    ${items.map(([label, href]) => href
-      ? `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${esc(href)}">${esc(label)}</a></li>`
-      : `<li class="ggds-breadcrumbs__item" aria-current="page">${esc(label)}</li>`).join('\n    ')}
+    ${items.filter(([, href]) => href).map(([label, href]) => `<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="${esc(href)}">${esc(label)}</a></li>`).join('\n    ')}
   </ol>
 </nav>`;
 
@@ -37,7 +35,6 @@ export function innerMain(page, ctx) {
   const { short, link } = ctx;
   const crumbs = [['Home', link('/')]];
   if (page.section && page.section.href !== page.path) crumbs.push([page.section.label, link(page.section.href)]);
-  crumbs.push([page.label]);
   const note = `<div class="ggds-notice docs-example-note"><p class="ggds-notice__title"><span class="ggds-visually-hidden">Information:</span> Example page</p><p>This shows how a ${esc(kindName(page.kind))} looks with GGDS. The words are placeholders: the real ${esc(short)} website has its own content.</p></div>`;
   const siblings = (page.section?.children ?? []).filter((c) => c.href.split('#')[0] !== page.path && c.href.split('#')[0] !== page.section.href);
   const related = siblings.length ? `<h2>Related pages</h2>\n<ul>${siblings.slice(0, 5).map((c) => `<li><a href="${esc(link(c.href))}">${esc(c.label)}</a></li>`).join('')}</ul>` : '';

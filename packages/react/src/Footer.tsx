@@ -10,7 +10,8 @@ export interface FooterProps extends HTMLAttributes<HTMLElement> {
   purpose?: string;
   contact?: { address?: string; email?: string; phone?: string; phoneHref?: string; moreHref?: string; moreLabel?: string };
   /** Main sections, each with up to five of its most-used pages. */
-  sections?: (FooterLink & { links: FooterLink[] })[];
+  /** Each column of links; a heading without href is plain text. */
+  sections?: (Omit<FooterLink, 'href'> & { href?: string; links: FooterLink[] })[];
   /** The institution's verified official social media accounts, as a "Follow us" section (Volume III D1.4). */
   social?: FooterLink[];
   /** Links in the bottom bar, such as Privacy and Accessibility. */
@@ -43,7 +44,7 @@ export function Footer({ name, purpose, contact, sections = [], social = [], bar
         <div className="ggds-footer__sections">
           {sections.map((s) => (
             <nav className="ggds-footer__section" aria-label={s.label} key={s.href}>
-              <p className="ggds-footer__heading"><a href={s.href} {...s.attrs}>{s.label}</a></p>
+              <p className="ggds-footer__heading">{s.href ? <a href={s.href} {...s.attrs}>{s.label}</a> : s.label}</p>
               <ul className="ggds-footer__list">
                 {s.links.slice(0, 5).map((l) => <li key={l.href}><a href={l.href} {...l.attrs}>{l.label}</a></li>)}
               </ul>

@@ -15,13 +15,31 @@ add_action(
 	'admin_notices',
 	static function () {
 		$screen = get_current_screen();
-		if ( ggds_switch_done() || ! current_user_can( 'switch_themes' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins', 'themes' ), true ) ) {
+		if ( ggds_switch_done() || ggds_switch_missing() || ! current_user_can( 'switch_themes' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins', 'themes' ), true ) ) {
+			return;
+		}
+		if ( ggds_switch_unfinished() ) {
+			printf(
+				'<div class="notice notice-warning"><p><strong>The switch to GGDS is not finished.</strong> Some pages have changed and some have not. <a href="%s">Carry on, or undo it</a></p></div>',
+				esc_url( ggds_switch_url( 'ggds-switch' ) )
+			);
 			return;
 		}
 		printf(
 			'<div class="notice notice-info"><p><strong>GGDS Switch is ready.</strong> See what will change before anything does. <a href="%s">Start</a></p></div>',
 			esc_url( ggds_switch_url( 'ggds-switch' ) )
 		);
+	}
+);
+
+// The source folder from GitHub, uploaded in place of the release zip: said on every screen until it is put right.
+add_action(
+	'admin_notices',
+	static function () {
+		if ( ! ggds_switch_missing() || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		echo '<div class="notice notice-error"><p><strong>This copy of GGDS Switch is not complete, so it cannot switch this website.</strong> It is the source folder, which has no GGDS theme or list of sample phrases in it. Delete it in Plugins, then install the release zip, <code>ggds-switch-&lt;version&gt;.zip</code>, from <a href="https://github.com/ghana-gds/ggds/releases">GGDS\'s releases</a>.</p></div>';
 	}
 );
 
@@ -69,8 +87,14 @@ add_action(
 			wp_safe_redirect( $back );
 			exit;
 		}
-		$posted = ggds_switch_posted();
-		update_option( GGDS_SWITCH_DRAFT, $posted, false );
+		if ( 'continue' === $do ) {
+			// The details and menus chosen when it started. A switch by 0.6.2 that stopped kept none: the scan's.
+			$at     = get_option( GGDS_SWITCH_BACKUP )['unfinished'] ?? array();
+			$posted = isset( $at['details'], $at['menus'] ) ? $at : ggds_switch_form_values( ggds_switch_scan() );
+		} else {
+			$posted = ggds_switch_posted();
+			update_option( GGDS_SWITCH_DRAFT, $posted, false );
+		}
 		if ( 'preview' === $do ) {
 			$installed = ggds_switch_install_theme();
 			if ( is_wp_error( $installed ) ) {
@@ -82,9 +106,11 @@ add_action(
 			wp_safe_redirect( admin_url( 'customize.php?theme=ggds&return=' . rawurlencode( $back ) ) );
 			exit;
 		}
-		$result = ggds_switch_run( $posted['details'], $posted['menus'] );
+		$result = ggds_switch_run( $posted['details'], $posted['menus'], false, ggds_switch_step_seconds() );
 		if ( is_wp_error( $result ) ) {
 			ggds_switch_flash( $result->get_error_message() );
+		} elseif ( ! empty( $result['unfinished'] ) ) {
+			$back = add_query_arg( 'going', '1', $back ); // assets/switch.js presses "Carry on"
 		} else {
 			delete_option( GGDS_SWITCH_DRAFT );
 		}
@@ -155,10 +181,32 @@ function ggds_switch_screen(): void {
 	}
 	if ( ggds_switch_done() ) {
 		ggds_switch_screen_done();
+	} elseif ( ggds_switch_unfinished() ) {
+		ggds_switch_screen_unfinished();
 	} else {
 		ggds_switch_screen_before();
 	}
 	echo '</div>';
+}
+
+/** Part-way: how far it is, carry on, or undo what is done. */
+function ggds_switch_screen_unfinished(): void {
+	[ $done, $all ] = ggds_switch_progress();
+	$going          = isset( $_GET['going'] ); // phpcs:ignore WordPress.Security.NonceVerification -- which words to show, nothing more
+	echo '<h2>' . esc_html( $going ? 'Switching to GGDS' : 'The switch is not finished' ) . '</h2>';
+	echo '<p role="status"><label for="ggds-switch-progress">' . esc_html( sprintf( '%s of %s pages and posts done.', number_format_i18n( $done ), number_format_i18n( $all ) ) ) . '</label></p>';
+	echo '<p><progress id="ggds-switch-progress" max="' . esc_attr( (string) max( 1, $all ) ) . '" value="' . esc_attr( (string) $done ) . '"></progress></p>';
+	echo '<p>' . esc_html( $going ? 'Keep this page open. If it stops, press "Carry on": nothing is lost.' : 'It stopped part-way, so some pages have changed and some have not. Every original is kept. Carry on from where it stopped, or undo it to put every page back.' ) . '</p>';
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="ggds-switch-continue"<?php echo $going ? ' data-going' : ''; ?>>
+		<input type="hidden" name="action" value="ggds_switch">
+		<?php wp_nonce_field( 'ggds_switch' ); ?>
+		<p class="submit">
+			<button type="submit" class="button button-primary button-large" name="do" value="continue">Carry on</button>
+			<button type="submit" class="button button-large" name="do" value="undo">Undo the switch</button>
+		</p>
+	</form>
+	<?php
 }
 
 /** Before: what we found, the details, the menus, preview and switch. */

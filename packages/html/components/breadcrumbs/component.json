@@ -19,12 +19,7 @@
       "A link to a page above this one."
     ]
   ],
-  "states": [
-    [
-      "aria-current=\"page\" on the last item",
-      "The current page: plain text, not a link."
-    ]
-  ],
+  "states": [],
   "astro": null,
   "django": "{% ggds_breadcrumbs crumbs %}",
   "tests": []

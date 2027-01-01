@@ -39,12 +39,38 @@
   align-items: baseline;
 }
 
+/* A cluster that never wraps: an icon beside its text, a title beside its chevron. The text shrinks instead. */
+.ggds-cluster--nowrap {
+  flex-wrap: nowrap;
+}
+
+/* Column: things one above the other in a flex column. Unlike a stack it keeps its children's own margins and
+   stretches them to its width, which cards, list rows and short text blocks need. No space between them unless a
+   gap class (or --ggds-gap) gives one. */
+.ggds-column {
+  --ggds-gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ggds-gap);
+}
+
+/* A fieldset that is a column: its legend is not one of the column's items, so it takes the gap under it itself. */
+fieldset.ggds-column > legend {
+  margin-block-end: calc(var(--ggds-space-1) + var(--ggds-gap));
+}
+
 /* Grid: as many columns of at least 16rem as fit, one column on phones. --ggds-grid-min changes the width. */
 .ggds-grid {
   --ggds-gap: var(--ggds-space-4);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--ggds-grid-min, 16rem), 100%), 1fr));
   gap: var(--ggds-gap);
+}
+
+/* A grid whose columns close up when there are fewer items than fit: two cards share the row instead of leaving
+   empty columns. */
+.ggds-grid--fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--ggds-grid-min, 16rem), 100%), 1fr));
 }
 
 /* A set number of columns: one on phones, two from tablets, the full number from desktops. */
@@ -109,6 +135,11 @@
     grid-template-columns: minmax(0, 1fr) var(--ggds-aside-width, 20rem);
   }
 
+  /* The side column on the left: a section's menu, or filters. Put the aside first in the page's order too. */
+  .ggds-with-aside--start {
+    grid-template-columns: var(--ggds-aside-width, 20rem) minmax(0, 1fr);
+  }
+
   /* Stays in view while the main content scrolls, clear of the sticky header. */
   .ggds-sticky {
     position: sticky;
@@ -162,15 +193,24 @@
 .ggds-gap-8 { --ggds-gap: var(--ggds-space-8); }
 .ggds-gap-12 { --ggds-gap: var(--ggds-space-12); }
 
-/* Space outside: for the few places a stack does not fit. After the stack, so they win over it. */
+/* Space outside: for the few places a stack does not fit. After the stack, so they win over it. The steps are the
+   gap steps, above and below. */
 .ggds-flush { margin: 0; }
 .ggds-mt-0 { margin-block-start: 0; }
+.ggds-mt-1 { margin-block-start: var(--ggds-space-1); }
 .ggds-mt-2 { margin-block-start: var(--ggds-space-2); }
+.ggds-mt-3 { margin-block-start: var(--ggds-space-3); }
 .ggds-mt-4 { margin-block-start: var(--ggds-space-4); }
 .ggds-mt-6 { margin-block-start: var(--ggds-space-6); }
 .ggds-mt-8 { margin-block-start: var(--ggds-space-8); }
 .ggds-mt-12 { margin-block-start: var(--ggds-space-12); }
 .ggds-mb-0 { margin-block-end: 0; }
+.ggds-mb-1 { margin-block-end: var(--ggds-space-1); }
+.ggds-mb-2 { margin-block-end: var(--ggds-space-2); }
+.ggds-mb-3 { margin-block-end: var(--ggds-space-3); }
+.ggds-mb-4 { margin-block-end: var(--ggds-space-4); }
+.ggds-mb-6 { margin-block-end: var(--ggds-space-6); }
+.ggds-mb-8 { margin-block-end: var(--ggds-space-8); }
 
 /* Space inside. */
 .ggds-pad-0 { padding: 0; }
@@ -199,7 +239,7 @@
 .ggds-text-regular { font-weight: var(--ggds-font-weight-regular); }
 .ggds-text-bold { font-weight: var(--ggds-font-weight-bold); }
 .ggds-text-muted { color: var(--ggds-color-text-muted); }
-.ggds-text-institution { color: var(--ggds-color-institution); }
+.ggds-text-institution { color: var(--ggds-color-institution-text, var(--ggds-color-institution)); }
 .ggds-text-mono { font-family: var(--ggds-font-family-mono); }
 .ggds-text-tight { line-height: var(--ggds-line-height-tight); }
 .ggds-nowrap { white-space: nowrap; }
@@ -208,7 +248,7 @@
 .ggds-surface { background: var(--ggds-color-surface); }
 .ggds-surface-raised { background: var(--ggds-color-surface-raised); }
 .ggds-surface-sunken { background: var(--ggds-color-surface-sunken); }
-.ggds-surface-brand { background: var(--ggds-color-brand-50); }
+.ggds-surface-brand { background: var(--ggds-color-accent-subtle); }
 .ggds-border { border: 1px solid var(--ggds-color-border-subtle); }
 .ggds-border-top { border-block-start: 1px solid var(--ggds-color-border-subtle); }
 .ggds-border-bottom { border-block-end: 1px solid var(--ggds-color-border-subtle); }

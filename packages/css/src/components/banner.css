@@ -1,8 +1,35 @@
-/* Government website identification banner. Works without JavaScript (<details>). Never sticky. */
+/* Government website identification banner: a dark band with a gold line, the same on every government website.
+   Works without JavaScript (<details>). Never sticky. The site's languages can sit at the end of its row. */
 .ggds-banner {
-  background: var(--ggds-color-surface-sunken);
-  border-bottom: 1px solid var(--ggds-color-border-subtle);
+  border-bottom: 4px solid var(--ggds-color-flag-gold);
+  background: var(--ggds-color-surface-inverse);
+  color: var(--ggds-color-text-inverse);
   font-size: 0.8125rem;
+}
+
+.ggds-banner a,
+.ggds-banner a:visited {
+  color: var(--ggds-color-text-inverse);
+}
+
+/* The details and the languages on one row; the languages wrap under on a narrow screen. */
+.ggds-banner__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--ggds-space-4);
+}
+
+.ggds-banner__row > .ggds-banner__details {
+  flex: 1 1 auto;
+}
+
+.ggds-banner__languages {
+  margin-left: auto;
+}
+
+.ggds-banner .ggds-language-switcher__link[aria-current="true"] {
+  color: var(--ggds-color-flag-gold);
 }
 
 .ggds-banner__summary {
@@ -39,7 +66,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ggds-space-1);
-  color: var(--ggds-color-link);
+  color: var(--ggds-color-text-inverse);
   font-weight: var(--ggds-font-weight-bold);
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -82,10 +109,24 @@
 }
 
 .ggds-banner__summary:hover .ggds-banner__toggle {
-  color: var(--ggds-color-link-hover);
+  text-decoration-thickness: 2px;
 }
 
-/* A copy served anywhere but the official address (staging, preview, a mirror). */
+/* A copy served anywhere but the official address (staging, preview, a mirror): a pale warning band, in dark text,
+   so it never passes for the real thing. */
 .ggds-banner--unofficial {
+  border-bottom-color: var(--ggds-color-status-warning-strong);
   background: var(--ggds-color-status-warning-subtle);
+  color: var(--ggds-color-text);
+}
+
+.ggds-banner--unofficial a,
+.ggds-banner--unofficial a:visited,
+.ggds-banner--unofficial .ggds-banner__toggle {
+  color: var(--ggds-color-link);
+}
+
+/* Gold marks the current language on the dark band only: on the pale band it would be gold on cream. */
+.ggds-banner--unofficial .ggds-language-switcher__link[aria-current="true"] {
+  color: var(--ggds-color-text);
 }

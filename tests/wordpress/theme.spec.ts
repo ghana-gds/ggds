@@ -68,7 +68,8 @@ test('header, banner, footer and tab bar have the documentation\'s markup', asyn
   }
   await reference.close();
   await expect(page.locator('.ggds-header__link[aria-current="page"]')).toHaveText('Services');
-  await expect(page.locator('.ggds-breadcrumbs__item[aria-current="page"]')).toHaveText('Apply for a licence');
+  await expect(page.locator('.ggds-breadcrumbs__item').last()).toHaveText('Services');
+  await expect(page.locator('.ggds-breadcrumbs [aria-current]')).toHaveCount(0);
   await served.close();
 });
 
@@ -79,7 +80,7 @@ test('the institution theme, the script and the official banner', async ({ page 
   // Served from localhost, not the official address: the banner says this copy is not official.
   await expect(page.locator('.ggds-banner')).toHaveClass(/ggds-banner--unofficial/);
   await expect(page.locator('.ggds-hero__title')).toHaveText('What do you need help with?');
-  await expect(page.locator('.ggds-hero__task')).toHaveCount(2);
+  await expect(page.locator('.ggds-chip')).toHaveCount(2);
   await expect(page.locator('meta[name="generator"]')).toHaveCount(0);
 });
 

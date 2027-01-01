@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { DEFAULT_THEME, allThemesCss, getTheme, themeCss, themes } from '../../packages/themes/index.mjs';
 import { drift } from '../../packages/themes/sync.mjs';
 import { institutionColourProblems } from '../../packages/tokens/institution.mjs';
 import { flatten, loadTokens, resolveAll } from '../../packages/tokens/lib.mjs';
 
-const tokens = resolveAll(flatten(loadTokens(new URL('../../packages/tokens/tokens.json', import.meta.url).pathname)));
+const tokens = resolveAll(flatten(loadTokens(fileURLToPath(new URL('../../packages/tokens/tokens.json', import.meta.url)))));
 const dist = new URL('../../packages/themes/dist/', import.meta.url);
 
 test('MoCDTI is the default theme, listed first, and equals the token defaults', () => {
@@ -34,10 +35,14 @@ test('an unknown theme is an error, not the default', () => {
 });
 
 test('theme CSS sets only the institution tokens', () => {
-  for (const css of [allThemesCss(), ...themes.map((t) => themeCss(t.slug))]) {
+  for (const css of themes.map((t) => themeCss(t.slug))) {
     const props = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-    assert.deepEqual([...props].sort(), ['--ggds-color-institution', '--ggds-color-institution-deep']);
+    assert.deepEqual([...props].sort(), ['--ggds-color-institution', '--ggds-color-institution-deep', '--ggds-color-institution-light']);
   }
+  // Keyed by attribute, a theme also sets the dark mode institution text for its own element (a theme inside a dark page).
+  const props = new Set([...allThemesCss().matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  assert.deepEqual([...props].sort(), ['--ggds-color-institution', '--ggds-color-institution-deep', '--ggds-color-institution-light', '--ggds-color-institution-text']);
+  assert.match(themeCss('nca', { scope: 'attribute' }), /\[data-ggds-mode="dark"\] \[data-ggds-theme="nca"\] \{\n  --ggds-color-institution-text: #[0-9a-f]{6};/);
 });
 
 test('attribute scope outranks the token defaults on <html>', () => {
@@ -63,7 +68,7 @@ import { contrast, normaliseHex } from '../../packages/tokens/color.mjs';
 import { checkInstitutionColour, institutionCss, institutionPalette, institutionTokens, suggestInstitutionColour } from '../../packages/tokens/institution.mjs';
 import { themeTokens } from '../../packages/themes/index.mjs';
 
-const cli = new URL('../../packages/themes/cli.mjs', import.meta.url).pathname;
+const cli = fileURLToPath(new URL('../../packages/themes/cli.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
 
 test('normaliseHex accepts the ways people write colours, and nothing else', () => {
@@ -86,7 +91,8 @@ test('checkInstitutionColour reports without throwing, and agrees with instituti
   const good = checkInstitutionColour('#006e35');
   assert.equal(good.ok, true);
   assert.equal(good.suggestion, null);
-  assert.deepEqual({ accent: good.accent, deep: good.deep }, institutionPalette('#006e35'));
+  assert.deepEqual({ accent: good.accent, deep: good.deep, light: good.light }, institutionPalette('#006e35'));
+  assert.ok(good.checks.some((k) => k.id === 'light-on-dark'));
   assert.ok(good.checks.every((k) => k.pass));
   const bad = checkInstitutionColour('#7fb3d5');
   assert.equal(bad.ok, false);

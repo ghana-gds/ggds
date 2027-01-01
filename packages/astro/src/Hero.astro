@@ -26,7 +26,8 @@ const { hub = false, purpose, title, lede, ledeAttrs = {}, search, tasksLabel: t
 const s = { ...STRINGS, ...strings };
 const tasksLabel = tasksLabelProp ?? s['hero.tasks'];
 const hasArt = Astro.slots.has('art');
-import { icon } from '../icons.mjs';
+import Chips from './Chips.astro';
+import Search from './Search.astro';
 ---
 <section class:list={['ggds-hero', hub && 'ggds-hero--hub', hasArt && 'ggds-hero--art', extra]} aria-labelledby="hero-title" {...rest}>
   <div class="ggds-hero__inner">
@@ -34,19 +35,8 @@ import { icon } from '../icons.mjs';
       {purpose && <p class="ggds-hero__purpose">{purpose}</p>}
       <h1 class="ggds-hero__title" id="hero-title">{title}</h1>
       {lede && <p class="ggds-hero__lede" {...ledeAttrs}>{lede}</p>}
-      {search && (
-        <form class="ggds-hero__search" action={search.action} method="get" role="search" {...(search.formAttrs ?? {})}>
-          <label class="ggds-visually-hidden" for="hero-q">{search.label ?? s['hero.searchLabel']}</label>
-          <input class="ggds-hero__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off" placeholder={search.placeholder} {...(search.inputAttrs ?? {})} />
-          <button class="ggds-hero__button" type="submit" {...(search.buttonAttrs ?? {})}><Fragment set:html={icon('search', 'ggds-hero__button-icon')} /><span class="ggds-hero__button-label">{s['hero.search']}</span></button>
-        </form>
-      )}
-      {tasks.length > 0 && <>
-        <p class="ggds-hero__tasks-label" id="hero-tasks">{tasksLabel}</p>
-        <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-          {tasks.map((t) => <li><a class="ggds-hero__task" href={t.href} {...(t.attrs ?? {})}>{t.label}{t.tag && <> <span class="ggds-hero__task-tag">{t.tag}</span></>}</a></li>)}
-        </ul>
-      </>}
+      {search && <Search inverse id="hero-q" action={search.action} label={search.label} placeholder={search.placeholder} strings={strings} formAttrs={search.formAttrs} inputAttrs={search.inputAttrs} buttonAttrs={search.buttonAttrs} />}
+      {tasks.length > 0 && <Chips inverse id="hero-tasks" label={tasksLabel} items={tasks} />}
       <slot name="after" />
     </div>
     {hasArt && <div class="ggds-hero__art" aria-hidden={artDecorative ? 'true' : undefined}><slot name="art" /></div>}

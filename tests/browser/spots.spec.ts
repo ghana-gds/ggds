@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const PLACES = ['404.html', 'contribute.html', 'patterns/addresses.html', 'components/field.html', 'make-a-website.html', 'index.html'];
 const SIZES = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
-const CREDIT = 'Illustrations by Gemini-DNA, CC BY 4.0';
+const CREDIT = 'Illustrations by GGDS, CC BY 4.0';
 
 const axe = async (page: Page) => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze())
   .violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
@@ -77,6 +77,10 @@ test.describe('spot drawings', () => {
   for (const path of PLACES) {
     for (const size of SIZES) {
       test(`${path} at ${size.width}: one drawing at most, decorative, on its own ground, the right size, and the credit only with it`, async ({ browser }) => {
+        // An axe scan of a whole page in its own context: on the biggest pages (Field: about 2,500 elements and 7
+        // example frames) Firefox and WebKit can pass 30 seconds when every worker is busy, though the page loads in
+        // about a second. Three times the time, for this check only.
+        test.slow();
         const context = await browser.newContext({ viewport: size });
         const page = await context.newPage();
         await page.goto(`/${path}`);
@@ -89,14 +93,25 @@ test.describe('spot drawings', () => {
           await context.close();
           return;
         }
-        expect(n).toBe(1);
+        // The homepage (0.7.0) also has the drawings of the phone in its hero, of what is new and of who GGDS is for;
+        // every other page has one at most. Its place's drawing (the framework band) is the one sized as a spot.
+        const home = path === 'index.html';
+        if (!home) expect(n).toBe(1);
         await expect(credit).toHaveText(CREDIT);
-        const svg = spots.locator('svg');
+        const place = home ? page.locator('.docs-band--deadline .docs-spot') : spots;
+        const svg = place.locator('svg');
         await expect(svg).toHaveAttribute('aria-hidden', 'true');
         expect(Math.round((await svg.boundingBox())!.width)).toBe(size.width >= 768 ? 88 : 64);
-        await expect(page.locator('.docs-hero .docs-spot')).toHaveCount(0);
-        // Its ground is the colour of the section behind it.
-        const [ground, behind] = await spots.evaluate((s) => {
+        // In the hero, drawings only inside the phone, a decorative picture.
+        await expect(page.locator('.docs-hero .docs-spot')).toHaveCount(await page.locator('.docs-hero__phone[aria-hidden="true"] .docs-spot').count());
+        // Each drawing is decorative, or a picture with its words (the scene), and on the ground of what is behind it.
+        for (const s of await spots.all()) {
+          const pic = s.locator('svg');
+          if (await pic.getAttribute('role') === 'img') expect(await pic.getAttribute('aria-label')).toBeTruthy();
+          else await expect(pic).toHaveAttribute('aria-hidden', 'true');
+        }
+        for (const s of await spots.all()) {
+        const [ground, behind] = await s.evaluate((s) => {
           const probe = document.createElement('span');
           probe.style.backgroundColor = 'var(--illus-ground)';
           s.append(probe);
@@ -108,6 +123,7 @@ test.describe('spot drawings', () => {
           return [g, bg];
         });
         expect(ground).toBe(behind);
+        }
         expect(await axe(page)).toEqual([]);
         await context.close();
       });
@@ -126,7 +142,8 @@ test.describe('spot drawings', () => {
       page = await still.newPage();
       for (const path of ['contribute.html', 'index.html']) {
         await page.goto(`/${path}`);
-        const svg = page.locator('.docs-spot svg');
+        // On the homepage, its place's drawing (the framework band); the others there are pictures of their own.
+        const svg = page.locator(path === 'index.html' ? '.docs-band--deadline .docs-spot svg' : '.docs-spot svg');
         await svg.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
         await expect(svg).not.toHaveClass(/illus--(pending|play)/);

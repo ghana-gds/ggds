@@ -18,5 +18,7 @@
   "states": [],
   "astro": null,
   "django": "{% ggds_progress 3 4 %}",
-  "tests": []
+  "tests": [
+    "progress: the bar shows in contrast themes"
+  ]
 }

@@ -1,4 +1,4 @@
-// Tests the GGDS WordPress theme and GGDS Switch in a real WordPress (Docker). Skipped when Docker is not available.
+// Tests the GGDS WordPress theme, GGDS Switch and GGDS Parts in a real WordPress (Docker). Skipped when Docker is not available.
 //  1. The theme: a site with example content, then tests/wordpress/theme.spec.ts (axe on every template at desktop
 //     and phone widths, no inline scripts or styles, and the same header, banner and footer markup as the
 //     documentation).
@@ -10,24 +10,41 @@
 //   node scripts/test-wordpress.mjs --keep   leave the site running at http://localhost:8089 afterwards
 //   node scripts/test-wordpress.mjs --switch only the switch tests
 //   node scripts/test-wordpress.mjs --tidy   only the Tidy up content tests
+//  4. Updates from GGDS's releases, on a website of their own (packages/wordpress/test/update-tests.mjs).
+//   node scripts/test-wordpress.mjs --updates only the update tests
+//  5. GGDS Parts, the plugin for a website with another theme or page builder (packages/wordpress/test/parts-tests.mjs).
+//   node scripts/test-wordpress.mjs --parts  only the GGDS Parts tests
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { partsTests } from '../packages/wordpress/test/parts-tests.mjs';
+import { switchIssueTests } from '../packages/wordpress/test/switch-tests.mjs';
 import { tidyTests } from '../packages/wordpress/test/tidy-tests.mjs';
+import { updateTests } from '../packages/wordpress/test/update-tests.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compose = ['compose', '-f', 'packages/wordpress/test/compose.yml'];
 const keep = process.argv.includes('--keep');
 const onlySwitch = process.argv.includes('--switch');
 const onlyTidy = process.argv.includes('--tidy');
+const onlyParts = process.argv.includes('--parts');
+const onlyUpdates = process.argv.includes('--updates');
 const URL_ = 'http://localhost:8089';
 
 if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   console.warn('wordpress: Docker is not running; WordPress theme tests skipped');
   process.exit(0);
 }
+if (onlyUpdates) process.exit(await updateTests({ root }));
 const docker = (...args) => execFileSync('docker', [...compose, ...args], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' }).trim();
-const wp = (...args) => docker('run', '--rm', 'cli', 'wp', ...args);
+// The last argument can be { fails: true }, for a command that is meant to stop part-way: its output comes back.
+const wp = (...args) => {
+  const fails = typeof args.at(-1) === 'object' && args.pop().fails;
+  try { return docker('run', '--rm', 'cli', 'wp', ...args); } catch (e) {
+    if (fails) return String(e.stdout);
+    throw e;
+  }
+};
 
 const playwright = (...args) => spawnSync('pnpm', ['exec', 'playwright', 'test', '--config', 'tests/wordpress/playwright.config.ts', ...args],
   { cwd: root, stdio: 'inherit', env: { ...process.env, WP_URL: URL_ } }).status ?? 1;
@@ -42,9 +59,11 @@ try {
     try { if ((await fetch(`${URL_}/wp-login.php`)).status < 500) break; } catch { /* starting */ }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  status = onlySwitch || onlyTidy ? 0 : themeTests();
-  if (status === 0 && !onlyTidy) status = switchTests();
-  if (status === 0 && !onlySwitch) status = await tidyTests({ wp, playwright, install, url: URL_ });
+  status = onlySwitch || onlyTidy || onlyParts ? 0 : themeTests();
+  if (status === 0 && !onlyTidy && !onlyParts) status = switchTests();
+  if (status === 0 && !onlySwitch && !onlyTidy) status = partsTests({ wp, playwright, install });
+  if (status === 0 && !onlySwitch && !onlyParts) status = await tidyTests({ wp, playwright, install, url: URL_ });
+  if (status === 0 && !onlySwitch && !onlyTidy && !onlyParts) status = await updateTests({ root });
 } finally {
   if (!keep) docker('down', '-v', '--remove-orphans');
   else console.log(`wordpress: still running at ${URL_} (admin / admin-password-not-secret). Stop it with: docker ${compose.join(' ')} down -v`);
@@ -161,5 +180,6 @@ function switchTests() {
   }
   assert.doesNotMatch(wp('post', 'list', '--post_type=page', '--post_status=any', '--field=post_title'), /Old homepage/, 'the "Old homepage" draft is removed on undo');
   console.log('wordpress: undo put back the old theme and every page exactly as it was');
-  return 0;
+  // 2b. The websites it once got wrong.
+  return switchIssueTests({ wp, docker, playwright });
 }

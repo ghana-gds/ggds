@@ -46,6 +46,9 @@ export const sectionOf = (url) => (url.startsWith('components/') ? 'Components' 
 /** The start of a text, cut at a word, for a result's line under its title. */
 const short = (x, n) => (x.length <= n ? x : `${x.slice(0, Math.max(x.lastIndexOf(' ', n), 1))} …`);
 
+/** Pages whose sections are searched by their titles only (the first level), not their text. */
+const TITLES_ONLY = new Set(['region-sources.html']);
+
 /**
  * Reads every documentation page in site/ and returns the two levels and the list of pages (for the A to Z).
  * pages: the HTML files to index, relative to site/, with "/".
@@ -79,8 +82,11 @@ export function searchIndex(site, pages, synonyms) {
     if (!id) byPage.set(u, [e.p, u, e.c, short(e.x, 110), []]);
     else byPage.get(u)[4].push([id, e.s]);
   }
-  // The second level: the whole text of each page and section, in the order the first level lists them.
-  const body = entries.map((e) => e.x.slice(0, 2500));
+  // The second level: the whole text of each page and section, in the order the first level lists them. A list of
+  // references is found by its title and section titles only: the region sources are long citations that repeat the
+  // same publishers for all 16 regions, so their text added about 5 KB gzip to every search and found nothing the
+  // region headings do not.
+  const body = entries.map((e) => (e.s && TITLES_ONLY.has(e.u.split('#')[0]) ? '' : e.x.slice(0, 2500)));
   const v = createHash('sha1').update(JSON.stringify(body)).digest('hex').slice(0, 10);
   return {
     titles: JSON.stringify({ v, pages: [...byPage.values()], syn: synonyms }),

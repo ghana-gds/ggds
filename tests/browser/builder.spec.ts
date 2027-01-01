@@ -97,7 +97,7 @@ test('from kind of institution to website: their own services and words, in the 
   await who(page);
   const preview = page.locator('#wb-preview');
   await expect(preview.locator('.ggds-header__name')).toHaveText('Tamale Metropolitan Assembly');
-  await expect(preview.locator('.ggds-hero__task').first()).toHaveText('Apply for a building permit');
+  await expect(preview.locator('.ggds-chip').first()).toHaveText('Apply for a building permit');
   await next(page, 0);
 
   // Step 2: the assembly's services; change one, add their own and write its page.

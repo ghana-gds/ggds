@@ -1,7 +1,4 @@
-/*
- * Timeline: what has happened and what happens next, such as an application's stages. An ordered list; each item
- * starts with hidden words ("Done:", "Next:") so the state is said, not only drawn.
- */
+/* Start each stage with hidden text (Done, Now or Next) so screen readers announce its state. */
 .ggds-timeline {
   margin: 0 0 var(--ggds-space-8);
   padding: 0;
@@ -47,8 +44,8 @@
 }
 
 .ggds-timeline__item--current::before {
-  border-color: var(--ggds-color-institution);
-  box-shadow: 0 0 0 4px var(--ggds-color-brand-100);
+  border-color: var(--ggds-color-institution-text, var(--ggds-color-institution));
+  box-shadow: 0 0 0 4px var(--ggds-color-accent-muted);
 }
 
 .ggds-timeline__title {
@@ -62,5 +59,9 @@
 @media (forced-colors: active) {
   .ggds-timeline__item--done::before {
     background: CanvasText;
+  }
+
+  .ggds-timeline__item--current::before {
+    border: 6px double CanvasText;
   }
 }

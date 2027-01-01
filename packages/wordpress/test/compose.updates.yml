@@ -1,0 +1,51 @@
+# A throwaway WordPress for the update tests (update-tests.mjs, node scripts/test-wordpress.mjs --updates): the GGDS
+# theme and GGDS Switch are installed from zips, not mounted, so WordPress can replace them, and "releases" stands in
+# for GitHub's releases. Not for production.
+name: ggds-wordpress-updates
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60
+  wordpress:
+    image: wordpress:6.8-php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+  releases:
+    image: node:22-alpine
+    command: ["node", "/server.mjs"]
+    volumes:
+      - ./releases/server.mjs:/server.mjs:ro
+      - ${GGDS_RELEASE_DIR:-./releases}:/data:ro
+  cli:
+    # Pinned as in compose.yml.
+    image: wordpress:cli-2.12.0-php8.3
+    user: "33:33"
+    depends_on:
+      - wordpress
+      - releases
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ${GGDS_RELEASE_DIR:-./releases}:/data:ro
+volumes:
+  wp:

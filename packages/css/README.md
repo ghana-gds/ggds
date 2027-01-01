@@ -9,7 +9,7 @@ The styles for every part of GGDS, the Ghana Government Design System: page stru
 content. Plain CSS: it works with any website or framework, needs no JavaScript, and runs under a strict Content
 Security Policy.
 
-> **Draft, version 0.1.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
+> **Draft.** GGDS is NITA guidance in preparation. Class names may change before version 1.0; each
 > change is listed in the [changelog](https://github.com/ghana-gds/ggds/blob/main/CHANGELOG.md).
 
 ## Install
@@ -53,6 +53,8 @@ Then write the HTML for each part as shown in the
 |---|---|
 | `@ggds/css` or `@ggds/css/ggds.css` | Everything: tokens, base styles and every component |
 | `@ggds/css/ggds-components.css` | Base styles and components without the tokens, for sites that load `@ggds/tokens/tokens.css` themselves |
+| `@ggds/css/ggds-embed.css` | GGDS parts on a website not built with GGDS, such as one made with a page builder: styles nothing else on the page, and holds against the website's own rules for links and headings. Load it alone, not with `ggds.css`: see [GGDS with page builders](https://ghana-gds.github.io/ggds/page-builders.html) |
+| `@ggds/css/ggds-embed-10px.css` | The same, for a website whose base text size is 10px (`html { font-size: 62.5% }`) |
 | `@ggds/css/core.css` | Tokens and base styles only |
 | `@ggds/css/components/<name>.css` | One component file (below) |
 | `@ggds/css/base.css` | Base styles only: `core.css` without the tokens |
@@ -115,6 +117,12 @@ outside a layer always win, so you never need `!important` to override GGDS. To 
 :root { --ggds-color-institution: #006e35; }
 ```
 
+## Dark mode
+
+Opt-in: `data-ggds-mode="auto"` on `<html>` follows each person's device setting, and `data-ggds-mode="dark"` is
+dark always. Without it, nothing changes. See [`@ggds/tokens`](../tokens/README.md#dark-mode) for what changes and
+how it is checked.
+
 ## Accessibility
 
 - Every page part meets WCAG 2.2 AA in GGDS's automated tests (axe), at desktop and phone widths.
@@ -139,7 +147,7 @@ plainer version that still works.
 - [`@ggds/themes`](https://www.npmjs.com/package/@ggds/themes): ready-made institution themes
 - [`@ggds/js`](https://www.npmjs.com/package/@ggds/js): the optional script: phone menu, error summary, character count, password Show button, dialogs and timeout warning
 - [`@ggds/astro`](https://www.npmjs.com/package/@ggds/astro): the page parts as Astro components
-- [`ggds-django`](https://github.com/ghana-gds/ggds/tree/main/packages/django): template tags and a form renderer for Django and Wagtail
+- [`ggds-django`](https://github.com/ghana-gds/ggds/tree/main/packages/django): template tags and a form renderer for Django
 
 ## Contributing and support
 

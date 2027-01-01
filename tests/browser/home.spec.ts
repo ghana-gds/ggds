@@ -43,6 +43,10 @@ test('the form to try shows the error summary, then the confirmation', async ({ 
   await expect(page.locator('#home-try-panel')).toBeFocused();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(input).toHaveValue('');
+  // A non-citizen Ghana Card starts with the holder's own country code, not GHA.
+  await input.fill('nga-123456789-0');
+  await page.locator('#home-try-form').getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('#home-try-reference')).toHaveText('NGA-123456789-0');
 });
 
 test('the page frame resizes, and never makes the page scroll sideways', async ({ page }) => {

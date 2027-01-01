@@ -143,7 +143,19 @@ test.describe('a pattern page', () => {
     await next.click();
     await expect.poll(() => scroller.evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
     await expect(prev).toBeEnabled();
-    for (let i = 0; i < 6; i++) if (await next.isEnabled()) await next.click();
+    // Each click scrolls one screen; the buttons follow the scroll, so wait for it to settle before looking at Next
+    // again, or a scroll still on its way to the last screen turns Next off between the look and the click.
+    // Settled: under a pixel since the last look (Firefox finishes a snap by fractions of a pixel).
+    const settled = async () => {
+      let last = -1;
+      await expect.poll(async () => { const now = await scroller.evaluate((e) => e.scrollLeft); const still = Math.abs(now - last) < 1; last = now; return still; }, { intervals: [150] }).toBe(true);
+    };
+    for (let i = 0; i < 6; i++) {
+      await settled();
+      if (!(await next.isEnabled())) break;
+      await next.click();
+    }
+    await settled();
     await expect(next).toBeDisabled();
     // Focus was on Next when it stopped: it moves to Previous. (In WebKit, as in Safari, a click does not focus a
     // button, so there is no focus to move.)

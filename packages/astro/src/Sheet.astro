@@ -1,0 +1,22 @@
+---
+/**
+ * GGDS sheet: a panel that rises from the bottom of a phone screen (Call us, Language, More, filters), in
+ * ggds-app.css. Open it from a link to a page with the same content and data-ggds-dialog="<id>"; @ggds/js opens it,
+ * and closes it with Close, Escape or a tap above it.
+ */
+import { icon } from '../icons.mjs';
+import { STRINGS } from './strings.mjs';
+interface Props { id: string; title: string; intro?: string | undefined; strings?: Record<string, string> | undefined }
+const { id, title, intro, strings } = Astro.props;
+const s = { ...STRINGS, ...strings };
+---
+<dialog class="ggds-sheet" id={id} aria-labelledby={`${id}-title`}>
+  <div class="ggds-sheet__body">
+    <div class="ggds-sheet__head">
+      <h2 class="ggds-sheet__title" id={`${id}-title`}>{title}</h2>
+      <button class="ggds-sheet__close" type="button" data-ggds-dialog-close aria-label={s['sheet.close']}><Fragment set:html={icon('close', 'ggds-icon')} /></button>
+    </div>
+    {intro && <p class="ggds-sheet__intro">{intro}</p>}
+    <slot />
+  </div>
+</dialog>

@@ -3,12 +3,14 @@
 //
 //   ggds/ggds.css, ggds.min.css         everything (the .min file for production)
 //   ggds/ggds-components(.min).css      for sites that load the tokens separately
+//   ggds/ggds-embed(-10px)(.min).css   GGDS parts on a website made with a page builder or another theme
 //   ggds/core(.min).css                 then one file per part from components/
 //   ggds/components/<name>(.min).css
 //   ggds/tokens.css
 //   ggds/themes/<slug>.css, themes.css  institution themes
 //   ggds/auto.js, index.js and the other .js files   the optional script: keep them together (auto.js loads the rest)
 //   ggds/icons/sprite.svg, icons/svg/<name>.svg, icons/ggds-icons.svg   the icons: a sprite, single files, a design sheet
+//   ggds/illustrations/svg/<name>.svg, illustrations/illustrations.json   the signed-off drawings, and their licence
 //   ggds/subset.mjs, icons/subset.mjs  make one CSS file and one sprite holding only what the site uses (Node.js)
 //   ggds/**/*.br, *.gz                  every CSS, JS, SVG and JSON file compressed in advance, for servers that
 //                                       send ready-compressed files (nginx gzip_static/brotli_static, Caddy)
@@ -30,7 +32,7 @@ const out = join(root, 'release');
 const dir = join(out, 'ggds');
 const zipName = `ggds-${version}.zip`;
 
-const need = [join(pkg('icons'), 'dist', 'sprite.svg'), join(pkg('css'), 'dist', 'ggds.min.css'), join(pkg('themes'), 'dist', 'themes.css'), join(pkg('js'), 'dist', 'auto.js')];
+const need = [join(pkg('icons'), 'dist', 'sprite.svg'), join(pkg('css'), 'dist', 'ggds.min.css'), join(pkg('themes'), 'dist', 'themes.css'), join(pkg('js'), 'dist', 'auto.js'), join(pkg('illustrations'), 'dist', 'illustrations.json')];
 for (const f of need) if (!existsSync(f)) throw new Error(`${relative(root, f)} is missing: run pnpm run build first`);
 
 rmSync(out, { recursive: true, force: true });
@@ -46,6 +48,9 @@ for (const f of readdirSync(join(pkg('themes'), 'dist')).filter((f) => f.endsWit
 for (const f of readdirSync(join(pkg('js'), 'dist')).filter((f) => f.endsWith('.js'))) cpSync(join(pkg('js'), 'dist', f), join(dir, f));
 mkdirSync(join(dir, 'icons'));
 for (const f of ['sprite.svg', 'ggds-icons.svg', 'catalogue.json', 'svg']) cpSync(join(pkg('icons'), 'dist', f), join(dir, 'icons', f), { recursive: true });
+mkdirSync(join(dir, 'illustrations'));
+for (const f of ['svg', 'illustrations.json']) cpSync(join(pkg('illustrations'), 'dist', f), join(dir, 'illustrations', f), { recursive: true });
+cpSync(join(root, 'docs', 'illustrations', 'LICENCE.md'), join(dir, 'illustrations', 'LICENCE.md'));
 cpSync(join(pkg('css'), 'subset.mjs'), join(dir, 'subset.mjs'));
 cpSync(join(pkg('icons'), 'subset.mjs'), join(dir, 'icons', 'subset.mjs'));
 for (const f of ['LICENSE', 'LICENSE.md']) cpSync(join(root, f), join(dir, f));
@@ -63,6 +68,10 @@ Copy the HTML for each part from the GGDS documentation.
 Icons: icons/svg has one file per icon; icons/sprite.svg has them all, used like this:
 
   <svg class="ggds-icon" aria-hidden="true"><use href="/ggds/icons/sprite.svg#arrow-right"/></svg>
+
+Drawings: illustrations/svg has one file per drawing, for beside a heading or a message (class="ggds-illustration",
+and alt="" when the words beside it say the same). They are CC BY 4.0: credit them once on your site as
+"Illustrations by GGDS, CC BY 4.0" (illustrations/LICENCE.md).
 
 Designers: import icons/ggds-icons.svg into Figma or another design tool for every icon, named and labelled.
 The files work under a strict Content Security Policy: style-src 'self'; script-src 'self'.
@@ -123,17 +132,25 @@ if (!existsSync(join(switchDir, 'theme', 'ggds', 'assets', 'ggds.min.css'))) thr
 for (const f of ['LICENSE', 'LICENSE.md']) cpSync(join(root, f), join(switchDir, f));
 execFileSync('zip', ['-X', '-q', '-r', join(out, switchName), 'ggds-switch', '-x', 'ggds-switch/.*'], { cwd: pkg('wordpress') });
 
+// GGDS Parts, the plugin for a WordPress website that keeps its own theme or page builder. Its styles and the theme's
+// code it carries come from pnpm run build.
+const partsName = `ggds-parts-${version}.zip`;
+const partsDir = join(pkg('wordpress'), 'ggds-parts');
+for (const f of ['assets/ggds-embed.min.css', 'shared/parts.php']) if (!existsSync(join(partsDir, f))) throw new Error(`packages/wordpress/ggds-parts/${f} is missing: run pnpm run build first`);
+for (const f of ['LICENSE', 'LICENSE.md']) cpSync(join(root, f), join(partsDir, f));
+execFileSync('zip', ['-X', '-q', '-r', join(out, partsName), 'ggds-parts', '-x', 'ggds-parts/.*'], { cwd: pkg('wordpress') });
+
 // The agency website starter (docs/starter.mjs), as the documentation offers it: built by pnpm run build.
 const starterName = `ggds-agency-starter-${version}.zip`;
 const starterZip = join(root, 'site', 'downloads', starterName);
 if (!existsSync(starterZip)) throw new Error(`site/downloads/${starterName} is missing: run pnpm run build first`);
 cpSync(starterZip, join(out, starterName));
 
-const sums = [join(out, zipName), join(out, wpName), join(out, switchName), join(out, starterName), ...all].map((f) => `${digest('sha256', 'hex', f)}  ${relative(out, f)}`);
+const sums = [join(out, zipName), join(out, wpName), join(out, switchName), join(out, partsName), join(out, starterName), ...all].map((f) => `${digest('sha256', 'hex', f)}  ${relative(out, f)}`);
 writeFileSync(join(out, 'SHA256SUMS'), `${sums.join('\n')}\n`);
 const integrity = Object.fromEntries(all.filter((f) => /\.(css|js)$/.test(f))
   .map((f) => [relative(dir, f), `sha384-${digest('sha384', 'base64', f)}`]));
 writeFileSync(join(out, 'integrity.json'), `${JSON.stringify({ version, files: integrity }, null, 2)}\n`);
 
 const size = statSync(join(out, zipName)).size;
-console.log(`release: ${zipName} (${all.length} files, ${(size / 1024).toFixed(0)} KB), ${wpName}, ${starterName}, SHA256SUMS, integrity.json → ${out}`);
+console.log(`release: ${zipName} (${all.length} files, ${(size / 1024).toFixed(0)} KB), ${wpName}, ${switchName}, ${partsName}, ${starterName}, SHA256SUMS, integrity.json → ${out}`);

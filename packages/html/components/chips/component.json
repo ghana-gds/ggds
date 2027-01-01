@@ -1,0 +1,39 @@
+{
+  "css": "chips",
+  "javascript": null,
+  "classes": [
+    [
+      ".ggds-chips",
+      "A <ul> of task links: one row people swipe on phones, wrapping from 48rem."
+    ],
+    [
+      ".ggds-chips--inverse",
+      "On a coloured band (the hero): white on a faint white ground."
+    ],
+    [
+      ".ggds-chips__label",
+      "The words before the links (\"Common tasks:\"), naming the list through aria-labelledby."
+    ],
+    [
+      ".ggds-chips__label--inverse",
+      "The label on a coloured band."
+    ],
+    [
+      ".ggds-chip",
+      "A task link, at least 44px tall."
+    ],
+    [
+      ".ggds-chip__tag",
+      "Who answers it (an agency, on a ministry hub)."
+    ]
+  ],
+  "states": [
+    [
+      "[aria-current=\"page\"] on .ggds-chip",
+      "The chip for the list now shown, when the chips filter a page: filled."
+    ]
+  ],
+  "astro": null,
+  "django": null,
+  "tests": []
+}

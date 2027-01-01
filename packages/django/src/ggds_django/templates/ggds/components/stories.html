@@ -1,0 +1,11 @@
+<ul class="ggds-stories" role="list">
+  {% for s in stories %}<li class="ggds-story">
+    <div class="ggds-story__text">
+      <p class="ggds-story__meta"><span class="ggds-tag{% if s.tag_class %} {{ s.tag_class }}{% endif %}">{{ s.tag }}</span>{% if s.date %}<time datetime="{{ s.date|date:'Y-m-d' }}">{{ s.date|date:'j F Y' }}</time>{% endif %}</p>
+      <a class="ggds-story__title" href="{{ s.href }}">{{ s.title }}</a>
+      {% if s.summary %}<p class="ggds-story__summary">{{ s.summary }}</p>{% endif %}
+    </div>
+    {% if s.picture %}{{ s.picture }}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
