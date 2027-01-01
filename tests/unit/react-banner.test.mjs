@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, 'packages', 'react', 'dist', 'index.js');
@@ -27,7 +27,7 @@ const example = (path) => readFileSync(join(root, 'packages', 'html', path), 'ut
 async function load() {
   const React = req('react');
   const { renderToStaticMarkup } = req('react-dom/server');
-  const g = await import(dist);
+  const g = await import(pathToFileURL(dist).href);
   return { h: React.createElement, html: (el) => renderToStaticMarkup(el), g };
 }
 

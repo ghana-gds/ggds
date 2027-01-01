@@ -14,8 +14,11 @@ banner, header, homepage hero, footer and tab bar, readable pages and news, sear
 - **Fast**: about 40 KB of CSS and 4 KB of JavaScript, all served from your website. No fonts or other files to
   download.
 
-Needs WordPress 6.5 or later and PHP 8.1 or later. A classic theme, so it works with the block editor for
-content and gives GGDS full control of the page.
+Needs WordPress 6.5 or later. **Run live websites on PHP 8.3 or later:** it also works on PHP 8.1 and 8.2, but those no
+longer get security fixes ([PHP's supported versions](https://www.php.net/supported-versions.php)), and GGDS > Security
+fails a website that runs them.
+
+A classic theme, so it works with the block editor for content and gives GGDS full control of the page.
 
 ## Already have a WordPress website?
 

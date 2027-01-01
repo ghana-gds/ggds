@@ -112,3 +112,9 @@
 .docs-credit {
   margin: 0.5rem 0 0;
 }
+.docs-spot--white {
+  --illus-ground: var(--ggds-color-surface);
+}
+.docs-spot--scene .illus-t {
+  fill: var(--ggds-color-brand-100);
+}

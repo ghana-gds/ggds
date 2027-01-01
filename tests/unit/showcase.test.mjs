@@ -1,5 +1,6 @@
-// The showcase (docs/showcase.mjs): each example is its own made-up organisation with its own colour; every link
-// on its pages works and stays inside that example (or goes to the showcase index); every page has the same frame
+// The showcase (docs/showcase.mjs): each example is its own made-up organisation with its own colour, except the
+// examples of one website (site: the same key), which share it; every link on its pages works and stays inside that
+// example or its website (or goes to the showcase index); every page has the same frame
 // (example bar, header, one h1, footer); and every page can be reached by clicking from the example's first page.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,8 +14,10 @@ const dir = join(root, 'site', 'showcase');
 const built = { skip: !existsSync(join(dir, 'index.html')) && 'run pnpm run build' };
 
 test('every example is its own organisation, with its own colour, title and icon', () => {
+  // One website's examples count once for its organisation and colour.
+  const units = SHOWCASES.filter((sc, i) => !sc.site || SHOWCASES.findIndex((x) => x.site === sc.site) === i);
   for (const key of ['org', 'colour', 'slug', 'title']) {
-    const values = SHOWCASES.map((sc) => sc[key]);
+    const values = (key === 'org' || key === 'colour' ? units : SHOWCASES).map((sc) => sc[key]);
     assert.deepEqual(values.filter((v, i) => values.indexOf(v) !== i), [], `two examples share a ${key}`);
   }
   for (const sc of SHOWCASES) {
@@ -27,7 +30,7 @@ test('every example is its own organisation, with its own colour, title and icon
 test('every link on every example page works, and stays inside its example', built, () => {
   const files = new Set(Object.keys(showcaseFiles()));
   for (const sc of SHOWCASES) {
-    const own = new Set(sc.pages.map((p) => p.file));
+    const own = new Set(SHOWCASES.filter((x) => x === sc || (sc.site && x.site === sc.site)).flatMap((x) => x.pages.map((p) => p.file)));
     for (const p of sc.pages) {
       const html = readFileSync(join(dir, p.file), 'utf8');
       const main = html.match(/<main[\s\S]*<\/main>/)[0];

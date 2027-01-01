@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+### Contrast themes
+
 - In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->
+
+### Windows
+
+- For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
 
 ## Version 0.7.0 (draft, 31 December 2026)
 
@@ -88,6 +94,7 @@ some components: each change below says what to do. The drawings are a package o
 - **Header**: stays on one row whenever its sections fit beside the name and Search, and shows the menu button only when they do not. <!-- components: header -->
 - **Headings** take the colour of what they sit on (`color: inherit`): the text colour on a page, as before, and white on a coloured band without an extra class.
 - **Buttons** have 8px corners. **Tab bar**: the current tab has a line on top. <!-- components: button, tab-bar -->
+- **An icon card's title and its line stay together** in a row of cards of equal height: in a taller card, the space was shared between them, so the title sat at the top, its line in the middle and the icon lower still. Nothing to do. <!-- components: card -->
 
 ### Fixed: focus, large text and contrast themes
 
@@ -115,8 +122,22 @@ From William M. Tsikata's [#21](https://github.com/ghana-gds/ggds/pull/21), [#22
 - `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
 - The `@ggds/create` README lists the `wordpress` stack.
 
+### Fixed: GGDS Switch
+
+Found and reproduced by [bmartey](https://github.com/bmartey). Nothing to do but install this version.
+
+- **A switch that stops part-way can be carried on or undone** ([#41](https://github.com/ghana-gds/ggds/issues/41)). A large website is switched in steps, so a server's time limit is not reached. If it stops all the same, GGDS > Switch to GGDS says so, with Carry on and Undo the switch. This also puts back pages that 0.6.2 or earlier left half switched.
+- **Embedded files, buttons, menus and charts no longer go without a word** ([#43](https://github.com/ghana-gds/ggds/issues/43)). An embedded PDF becomes a link to it, the button that opened a section becomes its heading, a menu inside a page becomes a list of links, and a chart is noted with what it said.
+- **Block editor pages are cleaned as thoroughly as others** ([#44](https://github.com/ghana-gds/ggds/issues/44)): styles in single quotes, `<font>` and `<center>` go, and headings are in order across the whole page.
+- **Two-step verification passes only when every administrator is known to use it** ([#45](https://github.com/ghana-gds/ggds/issues/45)), not because Wordfence or another security plugin is active. **To do:** open GGDS > Security again if you recorded a pass.
+- **The titles of accordions, tabs and toggles are kept** ([#46](https://github.com/ghana-gds/ggds/issues/46)), as headings, when the page builder that made them is gone. Questions and answers lost their questions.
+- **The PHP version to run is stated** ([#47](https://github.com/ghana-gds/ggds/issues/47)): 8.3 or later on live websites. 8.1 and 8.2 still work, but no longer get security fixes.
+- **Tidy up content no longer suggests unpublishing a page that is only empty in the editor** ([#48](https://github.com/ghana-gds/ggds/issues/48)): a page template or a plugin may fill it in, so a person decides.
+- **The source folder says it is not the release zip** ([#49](https://github.com/ghana-gds/ggds/issues/49)), on every admin screen, before anyone tries to switch with it.
+
 ### Documentation
 
+- **The documentation no longer says `ggds-django` is for Wagtail** ([#50](https://github.com/ghana-gds/ggds/issues/50)). Its template tags and forms work on a Wagtail website's public pages, but it has no theme for Wagtail's editor and no StreamField blocks. The package's README has a Wagtail section that says what works and what does not.
 - On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript, and on tablets up to 64rem. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
 - A region chosen on the desktop map without JavaScript has its "Back to the map" link too, back to that region: it was inside the closed entry, so it could not be reached. It is now the entry's last line, under the facts beside the drawing.
 - The package READMEs no longer give an old version number ("Draft, version 0.1"): each says it is a draft, and npm shows its version. `@ggds/js` lists `initStackedTable` and `initInstall` in its API and describes everything the script does; `@ggds/astro` describes all its components, the app frame included. The release steps in `docs/HANDOVER.md` include `illustrations`, `check` and `create`, whose versions the release workflow also checks, and the release now publishes `@ggds/illustrations` to npm.

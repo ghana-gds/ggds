@@ -106,6 +106,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+  align-content: start;
   gap: var(--ggds-space-1) var(--ggds-space-3);
 }
 

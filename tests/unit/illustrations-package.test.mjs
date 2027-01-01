@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const pkg = join(root, 'packages', 'illustrations');
@@ -53,7 +53,7 @@ test('every format has the same drawings: svg files, JSON, index.js and all.js',
   const names = [...list.spots.map((s) => s.name), ...(list.scenes ?? []).map((s) => s.name), ...regions.filter((r) => !r.withheld).map((r) => `region-${r.slug}`)].sort();
   assert.deepEqual(Object.keys(json).sort(), names);
   assert.deepEqual(readdirSync(join(dist, 'svg')).map((f) => f.replace(/\.svg$/, '')).sort(), names);
-  const all = await import(join(dist, 'all.js'));
+  const all = await import(pathToFileURL(join(dist, 'all.js')).href);
   assert.deepEqual([...all.NAMES].sort(), names);
   for (const n of names) assert.equal(all.ILLUSTRATIONS[n].body, json[n].body, n);
 });
@@ -74,20 +74,20 @@ test('each drawing: GGDS classes, a gold that works without CSS, small, and alt 
 });
 
 test('svg(): decorative unless given alt text, escaped, with extra classes', { skip }, async () => {
-  const { signpost, regionVolta, svg } = await import(join(dist, 'index.js'));
+  const { signpost, regionVolta, svg } = await import(pathToFileURL(join(dist, 'index.js')).href);
   const plain = svg(signpost);
   assert.match(plain, /^<svg class="ggds-illustration" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="currentColor"[^>]* aria-hidden="true" focusable="false">/);
   const named = svg(regionVolta, { alt: 'Wli "Falls" <here>', class: 'ggds-draw' });
   assert.match(named, /^<svg class="ggds-illustration ggds-illustration--region ggds-draw" width="160" height="120"/);
   assert.match(named, /role="img" aria-label="Wli &quot;Falls&quot; &lt;here>"/);
   assert.doesNotMatch(named, /aria-hidden/);
-  const { illustration } = await import(join(dist, 'all.js'));
+  const { illustration } = await import(pathToFileURL(join(dist, 'all.js')).href);
   assert.equal(illustration('signpost'), plain);
   assert.throws(() => illustration('upper-west'), /no drawing called "upper-west"/);
 });
 
 test('the Illustration examples use the package\'s drawings exactly', { skip }, async () => {
-  const { ILLUSTRATIONS } = await import(join(dist, 'all.js'));
+  const { ILLUSTRATIONS } = await import(pathToFileURL(join(dist, 'all.js')).href);
   const bodies = new Set(Object.values(ILLUSTRATIONS).map((d) => d.body));
   const dir = join(root, 'packages', 'html', 'components', 'illustration', 'examples');
   const seen = new Set();

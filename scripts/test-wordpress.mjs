@@ -15,6 +15,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { switchIssueTests } from '../packages/wordpress/test/switch-tests.mjs';
 import { tidyTests } from '../packages/wordpress/test/tidy-tests.mjs';
 import { updateTests } from '../packages/wordpress/test/update-tests.mjs';
 
@@ -32,7 +33,14 @@ if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
 }
 if (onlyUpdates) process.exit(await updateTests({ root }));
 const docker = (...args) => execFileSync('docker', [...compose, ...args], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' }).trim();
-const wp = (...args) => docker('run', '--rm', 'cli', 'wp', ...args);
+// The last argument can be { fails: true }, for a command that is meant to stop part-way: its output comes back.
+const wp = (...args) => {
+  const fails = typeof args.at(-1) === 'object' && args.pop().fails;
+  try { return docker('run', '--rm', 'cli', 'wp', ...args); } catch (e) {
+    if (fails) return String(e.stdout);
+    throw e;
+  }
+};
 
 const playwright = (...args) => spawnSync('pnpm', ['exec', 'playwright', 'test', '--config', 'tests/wordpress/playwright.config.ts', ...args],
   { cwd: root, stdio: 'inherit', env: { ...process.env, WP_URL: URL_ } }).status ?? 1;
@@ -167,5 +175,6 @@ function switchTests() {
   }
   assert.doesNotMatch(wp('post', 'list', '--post_type=page', '--post_status=any', '--field=post_title'), /Old homepage/, 'the "Old homepage" draft is removed on undo');
   console.log('wordpress: undo put back the old theme and every page exactly as it was');
-  return 0;
+  // 2b. The websites it once got wrong.
+  return switchIssueTests({ wp, docker, playwright });
 }

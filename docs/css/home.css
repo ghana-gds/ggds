@@ -984,3 +984,341 @@
     border-bottom: 0;
   }
 }
+
+/* 0.7.0: the statement and two buttons beside a phone in the app frame. The phone is decorative (aria-hidden), made of
+   plain elements in GGDS's colours, and hidden below 40rem so phones see the words and routes first. */
+.docs-hero__new {
+  margin: 0 0 1.5rem;
+  font-size: var(--docs-size-small);
+}
+.docs-hero__new a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: var(--docs-weight-sub);
+}
+.docs-hero__newtag {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ggds-color-flag-gold);
+  color: var(--ggds-color-text);
+  font-size: 0.8125rem;
+  font-weight: var(--docs-weight-strong);
+}
+.docs-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+.docs-hero__phone {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .docs-hero__phone {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding: 1.5rem 0 0.5rem;
+  }
+  .docs-hero__phone::before {
+    content: "";
+    position: absolute;
+    inset: 8% 4% 0;
+    border-radius: 40% 40% 32px 32px;
+    background: var(--ggds-color-brand-50);
+  }
+  .docs-hero__phone::after {
+    content: "";
+    position: absolute;
+    top: 10%;
+    right: 12%;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--ggds-color-flag-gold);
+    opacity: 0.85;
+  }
+}
+@media (min-width: 64rem) {
+  .docs-hero__grid--phone {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+  .docs-hero__grid--phone .docs-hero__phone {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.docs-phone {
+  position: relative;
+  z-index: 1;
+  width: 19.5rem;
+  padding: 0.625rem;
+  border-radius: 2.5rem;
+  background: var(--ggds-color-surface-inverse);
+  box-shadow: 0 2rem 4rem rgb(20 33 61 / 0.22);
+}
+.docs-phone__screen {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: var(--docs-paper);
+  color: var(--docs-ink);
+  font-family: var(--ggds-font-family-sans);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.docs-phone__banner {
+  padding: 1.25rem 0.875rem 0.375rem;
+  border-bottom: 2px solid var(--ggds-color-flag-gold);
+  background: var(--ggds-color-surface-inverse);
+  color: var(--ggds-color-text-inverse);
+  font-size: 0.625rem;
+}
+.docs-phone__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--ggds-color-brand-700);
+  color: var(--ggds-color-text-inverse);
+  font-weight: 600;
+}
+.docs-phone__logo {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ggds-color-flag-gold);
+}
+.docs-phone__name {
+  flex: 1;
+}
+.docs-phone__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+}
+.docs-phone__icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.docs-phone__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem;
+}
+.docs-phone__ask {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.docs-phone__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 2px solid var(--ggds-color-text);
+  border-radius: 0.375rem;
+  background: var(--ggds-color-surface);
+  color: var(--docs-muted);
+}
+.docs-phone__row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--docs-rule);
+  border-radius: 0.625rem;
+  background: var(--ggds-color-surface);
+}
+.docs-phone__row > .docs-phone__icon {
+  color: var(--ggds-color-brand-700);
+}
+.docs-phone__rowtext {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.docs-phone__rowtitle {
+  color: var(--ggds-color-brand-700);
+  font-weight: 600;
+}
+.docs-phone__rowhint {
+  color: var(--docs-muted);
+  font-size: 0.6875rem;
+}
+.docs-phone .docs-spot .illus {
+  width: 2.75rem;
+}
+.docs-phone__tabs {
+  display: flex;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.25rem 0.875rem;
+  border-top: 1px solid var(--docs-rule);
+  background: var(--ggds-color-surface);
+}
+.docs-phone__tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--docs-muted);
+  font-size: 0.625rem;
+}
+.docs-phone__tab--on {
+  color: var(--ggds-color-brand-700);
+  font-weight: 700;
+}
+
+/* The routes, in a row under the hero from tablets. */
+.docs-band--routes {
+  padding-block: 1.5rem var(--docs-space-section);
+  border-top: 0;
+}
+@media (min-width: 48rem) {
+  .docs-routes--row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--docs-gap);
+  }
+  .docs-routes--row > li:nth-last-child(2) {
+    border-bottom: 1px solid var(--docs-rule);
+  }
+}
+@media (min-width: 64rem) {
+  .docs-routes--row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* New in 0.7.0: four items, each with its drawing. */
+.docs-band--new {
+  background: var(--docs-paper-2);
+}
+.docs-band--new .docs-spot {
+  --illus-ground: var(--docs-paper-2);
+}
+.docs-new__head {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+.docs-new {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .docs-new {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 72rem) {
+  .docs-new {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.docs-new__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--docs-rule);
+  border-top: 4px solid var(--ggds-color-flag-gold);
+  border-radius: 0.75rem;
+  background: var(--docs-paper);
+}
+.docs-new__item .docs-spot {
+  --illus-ground: var(--docs-paper);
+  margin-bottom: 0.5rem;
+}
+.docs-new__item p {
+  margin: 0;
+  color: var(--docs-ink-2);
+}
+.docs-new__title {
+  margin: 0;
+  color: var(--docs-ink);
+  font-size: var(--docs-size-h3);
+  font-weight: var(--docs-weight-sub);
+  letter-spacing: var(--docs-tracking-sub);
+  line-height: 1.2;
+}
+.docs-new__item .docs-new__link {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-weight: var(--docs-weight-sub);
+}
+
+/* Who GGDS is for: the trotro-stop scene beside three kinds of people. */
+.docs-for {
+  display: grid;
+  gap: 2rem var(--docs-gap);
+}
+@media (min-width: 64rem) {
+  .docs-for {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    align-items: center;
+  }
+}
+.docs-for__scene {
+  margin: 1rem 0 0;
+}
+.docs-spot.docs-for__scene .illus {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+}
+.docs-for__list {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-for__list > li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--docs-rule);
+}
+.docs-for__list > li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.docs-for__list p {
+  grid-column: 2;
+  margin: 0.375rem 0 0;
+  color: var(--docs-ink-2);
+}
+.docs-for__icon {
+  grid-row: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ggds-color-brand-50);
+  color: var(--ggds-color-brand-700);
+}
+.docs-for__svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+@media (forced-colors: active) {
+  .docs-phone,
+  .docs-new__item,
+  .docs-for__icon {
+    border: 1px solid CanvasText;
+  }
+}

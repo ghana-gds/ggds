@@ -57,7 +57,7 @@ CONTEXT = {
 def render(out: Path, name: str, template: str, path: str, **extra):
     request = RequestFactory().get(path)
     html = render_to_string(template, {**CONTEXT, **extra}, request=request)
-    (out / name).write_text(html)
+    (out / name).write_text(html, "utf-8")
 
 
 def main(site: str):
