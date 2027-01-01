@@ -4,7 +4,7 @@
   "classes": [
     [
       ".ggds-notice",
-      "An information notice."
+      "An information notice. On an <a>, the whole notice is a link (an alert on a home page)."
     ],
     [
       ".ggds-notice--success",
@@ -25,6 +25,14 @@
     [
       ".ggds-notice__title",
       "The notice's first line, starting with its type (which can be visually hidden)."
+    ],
+    [
+      ".ggds-notice--plain",
+      "A box of information that is not a warning (fees, open consultations): no thick line."
+    ],
+    [
+      ".ggds-notice__label",
+      "A short label above the title (\"Alert\"), in the notice's colour."
     ]
   ],
   "states": [],

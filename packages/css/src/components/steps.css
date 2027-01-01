@@ -16,7 +16,7 @@
   position: relative;
   padding: var(--ggds-space-6);
   border-radius: var(--ggds-radius-lg);
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
   counter-increment: ggds-step;
 }
 
@@ -29,7 +29,7 @@
   position: absolute;
   top: var(--ggds-space-4);
   right: var(--ggds-space-6);
-  color: var(--ggds-color-brand-700);
+  color: var(--ggds-color-accent);
   font-size: var(--ggds-font-size-3xl);
   font-weight: var(--ggds-font-weight-bold);
   line-height: 1;
@@ -43,13 +43,67 @@
   height: 3rem;
   margin-bottom: var(--ggds-space-3);
   border-radius: 50%;
-  background: var(--ggds-color-brand-700);
-  color: var(--ggds-color-text-inverse);
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
 }
 
 .ggds-steps__title {
   margin: 0 0 var(--ggds-space-1);
   font-size: var(--ggds-font-size-lg);
+}
+
+/*
+ * As a list: one step under another, each number in a circle joined to the next by a line, with room for a longer
+ * answer under the title. For what to do on a task page ("Complain to your provider first, then to us"), where the
+ * steps are read in order, not side by side.
+ */
+.ggds-steps--list {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.ggds-steps--list .ggds-steps__item {
+  padding: 0 0 var(--ggds-space-6) var(--ggds-space-12);
+  border-radius: 0;
+  background: none;
+}
+
+.ggds-steps--list .ggds-steps__item::before {
+  content: counter(ggds-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ggds-color-action);
+  color: var(--ggds-color-action-text);
+  font-weight: var(--ggds-font-weight-bold);
+  line-height: 1;
+}
+
+.ggds-steps--list .ggds-steps__item::after {
+  content: none;
+}
+
+.ggds-steps--list .ggds-steps__item:not(:last-child)::after {
+  content: "";
+  top: 2.5rem;
+  right: auto;
+  bottom: var(--ggds-space-1);
+  left: calc(1.125rem - 1px);
+  width: 2px;
+  background: var(--ggds-color-border-subtle);
+}
+
+.ggds-steps--list .ggds-steps__title {
+  padding-top: 0.375rem;
+}
+
+.ggds-steps--list .ggds-steps__item > :not(.ggds-steps__title) {
+  margin-top: var(--ggds-space-1);
 }
 
 /* For an emergency: the danger colours. */
@@ -58,7 +112,7 @@
 }
 
 .ggds-steps--urgent .ggds-steps__item::after {
-  color: var(--ggds-color-status-danger-strong);
+  color: var(--ggds-color-status-danger-text);
 }
 
 .ggds-steps--urgent .ggds-steps__icon {
@@ -68,5 +122,13 @@
 @media (forced-colors: active) {
   .ggds-steps__item {
     border: 1px solid CanvasText;
+  }
+
+  .ggds-steps--list .ggds-steps__item {
+    border: 0;
+  }
+
+  .ggds-steps--list .ggds-steps__item::before {
+    border: 2px solid CanvasText;
   }
 }

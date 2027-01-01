@@ -1,5 +1,5 @@
-# A throwaway WordPress with the GGDS theme and GGDS Switch (and, for the switch tests, a stand-in heavy theme and
-# page builder; for the security and standards tests, a stand-in Two Factor plugin and a "Services" type of
+# A throwaway WordPress with the GGDS theme, GGDS Switch and GGDS Parts (and, for the switch tests, a stand-in heavy
+# theme and page builder; for the GGDS Parts tests, a stand-in for a page builder that is a theme; for the security and standards tests, a stand-in Two Factor plugin and a "Services" type of
 # content), for scripts/test-wordpress.mjs. Not for production.
 name: ggds-wordpress-test
 services:
@@ -30,7 +30,9 @@ services:
       - wp:/var/www/html
       - ../ggds:/var/www/html/wp-content/themes/ggds:ro
       - ../ggds-switch:/var/www/html/wp-content/plugins/ggds-switch:ro
+      - ../ggds-parts:/var/www/html/wp-content/plugins/ggds-parts:ro
       - ./bloated:/var/www/html/wp-content/themes/bloated:ro
+      - ./builder-theme:/var/www/html/wp-content/themes/builder-theme:ro
       - ./fake-builder:/var/www/html/wp-content/plugins/fake-builder:ro
       - ./two-factor:/var/www/html/wp-content/plugins/two-factor:ro
       - ./test-types:/var/www/html/wp-content/plugins/test-types:ro
@@ -50,7 +52,9 @@ services:
       - wp:/var/www/html
       - ../ggds:/var/www/html/wp-content/themes/ggds:ro
       - ../ggds-switch:/var/www/html/wp-content/plugins/ggds-switch:ro
+      - ../ggds-parts:/var/www/html/wp-content/plugins/ggds-parts:ro
       - ./bloated:/var/www/html/wp-content/themes/bloated:ro
+      - ./builder-theme:/var/www/html/wp-content/themes/builder-theme:ro
       - ./fake-builder:/var/www/html/wp-content/plugins/fake-builder:ro
       - ./two-factor:/var/www/html/wp-content/plugins/two-factor:ro
       - ./test-types:/var/www/html/wp-content/plugins/test-types:ro

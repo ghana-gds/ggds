@@ -3,14 +3,16 @@
 // and skips, so the rest of GGDS can be tested on machines without Python.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkg = join(root, 'packages', 'django');
-const python = join(pkg, '.venv', 'bin', 'python');
+// uv puts the environment's Python in .venv/bin on Linux and macOS, and in .venv\Scripts on Windows.
+const python = process.platform === 'win32' ? join(pkg, '.venv', 'Scripts', 'python.exe') : join(pkg, '.venv', 'bin', 'python');
 const run = (cmd, args, env = {}) => {
-  const r = spawnSync(cmd, args, { cwd: pkg, stdio: 'inherit', env: { ...process.env, ...env } });
+  // PYTHONIOENCODING: Python on Windows writes its output in the system's code page, which cannot print "→".
+  const r = spawnSync(cmd, args, { cwd: pkg, stdio: 'inherit', env: { ...process.env, PYTHONIOENCODING: 'utf-8', ...env } });
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
@@ -22,5 +24,5 @@ if (!existsSync(python)) {
   run('uv', ['venv', '.venv']);
   run('uv', ['pip', 'install', '--python', '.venv', 'django>=5.0']);
 }
-run(python, ['-m', 'django', 'test', 'tests', '--settings', 'tests.settings'], { PYTHONPATH: 'src:.' });
+run(python, ['-m', 'django', 'test', 'tests', '--settings', 'tests.settings'], { PYTHONPATH: ['src', '.'].join(delimiter) }); // : on Linux and macOS, ; on Windows
 run(python, ['demo/render.py', join(root, 'site')], { PYTHONPATH: 'src' });

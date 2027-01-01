@@ -6,6 +6,7 @@ from pathlib import Path
 from django import forms
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.utils.safestring import mark_safe
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "html" / "components"
 KEEP = ("class", "href", "id", "aria-label", "aria-current", "aria-labelledby", "aria-describedby", "aria-invalid", "role",
@@ -115,3 +116,49 @@ class CharacterCountTests(SimpleTestCase):
         self.assertFalse(form.is_valid())
         html = str(form["summary"].as_field_group())
         self.assertEqual(shape(html), shape(example("character-count/examples/2-error.html")))
+
+
+class AppFrameTests(SimpleTestCase):
+    """Search, chips and the app frame's parts (ggds-app.css) match their examples."""
+
+    @staticmethod
+    def after(tags, first):
+        return tags[next(i for i, t in enumerate(tags) if t[0] == first):]
+
+    def test_search_and_chips(self):
+        self.assertEqual(shape(render('{% ggds_search "/search/" value="renew a licence" %}')), shape(example("search/examples/1-default.html")))
+        chips = [{"label": "Licence fees", "href": "/licences/fees/"}, {"label": "How long it takes", "href": "/licences/how-long/"},
+                 {"label": "Check a licence", "href": "/licences/check/"}]
+        self.assertEqual(shape(render('{% ggds_chips "People also ask:" "also-ask" chips %}', chips=chips)), shape(example("chips/examples/1-default.html")))
+
+    def test_app_bar(self):
+        logo = '<svg class="ggds-app-bar__logo" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" fill="currentColor"/></svg>'
+        html = render('{% ggds_app_bar name="Example Agency" full="Example Agency for Public Services" logo=logo language_href="/language/" language_label="English" language_sheet="language" %}',
+                      logo=mark_safe(logo))
+        self.assertEqual(shape(html), self.after(shape(example("app-bar/examples/1-home.html")), "header"))
+        html = render('{% ggds_app_bar back_href="/services/" back_page="Services" title="Renew a licence" %}')
+        self.assertEqual(shape(html), self.after(shape(example("app-bar/examples/2-inner-page.html")), "header"))
+        self.assertIn('aria-label="Back to Services"', html)
+
+    def test_rows_and_sheet(self):
+        rows = [{"label": "Renew a licence", "href": "/renew/", "hint": "Online, in about 15 minutes"},
+                {"label": "Make a complaint", "href": "/complain/", "hint": "We reply within 10 working days"},
+                {"label": "Find an office", "href": "/offices/", "hint": "Addresses and opening hours"}]
+        self.assertEqual(shape(render("{% ggds_rows rows %}", rows=rows)), shape(example("row/examples/1-default.html")))
+        call = [{"label": "Example Agency", "href": "tel:+233000000000", "hint": "[PHONE NUMBER]"},
+                {"label": "Emergency", "href": "tel:112", "hint": "112, at any time"}]
+        html = render('{% ggds_sheet "call-us" "Call us" intro="Monday to Friday, 8am to 5pm." rows=call %}', call=call)
+        self.assertEqual(shape(html), self.after(shape(example("sheet/examples/1-call-us.html")), "dialog"))
+
+    def test_action_bar_and_install(self):
+        html = render('{% ggds_action_bar "/renew/start/" "Start now" %}')
+        self.assertEqual(shape(html), self.after(shape(example("action-bar/examples/1-default.html")), "div"))
+        html = render('{% ggds_install "Example Agency" %}')
+        self.assertEqual(shape(html), shape(example("install/examples/1-default.html")))
+        self.assertIn(" hidden>", html)
+        self.assertIn("Add Example Agency to your home screen", html)
+
+    def test_language_switcher_rows(self):
+        links = [{"code": "en", "href": "/"}, {"code": "fr", "href": "/fr/"}]
+        html = render('{% ggds_language_switcher links=links current="en" rows=True %}', links=links)
+        self.assertEqual(shape(html), shape(example("language-switcher/examples/2-rows.html")))

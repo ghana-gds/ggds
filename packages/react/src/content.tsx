@@ -28,19 +28,18 @@ export function ButtonGroup({ className, ...rest }: HTMLAttributes<HTMLDivElemen
 export interface BreadcrumbsProps {
   /** The pages above this one, from Home. */
   items: { label: string; href: string }[];
-  /** This page's name. */
-  current: string;
+  /** @deprecated Not shown since 0.7.0: the trail ends at the page above, and the page's heading names this one. */
+  current?: string;
   /** GGDS's own text in another language: stringsFor('tw'). */
   strings?: StringsProp;
 }
 
 /** Where the page sits in the website. */
-export function Breadcrumbs({ items, current, strings }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, strings }: BreadcrumbsProps) {
   return (
     <nav className="ggds-breadcrumbs" aria-label={t(strings, 'breadcrumbs.label')}>
       <ol className="ggds-breadcrumbs__list">
         {items.map((i) => <li className="ggds-breadcrumbs__item" key={i.href}><a className="ggds-breadcrumbs__link" href={i.href}>{i.label}</a></li>)}
-        <li className="ggds-breadcrumbs__item" aria-current="page">{current}</li>
       </ol>
     </nav>
   );

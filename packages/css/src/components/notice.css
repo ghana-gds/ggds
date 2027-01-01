@@ -1,9 +1,14 @@
 /* Notices: information, success, warning and danger. Always start with a visible or visually hidden text
-   label ("Warning:") so meaning never depends on colour alone (WCAG 1.4.1). */
+   label ("Warning:") so meaning never depends on colour alone (WCAG 1.4.1). Each kind sets only its colour
+   (--ggds-notice-color, and --ggds-notice-text for words in it) and its ground: the thick line at the start and the thin border take it from there. */
 .ggds-notice {
+  --ggds-notice-color: var(--ggds-color-status-info-strong);
+  --ggds-notice-text: var(--ggds-color-status-info-text);
   margin-bottom: var(--ggds-space-6);
   padding: var(--ggds-space-4);
-  border-inline-start: 6px solid var(--ggds-color-status-info-strong);
+  border: 1px solid color-mix(in srgb, var(--ggds-notice-color) 25%, transparent);
+  border-inline-start: 6px solid var(--ggds-notice-color);
+  border-radius: var(--ggds-radius-lg);
   background: var(--ggds-color-status-info-subtle);
   color: var(--ggds-color-text);
 }
@@ -13,29 +18,47 @@
   font-weight: var(--ggds-font-weight-bold);
 }
 
+/* A short label above the title ("Alert", "Open now"), in the notice's text colour, at 4.5:1 or more on its ground
+   in both modes. Sentence case: capitals are harder to read. */
+.ggds-notice__label {
+  display: block;
+  color: var(--ggds-notice-text);
+  font-size: var(--ggds-font-size-xs);
+  font-weight: var(--ggds-font-weight-bold);
+}
+
 .ggds-notice > :last-child {
   margin-bottom: 0;
 }
 
-.ggds-notice--success {
-  border-color: var(--ggds-color-status-success-strong);
-  background: var(--ggds-color-status-success-subtle);
+.ggds-notice--success { --ggds-notice-color: var(--ggds-color-status-success-strong); --ggds-notice-text: var(--ggds-color-status-success-text); background: var(--ggds-color-status-success-subtle); }
+.ggds-notice--warning { --ggds-notice-color: var(--ggds-color-status-warning-strong); --ggds-notice-text: var(--ggds-color-status-warning-text); background: var(--ggds-color-status-warning-subtle); }
+.ggds-notice--danger { --ggds-notice-color: var(--ggds-color-status-danger-strong); --ggds-notice-text: var(--ggds-color-status-danger-text); background: var(--ggds-color-status-danger-subtle); }
+
+/* A box of information that is not a warning (fees, open consultations): no thick line. */
+.ggds-notice--plain {
+  border-inline-start-width: 1px;
 }
 
-.ggds-notice--warning {
-  border-color: var(--ggds-color-status-warning-strong);
-  background: var(--ggds-color-status-warning-subtle);
+/* A whole notice that is a link (an alert on a home page): its drawing or icon, its words, a chevron. */
+a.ggds-notice,
+a.ggds-notice:visited {
+  display: flex;
+  align-items: center;
+  gap: var(--ggds-space-3);
+  color: var(--ggds-color-text);
+  text-decoration: none;
 }
 
-.ggds-notice--danger {
-  border-color: var(--ggds-color-status-danger-strong);
-  background: var(--ggds-color-status-danger-subtle);
+a.ggds-notice:hover .ggds-notice__title {
+  text-decoration: underline;
 }
 
 /* Site-wide urgent notice under the header (e.g. an emergency). */
 .ggds-notice--urgent {
   margin: 0;
   border: 0;
+  border-radius: 0;
   background: var(--ggds-color-status-danger-strong);
   color: var(--ggds-color-text-inverse);
 }

@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cssDist = join(root, 'packages', 'css', 'dist');
@@ -27,7 +28,10 @@ test('ggds-css-subset: classes find the component named after them, and only tha
 });
 
 test('ggds-css-subset: every component together is ggds.min.css, rule for rule and in the same layers', built, () => {
-  const all = css.subset(JSON.parse(readFileSync(join(cssDist, 'components.json'), 'utf8')).components);
+  const map = JSON.parse(readFileSync(join(cssDist, 'components.json'), 'utf8'));
+  // The opt-in parts are in their own bundles (ggds-app.css, ggds-motion.css), not ggds.css.
+  const optional = Object.values(map.bundles).flat();
+  const all = css.subset(map.components.filter((c) => !optional.includes(c)));
   // Drop comments, the @layer wrappers (one per file in the subset, one per layer in ggds.min.css) and the layer-order
   // statements (the minifier moves them; the order is the same); what is left must be the same rules in the same order.
   const rules = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@layer ggds\.(base|components|utilities)\{/g, '').replace(/@layer[^{;]*;/g, '').replace(/\s+/g, '');
@@ -35,6 +39,29 @@ test('ggds-css-subset: every component together is ggds.min.css, rule for rule a
   assert.equal(rules(all).replace(/\}+/g, '}'), rules(full).replace(/\}+/g, '}'));
   assert.match(all, /^\/\*! GGDS /, 'keeps the licence banner');
   assert.equal(all.match(/\/\*! GGDS /g).length, 1, 'one banner, not one per file');
+});
+
+test('ggds-css-subset: each opt-in bundle is its parts together, and a sheet finds its part', built, () => {
+  const map = JSON.parse(readFileSync(join(cssDist, 'components.json'), 'utf8'));
+  const rules = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@layer ggds\.components\{/g, '').replace(/@layer[^{;]*;/g, '').replace(/\s+/g, '').replace(/\}+/g, '}');
+  assert.deepEqual(Object.keys(map.bundles), ['ggds-app.css', 'ggds-motion.css']);
+  for (const [file, list] of Object.entries(map.bundles)) {
+    const parts = list.map((c) => readFileSync(join(cssDist, 'components', `${c}.min.css`), 'utf8')).join('');
+    assert.equal(rules(parts), rules(readFileSync(join(cssDist, file.replace(/\.css$/, '.min.css')), 'utf8')), file);
+  }
+  assert.deepEqual(css.componentsFor(css.classesIn('<dialog class="ggds-sheet"><div class="ggds-sheet__body">'), map), ['sheet']);
+  assert.deepEqual(css.componentsFor(css.classesIn('<body class="ggds-app"><header class="ggds-app-bar">'), map), ['app-bar']);
+  assert.deepEqual(css.componentsFor(css.classesIn('<div class="ggds-action-bar"><a class="ggds-button">'), map), ['button', 'action-bar']);
+});
+
+test('@ggds/js: auto.js is one minified file with every module in it, and stays small', built, () => {
+  const auto = readFileSync(join(root, 'packages', 'js', 'dist', 'auto.js'), 'utf8');
+  assert.match(auto, /^\/\*! GGDS /, 'keeps the licence banner');
+  assert.doesNotMatch(auto, /^\s*import\b|\bfrom\s*["']\.\//m, 'imports nothing: one request, not one per module');
+  for (const hook of ['data-ggds-dialog', 'ggds-sheet', 'data-ggds-module="install"', 'ggds-header__menu-button']) assert.ok(auto.includes(hook), hook);
+  // 3.6 KB with gzip at 0.7.0, every module included. Raise only with the reason here.
+  const gz = gzipSync(auto, { level: 9 }).length;
+  assert.ok(gz < 4_500, `auto.js is ${gz} bytes with gzip`);
 });
 
 test('ggds-css-subset: --no-tokens leaves the tokens out; an unknown component is an error', built, () => {

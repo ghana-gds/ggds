@@ -11,11 +11,11 @@ export { icon };
 const FLAG = `<svg class="ggds-banner__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect class="ggds-banner__flag-red" width="30" height="6.67"/><rect class="ggds-banner__flag-gold" y="6.67" width="30" height="6.67"/><rect class="ggds-banner__flag-green" y="13.33" width="30" height="6.67"/><polygon class="ggds-banner__flag-star" points="15,6.8 15.73,8.99 18.04,9.01 16.19,10.39 16.88,12.59 15,11.25 13.12,12.59 13.81,10.39 11.96,9.01 14.27,8.99"/></svg>`;
 
 export function banner({ unofficial, shortName, host, addressNote = '', registerHref }) {
-  const text = unofficial ? `This copy is not the official ${esc(shortName)} website` : 'An official website of the Government of Ghana';
+  const text = unofficial ? `This copy is not the ${esc(shortName)}’s official website` : 'An official website of the Government of Ghana';
   const address = !host
     ? `The ${esc(shortName)} has not confirmed its official address yet.`
     : unofficial
-      ? `The official ${esc(shortName)} website is <strong>${esc(host)}</strong>${esc(addressNote)}.`
+      ? `The ${esc(shortName)}’s official website is <strong>${esc(host)}</strong>${esc(addressNote)}.`
       : `The official address of this website is <strong>${esc(host)}</strong>.`;
   return `<section class="ggds-banner${unofficial ? ' ggds-banner--unofficial' : ''}" aria-label="Official government website">
   <details class="ggds-banner__details ggds-container">
@@ -60,15 +60,15 @@ export function header({ name, country = 'Republic of Ghana', logo = '', nav, cu
 
 export function hero({ hub = false, purpose, title, lede, search, tasksLabel = 'Common tasks:', tasks = [], art = '', artDecorative = true }) {
   const searchForm = search ? `
-      <form class="ggds-hero__search" action="${esc(search.action)}" method="get" role="search">
+      <form class="ggds-search ggds-search--inverse" action="${esc(search.action)}" method="get" role="search">
         <label class="ggds-visually-hidden" for="hero-q">${esc(search.label)}</label>
-        <input class="ggds-hero__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"${search.placeholder ? ` placeholder="${esc(search.placeholder)}"` : ''}>
-        <button class="ggds-hero__button" type="submit">${icon('search', 'ggds-hero__button-icon')}<span class="ggds-hero__button-label">Search</span></button>
+        <input class="ggds-search__input" id="hero-q" name="q" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"${search.placeholder ? ` placeholder="${esc(search.placeholder)}"` : ''}>
+        <button class="ggds-search__button" type="submit">${icon('search', 'ggds-search__icon')}<span class="ggds-search__label">Search</span></button>
       </form>` : '';
   const taskList = tasks.length ? `
-      <p class="ggds-hero__tasks-label" id="hero-tasks">${esc(tasksLabel)}</p>
-      <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-        ${tasks.map((t) => `<li><a class="ggds-hero__task" href="${esc(t.href)}">${esc(t.label)}${t.tag ? ` <span class="ggds-hero__task-tag">${esc(t.tag)}</span>` : ''}</a></li>`).join('\n        ')}
+      <p class="ggds-chips__label ggds-chips__label--inverse" id="hero-tasks">${esc(tasksLabel)}</p>
+      <ul class="ggds-chips ggds-chips--inverse" aria-labelledby="hero-tasks">
+        ${tasks.map((t) => `<li><a class="ggds-chip" href="${esc(t.href)}">${esc(t.label)}${t.tag ? ` <span class="ggds-chip__tag">${esc(t.tag)}</span>` : ''}</a></li>`).join('\n        ')}
       </ul>` : '';
   return `<section class="ggds-hero${hub ? ' ggds-hero--hub' : ''}${art ? ' ggds-hero--art' : ''}" aria-labelledby="hero-title">
   <div class="ggds-hero__inner">

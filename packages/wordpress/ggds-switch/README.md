@@ -5,8 +5,15 @@ banner, a clear header and footer, a homepage built around what people come to d
 on any phone. Your pages, posts, menus and logo come with you. Preview first; undo at any time. It also checks the
 website's security against the Volume III Implementation Standards (see [Security](#security)).
 
-Needs WordPress 6.5 or later and PHP 8.1 or later. The GGDS theme is inside the plugin: there is nothing else to
-download.
+**Install the release zip, `ggds-switch-<version>.zip`, from the [releases page](https://github.com/ghana-gds/ggds/releases),
+not this folder.** This is the source: it has no GGDS theme or list of sample phrases in it until it is built, so it
+cannot switch a website.
+
+Needs WordPress 6.5 or later. **Run live websites on PHP 8.3 or later:** it also works on PHP 8.1 and 8.2, but those no
+longer get security fixes ([PHP's supported versions](https://www.php.net/supported-versions.php)), and GGDS > Security
+fails a website that runs them.
+
+The GGDS theme is inside the plugin: there is nothing else to download.
 
 ## Switch a website
 
@@ -24,6 +31,10 @@ download.
       in.
    3. **Menus**: which of your menus goes in each GGDS place.
    4. **Preview**, then **Switch to GGDS**.
+
+   A large website is switched in steps: keep the page open while it counts. If it stops, for example because the
+   server is slow, nothing is lost: open the screen again and press **Carry on**, or **Undo the switch** to put every
+   page back. This also puts back pages that GGDS Switch 0.6.2 or earlier left half switched.
 4. Afterwards the same screen lists what to do next, and each page to look at, with what to check.
 
 Keep the page builder installed until you are happy with your pages, then deactivate it.
@@ -35,13 +46,19 @@ images, tables, quotes and embedded videos. It takes away what made the website 
 
 - page-builder wrappers, columns and rows;
 - inline styles, colours and fonts, so every page keeps GGDS's contrast;
-- scripts, sliders and forms (each one is noted, so a person can put it back the right way).
+- scripts, and sliders and forms (each one is noted, so a person can put it back the right way).
+
+What it cannot keep as it was, it turns into something plain, and notes it for a person to check: an embedded file (such
+as a PDF) becomes a link to it; the button or tab that opened a section becomes a heading over it; other buttons and
+labels become text; a menu inside the page becomes a list of links. Charts and drawings with words in them are removed,
+and the note says what they said.
 
 It also puts headings in order under the page title, and gives lazy-loaded images their real address.
 
 Pages built with Elementor, WPBakery, Divi, Beaver Builder, Avada, SiteOrigin, Oxygen or Brizy are rendered with
 the builder's own code while it is installed. Shortcodes left by a builder that has been removed are unwrapped,
-keeping their text, images and buttons. Other shortcodes, such as a contact form's, are left in place.
+keeping their text, images and buttons, and the titles of accordions, tabs and toggles as headings. Other shortcodes,
+such as a contact form's, are left in place.
 
 Every page keeps its original content and builder settings. **Undo the switch** puts back the old theme and every page
 exactly as it was.
@@ -69,9 +86,9 @@ What to do is chosen for you only where that is safe:
 | Found | Chosen for you |
 |---|---|
 | WordPress's examples, a theme's demonstration pages | Move to the Bin |
-| Your own page with sample text, or nothing on it | Unpublish (keep as a draft, to rewrite) |
+| Your own page with sample text, or only headings; a post with nothing on it | Unpublish (keep as a draft, to rewrite) |
 | WordPress's example tagline | Clear it |
-| "Coming soon", a page with no title, drafts, your privacy page, a page with others under it in a menu | Leave it: you decide |
+| "Coming soon", a page with no content of its own (its template or a plugin may fill it in), a page with no title, drafts, your privacy page, a page with others under it in a menu | Leave it: you decide |
 | The homepage and the news page | They always stay: rewrite them |
 
 Change any choice, then press the button. It says what it will do, such as "Unpublish 3 items and move 4 items to
@@ -102,7 +119,7 @@ Each item says **Pass**, **Warning** or **Fail**, what was found, what to do, an
 | Accounts with a default name | An account called "admin" or "administrator" |
 | Administrators | How many, and who. A warning above three |
 | Administrators who have not logged in for 90 days | From the day GGDS Switch is installed, it records each login. Before 90 days have passed it says "not known yet" |
-| Two-step verification | Fails when no two-step plugin is active (Two Factor, Wordfence, miniOrange, WP 2FA, Solid Security and others). With Two Factor, it lists each administrator who has not turned it on |
+| Two-step verification | Fails when no two-step plugin is active (Two Factor, Wordfence, miniOrange, WP 2FA, Solid Security and others). Passes only when every administrator is known to use it, which Two Factor, Wordfence and WP 2FA say; it lists those who do not. With any other plugin it is a warning: check it there |
 | Updates for plugins and themes | Updates WordPress knows about and has not applied |
 | WordPress and PHP versions | Out of support, or an update waiting. PHP warns six months before its support ends |
 | Plugins and themes not in use | Installed but not active: delete them |
@@ -138,7 +155,7 @@ wp ggds-switch scan                     # what is there, and what the switch pro
 wp ggds-switch show 42                  # page 42 as the switch would clean it
 wp ggds-switch run --dry-run            # what would change; nothing is changed
 wp ggds-switch run --short_name=NCA --official_host=nca.gov.gh --theme=nca
-wp ggds-switch undo
+wp ggds-switch undo                     # also after a run that stopped; or run it again to carry on
 
 wp ggds-switch tidy scan                # what GGDS > Tidy up content lists
 wp ggds-switch tidy apply --dry-run     # what the suggested choices would do; nothing is changed

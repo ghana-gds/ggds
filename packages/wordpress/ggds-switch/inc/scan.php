@@ -172,7 +172,7 @@ function ggds_switch_propose_details(): array {
 			break;
 		}
 	}
-	return array(
+	$found = array(
 		'short_name'    => $short,
 		'initials'      => $short,
 		'theme'         => $theme,
@@ -182,6 +182,13 @@ function ggds_switch_propose_details(): array {
 		'contact_url'   => $contact,
 		'purpose'       => (string) get_bloginfo( 'description' ),
 	);
+	// What someone has already set for GGDS comes before a guess: in Settings > GGDS (the GGDS Parts plugin), or when
+	// this website used the GGDS theme before.
+	$set = (array) get_option( 'theme_mods_ggds', array() );
+	foreach ( $found as $key => $guess ) {
+		$found[ $key ] = ! empty( $set[ 'ggds_' . $key ] ) ? (string) $set[ 'ggds_' . $key ] : $guess;
+	}
+	return $found;
 }
 
 /** Everything the switch would do, for the admin screen and `wp ggds-switch scan`. */

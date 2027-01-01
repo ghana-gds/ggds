@@ -39,6 +39,9 @@ add_action(
 		$main    = GGDS_SWITCH_DIR . 'ggds-switch.php';
 		$version = (string) get_file_data( $main, array( 'Version' => 'Version' ) )['Version'];
 		wp_enqueue_style( 'ggds-switch-admin', plugins_url( 'assets/admin.css', $main ), array(), $version );
+		if ( 'ggds-switch' === $page && ggds_switch_unfinished() ) {
+			wp_enqueue_script( 'ggds-switch', plugins_url( 'assets/switch.js', $main ), array(), $version, array( 'in_footer' => true ) );
+		}
 		if ( 'ggds-tidy' === $page ) {
 			wp_enqueue_script( 'ggds-tidy', plugins_url( 'assets/tidy.js', $main ), array(), $version, array( 'in_footer' => true ) );
 		}

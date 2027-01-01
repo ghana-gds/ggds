@@ -2,9 +2,169 @@
 
 ## Unreleased
 
+### GGDS with page builders
+
+Asked for, tested on a real website and measured by [blissguy](https://github.com/blissguy) ([#8](https://github.com/ghana-gds/ggds/issues/8)). Nothing to do on a website built with GGDS.
+
+- **GGDS parts on a website made with a page builder or another theme**: a new stylesheet, `ggds-embed.css`, styles GGDS parts and nothing else on the page, and a builder's own rules for links, headings and text do not change them. `ggds-embed-10px.css` is the same for a website whose base text size is 10px, as Bricks sets it, where GGDS text was 10.6px in place of 17px. Each is about 14 KB with gzip. A test compares every example with `ggds.css`. New page: [GGDS with page builders](https://ghana-gds.github.io/ggds/page-builders.html).
+- **Content added after the page loads** works once the page sends a `ggds:init` event from it, such as after a filter or "load more". Before, a site using `auto.js` had no way to say so.
+- **GGDS Parts, a new WordPress plugin for any theme**: the banner, header, footer, tab bar, breadcrumbs and "Page last reviewed" as blocks and as shortcodes (`[ggds_header]`), with your details in Settings > GGDS, on a website that keeps its own theme or page builder. It is the GGDS theme's own code, so the two always match, and it keeps your details where the theme does, so moving to the theme later loses nothing. Tested with a stand-in for Bricks and with WordPress's block theme, not yet in Bricks itself. Download `ggds-parts-<version>.zip`: added to the 0.7.0 release, as a new file beside the others. How to use it: [GGDS with page builders](https://ghana-gds.github.io/ggds/page-builders.html#wordpress).
+- **GGDS Switch** takes GGDS Parts' blocks and shortcodes out of the pages it cleans, and proposes the details you have already set for GGDS before its own guesses.
+- The footer leaves room for the phone tab bar wherever the two are in the page, not only when they are side by side.
+
+### Contrast themes
+
+- In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->
+
+### Windows
+
+- For contributors: `pnpm test` passes on Windows, not only `pnpm run build` (the Django tests need Python 3.12 or later, for Django 6). Every checkout has Unix line endings (`.gitattributes`), and CI runs the unit tests on Windows as well as the build. Nothing to do on a website.
+
+### Website starter
+
+- The Ghana Card number question accepts spaces anywhere between the numbers, such as `GHA 000 000 000 0`, as the pattern's guidance says. To have this on a website you have already made, copy the new `data-pattern` for the Ghana Card number into `apply.html`, and check your server accepts the same numbers.
+
+### Character count
+
+- In `@ggds/js`, the character count now reflects the text your browser restores when you go back to a form. No changes to your HTML. <!-- components: character-count -->
+
 ### Documentation
 
-- The map's credit under the homepage wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
+- The credit under the map on the regions page wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
+
+## Version 0.7.0 (draft, 31 December 2026)
+
+The parts the redesigned government websites are built from. 0.7.0 is a minor version before 1.0, so it changes
+some components: each change below says what to do. The drawings are a package of their own for the first time,
+`@ggds/illustrations`.
+
+### Faster pages
+
+- `ggds.min.css` is smaller than in 0.6.2 (11.7 KB with gzip, from 12.1 KB) although it holds more, because parts only some pages use now come in their own files, loaded after `ggds.css`:
+  - **`ggds-motion.css`**: the scroll effects (1.2 KB with gzip). **To do:** a page that uses `ggds-reveal`, `ggds-stagger`, `ggds-parallax`, `ggds-draw` or `ggds-scene` loads `ggds-motion.css` after `ggds.css`. Without it the page is still and complete, never broken. `ggds-css-subset` finds the effects from the page's classes as before. <!-- components: motion -->
+  - **`ggds-app.css`**: the app frame (1.6 KB with gzip), below.
+- **`auto.js` is one file**: every module bundled and minified, 3.6 KB with gzip, so a page makes one request for GGDS's script instead of one per module. Nothing to do: the address is the same. Sites that import `@ggds/js` through their own bundler still get each module on its own.
+
+### The app frame, for phones (`ggds-app.css`)
+
+- `<body class="ggds-app">` makes a site work like an app on a phone, the same on every government website: the **app bar** at the top in place of the header (the institution's name, or Back and the page's title, and the language), the tab bar at the bottom, and **sheets** that rise from the bottom for Call us, Language, More and a results page's filters. From 48rem the header shows as before. <!-- components: app-bar, sheet, tab-bar -->
+- The app bar shows an institution's full name on up to two lines, so a long name is not cut off mid-word. <!-- components: app-bar -->
+- The app bar's name link says where it goes to a screen reader ("… – home"), as the header's does. <!-- components: app-bar -->
+- On a phone in the app frame, the app bar's Language button takes the place of the banner's languages, so they are not shown twice. <!-- components: app-bar, banner -->
+- A page in the app frame with no footer leaves room at its end for the tab bar, so its last line is never behind the bar. <!-- components: app-bar, tab-bar -->
+- A sheet is the browser's own `<dialog>`, opened by `@ggds/js` from a link to a page with the same content, so it works without JavaScript. It closes with its Close button, Escape or a tap above it, and focus goes back to what opened it. <!-- components: sheet -->
+- The **install card** ("Add to your home screen") is run by `@ggds/js`: it shows only when the browser offers to install the site, Add asks the browser, and Not now is remembered on the device. <!-- components: install -->
+- **Rows** for lists people tap on a phone (tasks, results, projects), which can start with a spot drawing; the **action bar**, which keeps a task page's one main action in reach above the tab bar; and the **install card**, "Add to your home screen". <!-- components: row, action-bar, install -->
+
+### New
+
+- **Steps as a list** (`ggds-steps--list`): the steps one under another, each number in a circle joined to the next by a line, with room for a longer answer under the title, for what to do on a task page, such as how to complain ("Complain to the company first, then to us"). Websites had each drawn their own. Nothing to do: the side-by-side steps are unchanged. <!-- components: steps -->
+- **List filter** (`ggds-list-filter`): the filters above a list on one line, such as a year, an order or a type, each with its label above it, and the button that applies them. It solves the problem every site met when filtering a list: in a cluster the button lined up with the middle of the label and field together, not with the field, and it was 44px high beside 48px fields, so it sat out of line. Every field and the button are now 48px high with their bottoms in line. On a phone two fields share a row and the buttons take the whole width. A GET form, so it works without JavaScript and the filtered list has an address people can share. React `ListFilter`, Astro `ListFilter.astro`, Django `{% ggds_list_filter %}`. <!-- components: list-filter -->
+- **Story** (`ggds-stories`, `ggds-story`): one item in a long list of news, notices or publications, with its tag and date, its title, two lines of summary and its picture beside the words (6rem on a phone, 11rem from 48rem). A story without a picture takes the whole width, with no empty box. It solves the problem of news lists that showed only a tag, a date and a title, so people had to open each story to learn what it said. Cards still suit the three latest stories on a home page, and rows suit task lists. React `Stories` and `Story`, Astro `Story.astro`, Django `{% ggds_stories %}`. Astro `Story.astro` also takes more tags after the kind, such as a "New" tag, in its `tags` slot (React and Django to follow). <!-- components: story -->
+- A light page heading for an organisation's own page, such as its About page or one agency of a ministry: `ggds-page-heading--subtle`, on the page's sunken ground with ordinary text and a larger title. `ggds-page-heading__inner` puts a spot drawing (`ggds-page-heading__art`) beside the words from tablets. A button in a page heading now keeps its own colours (before, it took the heading's text colour). <!-- components: page-heading, illustration -->
+- **Search suggestions** (`ggds-search-suggestions`): the list of suggestions and recent searches under a search box. The option the keyboard is on is marked as the side navigation marks the current page, so selected looks the same everywhere. The site's script places the list and runs the keyboard. <!-- components: search -->
+- Breadcrumbs have room above them, below the header (`padding-block-start`), as the redesign draws every page; inside a page heading they use its own space. **To do:** remove any space a site added above its breadcrumbs. <!-- components: breadcrumbs -->
+- A summary list puts each label beside its answer when the list itself is 30rem wide or more, not when the screen is 48rem: in a narrow column, such as an aside or a card, each label stays above its answer instead of being squeezed. Nothing to do. <!-- components: summary-list -->
+- A card can start with a spot drawing that shows what its page does: `ggds-card__art` on the drawing, as the card's first child or in an institution card's head. The words stay beside it. <!-- components: card, illustration -->
+- A footer column's heading can be plain text: give it no `href` (Astro, React and Django), for a column such as "Help" that has no page of its own. Nothing to do: a heading with `href` is a link as before. <!-- components: footer -->
+- The header's Search link can be marked as the page people are on (`aria-current="page"`, Astro and React `search.current`, Django `search_current`), as the section links are, so the search page shows where people are. Nothing to do: without it Search looks as before. <!-- components: header -->
+- Every new part has its React, Astro and Django version, each tested to give exactly the markup of its example.
+- **Search** (`ggds-search`): one box and its button as one control, for a results page, the Search tab and the hero. **Chips** (`ggds-chips`, `ggds-chip`): a few task links under a search, one row people swipe on phones. <!-- components: search, chips -->
+- Buttons: `ggds-button--large` for a page's one main action, and `ggds-button--inverse` on a coloured band. <!-- components: button -->
+- Tags stay as wide as their words inside a flex column or a grid, where they used to stretch across. <!-- components: tag -->
+- Tags: `ggds-tag--strong` for the one state in a list that must stand out, and `ggds-tag--institution`. <!-- components: tag -->
+- Notices: `ggds-notice--plain` for information that is not a warning, `ggds-notice__label`, and a whole notice can be a link. <!-- components: notice -->
+- The language switcher with one language a row (`ggds-language-switcher--rows`), for the Language sheet. <!-- components: language-switcher -->
+- The banner can list the site's languages beside "How to tell", as its example does: Astro and React `languages` and `current`, Django `languages=` and `current=`, the same page's address in each language. Without them the banner is as before. The language switcher takes a class for its place (Astro `class`, React `className`). <!-- components: banner, language-switcher -->
+- Layout: `ggds-column`, `ggds-cluster--nowrap` and `ggds-grid--fit`. <!-- components: layout -->
+- A chip with `aria-current="page"` is filled, so chips that filter a page show which list is shown. <!-- components: chips -->
+- New `ggds-with-aside--start`: the side column on the left from desktops, for a section's menu or filters. <!-- components: layout -->
+- Space classes have the same steps above and below as gaps: new `ggds-mt-1` and `ggds-mt-3`, and `ggds-mb-1` to `ggds-mb-8` beside `ggds-mb-0`. <!-- components: layout -->
+- Logos wider than tall, such as a wordmark, keep their shape: `ggds-header__logo--wide`, `ggds-footer__logo--wide` and `ggds-app-bar__logo--wide`, at the usual height and up to three times as wide, not cut into a circle. Django takes `logo_wide=True` (and `GGDS_SITE["logo_wide"]`); WordPress picks it from the logo's own size. <!-- components: header, footer, app-bar -->
+- **More drawings** in `@ggds/illustrations`: 12 more spots (a policy, phone networks, online safety, personal data, the weather, post, couriers, website names, rural signal, digital skills, government IT, co-working) and the first three **scenes** (`ggds-illustration--scene`, 360 by 240): people at a trotro stop checking a service, a woman writing to a public office, and one policy reaching a phone mast, a post box and a laptop, for a ministry's homepage. A scene's fills are tokens (`--ggds-color-illustration-tint`, `-hair`, `-skin-2`, `-skin-3`) and its ground is the page's colour, so it sits on any ground, the hero's included, in light and dark mode. Signed off by the GGDS owner on 29 December 2026. Nothing to do. <!-- components: illustration, hero -->
+- **The header has no flag-colour rule along its top** any more: under the banner's gold line it made two clashing stripes, and it stayed at the top of the screen when the header stuck while scrolling. The banner's gold line is the national colour, once. Nothing to do. <!-- components: header -->
+- **The drawings' credit is now "Illustrations by GGDS, CC BY 4.0"**: they were drawn for GGDS by its owner, and no longer name an outside illustrator. **To do:** a site that credits the drawings changes its credit line to these words. <!-- components: illustration -->
+- **Drawings** (`@ggds/illustrations`, new package): the 10 signed-off drawings for moments in a service and 14 region drawings, as tree-shakeable JavaScript, JSON and SVG files, with alt text in English (French once a speaker has checked it), and the **Illustration** component (`ggds-illustration`) that sizes them. Their gold is a token, `--ggds-color-illustration-accent`, that steps down in dark mode; they become plain line drawings in forced colours, and `ggds-draw` draws them on with `ggds-motion.css`. CC BY 4.0: credit "Illustrations by GGDS, CC BY 4.0". The download has them in `illustrations/`. <!-- components: illustration -->
+- Tokens: `--ggds-color-surface-page` and `-page-sunken`, a warm page ground, and `--ggds-color-surface-inverse`, the banner's dark band, each with its dark-mode value and contrast checks.
+
+### Changed: what to do
+
+- **Rich text keeps its bullets and numbers**: `.ggds-prose` lists now set their own bullets (and numbers for `<ol>`), so a site's CSS reset or a list round the rich text no longer turns a CMS list into loose lines. Nothing to do. <!-- components: prose -->
+
+- **"Follow us" is a line under the footer's sections**: the official social media accounts now span the sections' full width, their links side by side, instead of standing alone in a row of their own when the sections fill the rows above. Nothing to do. <!-- components: footer -->
+
+- **Breadcrumbs end at the page above**: the trail no longer ends with the current page, because the heading just under it names the page, so people read (and screen readers say) the name twice, three times on a phone where the app bar shows it too. The HTML example, `@ggds/react`'s `Breadcrumbs`, `{% ggds_breadcrumbs %}`, the WordPress theme and GGDS's own pages leave it out. **To do:** in your own HTML, remove the last `<li class="ggds-breadcrumbs__item" aria-current="page">`. With React, `current` is no longer shown; remove it. With Django, nothing: an item without a link is left out. <!-- components: breadcrumbs -->
+
+- **A group of questions in a card**: put the card on a `<div>` around the `<fieldset>`, as the new card example "A group of questions in a card" does. On the `<fieldset>` itself, its `<legend>` sat across the card's top line; Safari keeps it there even when the fieldset is a `ggds-column`. A legend in a `ggds-column` fieldset now has the column's gap under it. **To do:** a site that put `ggds-card` on a `<fieldset>` moves it to a `<div>` around the fieldset. <!-- components: card, layout -->
+
+- **A card shows its drawing or icon beside its words, small**: `ggds-card__art` is now 40px (was 72px), the size of a row's drawing, with a 12px gap, centred on the title and its line; and a `ggds-card--icon` card keeps its icon beside the title on every screen, in a 40px circle (it moved above the title from 48rem, in a 56px circle). So a task looks the same in a card on a computer and in a row on a phone. A new example, "Cards with drawings", shows the card a page of tasks is made of. **To do:** a card with a drawing puts its heading and sentence in one element after the drawing (`<div>`), so they stay together beside it; a site that sized `ggds-card__art` or `ggds-card__icon` itself removes those rules. <!-- components: card, illustration -->
+
+- **Dark mode reads as well as light mode**: an institution's light shade, its name and rule in dark mode, is now lightened until it has the same contrast on the dark page as the institution colour has on white (at least 4.5:1, at most 7:1), not only to 4.5:1, so a name is as clear in dark mode as in light. The default's is now `#80afc7` (was `#4d8fb1`). And a round logo in the header, footer and app bar stays on white in dark mode, as logos are made for white, instead of turning dark and losing a dark seal's edge. Nothing to do: themes built with `institutionPalette` or `@ggds/themes` get the new shade when rebuilt. <!-- components: header, footer, app-bar -->
+
+- **Form fields look like the search box and buttons**: text inputs, text areas, selects, the file button and a prefix or suffix have 8px corners (from 4px) and are 48px high (from 44px), with the search box's padding; the file button changes colour under the pointer as a secondary button does; the error summary has 8px corners. Nothing to do: the classes and markup are the same, so every form built with GGDS changes with it. **To do:** a site that drew its own boxes beside GGDS fields, or set their height, removes those rules so its fields match. <!-- components: field, error-summary, date-input, password-input -->
+
+- **Ghana Card numbers do not always start with GHA**: a non-citizen Ghana Card starts with the holder's own country code (NIA: the PIN is a three-letter country code, 8 or 9 digits and a check character). The Ghana Card pattern's guidance, hint and error messages no longer say it starts with GHA, and its check accepts any three letters, then 8 or 9 digits and a check character; the starter site and the form to try on the home page check it so. **To do:** a site that rejects a Ghana Card number not starting with GHA changes its check to `^([A-Z]{3})(\d{8,9})([0-9A-Z])$` on the number with spaces and hyphens removed and capital letters, and its hint to "It is on the front of your card, such as GHA-000000000-0". <!-- patterns: ghana-card-number -->
+
+- **Text keys**: `hero.search` and `hero.searchLabel` are now `search.button` and `search.label`, used by the Search component and the hero. **To do:** a site that passes its own words through `strings` renames the two keys. New keys: `appBar.back`, `appBar.language`, `sheet.close` and `install.*`, in English and French.
+
+- **The banner names the institution as a sentence does**: a new `theShortName` (Astro, React) or `the_short_name` (Django) gives the short name with its article in the page's language, such as "the NCA" or "la NCA", so French reads "La NCA n’a pas encore confirmé son adresse officielle" rather than "NCA n’a pas…". Without it the banner uses "the" and the short name in English, as before, and the short name alone in other languages. The English of `banner.unofficial` and `banner.otherAddress` now reads "This copy is not the NCA’s official website" and "The NCA’s official website is …", and the three banner texts take `{theShortName}` or `{TheShortName}` in place of `{shortName}`. **To do:** a site in French passes `theShortName`; a site that passes its own words for these three keys through `strings` uses the new placeholders. <!-- components: banner -->
+
+- **French**: a narrow no-break space before `?`, `!` and `;` and a no-break space before `:`, so none starts a line, and the session warning no longer assumes the reader is a man ("Votre session va bientôt se fermer", "Garder ma session ouverte"). The article of the register's link is now in its French label ("le registre des sites officiels du gouvernement"), so a site's own label brings its own ("dans la liste des agences du ministère", not "dans le la liste"). **To do:** a site in French that passes its own `register.label` starts it with its article. <!-- components: banner, timeout-warning -->
+- **Hero**: its search and common tasks are now the Search and Chips components. **To do:** rename `ggds-hero__search` to `ggds-search ggds-search--inverse`, `ggds-hero__input` to `ggds-search__input`, `ggds-hero__button` to `ggds-search__button` (its `-icon` and `-label` to `ggds-search__icon` and `ggds-search__label`), `ggds-hero__tasks` to `ggds-chips ggds-chips--inverse`, `ggds-hero__tasks-label` to `ggds-chips__label ggds-chips__label--inverse`, `ggds-hero__task` to `ggds-chip` and `ggds-hero__task-tag` to `ggds-chip__tag`. The React, Astro, Django and WordPress heroes do this for you: each is now built from its own Search and Chips (WordPress gains `ggds_search()` and `ggds_chips()`, with translatable words; Astro's Search takes `formAttrs`, `inputAttrs` and `buttonAttrs`). <!-- components: hero, search, chips -->
+- **Banner**: a dark band with a gold line, the same on every government website, and it can hold the site's languages (`ggds-banner__row`, `ggds-banner__languages`). Nothing to do. <!-- components: banner -->
+- **Footer**: a gold line in place of the woven band; all its text is full white, and its links are underlined, as links everywhere else. It no longer has space above it: the page's `ggds-main` gives it. **To do:** nothing, unless a page ends without `ggds-main`. New: `ggds-footer__partners` and `ggds-footer__list--inline`. <!-- components: footer -->
+- **Header**: stays on one row whenever its sections fit beside the name and Search, and shows the menu button only when they do not. <!-- components: header -->
+- **Headings** take the colour of what they sit on (`color: inherit`): the text colour on a page, as before, and white on a coloured band without an extra class.
+- **Buttons** have 8px corners. **Tab bar**: the current tab has a line on top. <!-- components: button, tab-bar -->
+- **An icon card's title and its line stay together** in a row of cards of equal height: in a taller card, the space was shared between them, so the title sat at the top, its line in the middle and the icon lower still. Nothing to do. <!-- components: card -->
+
+### Fixed: focus, large text and contrast themes
+
+From Aikins Laryea's [#53](https://github.com/ghana-gds/ggds/pull/53), carried over to 0.7.0's header and tab bar. Nothing to do: each is CSS only.
+
+- **The current page's link keeps the dark band of its focus ring**, in the header (its sections and Search) and tab links, and the tab bar's current tab. Its line is a shadow, as the band is, so the line had replaced the band and left a gold outline on white at 1.6:1 (WCAG 1.4.11). A browser test now focuses every part of every example and checks the band is there. <!-- components: header, tab-links, tab-bar -->
+- **Without JavaScript the header scrolls away** with the page, so its list of sections never covers a small or zoomed screen (WCAG 2.4.11). Once `@ggds/js` makes the menu collapsible it is sticky, as before. <!-- components: header -->
+- **Tab bar labels scroll sideways when they do not fit**, instead of being drawn over each other at 200% text (WCAG 1.4.4). Its focus ring is drawn inside the link, where the scrolling row cannot cut it off. <!-- components: tab-bar -->
+- **Tab links: the row that scrolls sideways no longer cuts off the focus ring.** It has room for the ring, and every link stays where it was. As proposed in Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7). <!-- components: tab-links -->
+- **A search box shows focus as one field**: the gold ring and its dark band go round the whole box, and the input no longer draws its own band on the box's edge and the Search button's, which made the button look larger and the input shifted. Nothing to do. <!-- components: search -->
+- **The progress bar shows its value in Windows contrast themes.** Chromium filled it in the page's background colour, so it looked empty. <!-- components: progress -->
+
+### Fixed: from contributors
+
+From William M. Tsikata's [#21](https://github.com/ghana-gds/ggds/pull/21), [#22](https://github.com/ghana-gds/ggds/pull/22) and [#23](https://github.com/ghana-gds/ggds/pull/23), Konlan Mikpekoah's [#2](https://github.com/ghana-gds/ggds/pull/2), Emmanuel Kuebu's [#7](https://github.com/ghana-gds/ggds/pull/7) and Fuseini Iddrisu Tahiru's [#18](https://github.com/ghana-gds/ggds/pull/18).
+
+- An error summary link whose field's id has a % in it, such as `href="#rate%"`, now moves to its field like any other, instead of stopping the script with "URI malformed". <!-- components: error-summary -->
+- A stacked table with a cell that spans rows (`rowspan`) now names every other cell after its own column. Before, the cells in the rows below it took the name of the column to their left. <!-- components: table -->
+- **The phase banner is a landmark** (`<section>`) named "Service status" ("État du service" in French), in HTML, React, Astro and Django, so it is not left outside every landmark. **To do:** a site that writes the phase banner's markup itself changes its `<div class="ggds-phase-banner">` to `<section class="ggds-phase-banner" aria-label="Service status">`. <!-- components: phase-banner -->
+- **Preformatted text (`<pre>`) scrolls in its own box** instead of widening the page on a phone (WCAG 1.4.10). <!-- components: page -->
+- **A link in a stacked table's row heading is a full-size target** on a phone (WCAG 2.5.8). <!-- components: table -->
+- **On a phone, a focused element scrolls clear of the tab bar**, and in the app frame of the action bar above it too, as it already did of the sticky header, so moving down a page with the keyboard never hides what has focus (WCAG 2.4.11). Nothing to do. <!-- components: tab-bar, action-bar -->
+- `npx @ggds/create -h` shows the help, as `--help` does. Before, it stopped with "give your settings with --from".
+- `npx @ggds/create --update` reads the website's `ggds-site.json` before it changes anything. If it cannot read it, it says so in plain words and leaves `ggds/` as it was, instead of stopping half way with an error from Node.
+- `npx @ggds/create --logo` with a file that is not there says so in plain words, instead of an error from Node.
+- The `@ggds/create` README lists the `wordpress` stack.
+
+### Fixed: GGDS Switch
+
+Found and reproduced by [bmartey](https://github.com/bmartey). Nothing to do but install this version.
+
+- **A switch that stops part-way can be carried on or undone** ([#41](https://github.com/ghana-gds/ggds/issues/41)). A large website is switched in steps, so a server's time limit is not reached. If it stops all the same, GGDS > Switch to GGDS says so, with Carry on and Undo the switch. This also puts back pages that 0.6.2 or earlier left half switched.
+- **Embedded files, buttons, menus and charts no longer go without a word** ([#43](https://github.com/ghana-gds/ggds/issues/43)). An embedded PDF becomes a link to it, the button that opened a section becomes its heading, a menu inside a page becomes a list of links, and a chart is noted with what it said.
+- **Block editor pages are cleaned as thoroughly as others** ([#44](https://github.com/ghana-gds/ggds/issues/44)): styles in single quotes, `<font>` and `<center>` go, and headings are in order across the whole page.
+- **Two-step verification passes only when every administrator is known to use it** ([#45](https://github.com/ghana-gds/ggds/issues/45)), not because Wordfence or another security plugin is active. **To do:** open GGDS > Security again if you recorded a pass.
+- **The titles of accordions, tabs and toggles are kept** ([#46](https://github.com/ghana-gds/ggds/issues/46)), as headings, when the page builder that made them is gone. Questions and answers lost their questions.
+- **The PHP version to run is stated** ([#47](https://github.com/ghana-gds/ggds/issues/47)): 8.3 or later on live websites. 8.1 and 8.2 still work, but no longer get security fixes.
+- **Tidy up content no longer suggests unpublishing a page that is only empty in the editor** ([#48](https://github.com/ghana-gds/ggds/issues/48)): a page template or a plugin may fill it in, so a person decides.
+- **The source folder says it is not the release zip** ([#49](https://github.com/ghana-gds/ggds/issues/49)), on every admin screen, before anyone tries to switch with it.
+
+### Documentation
+
+- **The documentation no longer says `ggds-django` is for Wagtail** ([#50](https://github.com/ghana-gds/ggds/issues/50)). Its template tags and forms work on a Wagtail website's public pages, but it has no theme for Wagtail's editor and no StreamField blocks. The package's README has a Wagtail section that says what works and what does not.
+- On a phone, opening a region on the regions page moves focus to its entry, and the entry has a "Back to the map" link that returns to the map you can see. Before, the link pointed into the desktop map, which phones do not show. Also when the entry is opened from the list without JavaScript, and on tablets up to 64rem. From CodeClif's [#28](https://github.com/ghana-gds/ggds/pull/28).
+- A region chosen on the desktop map without JavaScript has its "Back to the map" link too, back to that region: it was inside the closed entry, so it could not be reached. It is now the entry's last line, under the facts beside the drawing.
+- The package READMEs no longer give an old version number ("Draft, version 0.1"): each says it is a draft, and npm shows its version. `@ggds/js` lists `initStackedTable` and `initInstall` in its API and describes everything the script does; `@ggds/astro` describes all its components, the app frame included. The release steps in `docs/HANDOVER.md` include `illustrations`, `check` and `create`, whose versions the release workflow also checks, and the release now publishes `@ggds/illustrations` to npm.
+- Code examples colour an HTML tag correctly when an attribute value has a `<` or `>` in it, such as `href="ggds/themes/<theme>.css"`.
+- The patterns index and the starter's news page put their card headings straight under the page's heading (h2, not h3), the showcase's theme picker is a named landmark, and the code examples in the guidance are focusable, labelled code blocks. The accessibility tests also run axe's best-practice rules (landmarks, heading order, one main heading) on whole pages.
 
 ## Version 0.6.2 (draft, 26 December 2026)
 
@@ -32,6 +192,24 @@ byte for byte the same as 0.6.1's for the same answers. There is nothing to do t
 A documentation release. Nothing that government websites receive has changed: `ggds.min.css`, `@ggds/js`, the
 templates and `@ggds/create` are the same as in 0.6.0 apart from the version number, and a new script,
 `scripts/compare-docs.mjs`, checks this against the previous release.
+
+### Websites update themselves
+
+- **WordPress**: the GGDS theme and GGDS Switch now update themselves from GGDS's releases on GitHub. Each download is checked against the release's `SHA256SUMS` and refused if it does not match. Patch releases install by themselves; minor and major releases appear in Dashboard > Updates for someone to install. Both now carry `Update URI: https://github.com/ghana-gds/ggds`, so a plugin or theme of the same name on WordPress.org can never be offered in their place. `define( 'GGDS_AUTO_UPDATE', false );` keeps updates offered but never automatic; `define( 'GGDS_UPDATES', false );` stops the checks. Websites on 0.6.0 need updating by hand once, to the first version with this.
+- **`npx @ggds/create --check my-website`** says whether a newer GGDS is out for a website made with the builder or `@ggds/create`, and the `--update` command that moves it there. It exits with code 1 when there is one, for CI.
+- **Release notifications**: each release sends a `ggds-release` event to the repositories in `consumers.json`, starting with the MoCDTI agency platform, so they can update, test and deploy straight away. It needs the "GGDS updates" GitHub App (see `.github/workflows/release.yml`); without it the release goes ahead and says it skipped.
+- "Stay up to date" in Versions and support: how each kind of website gets new versions.
+
+### Dark mode
+
+- **Dark mode, for websites that choose it.** `data-ggds-mode="auto"` on `<html>` follows each person's device setting; `data-ggds-mode="dark"` is dark always; it also works on one element, for a dark section. Without the attribute nothing changes: every colour of every component example and starter page is the same as before. Every colour pair GGDS uses is checked in dark mode too, to the same minimums, and axe passes on every component example and starter page in dark mode. It adds about 0.4 KB to `ggds.min.css`, gzipped. <!-- components: button, card, cookie-banner, dialog, error-summary, feedback, field, header, key-figures, layout, meter, pagination, phase-banner, progress, side-navigation, steps, tab-links, table, tag, timeline -->
+- New colour roles in `@ggds/tokens`, with the same values as before in light mode: `--ggds-color-accent` (with `-strong`, `-subtle` and `-muted`) for the government blue as text, lines and tints; `--ggds-color-action` (with `-hover` and `-text`) for filled controls; `--ggds-color-status-<name>-text` for status text; `--ggds-color-status-danger-hover`; and `--ggds-color-overlay` behind a dialog. Components now use these instead of the brand scale. Use them in your own CSS too, so it works in dark mode.
+- `tokens.dark.json` (DTCG) and `tokens.dark.flat.json` hold the dark values, for Figma and other tools; `withMode()` in `lib.mjs` reads them.
+- Every institution theme now has a light shade, `--ggds-color-institution-light`, that reads on a dark page at 4.5:1 or more. In dark mode it takes the institution colour's place where that is text or a line on the page; the hero and the footer keep the deep shade. `institutionPalette()` and `checkInstitutionColour()` return it as `light`, `institutionTokens()` as `color.institution.light`, and the theme builder checks it.
+
+### Windows
+
+- `pnpm run build` works on Windows. It no longer needs the `zip` command (the agency starter download is written by GGDS's own zip writer, now able to compress), runs TypeScript with Node instead of a shell script, and sets the search path Windows reads. CI now builds on Windows too.
 
 ### Documentation
 

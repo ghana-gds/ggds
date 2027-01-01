@@ -1,18 +1,22 @@
 # Pushing a tag such as v0.1.0 publishes that version:
 #   1. builds and tests it;
-#   2. publishes @ggds/tokens, icons, themes, css, js, astro, react and check to npm, with provenance (skipping any
-#      already published);
+#   2. publishes @ggds/tokens, icons, illustrations, themes, css, js, astro, react, check and create to npm, with
+#      provenance (skipping any already published);
 #   3. makes a GitHub release with ggds-<version>.zip, the WordPress theme, the agency website starter, SHA256SUMS,
 #      integrity.json and the ggds-django files;
-#   4. publishes ggds-django to PyPI (job "pypi").
+#   4. publishes ggds-django to PyPI (job "pypi");
+#   5. tells the repositories in consumers.json, so they can update themselves (job "notify").
 #
 # The tag must match the version in every package.json and in packages/django/pyproject.toml.
-# npm authentication: trusted publishing. On npmjs.com, for each of the nine @ggds packages, Settings > Trusted
+# npm authentication: trusted publishing. On npmjs.com, for each of the ten @ggds packages, Settings > Trusted
 # publishing > GitHub Actions: organisation ghana-gds, repository ggds, workflow release.yml, environment npm. The npm
-# CLI then publishes through GitHub's OIDC token, with no stored secret. When all nine are set up, delete the
+# CLI then publishes through GitHub's OIDC token, with no stored secret. When all ten are set up, delete the
 # NPM_TOKEN secret in the repository's settings and the NODE_AUTH_TOKEN line below; until then it is the fallback.
 # PyPI authentication: trusted publishing only (on pypi.org: project ggds-django, owner ghana-gds, repository
 # ggds, workflow release.yml, environment pypi). No token is stored anywhere.
+# Notifying: the "GGDS updates" GitHub App, installed on each repository in consumers.json with Contents: read and
+# write (which repository_dispatch needs). Its ID and private key are the secrets GGDS_BOT_APP_ID and
+# GGDS_BOT_PRIVATE_KEY. Without them the release still happens and the job says it skipped.
 name: Release
 
 on:
@@ -39,7 +43,7 @@ jobs:
       - name: Check the tag matches every package version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          for p in tokens icons themes css js astro react check create; do
+          for p in tokens icons illustrations themes css js astro react check create; do
             v=$(node -p "require('./packages/$p/package.json').version")
             [ "$v" = "$tag" ] || { echo "::error::packages/$p is $v, tag is $tag"; exit 1; }
           done
@@ -65,8 +69,8 @@ jobs:
       - name: Make the GitHub release
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "release/ggds-${GITHUB_REF_NAME#v}.zip" "release/ggds-wordpress-${GITHUB_REF_NAME#v}.zip" "release/ggds-switch-${GITHUB_REF_NAME#v}.zip" "release/ggds-agency-starter-${GITHUB_REF_NAME#v}.zip" release/SHA256SUMS release/integrity.json release/pypi/* \
-            --title "GGDS ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed. Download ggds-${GITHUB_REF_NAME#v}.zip and copy its ggds folder into your website, or install from npm (npm install @ggds/css) or, for Django, from PyPI (pip install ggds-django). For WordPress, upload ggds-wordpress-${GITHUB_REF_NAME#v}.zip in Appearance > Themes; to turn an existing WordPress website into a GGDS one, upload ggds-switch-${GITHUB_REF_NAME#v}.zip in Plugins and open Tools > Switch to GGDS. For a whole website to start from, download ggds-agency-starter-${GITHUB_REF_NAME#v}.zip." \
+            "release/ggds-${GITHUB_REF_NAME#v}.zip" "release/ggds-wordpress-${GITHUB_REF_NAME#v}.zip" "release/ggds-switch-${GITHUB_REF_NAME#v}.zip" "release/ggds-parts-${GITHUB_REF_NAME#v}.zip" "release/ggds-agency-starter-${GITHUB_REF_NAME#v}.zip" release/SHA256SUMS release/integrity.json release/pypi/* \
+            --title "GGDS ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed. Download ggds-${GITHUB_REF_NAME#v}.zip and copy its ggds folder into your website, or install from npm (npm install @ggds/css) or, for Django, from PyPI (pip install ggds-django). For WordPress, upload ggds-wordpress-${GITHUB_REF_NAME#v}.zip in Appearance > Themes; to turn an existing WordPress website into a GGDS one, upload ggds-switch-${GITHUB_REF_NAME#v}.zip in Plugins and open GGDS > Switch to GGDS; to use GGDS parts with another theme or page builder, upload ggds-parts-${GITHUB_REF_NAME#v}.zip in Plugins and open Settings > GGDS. For a whole website to start from, download ggds-agency-starter-${GITHUB_REF_NAME#v}.zip." \
             --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,3 +90,37 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+
+  # Each repository in consumers.json gets a repository_dispatch "ggds-release". One that cannot be reached is a
+  # warning, never a failed release: it also checks for new versions every day by itself.
+  notify:
+    needs: [release, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HAS_APP: ${{ secrets.GGDS_BOT_APP_ID != '' }}
+    steps:
+      - if: env.HAS_APP != 'true'
+        run: echo "::notice::No GGDS_BOT_APP_ID secret, so no repository was told about this release (see the top of release.yml)."
+      - if: env.HAS_APP == 'true'
+        uses: actions/checkout@v6
+      - if: env.HAS_APP == 'true'
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GGDS_BOT_APP_ID }}
+          private-key: ${{ secrets.GGDS_BOT_PRIVATE_KEY }}
+          owner: NATIONAL-INFORMATION-TECHNOLOGY-AGENCY
+      - if: env.HAS_APP == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for repo in $(node -p "require('./consumers.json').repositories.join(' ')"); do
+            if gh api "repos/$repo/dispatches" -f event_type=ggds-release -f "client_payload[version]=$version" --silent; then
+              echo "Told $repo about GGDS $version"
+            else
+              echo "::warning::Could not tell $repo about GGDS $version"
+            fi
+          done

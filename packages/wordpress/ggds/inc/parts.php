@@ -1,7 +1,8 @@
 <?php
 /**
  * GGDS page parts: the same markup as the GGDS documentation (docs/parts.mjs), @ggds/astro and ggds-django.
- * A test renders them in WordPress and compares them with the documentation's.
+ * A test renders them in WordPress and compares them with the documentation's. The GGDS Parts plugin carries a copy
+ * of this file (packages/wordpress/build.mjs): what differs between the two is in each one's store.php.
  *
  * @package GGDS
  */
@@ -12,17 +13,17 @@ defined( 'ABSPATH' ) || exit;
 function ggds_icon( string $name, string $cls = 'ggds-icon' ): string {
 	static $icons = null;
 	if ( null === $icons ) {
-		$file  = get_template_directory() . '/assets/icons.json';
+		$file  = ggds_dir() . '/assets/icons.json';
 		$icons = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	}
 	$path = $icons[ $name ] ?? ( $icons['services'] ?? '' );
 	return '<svg class="' . esc_attr( $cls ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 }
 
-/** A theme setting (Appearance > Customise > GGDS), with its default. */
+/** One of the institution's details (inc/settings.php), with its default. */
 function ggds_mod( string $key ) {
 	$defaults = ggds_defaults();
-	return get_theme_mod( 'ggds_' . $key, $defaults[ $key ] ?? '' );
+	return ggds_stored( 'ggds_' . $key, $defaults[ $key ] ?? '' );
 }
 
 /** The institution's short name: the setting, or the initials of the site title. */
@@ -50,11 +51,11 @@ function ggds_banner(): string {
 	$here       = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$unofficial = '' === $host || strtolower( $host ) !== strtolower( $here );
 	$register   = (string) ggds_mod( 'register_url' );
-	$text       = $unofficial ? sprintf( 'This copy is not the official %s website', esc_html( $short ) ) : 'An official website of the Government of Ghana';
+	$text       = $unofficial ? sprintf( 'This copy is not the %s’s official website', esc_html( $short ) ) : 'An official website of the Government of Ghana';
 	if ( '' === $host ) {
 		$address = sprintf( 'The %s has not confirmed its official address yet.', esc_html( $short ) );
 	} elseif ( $unofficial ) {
-		$address = sprintf( 'The official %s website is <strong>%s</strong>.', esc_html( $short ), esc_html( $host ) );
+		$address = sprintf( 'The %s’s official website is <strong>%s</strong>.', esc_html( $short ), esc_html( $host ) );
 	} else {
 		$address = sprintf( 'The official address of this website is <strong>%s</strong>.', esc_html( $host ) );
 	}
@@ -71,13 +72,20 @@ function ggds_banner(): string {
 </section>';
 }
 
-/** The institution's mark: its logo (Appearance > Customise > Site identity), or its initials until there is one. */
+/**
+ * The institution's mark: its logo (Appearance > Customise > Site identity), or its initials until there is one.
+ * A logo wider than tall (a wordmark) keeps its shape: it gets the class's --wide form and no fixed width.
+ */
 function ggds_mark( string $cls = 'ggds-header__logo' ): string {
-	$logo_id = (int) get_theme_mod( 'custom_logo' );
+	$logo_id = (int) ggds_stored( 'custom_logo' );
 	if ( $logo_id ) {
-		$src = wp_get_attachment_image_url( $logo_id, 'medium' );
-		if ( $src ) {
-			return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $src ) . '" alt="" width="44" height="44">';
+		$img = wp_get_attachment_image_src( $logo_id, 'medium' );
+		if ( $img && $img[0] ) {
+			$size = 'ggds-footer__logo' === $cls ? 48 : 44;
+			$wide = ! empty( $img[1] ) && ! empty( $img[2] ) && $img[1] > $img[2] * 1.2;
+			$cls  = $wide ? $cls . ' ' . $cls . '--wide' : $cls;
+			$w    = $wide ? '' : ' width="' . $size . '"';
+			return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $img[0] ) . '" alt=""' . $w . ' height="' . $size . '">';
 		}
 	}
 	$initials = trim( (string) ggds_mod( 'initials' ) );
@@ -86,8 +94,7 @@ function ggds_mark( string $cls = 'ggds-header__logo' ): string {
 
 /** Top-level items of a menu location, each with its children: [ [ 'label', 'href', 'description', 'children' ] ]. */
 function ggds_menu( string $location ): array {
-	$locations = get_nav_menu_locations();
-	$menu      = (int) ( $locations[ $location ] ?? 0 );
+	$menu = ggds_menu_id( $location );
 	// No menu in this place: a menu with the place's own name, as an import from the website builder makes them, so
 	// an imported website needs no Appearance > Menus step. A menu chosen in Appearance > Menus always comes first.
 	if ( ! $menu ) {
@@ -158,33 +165,47 @@ function ggds_header(): string {
 </header>';
 }
 
+/**
+ * One search box and its button as a single control (GGDS Search). It sends s to the site's search with GET, so it
+ * works without JavaScript. $inverse: on a coloured band (the hero).
+ */
+function ggds_search( string $id = 'search-q', string $placeholder = '', bool $inverse = false, string $value = '' ): string {
+	return '<form class="ggds-search' . ( $inverse ? ' ggds-search--inverse' : '' ) . '" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
+        <label class="ggds-visually-hidden" for="' . esc_attr( $id ) . '">' . esc_html__( 'Search this website', 'ggds' ) . '</label>
+        <input class="ggds-search__input" id="' . esc_attr( $id ) . '" name="s" type="search"' . ( '' !== $value ? ' value="' . esc_attr( $value ) . '"' : '' ) . ' required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
+        <button class="ggds-search__button" type="submit">' . ggds_icon( 'search', 'ggds-search__icon' ) . '<span class="ggds-search__label">' . esc_html__( 'Search', 'ggds' ) . '</span></button>
+      </form>';
+}
+
+/**
+ * A few task links under a search, the most used first (GGDS Chips): one row people swipe on phones. $items: links
+ * from ggds_menu(), at most six shown. Empty when there are none.
+ */
+function ggds_chips( string $label, string $id, array $items, bool $inverse = false ): string {
+	if ( ! $items ) {
+		return '';
+	}
+	$links = array();
+	foreach ( array_slice( $items, 0, 6 ) as $t ) {
+		$links[] = '<li><a class="ggds-chip" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
+	}
+	$mod = $inverse ? ' ggds-chips__label--inverse' : '';
+	return '
+      <p class="ggds-chips__label' . $mod . '" id="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</p>
+      <ul class="ggds-chips' . ( $inverse ? ' ggds-chips--inverse' : '' ) . '" aria-labelledby="' . esc_attr( $id ) . '">
+        ' . implode( "\n        ", $links ) . '
+      </ul>';
+}
+
 /** The homepage hero: purpose (the site's tagline), question, search, and common tasks (menu "Common tasks"). */
 function ggds_hero(): string {
 	$purpose = get_bloginfo( 'description' );
-	$tasks   = ggds_menu( 'tasks' );
-	$list    = '';
-	if ( $tasks ) {
-		$links = array();
-		foreach ( array_slice( $tasks, 0, 6 ) as $t ) {
-			$links[] = '<li><a class="ggds-hero__task" href="' . esc_url( $t['href'] ) . '">' . esc_html( $t['label'] ) . '</a></li>';
-		}
-		$list = '
-      <p class="ggds-hero__tasks-label" id="hero-tasks">Common tasks:</p>
-      <ul class="ggds-hero__tasks" aria-labelledby="hero-tasks">
-        ' . implode( "\n        ", $links ) . '
-      </ul>';
-	}
-	$placeholder = (string) ggds_mod( 'search_placeholder' );
 	return '<section class="ggds-hero" aria-labelledby="hero-title">
   <div class="ggds-hero__inner">
     <div class="ggds-hero__body">
       ' . ( '' !== $purpose ? '<p class="ggds-hero__purpose">' . esc_html( $purpose ) . '</p>' : '' ) . '
       <h1 class="ggds-hero__title" id="hero-title">' . esc_html( (string) ggds_mod( 'hero_title' ) ) . '</h1>
-      <form class="ggds-hero__search" action="' . esc_url( home_url( '/' ) ) . '" method="get" role="search">
-        <label class="ggds-visually-hidden" for="hero-q">Search this website</label>
-        <input class="ggds-hero__input" id="hero-q" name="s" type="search" required minlength="2" enterkeyhint="search" autocomplete="off"' . ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' ) . '>
-        <button class="ggds-hero__button" type="submit">' . ggds_icon( 'search', 'ggds-hero__button-icon' ) . '<span class="ggds-hero__button-label">Search</span></button>
-      </form>' . $list . '
+      ' . ggds_search( 'hero-q', (string) ggds_mod( 'search_placeholder' ), true ) . ggds_chips( __( 'Common tasks:', 'ggds' ), 'hero-tasks', ggds_menu( 'tasks' ), true ) . '
     </div>
   </div>
 </section>';
@@ -256,7 +277,7 @@ function ggds_footer(): string {
 function ggds_footer_social(): string {
 	$links = array();
 	foreach ( ggds_social_accounts() as $key => [ $name ] ) {
-		$url = ggds_sanitize_social_url( get_theme_mod( 'ggds_social_' . $key, '' ) );
+		$url = ggds_sanitize_social_url( ggds_stored( 'ggds_social_' . $key ) );
 		if ( '' !== $url ) {
 			$links[] = '<li><a href="' . esc_url( $url ) . '" rel="me">' . esc_html( $name ) . '</a></li>';
 		}
@@ -294,14 +315,14 @@ function ggds_tab_bar(): string {
 </nav>';
 }
 
-/** Breadcrumbs: Home, then the page's parents (pages) or the posts page (posts), then the current page. */
+/** Breadcrumbs: Home, then the page's parents (pages) or the posts page (posts). The heading names the current page. */
 function ggds_breadcrumbs(): string {
 	if ( is_front_page() ) {
 		return '';
 	}
 	$crumbs = array( array( 'Home', home_url( '/' ) ) );
 	if ( is_page() ) {
-		foreach ( array_reverse( get_post_ancestors( get_the_ID() ) ) as $id ) {
+		foreach ( array_reverse( get_post_ancestors( get_queried_object_id() ) ) as $id ) {
 			$crumbs[] = array( get_the_title( $id ), get_permalink( $id ) );
 		}
 	} elseif ( is_singular( 'post' ) && get_option( 'page_for_posts' ) ) {
@@ -312,12 +333,30 @@ function ggds_breadcrumbs(): string {
 	foreach ( $crumbs as $c ) {
 		$items[] = '<li class="ggds-breadcrumbs__item"><a class="ggds-breadcrumbs__link" href="' . esc_url( $c[1] ) . '">' . esc_html( $c[0] ) . '</a></li>';
 	}
-	$items[] = '<li class="ggds-breadcrumbs__item" aria-current="page">' . esc_html( ggds_page_title() ) . '</li>';
 	return '<nav class="ggds-breadcrumbs" aria-label="Breadcrumb">
   <ol class="ggds-breadcrumbs__list">
     ' . implode( "\n    ", $items ) . '
   </ol>
 </nav>';
+}
+
+/**
+ * "Page last reviewed": when the page or post was last saved. People can see how current it is, and so can the
+ * institution's content reviews (Volume III, B3.5 and B3.8). $post: 0 for the current one.
+ */
+function ggds_updated( int $post = 0 ): string {
+	$day = (string) get_the_modified_date( 'Y-m-d', $post ?: null );
+	if ( '' === $day ) {
+		return '';
+	}
+	return sprintf(
+		'<p class="ggds-page-meta">%s</p>',
+		sprintf(
+			/* translators: %s: the date the page was last reviewed, such as 3 March 2026. */
+			esc_html__( 'Page last reviewed: %s', 'ggds' ),
+			'<time datetime="' . esc_attr( $day ) . '">' . esc_html( (string) get_the_modified_date( 'j F Y', $post ?: null ) ) . '</time>'
+		)
+	);
 }
 
 /** The current page's title, as its <h1> says it. */

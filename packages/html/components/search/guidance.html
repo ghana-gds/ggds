@@ -1,0 +1,18 @@
+<!-- name: Search; icon: search; status: beta; order: 34; group: Forms; related: hero, chips, field; summary: One search box and its button, as a single control: on a homepage, a results page and the Search tab. -->
+<p class="ggds-lead">One search box and its button, as a single control: on a homepage, a results page and the Search tab.</p>
+<h2>When to use</h2>
+<ul><li>Wherever people search the site: the <a href="hero.html">hero</a>, the results page (with what they searched for in the box), the Search tab.</li></ul>
+<h2>When not to use</h2>
+<ul><li>To filter a list on the same page: use <a href="field.html">fields</a> and a button.</li></ul>
+<h2>How to use</h2>
+<ul>
+<li>Use a <code>&lt;form role="search"&gt;</code> that sends <code>q</code> to the results page with <code>method="get"</code>, so results have an address people can share and it works without JavaScript.</li>
+<li>Give the input a label. Hide it (<code>ggds-visually-hidden</code>) only when the heading above says what the box searches.</li>
+<li>Use <code>ggds-search--inverse</code> on a coloured band.</li>
+<li>Keep a short example in the placeholder ("e.g. renew a licence"), never instructions people need.</li>
+</ul>
+<h2>Accessibility</h2>
+<h3>What GGDS does</h3>
+<ul><li>The box and the button are 48px tall (56px on a band), and the control shows one focus line; the button marks itself when it has focus.</li><li>On phones the button shows only its icon, and screen readers still hear "Search".</li></ul>
+<h3>What you need to do</h3>
+<ul><li>Label the input, and use <code>type="search"</code> and <code>enterkeyhint="search"</code> so phones show a Search key.</li></ul>

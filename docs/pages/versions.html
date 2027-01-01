@@ -5,9 +5,19 @@
 <ul>
 <li><strong>Download</strong>: <code>ggds-&lt;version&gt;.zip</code> from the <a href="${repo}/releases">releases page</a>, with a checksum (<code>SHA256SUMS</code>) and an <code>integrity</code> value for every file (<code>integrity.json</code>). This is the recommended way for government websites.</li>
 <li><strong>npm</strong>: <code>@ggds/tokens</code>, <code>@ggds/themes</code>, <code>@ggds/css</code>, <code>@ggds/js</code> and <code>@ggds/astro</code>, published with provenance, so anyone can check they were built from this repository.</li>
-<li><strong>PyPI</strong>: <code>ggds-django</code>, for Django and Wagtail.</li>
+<li><strong>PyPI</strong>: <code>ggds-django</code>, for Django.</li>
 </ul>
 <p>All packages share one version number and are released together, so <code>@ggds/css</code> ${version} always goes with <code>@ggds/js</code> ${version}.</p>
+
+<h2>Stay up to date</h2>
+<p>Each kind of website hears about a new GGDS in its own way. Patch releases are fixes only, so they can go in without anyone checking; a minor release before 1.0 waits for a person, because it can contain changes you need to make.</p>
+<ul>
+<li><strong>WordPress</strong>: the GGDS theme and GGDS Switch update themselves from the <a href="${repo}/releases">releases page</a>. Each download is checked against the release’s <code>SHA256SUMS</code> before it is installed, and is refused if it does not match. Patch releases install by themselves; other releases appear in Dashboard &gt; Updates. To be offered updates but install them yourself, add <code>define( 'GGDS_AUTO_UPDATE', false );</code> to <code>wp-config.php</code>; for a website with no internet access, <code>define( 'GGDS_UPDATES', false );</code>. Websites on 0.6.0 need updating by hand once, to 0.6.1.</li>
+<li><strong>A website made with the builder or <code>npx @ggds/create</code></strong>: run <code>npx @ggds/create --check my-website</code> to see whether a newer GGDS is out, then <code>npx @ggds/create --update my-website</code> to move to it. Only the <code>ggds/</code> folder is replaced, so your pages are kept. <code>--check</code> exits with code 1 when there is a newer version, so it can run in your CI.</li>
+<li><strong>npm</strong> (Astro, React, Next.js and others): let <a href="https://docs.renovatebot.com/">Renovate</a> or <a href="https://docs.github.com/code-security/dependabot">Dependabot</a> open a pull request for each release, with every <code>@ggds/*</code> package in one group so they move together.</li>
+<li><strong>Django</strong>: <code>pip install --upgrade ggds-django</code>, or the same Renovate or Dependabot pull requests for your requirements file.</li>
+<li><strong>A government platform that runs many websites</strong>: ask for your repository to be added to GGDS’s <code>consumers.json</code>. Each release then sends it a <code>ggds-release</code> event (GitHub <code>repository_dispatch</code>), so it can update, test and deploy itself straight away. The MoCDTI agency platform works this way.</li>
+</ul>
 
 <h2>What a version number means</h2>
 <p>GGDS uses <a href="https://semver.org/">semantic versioning</a>: <code>major.minor.patch</code>.</p>

@@ -488,7 +488,7 @@ Their files are not published until the custodians agree. They are kept privatel
 that show them, and are restored here once consent is given.
 
 - **If the custodians agree:** restore `savannah.svg` or `upper-west.svg`, remove `withheld` from its entry in
-  `regions.json`, and run `node build-regions.mjs`. Gemini-DNA redraws it with any changes the custodians ask for.
+  `regions.json`, and run `node build-regions.mjs`. The GGDS owner redraws it with any changes the custodians ask for.
 - **If they decline:** Savannah's drawing becomes Mole National Park, and Upper West's the Dumba of the Wala, after
   the regional review.
 - The facts themselves (the names of the mosque and the palace) stay, because they come from official sources.

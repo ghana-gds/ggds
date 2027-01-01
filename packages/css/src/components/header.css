@@ -1,14 +1,12 @@
 /*
- * Header: the flag colours as a thin rule, then one row with the institution's logo,
- * name and country, the main navigation and Search. Sticky, white, with a rule in the institution's colour.
+ * Header: one row with the institution's logo, name and country, the main navigation and Search. Sticky once the
+ * script runs, white, with a rule in the institution's colour. The banner's gold line above it is the national colour.
  *
- * Its layout follows the header's own width, not the screen's (container queries): on a website the two are the same,
- * and in a preview, a phone frame or a narrow column the header still lays itself out for the room it has.
+ * Its layout follows its own width (container queries), so a preview or phone frame lays out for the room it has.
  *
- * Below 80rem the navigation does not fit beside the name. Without JavaScript it is a visible list under the row.
- * With @ggds/js a menu button shows and hides it in place: the menu pushes the page down instead of covering it,
- * so keyboard focus can never land on content hidden behind it (WCAG 2.4.11 Focus Not Obscured;
- * a full-screen drawer fails this).
+ * Without JavaScript the navigation is one row from 80rem and a list under the name below. With @ggds/js it keeps
+ * one row whenever the sections fit; when they do not, a menu button shows them in place, pushing the page down so
+ * focus never lands on hidden content (WCAG 2.4.11).
  */
 .ggds-header {
   container: ggds-header / inline-size; /* the header spans the page, so its width is the viewport's */
@@ -16,18 +14,13 @@
   top: 0;
   z-index: var(--ggds-layer-sticky);
   background: var(--ggds-color-surface);
-  border-bottom: 3px solid var(--ggds-color-institution);
+  border-bottom: 3px solid var(--ggds-color-institution-text, var(--ggds-color-institution));
 }
 
-/* National colours as a thin rule only, never as text. */
-.ggds-header::before {
-  content: "";
-  display: block;
-  height: 3px;
-  background: linear-gradient(90deg,
-    var(--ggds-color-flag-red) 0 33.33%,
-    var(--ggds-color-flag-gold) 33.33% 66.66%,
-    var(--ggds-color-flag-green) 66.66% 100%);
+/* Until the script makes the menu collapsible, the list of sections would cover a small or zoomed screen: the
+   header scrolls away with the page (WCAG 2.4.11). */
+.ggds-header:has(.ggds-header__nav:not(.ggds-header__nav--collapsible)) {
+  position: relative;
 }
 
 .ggds-header__inner {
@@ -50,10 +43,6 @@
   text-decoration: none;
 }
 
-.ggds-header__identity:visited {
-  color: var(--ggds-color-text);
-}
-
 .ggds-header__identity:hover .ggds-header__name {
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -65,11 +54,19 @@
   width: 44px;
   height: 44px;
   border-radius: var(--ggds-radius-round);
-  background: var(--ggds-color-surface);
+  background: var(--ggds-color-text-inverse);
   object-fit: contain;
 }
 
-/* No approved logo yet: the institution's initials in a round badge keep the layout. */
+/* A wide logo, such as a wordmark: 44px tall, up to three times as wide. */
+.ggds-header__logo--wide {
+  width: auto;
+  max-width: 132px;
+  border-radius: 0;
+  background: none;
+}
+
+/* No approved logo yet: the initials in a round badge. */
 .ggds-header__monogram {
   display: grid;
   flex: none;
@@ -93,7 +90,7 @@
 .ggds-header__name {
   display: block;
   overflow-wrap: break-word;
-  color: var(--ggds-color-institution);
+  color: var(--ggds-color-institution-text, var(--ggds-color-institution));
   font-size: 0.95rem;
   font-weight: var(--ggds-font-weight-bold);
   letter-spacing: -0.01em;
@@ -135,9 +132,19 @@
   color: var(--ggds-color-link);
 }
 
+.ggds-header__search[aria-current] {
+  background: var(--ggds-color-accent-subtle);
+  box-shadow: inset 0 -3px 0 var(--ggds-color-link);
+}
+
+/* The current page's line is a shadow, as is the focus ring's dark band, so focus draws both (WCAG 1.4.11). */
+.ggds-header__search[aria-current]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo), inset 0 -3px 0 var(--ggds-color-link);
+}
+
 .ggds-header__search:hover,
 .ggds-header__menu-button:hover {
-  background: var(--ggds-color-brand-50);
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-link-hover);
 }
 
@@ -185,7 +192,7 @@
   background: var(--ggds-color-surface-sunken);
 }
 
-/* Navigation: a list under the row on narrow screens, inline from 80rem. */
+/* Navigation: a list under the row by default; one row when it fits (below). */
 .ggds-header__nav {
   flex: 1 0 100%;
   order: 1;
@@ -213,19 +220,25 @@
   white-space: nowrap;
 }
 
+.ggds-header__identity:visited,
 .ggds-header__link:visited {
   color: var(--ggds-color-text);
 }
 
 .ggds-header__link:hover {
-  background: var(--ggds-color-brand-50);
-  color: var(--ggds-color-brand-800);
+  background: var(--ggds-color-accent-subtle);
+  color: var(--ggds-color-accent-strong);
 }
 
 .ggds-header__link[aria-current] {
-  background: var(--ggds-color-brand-50);
+  --ggds-header-current: inset 3px 0 0 var(--ggds-color-link); /* the line: beside the link in the list, under it on one row */
+  background: var(--ggds-color-accent-subtle);
   color: var(--ggds-color-link);
-  box-shadow: inset 3px 0 0 var(--ggds-color-link);
+  box-shadow: var(--ggds-header-current);
+}
+
+.ggds-header__link[aria-current]:focus-visible {
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo), var(--ggds-header-current);
 }
 
 @container ggds-header (min-width: 48rem) {
@@ -242,58 +255,53 @@
   }
 }
 
-/* Narrow screens with JavaScript: collapsed until the menu button opens it; long menus scroll inside it. */
+/*
+ * One row or a menu. Without JavaScript the header's width decides: one row from 80rem, a list under the name below.
+ * With @ggds/js the header measures whether its sections fit and says so in data-ggds-nav, and that decides instead:
+ * a short menu stays on one row on a tablet, and a long one goes behind the menu button rather than run off the page.
+ * On one row the sections keep their width and the name gives way: it stays on one line when there is room and
+ * wraps to two when there is not. The one-row rules are written twice, once for each case, because a container query
+ * cannot be combined with a selector.
+ */
+
+/* The menu, collapsed until the menu button opens it; long menus scroll inside it. */
 @container ggds-header (max-width: 79.99rem) {
-  .ggds-header__nav--collapsible:not(.is-open) {
+  .ggds-header:not([data-ggds-nav]) .ggds-header__nav--collapsible:not(.is-open) {
     display: none;
-  }
-
-  .ggds-header__nav--collapsible.is-open {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
 
+.ggds-header[data-ggds-nav="menu"] .ggds-header__nav--collapsible:not(.is-open) {
+  display: none;
+}
+
+.ggds-header__nav--collapsible.is-open {
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* One row, without JavaScript: from 80rem. */
 @container ggds-header (min-width: 80rem) {
-  .ggds-header__inner {
-    flex-wrap: nowrap;
-  }
-
-  .ggds-header__identity {
-    flex: none;
-    margin-inline-end: var(--ggds-space-3);
-  }
-
-  .ggds-header__name {
-    max-width: 14rem;
-  }
-
-  .ggds-header__nav {
-    flex: 1 1 auto;
-    order: 0;
-    min-width: 0;
-    border-top: 0;
-  }
-
-  .ggds-header__list {
-    flex-direction: row;
-    gap: var(--ggds-space-1);
-    padding: 0;
-  }
-
-  .ggds-header__link {
-    padding-inline: 0.625rem;
-  }
-
-  .ggds-header__link[aria-current] {
-    box-shadow: inset 0 -3px 0 var(--ggds-color-link);
-  }
-
-  .ggds-header__menu-button {
-    display: none;
-  }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__inner { flex-wrap: nowrap; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__identity { flex: 0 1 auto; margin-inline-end: var(--ggds-space-3); }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__name { max-width: 20rem; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__nav { flex: 1 0 auto; order: 0; border-top: 0; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__list { flex-direction: row; gap: var(--ggds-space-1); padding: 0; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__link { padding-inline: 0.625rem; }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__link[aria-current] { --ggds-header-current: inset 0 -3px 0 var(--ggds-color-link); }
+  .ggds-header:not([data-ggds-nav]) .ggds-header__menu-button { display: none; }
 }
+
+/* One row, with JavaScript: whenever it fits. */
+.ggds-header[data-ggds-nav="inline"] .ggds-header__inner { flex-wrap: nowrap; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__identity { flex: 0 1 auto; margin-inline-end: var(--ggds-space-3); }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__name { max-width: 20rem; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__nav { flex: 1 0 auto; order: 0; border-top: 0; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__list { flex-direction: row; gap: var(--ggds-space-1); padding: 0; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__link { padding-inline: 0.625rem; }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__link[aria-current] { --ggds-header-current: inset 0 -3px 0 var(--ggds-color-link); }
+.ggds-header[data-ggds-nav="inline"] .ggds-header__menu-button { display: none; }
 
 @media (forced-colors: active) {
   .ggds-header__link[aria-current] {

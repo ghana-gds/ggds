@@ -47,7 +47,7 @@ class DateInputTests(SimpleTestCase):
         self.assertIn('inputmode="numeric"', html)
 
     def test_same_elements_and_classes_as_the_documentation(self):
-        doc = (EXAMPLES / "date-input" / "examples" / "1-date-of-birth.html").read_text().split("\n", 1)[1]
+        doc = (EXAMPLES / "date-input" / "examples" / "1-date-of-birth.html").read_text("utf-8").split("\n", 1)[1]
         html = str(BirthForm()["dob"].as_field_group())
         self.assertEqual(classes(html), classes(doc))
 
@@ -102,7 +102,7 @@ class SummaryListAndPanelTests(SimpleTestCase):
         self.assertIn("ggds-summary-list--plain", render("{% ggds_summary_list rows plain=True %}", rows=rows))
 
     def test_summary_list_has_the_documentation_shape(self):
-        doc = (EXAMPLES / "summary-list" / "examples" / "1-check-answers.html").read_text().split("\n", 1)[1]
+        doc = (EXAMPLES / "summary-list" / "examples" / "1-check-answers.html").read_text("utf-8").split("\n", 1)[1]
         doc = doc.split("<dl", 1)[1]
         rows = [{"key": k, "value": "x", "href": "/x/"} for k in range(5)]
         html = render("{% ggds_summary_list rows %}", rows=rows).split("<dl", 1)[1]
@@ -112,6 +112,6 @@ class SummaryListAndPanelTests(SimpleTestCase):
         html = render('{% ggds_panel "Complaint sent" reference="EX-2026-00123" %}')
         self.assertInHTML('<h1 class="ggds-panel__title">Complaint sent</h1>', html)
         self.assertInHTML('<p class="ggds-panel__body">Your reference number <strong class="ggds-panel__reference">EX-2026-00123</strong></p>', html)
-        doc = (EXAMPLES / "panel" / "examples" / "1-confirmation.html").read_text().split("\n", 1)[1].split('<div class="ggds-measure">')[0]
+        doc = (EXAMPLES / "panel" / "examples" / "1-confirmation.html").read_text("utf-8").split("\n", 1)[1].split('<div class="ggds-measure">')[0]
         self.assertEqual(classes(html), classes(doc))
         self.assertNotIn("ggds-panel__body", render('{% ggds_panel "Payment received" %}'))

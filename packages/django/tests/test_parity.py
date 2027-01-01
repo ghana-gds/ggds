@@ -63,7 +63,7 @@ class ParityTests(SimpleTestCase):
     def setUpClass(cls):
         super().setUpClass()
         script = NODE % {"nav": json.dumps(NAV), "sections": json.dumps(SECTIONS), "tasks": json.dumps(TASKS), "tabs": json.dumps(TABS)}
-        out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
+        out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, encoding="utf-8", check=True)
         cls.reference = json.loads(out.stdout)
 
     def test_parts_match_the_documentation(self):

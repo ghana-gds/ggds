@@ -2,8 +2,8 @@
 
 The [Ghana Government Design System](https://github.com/ghana-gds/ggds) (GGDS) for Django: the page parts as
 template tags, a form renderer that turns any Django form into GGDS markup with correct error handling, the GGDS
-styles, themes and script as static files, and GGDS colours and header for Django admin. Django 5.0 or later. Works
-with Wagtail and other Django-based CMSs.
+styles, themes and script as static files, and GGDS colours and header for Django admin. Django 5.0 or later. On
+Wagtail, it works on the public pages only: see [Wagtail](#wagtail).
 
 **Documentation:** [ghana-gds.github.io/ggds](https://ghana-gds.github.io/ggds/) · [Use it with Django](https://ghana-gds.github.io/ggds/get-started/developers.html#django) · [Versions and support](https://ghana-gds.github.io/ggds/versions.html)
 
@@ -134,7 +134,7 @@ the 6-digit code we sent you".
 | `{% ggds_banner short_name host official %}` | Government website banner |
 | `{% ggds_header name nav %}` | Logo or initials, name, sections, Search |
 | `{% ggds_hero title purpose lede search_action tasks %}` | Homepage hero |
-| `{% ggds_breadcrumbs crumbs %}` | Trail ending with the current page |
+| `{% ggds_breadcrumbs crumbs %}` | Trail of the pages above this one |
 | `{% ggds_summary_list rows %}` | Check answers: rows of `{"key", "value", "href"}`; an empty value shows "Not given", and each Change link says what it changes. `plain=True` for no lines |
 | `{% ggds_panel "Complaint sent" reference=ref %}` | Confirmation panel: the page's `<h1>` and the reference number |
 | `{% ggds_page_heading "Welcome back, Ama" eyebrow="..." lede="..." %}` | Page heading: the top of an inner page in the institution's colour, with the page's `<h1>`. `danger=True` for a warning in force |
@@ -179,6 +179,21 @@ GGDS_ADMIN = {
 It loads the tokens on their own (`ggds/tokens.css`), never the GGDS base styles, which would restyle admin's
 elements. Admin is shown light only: the dark palette and the theme toggle are left out. `manage.py check` warns if
 the app is below `django.contrib.admin`, a key is misspelt or the theme does not exist.
+
+## Wagtail
+
+Wagtail is built on Django, so the parts for public pages work in a Wagtail website. Nothing in this package is made
+for Wagtail itself, and its automated tests do not run against Wagtail. We checked ggds-django 0.7.0 by hand on
+Wagtail 8.1 with Django 6.1.
+
+| | |
+|---|---|
+| Template tags in your page templates | Work |
+| Rich text | Works: put `{{ page.body\|richtext }}` inside `<div class="ggds-prose">` |
+| Forms made with Wagtail's form builder | Work: with `FORM_RENDERER` set, `{{ form }}` shows GGDS fields and the error summary. Wagtail's editor does not change |
+| `ggds_django.admin_theme` | Changes Django admin only, not Wagtail's editor. To brand the editor, use Wagtail's own settings and templates |
+| StreamField blocks for GGDS components | Not included: write your own blocks, with GGDS HTML in their templates |
+| Page models, or a starter website | Not included |
 
 ## Content added after load
 

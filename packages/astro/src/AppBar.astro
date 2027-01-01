@@ -1,0 +1,31 @@
+---
+/**
+ * GGDS app bar: the top of a phone screen in the app frame (<body class="ggds-app">, ggds-app.css), in place of the
+ * header, which shows from 48rem. home: the institution's mark (the "logo" slot) and names. back: Back to the page
+ * above, and this page's title. language: a link to the language page, opening the Language sheet with @ggds/js.
+ */
+import { icon } from '../icons.mjs';
+import { STRINGS } from './strings.mjs';
+interface Props {
+  home?: { href: string; name: string; full: string } | undefined;
+  back?: { href: string; page: string; title: string } | undefined;
+  language?: { href: string; label: string; sheet?: string | undefined } | undefined;
+  strings?: Record<string, string> | undefined;
+}
+const { home, back, language, strings } = Astro.props;
+const s = { ...STRINGS, ...strings };
+---
+<header class:list={['ggds-app-bar', back && 'ggds-app-bar--back']}>
+  {back ? <>
+    <a class="ggds-app-bar__icon-button" href={back.href} aria-label={s['appBar.back'].replace('{page}', back.page)}><Fragment set:html={icon('arrow-left', 'ggds-icon')} /></a>
+    <span class="ggds-app-bar__title">{back.title}</span>
+  </> : home && (
+    <a class="ggds-app-bar__identity" href={home.href}>
+      <slot name="logo" />
+      <span class="ggds-app-bar__text"><span class="ggds-app-bar__name">{home.name}</span><span class="ggds-app-bar__full">{home.full}</span><span class="ggds-visually-hidden">{s['header.home']}</span></span>
+    </a>
+  )}
+  {language && (
+    <a class="ggds-app-bar__language" href={language.href} data-ggds-dialog={language.sheet}><Fragment set:html={icon('globe', 'ggds-icon ggds-icon--sm')} /><span class="ggds-visually-hidden">{s['appBar.language']}</span>{language.label}</a>
+  )}
+</header>

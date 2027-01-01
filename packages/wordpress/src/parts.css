@@ -1,0 +1,15 @@
+/* GGDS Parts, the plugin: added to ggds-embed.css, for a website whose theme is not GGDS's. */
+
+/* Full-width parts a block theme would put its own space between */
+.ggds-banner.alignfull,
+.ggds-header.alignfull,
+.ggds-footer.alignfull {
+  margin-block: 0;
+}
+
+/* Room at the end of the page for the phone tab bar, under a footer that is not GGDS's */
+@media (max-width: 47.99rem) {
+  body:has(.ggds-tab-bar):not(:has(.ggds-footer)) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

@@ -46,8 +46,8 @@
   --docs-size-body: 1.0625rem;
   --docs-size-small: 0.9375rem;
   --docs-measure: 66ch;
-  --docs-paper: #fbf8f2;
-  --docs-paper-2: #f3ede2;
+  --docs-paper: var(--ggds-color-surface-page);
+  --docs-paper-2: var(--ggds-color-surface-page-sunken);
   --docs-rule: #e2d9c8;
   --docs-frame: #cfc3ad;
   --docs-ink: var(--ggds-color-text);

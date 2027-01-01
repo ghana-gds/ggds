@@ -1,0 +1,7 @@
+<!-- title: Words to search for and two choices, with a link that clears them; layout: main; height: 260 -->
+<form class="ggds-list-filter" method="get" action="/laws/" aria-label="Find a law" role="search">
+  <div class="ggds-list-filter__field ggds-list-filter__field--wide"><label class="ggds-label" for="laws-q">Find a law by title or number</label><input class="ggds-input" id="laws-q" name="q" type="search" value="licence"></div>
+  <div class="ggds-list-filter__field"><label class="ggds-label" for="laws-type">Type</label><select class="ggds-select" id="laws-type" name="type"><option value="">All types</option><option value="act">Acts</option><option value="regulation">Regulations</option></select></div>
+  <div class="ggds-list-filter__field"><label class="ggds-label" for="laws-group">Group by</label><select class="ggds-select" id="laws-group" name="group"><option value="type">Type of law</option><option value="year">Year</option></select></div>
+  <div class="ggds-list-filter__actions"><button class="ggds-button" type="submit">Show</button><a class="ggds-button ggds-button--quiet" href="/laws/">Clear</a></div>
+</form>

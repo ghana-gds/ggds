@@ -14,14 +14,20 @@ banner, header, homepage hero, footer and tab bar, readable pages and news, sear
 - **Fast**: about 40 KB of CSS and 4 KB of JavaScript, all served from your website. No fonts or other files to
   download.
 
-Needs WordPress 6.5 or later and PHP 8.1 or later. A classic theme, so it works with the block editor for
-content and gives GGDS full control of the page.
+Needs WordPress 6.5 or later. **Run live websites on PHP 8.3 or later:** it also works on PHP 8.1 and 8.2, but those no
+longer get security fixes ([PHP's supported versions](https://www.php.net/supported-versions.php)), and GGDS > Security
+fails a website that runs them.
+
+A classic theme, so it works with the block editor for content and gives GGDS full control of the page.
 
 ## Already have a WordPress website?
 
 [GGDS Switch](ggds-switch/README.md) turns it into a GGDS one: it carries your pages, menus and logo over, cleans
 page-builder layouts into plain, accessible pages, and can be undone. Upload `ggds-switch-<version>.zip` in Plugins,
 then open **GGDS > Switch to GGDS**.
+
+Keeping your own theme or page builder, such as Bricks? [GGDS Parts](ggds-parts/README.md) adds GGDS's banner, header,
+footer, tab bar and breadcrumbs to it, as blocks and shortcodes.
 
 ## Install
 
@@ -100,7 +106,7 @@ its `assets/` folder and sets its version. `pnpm run release` makes the zip.
 
 `pnpm run test:wordpress` starts WordPress in Docker, creates an example website, and tests every template: axe at
 desktop and phone widths, no inline scripts or styles under a strict policy, no sideways scrolling, and the same
-header, banner, footer and tab bar markup as the documentation. It then tests GGDS Switch, Tidy up content, and
+header, banner, footer and tab bar markup as the documentation. It then tests GGDS Switch, GGDS Parts, Tidy up content, and
 GGDS > Security with the theme's Volume III features (`tests/wordpress/security.spec.ts` and `standards.spec.ts`). Add `--keep`
 (`node scripts/test-wordpress.mjs --keep`) to look at the site afterwards at http://localhost:8089.
 

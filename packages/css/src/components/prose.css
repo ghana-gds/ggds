@@ -24,6 +24,20 @@
   padding-inline-start: var(--ggds-space-6);
 }
 
+/* Bullets and numbers are set here, not left to the browser: a site's reset (list-style: none) or a list around the
+   rich text would otherwise take them away, and a CMS list would read as loose lines. */
+.ggds-prose ul {
+  list-style: disc;
+}
+
+.ggds-prose ol {
+  list-style: decimal;
+}
+
+.ggds-prose ul ul {
+  list-style: circle;
+}
+
 .ggds-prose li + li {
   margin-top: var(--ggds-space-1);
 }
