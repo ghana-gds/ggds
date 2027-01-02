@@ -46,6 +46,16 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)
 const hasAttr = (tag, name) => new RegExp(`\\s${name}(\\s*=|[\\s/>])`, 'i').test(tag);
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map((m) => m[0]);
 const text = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** Lower case, without accents (written as letters or as HTML entities), to compare words. */
+const plain = (s) => s.replace(/&([a-z])(?:acute|grave|circ|cedil|uml);/gi, '$1')
+  .replace(/&#(x[\da-f]+|\d+);/gi, (m, n) => { const c = Number(n[0].toLowerCase() === 'x' ? `0${n}` : n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; })
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** The links every footer has, and the words a page in French (<html lang="fr">) may use for each, without accents. */
+const FOOTER_LINKS = {
+  accessibility: ['accessibilite'],
+  privacy: ['confidentialite', 'vie privee', 'donnees personnelles'],
+  disclaimer: ['avertissement', 'non-responsabilite'],
+};
 const hasClass = (html, cls) => new RegExp(`class\\s*=\\s*["'][^"']*(?<![\\w-])${cls}(?![\\w-])`, 'i').test(html);
 const links = (html) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({ tag: m[0], href: attr(`<a ${m[1]}>`, 'href'), text: text(m[2]) }));
 /** The element with this class, from its opening tag to its matching closing tag. */
@@ -185,8 +195,9 @@ export function checkPage(raw) {
   set('page.tab-bar', hasClass(html, 'ggds-tab-bar') ? 'pass' : 'warn', hasClass(html, 'ggds-tab-bar') ? '' : 'no ggds-tab-bar for phones');
 
   const footer = element(html, 'ggds-footer', 'footer') || element(html, 'ggds-footer', 'div');
-  const footerLinks = links(footer).map((l) => l.text.toLowerCase());
-  const missing = ['accessibility', 'privacy', 'disclaimer'].filter((w) => !footerLinks.some((t) => t.includes(w)));
+  const footerLinks = links(footer).map((l) => plain(l.text));
+  const french = /^fr(-|$)/i.test(attr(tags(html, 'html')[0] ?? '', 'lang') ?? '');
+  const missing = Object.entries(FOOTER_LINKS).filter(([en, fr]) => ![en, ...(french ? fr : [])].some((w) => footerLinks.some((t) => t.includes(w)))).map(([en]) => en);
   set('page.footer-links', !footer ? 'fail' : missing.length ? 'fail' : 'pass', !footer ? 'no footer' : missing.length ? `missing: ${missing.join(', ')}` : '');
 
   const h1 = text(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '');
