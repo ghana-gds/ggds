@@ -12,6 +12,10 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 - **GGDS Switch** takes GGDS Parts' blocks and shortcodes out of the pages it cleans, and proposes the details you have already set for GGDS before its own guesses.
 - The footer leaves room for the phone tab bar wherever the two are in the page, not only when they are side by side.
 
+### GGDS check
+
+- `@ggds/check` finds the Accessibility, Privacy and Disclaimer links in the footer of a page in French (`<html lang="fr">`), such as "Accessibilité", "Confidentialité" and "Avertissement". Before, it looked only for the English words and said the links were missing. Nothing to do on a website.
+
 ### Contrast themes
 
 - In contrast themes, a double ring marks the current stage on a timeline, and Firefox shows the fill in meters that used to look empty. No changes to your HTML. <!-- components: timeline, meter -->

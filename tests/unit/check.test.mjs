@@ -57,6 +57,19 @@ test('the placeholder list is well formed: lower case, no apostrophes, every kin
   for (const t of PLACEHOLDERS.taglines) assert.equal(t, t.toLowerCase());
 });
 
+test('a page in French may name its footer links in French, and a missing one still fails', () => {
+  const footer = (a, p, d) => `<a href="/fr/accessibility/">${a}</a> <a href="/fr/privacy/">${p}</a> <a href="/fr/disclaimer/">${d}</a></footer>`;
+  const page = (lang, ...names) => GOOD.replace('lang="en"', `lang="${lang}"`).replace(/<a href="\/accessibility">[\s\S]*?<\/footer>/, footer(...names));
+  const result = (...args) => checkPage(page(...args))['page.footer-links'];
+  const french = ['Accessibilité', 'Confidentialité', 'Avertissement'];
+  assert.equal(result('fr', ...french).status, 'pass');
+  assert.equal(result('fr-GH', 'Accessibilit&eacute;', 'Vie priv&#233;e', 'Clause de non-responsabilit&#xE9;').status, 'pass');
+  assert.equal(result('fr', 'Accessibility', 'Privacy', 'Disclaimer').status, 'pass');
+  assert.deepEqual(result('fr', 'Accessibilité', 'Contact', 'Avertissement'), { status: 'fail', detail: 'missing: privacy' });
+  // A page in English names them in English.
+  assert.equal(result('en', ...french).status, 'fail');
+});
+
 test('each page rule fails on the problem it is for', () => {
   const cases = {
     'page.lang': GOOD.replace(' lang="en"', ''),
