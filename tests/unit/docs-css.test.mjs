@@ -203,7 +203,8 @@ test('the font, the documentation\'s scripts and the search index stay within th
   // 0.7.0 and measured on 324 searches, it loaded more, not less: the common words people search for are in every
   // section, so most searches needed every part, and parts compress less well than one file (155 KB against 140 KB),
   // plus a word list to choose them (20 KB). One file stays, and the ceiling moves to 145 KB for 0.7.0's last pages.
-  assert.ok(full <= 145_000, `search-index.json: ${full} bytes gzip`);
+  // 0.7.1's pages (page builders, the roadmap) bring it to 146 KB, so the ceiling moves to 150 KB.
+  assert.ok(full <= 150_000, `search-index.json: ${full} bytes gzip`);
   // The homepage's map (regions.js, stage 3) loads on the homepage only, with its own ceiling.
   const map = gz(join(site, 'assets', 'regions.js'));
   t.diagnostic(`homepage map script ${map} bytes gzip`);
