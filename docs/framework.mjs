@@ -268,11 +268,13 @@ export function frameworkHome(icon, today = new Date()) {
 <ul class="ggds-measure">
 <li><strong>The pages it asks for.</strong> A website made with the <a href="builder.html">builder</a> has leadership and structure, a Client Service Charter, Right to Information with the disclosure log, procurement, laws and regulations, and an archive. Every page says when it was last reviewed.</li>
 <li><strong>Evidence for your return.</strong> The <a href="https://github.com/ghana-gds/ggds/tree/main/packages/check#readme">GGDS check</a>, run with <code>--evidence</code>, tests your website against the clauses a computer can test, and fills in the Website Review Form and Compliance Checklist.</li>
+<li><strong>The return itself.</strong> <a href="first-return.html">Prepare your first return</a> asks plain questions and fills in the manual’s form, an improvement plan and your registers, in Word and Excel.</li>
 <li><strong>The registers and forms.</strong> Every website the builder makes comes with the manual’s registers, trackers and forms, ready to fill in.</li>
 <li><strong>A safer WordPress website.</strong> <a href="wordpress.html#switch">GGDS Switch</a> checks the website’s security against the manual, and fixes what can be fixed safely, with undo.</li>
 </ul>
 <div class="ggds-button-group">
-<a class="ggds-button ggds-with-icon" href="framework.html"><span>See all ${FRAMEWORK.length} clauses</span>${icon('arrow-right')}</a>
+<a class="ggds-button ggds-with-icon" href="first-return.html"><span>Prepare your first return</span>${icon('arrow-right')}</a>
+<a class="ggds-button ggds-button--secondary ggds-with-icon" href="framework.html"><span>See all ${FRAMEWORK.length} clauses</span>${icon('arrow-right')}</a>
 <a class="ggds-button ggds-button--secondary ggds-with-icon" href="digital-presence.html"><span>Social media guidance</span>${icon('arrow-right')}</a>
 </div>
 <p class="docs-starter__small">GGDS cannot make an institution compliant on its own: naming officers, training and reporting are its own work. The <a href="maturity-model.html">maturity model</a> shows where you are.</p>

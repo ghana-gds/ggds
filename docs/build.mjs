@@ -31,6 +31,10 @@ import { FRAMEWORK, frameworkHome, frameworkTables } from './framework.mjs';
 import { STACKS, stackLogo, stackLogoFile, stacksSection } from './stacks.mjs';
 import { makeZip } from './zip.mjs';
 import { pageBuildersBody } from './page-builders.mjs';
+import { RULES } from '../packages/check/rules.mjs';
+import { QUESTIONS as RETURN_QUESTIONS } from './first-return/questions.mjs';
+import { exampleReport } from './first-return/example-report.mjs';
+import { roadmapBody } from './roadmap.mjs';
 import { wordpressBody } from './wordpress.mjs';
 import { LANGUAGES as GGDS_LANGUAGES, STRINGS as GGDS_STRINGS, TRANSLATIONS as GGDS_TRANSLATIONS } from '../packages/html/strings/build.mjs';
 
@@ -153,12 +157,13 @@ if (EXAMPLES) writeFileSync(join(site, 'assets', 'example-sites.css'), docsSourc
 // one file per type, so a page loads only what its type uses. Written at the end of the build (writeDocsCss), when
 // the generated rules are complete. Every documentation page links assets/docs.css first; the end of the build points
 // it at its type's file.
-const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-index.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css', changelog: 'docs-changelog.css' };
-const DOCS_PARTS = { page: ['base', 'guide', 'page'], home: ['base', 'home'], index: ['base', 'index'], component: ['base', 'guide', 'component'], foundations: ['base', 'guide', 'foundations'], search: ['base', 'search'], changelog: ['base', 'guide', 'changelog'] };
+const DOCS_CSS = { page: 'docs.css', home: 'docs-home.css', index: 'docs-index.css', component: 'docs-component.css', foundations: 'docs-foundations.css', search: 'docs-search.css', changelog: 'docs-changelog.css', roadmap: 'docs-roadmap.css' };
+const DOCS_PARTS = { page: ['base', 'guide', 'page'], home: ['base', 'home'], index: ['base', 'index'], component: ['base', 'guide', 'component'], foundations: ['base', 'guide', 'foundations'], search: ['base', 'search'], changelog: ['base', 'guide', 'changelog'], roadmap: ['base', 'guide', 'roadmap'] };
 /** A documentation page's type, from its path under site/. */
 function docsType(url) {
   if (url === 'index.html' || url === 'regions.html') return 'home';
   if (url === 'search.html') return 'search';
+  if (url === 'roadmap.html') return 'roadmap';
   if (url === 'changelog.html' || url === 'changelog-earlier.html') return 'changelog';
   if (/^(components|patterns)\/index\.html$/.test(url)) return 'index';
   if (/^(components|patterns)\/[^/]+\.html$/.test(url) || url === 'get-started/tutorial.html') return 'component';
@@ -306,8 +311,8 @@ ${docsFooter({ base, version, groups: [
     { label: 'Make a website', href: `${base}make-a-website.html`, links: [{ label: 'Make your website', href: `${base}builder.html` }, { label: 'WordPress', href: `${base}wordpress.html` }, { label: 'Page builders', href: `${base}page-builders.html` }, EXAMPLES ? { label: 'Example sites', href: `${base}agencies/index.html` } : { label: 'Showcase: what you can build', href: `${base}showcase/index.html` }, { label: 'Register of government websites', href: `${base}register.html` }] },
     { label: 'Components and patterns', href: `${base}components/index.html`, links: [...GROUPS.map((g) => ({ label: g, href: `${base}components/index.html#${slugify(g)}` })), { label: 'Patterns', href: `${base}patterns/index.html` }] },
     { label: 'Foundations', href: `${base}foundations.html`, links: [{ label: 'Foundations', href: `${base}foundations.html` }, { label: 'Themes', href: `${base}themes.html` }, { label: 'Icons', href: `${base}icons.html` }] },
-    { label: 'Standards', href: `${base}standards.html`, links: [{ label: 'Government Digital Presence Framework', href: `${base}framework.html` }, { label: 'Service Standard', href: `${base}service-standard.html` }, { label: 'Social media and digital presence', href: `${base}digital-presence.html` }, { label: 'Maturity model', href: `${base}maturity-model.html` }, { label: 'Buying a website or service', href: `${base}buying.html` }, { label: 'Accessibility conformance', href: `${base}conformance.html` }, { label: 'Testing with people', href: `${base}research-plan.html` }] },
-    { label: 'About GGDS', href: `${base}changelog.html`, links: [{ label: 'What\u2019s new', href: `${base}changelog.html` }, { label: 'Contribute', href: `${base}contribute.html` }, { label: 'Versions and support', href: `${base}versions.html` }, { label: 'Fast pages', href: `${base}performance.html` }, { label: 'Accessibility statement', href: `${base}accessibility.html` }, { label: 'Search', href: `${base}search.html` }] },
+    { label: 'Standards', href: `${base}standards.html`, links: [{ label: 'Government Digital Presence Framework', href: `${base}framework.html` }, { label: 'Prepare your first return', href: `${base}first-return.html` }, { label: 'Service Standard', href: `${base}service-standard.html` }, { label: 'Social media and digital presence', href: `${base}digital-presence.html` }, { label: 'Maturity model', href: `${base}maturity-model.html` }, { label: 'Buying a website or service', href: `${base}buying.html` }, { label: 'Accessibility conformance', href: `${base}conformance.html` }, { label: 'Testing with people', href: `${base}research-plan.html` }] },
+    { label: 'About GGDS', href: `${base}changelog.html`, links: [{ label: 'What\u2019s new', href: `${base}changelog.html` }, { label: 'Contribute', href: `${base}contribute.html` }, { label: 'Roadmap', href: `${base}roadmap.html` }, { label: 'Versions and support', href: `${base}versions.html` }, { label: 'Fast pages', href: `${base}performance.html` }, { label: 'Accessibility statement', href: `${base}accessibility.html` }, { label: 'Search', href: `${base}search.html` }] },
   ] })}`);
   return highlightCode(`<!doctype html>
 <html lang="en-GB">
@@ -1225,6 +1230,31 @@ for (const f of readdirSync(join(root, 'docs', 'pages')).filter((f) => f.endsWit
 ${g.data.lead ? `<p class="ggds-lead ggds-measure">${esc(g.data.lead)}</p>\n` : ''}${withContents(`<div class="ggds-prose">\n${body}\n</div>`)}` }));
 }
 
+// "Prepare your first return" (docs/first-return/): a tool, like the website builder. The words here are what search and a
+// browser without JavaScript see; app.js puts the first screen in their place.
+{
+  const dir = join(site, 'assets', 'first-return');
+  mkdirSync(dir, { recursive: true });
+  // Modules are published as .js: some web servers do not know .mjs, and browsers then refuse to run it.
+  for (const f of ['first-return/app.js', 'first-return/questions.mjs', 'first-return/office.mjs', 'first-return/registers.mjs', 'zip.mjs']) {
+    writeFileSync(join(dir, f.split('/').at(-1).replace('.mjs', '.js')), readFileSync(join(root, 'docs', f), 'utf8').replace(/(from '\.\/[\w-]+)\.mjs'/g, "$1.js'"));
+  }
+  copyFileSync(join(root, 'docs', 'first-return', 'app.css'), join(dir, 'app.css'));
+  const titles = Object.fromEntries(RETURN_QUESTIONS.flatMap((q) => q.rules ?? []).map((id) => [id, RULES[id].title]));
+  writeFileSync(join(dir, 'example-report.md'), exampleReport(titles, { today: new Date().toISOString().slice(0, 10), version }));
+  // The documentation's own look (masthead, paper, typeface), as on the website builder.
+  writeFileSync(join(site, 'first-return.html'), shell({ title: 'Prepare your first return', depth: 0, current: 'Standards', extraCss: ['assets/first-return/app.css'], scripts: ['assets/first-return/app.js'], feedback: { source: 'docs/first-return/questions.mjs' }, body: `
+<div class="fr-bar" id="bar" hidden><span>Your answers stay on this computer.</span><button class="ggds-button ggds-button--secondary" type="button" id="save">Save my answers</button></div>
+<div class="fr-main docs-guide" id="app" data-titles="${esc(JSON.stringify(titles))}" data-example-src="assets/first-return/example-report.md"><h1>Prepare your first return</h1>
+<p class="docs-lead">Answer ${RETURN_QUESTIONS.length} questions. You get your institution’s first progress return, ready to review and sign, a plan for what to fix, and the registers you must keep.</p>
+<p>The return is due by <strong>31 March 2027</strong>, under the Government Digital Presence Governance Framework.</p>
+<noscript><p>This tool needs JavaScript. Without it, use the forms described on the <a href="framework.html">framework page</a>.</p></noscript></div>` }));
+}
+
+// The roadmap to 1.0 (docs/roadmap.mjs), with the counts as they are in this build.
+writeFileSync(join(site, 'roadmap.html'), shell({ title: 'Roadmap to 1.0', depth: 0, page: 'roadmap.html', scripts: ['assets/roadmap.js'], feedback: { source: 'docs/roadmap.mjs' },
+  body: roadmapBody({ esc, repo, facts: { components: components.length, patterns: patterns.length, clauses: FRAMEWORK.length } }) }));
+
 // Conformance: what has been tested for every component, automatically and by people, from each component.json. It
 // states only what the tests and the recorded manual checks show, so it cannot claim more than has been done.
 {
@@ -1732,6 +1762,7 @@ ${list.map((sc) => `<section class="docs-scx" aria-labelledby="sc-${sc.slug}">
 <p class="ggds-lead ggds-measure">What a government website and service must do, and how GGDS helps you do it: the Office of the President’s framework, the Service Standard, and how to buy, run and test what you build.</p>
 ${frameworkHome(icon).replace('docs-home-section docs-starter', 'docs-starter docs-standards__lead').replace('<h2 id="framework-h">Ready for the framework’s first progress return</h2>', '<h2 id="framework-h"><a href="framework.html">Government Digital Presence Framework</a></h2>').replace(/(<p class="docs-starter__kicker">.*?<\/svg>) The Government Digital Presence Framework/, '$1 Start here')}
 ${hubCards([
+    ['Prepare your first return', 'first-return.html', 'document-check', 'Answer questions and get the progress return due by 31 March 2027, a plan and your registers, in Word and Excel.'],
     ['Service Standard', 'service-standard.html', 'success', 'What every GGDS service must meet before it goes online, and how to show it does.'],
     ['Social media and digital presence', 'digital-presence.html', 'megaphone', 'Official accounts: who runs them, verification, two-step sign-in, a crisis and the personal-account disclaimer.'],
     ['Maturity model', 'maturity-model.html', 'trending-up', 'The framework’s five levels, from Foundational to Optimised, and what GGDS gives at each.'],
@@ -1941,7 +1972,7 @@ ${az}
 </div>` }));
 }
 
-for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js', 'previews.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
+for (const f of ['docs.js', 'search.js', 'icons.js', 'theme-builder.js', 'home.js', 'theme-pref.js', 'regions.js', 'catalogue.js', 'previews.js', 'roadmap.js']) copyFileSync(join(root, 'docs', f), join(site, 'assets', f));
 
 // The documentation's stylesheets (see DOCS_CSS), and each documentation page pointed at its type's file.
 {

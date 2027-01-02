@@ -1,0 +1,317 @@
+/* The roadmap (assets/docs-roadmap.css): the path of versions, the filters, and each version's work. Markup:
+   docs/roadmap.mjs; behaviour: docs/roadmap.js. */
+.docs-road {
+  margin-top: 2rem;
+  font-family: var(--docs-font-text);
+}
+
+/* The path: down the page on phones, across it from 48rem. The line between two versions is solid once the first of
+   them is released; every stop also says its state in words. */
+.docs-road__path {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.docs-road__stop {
+  position: relative;
+  min-width: 0;
+}
+.docs-road__stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.75rem;
+  bottom: -1.75rem;
+  left: 1.4375rem;
+  border-left: 2px dashed var(--docs-muted);
+}
+.docs-road__stop[data-state="done"]:not(:last-child)::before {
+  border-left: 4px solid var(--docs-deep);
+  margin-left: -1px;
+}
+.docs-road__link,
+.docs-road__link:visited {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  column-gap: 0.875rem;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  color: var(--docs-ink);
+  text-decoration: none;
+}
+.docs-road__dot {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--docs-muted);
+  border-radius: 50%;
+  background: var(--docs-paper);
+}
+[data-state="done"] .docs-road__dot {
+  border-color: var(--docs-deep);
+  background: var(--docs-deep);
+}
+[data-state="now"] .docs-road__dot {
+  border-color: var(--docs-deep);
+  background: var(--ggds-color-flag-gold);
+}
+.docs-road__v {
+  font-size: 1.25rem;
+  font-weight: var(--docs-weight-strong);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.docs-road__goal {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  color: var(--docs-ink-2);
+  font-size: var(--docs-size-small);
+  line-height: 1.35;
+}
+.docs-road__n {
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+.docs-road__link:hover .docs-road__v {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.docs-road__link[aria-current] {
+  background: var(--ggds-color-surface);
+  box-shadow: inset 0 0 0 2px var(--docs-deep);
+}
+.docs-road__link[aria-current] .docs-road__dot {
+  background-clip: border-box;
+}
+
+@media (min-width: 48rem) {
+  .docs-road__path {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .docs-road__stop:not(:last-child)::before,
+  .docs-road__stop[data-state="done"]:not(:last-child)::before {
+    top: 1.5rem;
+    right: -0.75rem;
+    bottom: auto;
+    left: 2.25rem;
+    margin: 0;
+    border-left: 0;
+    border-top: 2px dashed var(--docs-muted);
+  }
+  .docs-road__stop[data-state="done"]:not(:last-child)::before {
+    top: 1.4375rem;
+    border-top: 4px solid var(--docs-deep);
+  }
+  .docs-road__link,
+  .docs-road__link:visited {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0.75rem;
+  }
+  .docs-road__v {
+    margin-top: 0.5rem;
+  }
+  .docs-road__n {
+    margin-top: auto;
+  }
+  /* The box of the chosen version sits under the line, not over it. */
+  .docs-road__link[aria-current] {
+    background: none;
+  }
+}
+
+/* The filters: kept in place but invisible until the script is ready; not shown without JavaScript. */
+.docs-road__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-road__tools[data-pending] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .docs-road__tools {
+    display: none;
+  }
+}
+.docs-road__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.docs-chip,
+.docs-road__all {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--docs-ink-2);
+  border-radius: 22px;
+  background: var(--ggds-color-surface);
+  color: var(--docs-ink);
+  font: inherit;
+  font-size: var(--docs-size-small);
+  cursor: pointer;
+}
+.docs-chip:hover,
+.docs-road__all:hover {
+  box-shadow: inset 0 0 0 1px var(--docs-ink);
+}
+/* On: filled, and a tick, so the state is not shown by colour alone. */
+:is(.docs-chip, .docs-road__all)[aria-pressed="true"] {
+  border-color: var(--docs-ink);
+  background: var(--docs-ink);
+  color: var(--ggds-color-text-inverse);
+}
+:is(.docs-chip, .docs-road__all)[aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.75rem;
+  margin: 0 0.5rem 0.0625rem 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* A version, and its work. Each piece opens to say why it matters and who does it. */
+.docs-stage {
+  margin-top: 2rem;
+}
+.docs-stage[hidden],
+.docs-work[hidden],
+.docs-stage__none[hidden] {
+  display: none;
+}
+.docs-road:not(.docs-road--one) .docs-stage {
+  padding-top: 2rem;
+  border-top: 1px solid var(--docs-rule);
+}
+.docs-stage__h {
+  margin: 0;
+  color: var(--docs-ink);
+  font-family: var(--docs-font-display);
+  font-size: var(--docs-size-h2);
+  font-weight: var(--docs-weight-heading);
+  letter-spacing: var(--docs-tracking-heading);
+  line-height: var(--docs-leading-heading);
+  text-wrap: balance;
+}
+.docs-stage__v {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: var(--docs-blue);
+  font-size: 1rem;
+  font-weight: var(--docs-weight-strong);
+  letter-spacing: 0;
+}
+.docs-stage__when {
+  margin: 0.5rem 0 1rem;
+  color: var(--docs-muted);
+}
+.docs-stage__work {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--docs-frame);
+  list-style: none;
+}
+.docs-work {
+  margin: 0;
+  border-bottom: 1px solid var(--docs-frame);
+}
+.docs-work__s {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+.docs-work__s::-webkit-details-marker {
+  display: none;
+}
+.docs-work__s::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--docs-blue);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.docs-work__d[open] > .docs-work__s::before {
+  transform: rotate(45deg);
+}
+.docs-work__t {
+  color: var(--docs-ink);
+  font-weight: var(--docs-weight-sub);
+}
+.docs-work__s:hover .docs-work__t {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.docs-work__b {
+  max-width: var(--docs-measure);
+  padding: 0 0.25rem 1rem 1.75rem;
+}
+.docs-work__b p {
+  margin: 0 0 0.5rem;
+}
+.docs-work__who {
+  color: var(--docs-muted);
+  font-size: var(--docs-size-small);
+}
+.docs-road :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--ggds-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ggds-color-focus-halo);
+}
+.docs-stage__h:focus {
+  outline: none;
+}
+
+.docs-later {
+  display: grid;
+  gap: 1.25rem 2rem;
+  margin: 1.25rem 0 0;
+  font-family: var(--docs-font-text);
+}
+.docs-later dt {
+  font-weight: var(--docs-weight-strong);
+}
+.docs-later dd {
+  margin: 0.25rem 0 0;
+}
+@media (min-width: 48rem) {
+  .docs-later {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .docs-road__link[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-state="done"] .docs-road__dot {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  :is(.docs-chip, .docs-road__all)[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

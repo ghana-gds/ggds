@@ -193,7 +193,8 @@ Every claim here is checked automatically on every change:
 
 **Draft, version 0.7.0.** GGDS is maintained by the National Information Technology Agency (NITA). Version 1.0 will
 be NITA guidance, recommended for every government website, after the independent accessibility audit. Until then
-names may change; every change is in [`CHANGELOG.md`](CHANGELOG.md), and
+names may change; every change is in [`CHANGELOG.md`](CHANGELOG.md), the
+[roadmap](https://ghana-gds.github.io/ggds/roadmap.html) says what is left to do, and
 [Versions and support](https://ghana-gds.github.io/ggds/versions.html) says how long each version is supported.
 
 ## Contribute

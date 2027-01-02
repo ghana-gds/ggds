@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Prepare your first return
+
+- **A free tool for the framework's first progress return, due by 31 March 2027**: [Prepare your first return](https://ghana-gds.github.io/ggds/first-return.html). It asks 35 questions in plain words, from Volume III (version 1.0), and makes the Implementation Status Reporting Form (G4.5) in Word, and the improvement plan, trackers and registers in Excel, for your institution to review and sign. Add the report from `npx @ggds/check --evidence` and it answers the questions a computer can test. Nothing you type is sent anywhere, and it is a self-assessment, not a certificate. Nothing to do on a website.
+
 ### GGDS with page builders
 
 Asked for, tested on a real website and measured by [blissguy](https://github.com/blissguy) ([#8](https://github.com/ghana-gds/ggds/issues/8)). Nothing to do on a website built with GGDS.
@@ -30,6 +34,7 @@ Asked for, tested on a real website and measured by [blissguy](https://github.co
 
 ### Documentation
 
+- New page: [Roadmap to 1.0](https://ghana-gds.github.io/ggds/roadmap.html). What has to happen before GGDS becomes official guidance, version by version, who does each piece of work and where it stands.
 - The credit under the map on the regions page wraps into two even lines, with "(ODbL)" kept together, instead of leaving "ODbL)." alone on the second line.
 - On the regions page, pointing at a region on the map previews it in pale gold with a navy outline, while the chosen region keeps the navy fill and gold outline; keyboard focus gets a thicker gold outline.
 - Choosing a region on the map on the regions page can be undone: choose it again, use Close, press Escape, or click outside. The facts, the highlight on the map and the open row in the list all clear together.

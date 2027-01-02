@@ -1,0 +1,37 @@
+/* "Prepare your first return", in the documentation's look (docs/css/base.css): its paper, type and rules around
+   GGDS's own form parts. */
+.fr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-height: 3.5rem; margin-bottom: 2rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--docs-rule); }
+.fr-bar span { color: var(--docs-ink-2); font-family: var(--docs-font-text); font-size: var(--docs-size-small); }
+.fr-bar[hidden] { display: none; }
+.fr-bar button { margin-left: auto; }
+.fr-main { max-width: 46rem; min-height: 60vh; color: var(--docs-ink); }
+.fr-main h1:focus { outline: none; }
+.fr-main > h1 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem); }
+.fr-main > h2 { margin: 2.25rem 0 0.75rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+.fr-step, .fr-small { color: var(--docs-muted); font-size: var(--docs-size-small); }
+.fr-step { margin: 0 0 0.5rem; font-weight: var(--docs-weight-strong); }
+.fr-q { margin: 0; font-family: var(--docs-font-display); font-size: clamp(1.625rem, 1.25rem + 1.7vw, 2.375rem); font-weight: var(--docs-weight-heading); letter-spacing: var(--docs-tracking-heading); line-height: 1.2; text-wrap: balance; }
+.fr-file { cursor: pointer; }
+.fr-file:focus-within { outline: 3px solid var(--ggds-color-focus-ring); outline-offset: 2px; }
+.fr-msg:empty { display: none; }
+.fr-main > .ggds-disclosure { margin-block: 1.5rem 2rem; }
+.fr-totals { display: grid; grid-template-columns: repeat(3, 1fr); margin: 1.5rem 0 2.5rem; border-block: 1px solid var(--docs-frame); }
+.fr-totals div { display: flex; flex-direction: column-reverse; padding: 1rem 0.5rem 1rem 1rem; border-left: 1px solid var(--docs-rule); }
+.fr-totals div:first-child { padding-left: 0; border-left: 0; }
+.fr-totals dt { color: var(--docs-muted); font-size: var(--docs-size-small); }
+.fr-totals dd { margin: 0; font-size: 3rem; font-weight: var(--docs-weight-display); letter-spacing: var(--docs-tracking-display); line-height: 1.1; }
+.fr-area { margin-bottom: 2.5rem; }
+.fr-area h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 0.5rem; font-size: var(--docs-size-h3); font-weight: var(--docs-weight-sub); letter-spacing: var(--docs-tracking-sub); }
+.fr-plan { padding: 0; list-style: none; counter-reset: n; }
+.fr-plan > li { padding: 1.25rem 0; border-top: 1px solid var(--docs-frame); counter-increment: n; }
+.fr-plan h2 { margin: 0 0 0.5rem; font-size: 1.1875rem; font-weight: var(--docs-weight-strong); line-height: 1.35; }
+.fr-plan h2::before { content: counter(n) ". "; }
+.fr-pair { display: grid; gap: 0 1.5rem; }
+.fr-files { display: grid; gap: 1.25rem; padding: 0; list-style: none; }
+.fr-files > li { padding: 1.25rem; border: 1px solid var(--docs-frame); border-radius: 10px; background: var(--ggds-color-surface); }
+.fr-files h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: var(--docs-weight-sub); }
+@media (min-width: 40rem) { .fr-pair { grid-template-columns: 1fr 1fr; }
+.fr-files { grid-template-columns: repeat(3, 1fr); } .fr-files > li { display: flex; flex-direction: column; align-items: flex-start; } .fr-files button { margin-top: auto; } }
+.fr-main .ggds-fieldset > .ggds-hint { margin-top: 0.75rem; }
+.fr-main .ggds-fieldset > .ggds-notice { margin-block: 1.25rem; }
+.fr-main > form + .fr-small { margin-top: 1.5rem; }
